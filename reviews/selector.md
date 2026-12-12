@@ -4,11 +4,13 @@
   review" below). A second read of the final text (2 rounds, PASS and a focused check) was done after the proof-status changes of
   2026-12-11 (see "Second read"). At the maintainer's decision of 2026-12-11 no review waits for Gemini or Codex. A full Codex
   review (gpt-6-astra, ultra, read-only) was done on 2026-12-11 (CHANGES REQUIRED; twenty-one findings applied or applied in part, one
-  rejected; a second round of eight more findings, all applied; see "Full review (2026-12-11): Codex gpt-6-astra ultra"); the text
-  changed by the second round has not been read again.
+  rejected; a second round of eight more findings, seven applied and one in part; see "Full review (2026-12-11): Codex gpt-6-astra ultra"). A third Codex
+  round could not run, because the Codex quota ended (until 2026-12-18 22:23, as the coordinator reported); a focused read of the
+  changed text by the Wolfram AI with gpt-5.4 took its place (round A CHANGES REQUIRED, one blocking finding, applied; round B on the
+  final text PASS, no finding; see "Focused read of the final text"). Codex has not read the final text.
   The author's own checks are not a review.
 - **Page:** `site/articles/selector.html` (`slug: selector`)
-- **Page SHA-256:** `de3e39172920c3d2874e403a1feac20c9a8f9c3640483e8b221ff478b888e0d6`
+- **Page SHA-256:** `b32503f4ed788ca7f5db1ae57a9e322532b1a756fb4605277cfff5e80b5d6bdf`
 - **Author:** an AI agent (Claude), 2026-12-11, branch `worktree-agent-a867caa2c346111bc`, from `dev-1.11.0` at `d21cc82`.
 - **Registration:** the page is not in `site.json` yet. The entry (section `atoms`, status `in-review`) is in
   `drafts/site-structure.md`, part 6. The status is set at merge.
@@ -20,8 +22,9 @@ The page states the rule that atoms are the basins of a selector field's gradien
 nonrelativistic case, with the lithium dimer; the selector postulate (the electron number density J0 in the rest frame
 of the nuclei) as a postulate motivated by J0's role as the Maxwell source; how the first three candidate fields (J0, the
 modulus of the four-current, the scalar density) are three readings of one spinor in the spacetime algebra, with what the
-algebra clarifies and what it leaves unchanged (part 4, added at the maintainer's request of 2026-12-11); what is proved
-in Lean (the determination theorem, its non-vacuity and the chain for J0); what Lean checks of the surface law (the first
+algebra clarifies and what it leaves unchanged (part 4, added at the maintainer's request of 2026-12-11); what Lean
+checks about the rule (the determination theorem, its non-vacuity and the chain for J0; five of the statements are recorded
+as approved and only those are called proved in Lean); what Lean checks of the surface law (the first
 part awaits approval, and angle reduction, conserved currents and the source of the potential are not approved); and what
 is not proved (the rest of the surface law, the limit of large c, molecular states, the frame, the postulate itself). It
 adds no number beyond those of the glossary's caption of the same figure.
@@ -56,34 +59,34 @@ Source files are in the repository at `d21cc82`. `ann.` is `lean/annotations.txt
 | 2 | Most maxima lie at nuclei; a non-nuclear maximum has a basin of its own | glossary, attractor | |
 | 3 | No path crosses a basin boundary; where regular, the gradient is tangent: zero flux follows from the rule | glossary, atom (callout); `bg-gradient-flows` part 6; Lean `BasinInt.invariant_basin` | Classical for a regular surface. The page says the converse is not shown (ann. of `mem_iff_mem_basin`). |
 | 4 | Six requirements S1 to S6, with the standard names | reg. section S table; the coordinator's names | Wording condensed. |
-| 5 | Additivity over atoms when the basins cover space | ann. `Select.Selector.additivity` | Approved headline 46 (2026-12-11). Codex C-F1: the statement needs finitely many labels (`[Fintype I]`) as well as the partition; the page now says so. |
+| 5 | Additivity over atoms when the basins cover space | ann. `Select.Selector.additivity` | Approved headline 46 (2026-12-11). Codex C-F1: the statement needs finitely many labels (`[Fintype I]`) as well as the partition; the page now says so. Rule of 1.11.0: not recorded in `lean/approvals.json`; the page says "Lean checks the proof for a selector with this property". |
 | 6 | A density with a sphere of maxima has no countable covering family | ann. `Basins.shell_not_covered` | Approved headline 10. |
 | 7 | Bader's atom: attractor and basin, zero-flux boundary | glossary, atom and zero-flux surface (Bader 1990) | Bader 1990 not re-read. |
 | 8 | Lithium dimer: three maxima, three basins, two surfaces; 5.051 bohr, RHF, def2-TZVP | `bg-gradient-flows` part 9 and `reviews/bg-gradient-flows.md`; the glossary's captions | That page's verdict is "changes required" (R1 to R4); the record says the lithium-dimer numbers reproduce, and the glossary passed with this figure. Codex C-F13: the source says 3 attractors and 2 bond points "among the points found" and that a grid search does not prove that nothing was missed; the page now says so. The maximum at Li is at z = 2.52551 and the nuclei are at 2.5255 (the page now says "to the precision of the computation"). Codex round 2, C2-F7: the page now says "a maximum near each nucleus". |
-| 9 | Laplacian integrates to zero over a basin; L(Ω) = -(1/4) integral of the Laplacian | ann. module `BasinIntZeroFlux` (assumes, not); Lean `setIntegral_laplacian_eq_zero`, `basin_integral_laplacian`, `schwartz_basin_integral_laplacian`; glossary, atomic Lagrangian | Hypotheses on the page: bounded Lipschitz gradient, integrability of the Laplacian and a weighted gradient norm over the basin; Schwartz class for every basin. The annotation excludes point nuclei and cusps; the page says so. `basin_integral_laplacian` and `schwartz_basin_integral_laplacian` are approved headlines 25 and 29 (2026-12-11). The page now says that the vanishing of the integral of the Laplacian over a basin is proved in Lean and leaves the step to L(Omega) = 0 and K = G as an identity; it does not call that step a Lean result. Codex C-F2: `Tame` includes a once continuously differentiable gradient, and the weighted norm is \|grad rho\|/(1 + \|x\|); the page now says both and no longer says "every basin" without the conditions. Codex round 2, C2-F6: K = G also needs the kinetic energy density to be integrable over the basin (psi = exp(-\|x\|^2/2) exp(i exp(\|x\|^2)) has a Schwartz density and G not integrable); the page now says so. |
+| 9 | Laplacian integrates to zero over a basin; L(Ω) = -(1/4) integral of the Laplacian | ann. module `BasinIntZeroFlux` (assumes, not); Lean `setIntegral_laplacian_eq_zero`, `basin_integral_laplacian`, `schwartz_basin_integral_laplacian`; glossary, atomic Lagrangian | Hypotheses on the page: bounded Lipschitz gradient, integrability of the Laplacian and a weighted gradient norm over the basin; Schwartz class for every basin. The annotation excludes point nuclei and cusps; the page says so. `basin_integral_laplacian` and `schwartz_basin_integral_laplacian` are approved headlines 25 and 29 (2026-12-11). The page now says that Lean checks the proof of the vanishing of the integral of the Laplacian over a basin (not recorded in `lean/approvals.json`) and leaves the step to L(Omega) = 0 and K = G as an identity; it does not call that step a Lean result. Codex C-F2: `Tame` includes a once continuously differentiable gradient, and the weighted norm is \|grad rho\|/(1 + \|x\|); the page now says both and no longer says "every basin" without the conditions. Codex round 2, C2-F6: K = G also needs the kinetic energy density to be integrable over the basin (psi = exp(-\|x\|^2/2) exp(i exp(\|x\|^2)) has a Schwartz density and G not integrable); the page now says so. |
 | 10 | Postulate text | reg. E9 | "positive" of the register is replaced by "never negative" (AGENTS.md: no claim of strict positivity; the theorems assume positivity almost everywhere). |
 | 11 | Maxwell source: charge density -J0, current -j for charge -1 | reg. E9, E6, D1; glossary, J0 | Codex C-F10: the page no longer calls (-J0, -j) the time and space components of a four-vector; it gives the charge density and the charge current. |
 | 12 | Never negative; can vanish; many-electron J0 from the density matrix | glossary, J0; reg. E6 | |
-| 13 | Continuity equation: d_t J0 + div j = 0 where the spinor is differentiable and obeys the Dirac equation with Hermitian alpha_k and beta in real potentials | ann. `Open.dirac_continuity` and its `assumes:` | Approved headline 24 (2026-12-11). The hypotheses are stated on the page since the second read (the Hermitian matrices were added after its change check). |
+| 13 | Continuity equation: d_t J0 + div j = 0 where the spinor is differentiable and obeys the Dirac equation with Hermitian alpha_k and beta in real potentials | ann. `Open.dirac_continuity` and its `assumes:` | Approved headline 24 (2026-12-11). The hypotheses are stated on the page since the second read (the Hermitian matrices were added after its change check). Rule of 1.11.0: not recorded; the page says "Lean checks the proof". |
 | 14 | Frame named; uniqueness and moving nuclei not established | reg. E9 (last sentence); glossary, rest frame | |
 | 15 | The postulate motivates and does not derive; the surface law narrows the step | reg. E9 ("motivates, but does not derive"); HO plan | |
 | 16 | Six surfaces, in the coordinator's order, with one descriptive clause each | HO "Can the determination be unique?" and the positivity paragraph (null rings, sign change of psibar psi, the Gordon field not a gradient); `research-dirac-surfaces` part 8; reg. section S table | The Pauli surface clause follows the coordinator's formula; the spin term is `s` of `research-dirac-surfaces` part 1. HO marks parts of this unreviewed. Codex C-F11, C-F20: the Gordon and Pauli flows are not shown to give partitions (the page now says so), and the Pauli spin term is formed with the kinetic momentum (gauge invariant). |
 | 17 | Only the J0 surface uses the density that enters the Maxwell source | HO "Can the determination be unique?" | HO compares four surfaces; the page extends the sentence to the large-component and Pauli surfaces, which are built from the large component alone. |
 | 18 | The zero-flux condition of J0 comes from one chosen form of the action | `research-dirac-surfaces` parts 4 and 8 | Codex C-F12: the page now gives the scope of the research page: a smooth Dirac eigenstate in a static scalar potential, a fixed regular surface, arbitrary real-amplitude changes at the boundary, the component-gradient ordering of the least-squares form. |
 | 19 | Expected limit as c grows | `research-dirac-surfaces` part 5 ("expected, not shown"); reg. S5 | |
-| 20 | Determination theorem: hypotheses; two regions of the kind agree almost everywhere | ann. `ae_unique` (approved headline 15, 2026-12-11); the proof goes through `mem_iff_mem_basin` (approved headline 36) and `ae_mem_iff_mem_basin` (approved headline 33); Lean statements | Mapping: tame = `Tame V`; "contains a" = `ha`; "every point of P in its closure is a" = `only`; coverage = `cover`. The page does not require a to lie in P; Lean does not either. The page names the two statements as the steps `ae_unique` rests on and calls them proved in Lean. |
+| 20 | Determination theorem: hypotheses; two regions of the kind agree almost everywhere | ann. `ae_unique` (approved headline 15, 2026-12-11); the proof goes through `mem_iff_mem_basin` (approved headline 36) and `ae_mem_iff_mem_basin` (approved headline 33); Lean statements | Mapping: tame = `Tame V`; "contains a" = `ha`; "every point of P in its closure is a" = `only`; coverage = `cover`. The page does not require a to lie in P; Lean does not either. The page names the two statements as the steps `ae_unique` rests on. Rule of 1.11.0: they are not recorded in `lean/approvals.json`, and the page says that Lean checks their proofs; `ae_unique` is recorded, and the page calls it proved in Lean. |
 | 21 | Counterexamples when a hypothesis is dropped | ann. `mem_iff_mem_basin`, not | Codex C-F9: the annotation records counterexamples for four hypotheses only; the page no longer says that each hypothesis is needed. |
 | 22 | Zero-flux-bounded implies invariant is not shown | ann. `mem_iff_mem_basin`, not | |
-| 23 | Non-vacuity; with `ae_unique`, the basin is the only region of the kind up to a null set | ann. `basin_meets_hypotheses` (approved headline 16, 2026-12-11) | The page states the combination only for attracting candidate attractors, as `basin_meets_hypotheses` requires. |
+| 23 | Non-vacuity; with `ae_unique`, the basin is the only region of the kind up to a null set | ann. `basin_meets_hypotheses` (approved headline 16, 2026-12-11) | The page states the combination only for attracting candidate attractors, as `basin_meets_hypotheses` requires. Rule of 1.11.0: not recorded; the page says "Lean checks the proof". |
 | 24 | Peak: critical point, positive, no positive curvature | Lean `peaks`, `criticalSet`; ann. `j0_atom_determined` | Codex C-F8: a local maximum at a positive value is a peak (positivity added). |
-| 25 | Chain: `j0_eq_density`, `contDiff_j0`, `ae_basin_peak`, `j0_partition`, `j0_selector_atom_determined`, `ae_basin_max_of_morse`; `j0_atom_determined` as a supporting step | the annotation of each | The page calls all of them proved in Lean (approved headlines 31, 47, 30, 14, 17, 9 and, for the step `j0_selector_atom_determined` rests on, 22). The statement the page called `j0_allPeak_partition` is `BasinInt.j0_allPeak_partition` (`BasinBoundaryFlux.lean`), approved headline 28 with an annotation block on `dev-1.11.0`; the sentence follows its plain words and `not:` line (basins of the peaks, labeled by the peaks, measurable, pairwise disjoint, covering almost every point; a peak need not be nuclear; no basin need have positive volume). One inference is the author's: with every critical point of positive density nondegenerate, a peak (no direction of positive curvature) has a negative definite Hessian and is a maximum. Codex C-F4, C-F3: the page now defines a Dirac state as `Select.DiracState` does (two twice continuously differentiable two-component fields and the nuclei; no Dirac equation), says that the labels of `j0_partition` are distinct, and that the limiting two-spinor is twice continuously differentiable. Codex round 2, C2-F5: the page now says that a basin need not contain a neighborhood of its attractor and that part 5 states where that is needed. |
+| 25 | Chain: `j0_eq_density`, `contDiff_j0`, `ae_basin_peak`, `j0_partition`, `j0_selector_atom_determined`, `ae_basin_max_of_morse`; `j0_atom_determined` as a supporting step | the annotation of each | The page calls `j0_partition`, `j0_selector_atom_determined` and `ae_basin_max_of_morse` proved in Lean (recorded: headlines 14, 17 and 9), and says that Lean checks the proofs of `j0_eq_density`, `contDiff_j0`, `ae_basin_peak`, `j0_allPeak_partition` and, for the step `j0_selector_atom_determined` rests on, `j0_atom_determined` (headlines 31, 47, 30, 28 and 22; not recorded). The statement the page called `j0_allPeak_partition` is `BasinInt.j0_allPeak_partition` (`BasinBoundaryFlux.lean`), approved headline 28 with an annotation block on `dev-1.11.0`; the sentence follows its plain words and `not:` line (basins of the peaks, labeled by the peaks, measurable, pairwise disjoint, covering almost every point; a peak need not be nuclear; no basin need have positive volume). One inference is the author's: with every critical point of positive density nondegenerate, a peak (no direction of positive curvature) has a negative definite Hessian and is a maximum. Codex C-F4, C-F3: the page now defines a Dirac state as `Select.DiracState` does (two twice continuously differentiable two-component fields and the nuclei; no Dirac equation), says that the labels of `j0_partition` are distinct, and that the limiting two-spinor is twice continuously differentiable. Codex round 2, C2-F5: the page now says that a basin need not contain a neighborhood of its attractor and that part 5 states where that is needed. |
 | 26 | One spinor field; many-electron J0 not covered | ann. `Select.DiracState`; ann. `j0_atom_determined` | The sentence that the general statements apply to a many-electron J0 if it has the stated properties is the author's reading. Codex C-F4: the same definition of a Dirac state. |
 | 27 | Surface law part 1 | ann. `covariant_parallel`, `covariant_factor_radial`, `flux_iff_of_parallel`; `lean/QtaimProofs/SurfaceLaw.lean` | Covariant = every linear isometry. The page says "Lean checks the proof; the statement awaits the maintainer's approval", as the coordinator instructed (the surface law is approved only after its independent review, from Wednesday). It does not call the statement proved. Codex C-F5: `covariant_factor_radial` is for a nonzero gradient; the page says so, and that at a zero gradient the vector is zero and the factor is not determined. |
 | 28 | The planned statement, and the status of its later parts: angle reduction, conserved currents and the source of the potential are checked by Lean and not approved; rigidity is in progress; the full action is not checked in Lean | HO "The surface law: statement and plan"; `STATE.md` item 5; the coordinator's instruction of 2026-12-11 for the status | Wording of the planned statement follows HO. The arguments of rigidity are HO's, not re-derived. The status is the coordinator's: the three modules were merged into `dev-1.11.0` after the last successful checker run, so they are not in `lean/axioms.txt`; they carry no candidate or headline flag, so the page says "Lean checks the proof" and not "proved in Lean". |
 | 28a | Angle reduction: two pairs with the same lengths and inner product are carried one to the other by two reflections; a covariant condition on a unit normal depends only on the field value, the length of the gradient and the unoriented angle; any real inner product space; values of any type; it uses reflections and says nothing about which angle is prescribed | `SurfaceLawAngle.lean` (`SurfaceLaw.exists_isometry_of_gram_eq`, `SurfaceLaw.CovariantCondition.exists_factor_angle`); the module block of `SurfaceLawAngle` in `annotations.txt` (`assumes:`, `not:`) | Read as statements; the module was not built by the author. Codex round 2, C2-F2: at most two reflections (the isometry may be one reflection or none); the angle at a zero gradient is taken to be a right angle (the page now says both). |
 | 28b | Conserved currents: for a once continuously differentiable, bounded, Lipschitz field with zero divergence in positive dimension the flow preserves volume and every basin has volume zero; a selector with such a flow and countably many attractors fails the covering requirement; the number current of a Dirac field with a time-independent density has zero divergence at that time, and the same conclusion holds for a selector built on it if the current is tame (assumed); the Jacobian determinant of a divergence-free flow map that starts at the identity is one (existence of the family assumed) | `SurfaceLawConserved.lean` (`measurePreserving_flow`, `volume_basin_eq_zero`, `not_partition_of_divg_eq_zero`, `divg_current_eq_zero_of_stationary`, `not_partition_of_stationary_current`) and `SurfaceLawJacobian.lean` (`jac_flow_eq_one`); module blocks of `SurfaceLawConserved` and `SurfaceLawJacobian` | The page adds that no actual flow is claimed to be tame and that a point nucleus is outside the statements, as the `not:` line says. The statement for dimension zero (false) is left out. |
 | 28c | The source of the potential: in the frame whose time index carries gamma0, for a once continuously differentiable spinor and continuous potentials, the variation of the Dirac matter action of a box with respect to the time component of the potential contributes the source -q psi-dagger psi, minus the charge density; the spinor need not obey the Dirac equation; no action for the electromagnetic field is formalized, so Gauss's law is not derived; that the selector follows the source stays a postulate | `SurfaceLawSource.lean` (`SurfaceLaw.hasDerivAt_diracAction_timeComponent`); the module block of `SurfaceLawSource` (`assumes:`, `not:`) | The sign: the page first says that the field equation has the electron charge density, -J0, as its source, and then that the action contributes -q psi-dagger psi, which for q = -1 is +J0, minus the charge density. Both are as in the sources. Codex round 2, C2-F1: the statement is about a continuous real change chi of the time component, in natural units; the page now says so. |
-| 29 | Limit of large c: pointwise statement only | ann. `Select.zero_flux_limit`, `zero_flux_limit_moving` | Approved headlines 48 and 49 (2026-12-11). The page says only the pointwise statement is proved. Since the second read it also states the hypothesis of the moving-point statement: locally uniform convergence of the gradient of J0, assumed and not derived, with the points tending to x. |
+| 29 | Limit of large c: pointwise statement only | ann. `Select.zero_flux_limit`, `zero_flux_limit_moving` | Headlines 48 and 49 (approved on 2026-12-11 as relayed; not recorded in `lean/approvals.json`). The page says that Lean checks the proof of only the pointwise statement. Since the second read it also states the hypothesis of the moving-point statement: locally uniform convergence of the gradient of J0, assumed and not derived, with the points tending to x. |
 | 30 | Molecular states, frame, Morse genericity, cusp | ann. `j0_atom_determined`, not; HO "Can the determination be unique?" (to prove before adopting it) | |
 | 31 | Standing of each named statement | the maintainer's decisions of 2026-12-11 as relayed by the coordinator, headlines 15 to 18 and 19 to 64 (below); ann. flags of `dev-1.11.0` and `lean/approvals.json` for the rest | The table of part 7 follows the list below. |
 | 32 | Part 4, opening: three fields from one spinor; the conventional form, which the project's {dyadic, G} notation calls the dyadic form, as Gibbs vectors and dyadics in space and, for the spinor, a column of four complex numbers with bilinears from 4x4 matrices, each a set of components in a frame; Lean checks none of it | the maintainer's request as relayed by the coordinator, 2026-12-11; `CONVENTIONS.md` section 6 ("classic 3x3 Gibbs vectors and dyadics", "{dyadic, G}") | `CONVENTIONS.md` defines the dyadic side as the Gibbs vectors and 3x3 dyadics. The page follows the maintainer's title and extends the word to the column-and-matrix description of the Dirac spinor, which is the conventional counterpart of the multivector there. The same word ("the dyadic form") is used throughout part 4; "matrix form" was removed. |
@@ -142,26 +145,35 @@ attributions, or the statement that a rotor of the identity component is a boost
 
 ### Standing of the named Lean statements
 
-The maintainer's decisions of 2026-12-11, relayed by the coordinator: headlines 15 to 18 approved ("approve the four, surface
-law waits") and the 46 statements the site cites approved as headlines 19 to 64 ("approve all"). `dev-1.11.0` records them in
-`lean/annotations.txt` as `headline: N` lines (commit `7ed5266`) and, for headlines 15, 17 and 18, in `lean/approvals.json`
-(commit `c3be690`). The entries of `lean/approvals.json` for headline 16 and for headlines 19 to 64 were being recorded when
-this record was written; headline 16 follows its new hash. This branch does not contain those commits, so the standing below
-comes from `dev-1.11.0` and the relayed decisions, and the Lean records copied into the review package are those of `dev-1.11.0`.
+The rule for 1.11.0 (the coordinator's message of 2026-12-11, after the maintainer deferred the remaining Lean approvals to a point
+release after 1.11.0): the site calls a statement "proved in Lean" only if it is one of the 17 recorded in `lean/approvals.json`
+(headlines 1 to 15, 17 and 18). Headline 16 (`Determination.basin_meets_hypotheses`), headlines 19 to 64 and every surface-law,
+rigidity and chemical-geometric-algebra statement are not recorded, and the page says "Lean checks the proof" of them. Before that
+message the page called the 19 statements it names, except the surface law, "proved in Lean", on the decisions of 2026-12-11 that the coordinator had relayed (headlines 15 to 18
+approved, "approve all" for headlines 19 to 64; `dev-1.11.0` carries them as `headline: N` lines in `lean/annotations.txt`, commit
+`7ed5266`, and, for headlines 15, 17 and 18, in `lean/approvals.json`, commit `c3be690`). The page was changed to the rule; see "Change
+to the rule of 1.11.0" below. At the last check (2026-12-11 23:26, commit `58350b4`) `lean/approvals.json` on `dev-1.11.0` still had its
+17 entries. This branch does not contain those commits, so the standing below comes from `dev-1.11.0`, and the Lean records copied into
+the review packages are those of `dev-1.11.0`.
 A later commit of `dev-1.11.0` (`f94391b`, 2026-12-11 22:57) corrects the plain words of 76 annotation blocks and leaves the blocks of
-headlines 1 to 64 byte for byte unchanged; of the names the page cites, it changes `SurfaceLaw.covariant_parallel`,
-`covariant_factor_radial`, `flux_iff_of_parallel`, `exists_isometry_of_gram_eq` and the module blocks of the four newer modules. The
-page agrees with the corrected blocks: it says "where h is not zero", "for a nonzero gradient", and that the isometry is built from
-two reflections. The Codex reviews below read the records before that commit.
+headlines 1 to 64 byte for byte unchanged. Of the names the page cites, it changes `SurfaceLaw.covariant_parallel`,
+`covariant_factor_radial`, `flux_iff_of_parallel`, `exists_isometry_of_gram_eq`, `not_partition_of_divg_eq_zero`,
+`divg_current_eq_zero_of_stationary` and `not_partition_of_stationary_current`, and the module blocks of `SurfaceLaw`,
+`SurfaceLawAngle`, `SurfaceLawConserved` and `SurfaceLawSource`. The page agrees with the corrected blocks: it says "where h is
+not zero", "for a nonzero gradient", that the isometry is built from at most two reflections, and, for the two statements on
+the partition requirement, only that the requirement fails, with the volume of the atoms as the reason. The Codex reviews below
+read the records before that commit.
 
-- Approved headline statements, called proved in Lean on the page (19 names): `Basins.ae_basin_max_of_morse` (9),
-  `Basins.shell_not_covered` (10), `Basins.j0_partition` (14), `Determination.ae_unique` (15),
-  `Determination.basin_meets_hypotheses` (16), `Determination.j0_selector_atom_determined` (17),
+- Recorded in `lean/approvals.json`, called proved in Lean on the page (5 names): `Basins.ae_basin_max_of_morse` (9),
+  `Basins.shell_not_covered` (10), `Basins.j0_partition` (14), `Determination.ae_unique` (15) and
+  `Determination.j0_selector_atom_determined` (17).
+- Not recorded, "Lean checks the proof" on the page (14 names): `Determination.basin_meets_hypotheses` (16),
   `Determination.j0_atom_determined` (22), `Open.dirac_continuity` (24), `BasinInt.basin_integral_laplacian` (25),
   `BasinInt.j0_allPeak_partition` (28), `BasinInt.schwartz_basin_integral_laplacian` (29), `Basins.ae_basin_peak` (30),
   `Bridge.j0_eq_density` (31), `Determination.ae_mem_iff_mem_basin` (33), `Determination.mem_iff_mem_basin` (36),
   `Select.Selector.additivity` (46), `Select.contDiff_j0` (47), `Select.zero_flux_limit` (48) and
-  `Select.zero_flux_limit_moving` (49).
+  `Select.zero_flux_limit_moving` (49). The table of part 7 reads "Lean checks the proof; the statement is not yet recorded as
+  approved".
 - Not approved: the first part of the surface law (`SurfaceLaw.covariant_parallel`, `covariant_factor_radial`,
   `flux_iff_of_parallel`). The page says "Lean checks the proof; the statement awaits the maintainer's approval". Approval
   follows its independent review.
@@ -170,17 +182,36 @@ two reflections. The Codex reviews below read the records before that commit.
   `SurfaceLawJacobian.lean` and `SurfaceLawSource.lean`). The page says "Lean checks the proof" in part 6 and the table of part 7
   reads "Lean checks the proof; the statement is not approved". The last successful checker run predates their merge, so they
   are not in `lean/axioms.txt` (the coordinator, 2026-12-11).
-- The page no longer uses the labels Candidate or Supporting; every row of the table in part 7 but the twelve surface-law rows
-  reads "Approved headline statement". Ten supporting statements, the two candidates (`Select.Selector.additivity`,
-  `Select.zero_flux_limit_moving`) and the statement that had no annotation block (`j0_allPeak_partition`) changed standing
-  with the decision of 2026-12-11.
+- The page no longer uses the labels Candidate or Supporting. The table of part 7 reads "Approved headline statement" for the five
+  recorded statements, "Lean checks the proof; the statement is not yet recorded as approved" for the fourteen, and the wording of the
+  two bullets above for the twelve surface-law rows.
+
+### Change to the rule of 1.11.0
+
+After the second Codex round, and before the final read, the page was changed to the rule above (the coordinator's instruction of
+2026-12-11). The readers of the earlier rounds saw the earlier wording, in which the 19 statements of headlines 9 to 49 were called
+proved in Lean. The changes:
+
+- Part 5 is titled "What Lean checks" (the anchor `proved` is kept), and the lede and the description say "what Lean checks about
+  the rule" in place of "what is proved about the rule". Its introduction says that a statement is called proved in Lean only when
+  the maintainer has approved its wording as a headline statement and the approval is recorded, names the five recorded statements,
+  and says that for every other statement Lean checks the proof and the statement is not yet recorded as approved.
+- Eleven sentences that said "proved in Lean" of an unrecorded statement now say "Lean checks the proof": additivity, the
+  integral of the Laplacian over a basin (two statements), the continuity equation, the two steps of the determination theorem, the
+  non-vacuity statement, the two statements of the first step of the chain, the coverage statement, the step `j0_atom_determined`,
+  the partition by the peaks, and, in part 6, the limit of large c (two places). The sentences on the five recorded statements keep
+  "proved in Lean".
+- The table of part 7 and its introduction follow the rule (five rows approved, fourteen "not yet recorded as approved", twelve rows
+  of the surface law as before).
+- Part 4 says that part 6 gives only a pointwise statement about the limit of large c "proved"; it now says that Lean checks the proof
+  of only that statement.
 
 ## Points for the reviewer to press
 
-1. Wording of proof status: every statement the page names, except those of the surface law, is an approved headline
-   statement (the decisions of 2026-12-11), and the page calls each proved in Lean; for the first part of the surface law it says
-   that Lean checks the proof and the statement awaits approval, and for the nine later statements that Lean checks the proof and
-   the statement is not approved. Does every sentence of parts 1 to 3, 5 and 6 that names a statement keep within
+1. Wording of proof status: the page calls a statement proved in Lean only if it is recorded in `lean/approvals.json` (five of
+   the statements it names) and says "Lean checks the proof" of the fourteen others of parts 1 to 5; for the first part of the
+   surface law it says that Lean checks the proof and the statement awaits approval, and for the nine later statements that Lean
+   checks the proof and the statement is not approved. Does every sentence of parts 1 to 3, 5 and 6 that names a statement keep within
    that statement's plain words and its `assumes:` and `not:` lines? In particular `Bridge.j0_eq_density`, `Select.contDiff_j0`,
    `Open.dirac_continuity`, `BasinInt.basin_integral_laplacian`, `BasinInt.schwartz_basin_integral_laplacian`,
    `Basins.ae_basin_peak`, and `BasinInt.j0_allPeak_partition` (new on the page since the first read: the sentence on labels by
@@ -291,8 +322,8 @@ AI is a weaker reviewer than the one first planned for this page, and its verdic
 ## Second read (2026-12-11): Wolfram AI, gpt-5-mini
 
 - **Why:** the first full review read the page before the maintainer's decisions of 2026-12-11 on the standing of the Lean
-  statements (headlines 15 to 64: every statement the page names is now an approved headline statement, except the first part
-  of the surface law) and before the sentences that follow from them. The coordinator asked for a second read of the final text
+  statements (headlines 15 to 64: at that time every statement the page named was an approved headline statement, except the first part
+  of the surface law; the later rule of 1.11.0 is under "Standing of the named Lean statements") and before the sentences that follow from them. The coordinator asked for a second read of the final text
   with the Gemini review prompt prepared for this page, because the maintainer decided that no review waits for Gemini or Codex.
 - **Reviewer and tool:** as in the full review: the Wolfram AI, `LLMSynthesize` through Wolfram AI Access with model gpt-5-mini,
   under Wolfram Language 15.0.1; both rounds went through the review server. It reads the inlined text of one package and
@@ -341,7 +372,7 @@ The reviewer found no fault with the other two changes of round B (the labels by
 moving-point statement).
 
 **What it could not check:** Lean (it read statements with the proofs removed and annotation blocks, did not run Lean, and saw
-`approvals.json` without the entries for headlines 16 and 19 to 64, which are being recorded); the symbolic script (it read the
+`approvals.json` without the entries for headlines 16 and 19 to 64, which had not been entered in that file); the symbolic script (it read the
 script and its output, and did not run it); the cited works; the figure and the rendering of the page. Round B saw only the three
 changed paragraphs with their Lean sources and the page text, not the record.
 
@@ -372,6 +403,8 @@ changed paragraphs with their Lean sources and the page text, not the record.
   `7a9599e2bce4c0f347505aa0c667e4917a13fafb913fc068d886bc9aa5f3da21`; of the prompt
   `d320acad39fbc3e521b70b8c0fa668e5f41f3300b5e8ee66f570ec57be62a5c0`; of the report
   `645948b497e88440457422212737aff892157453170a7fa95889be9bcc5ef735`.
+
+The "page now says" cells of this table describe the page after the first round. Where the second round (below), the corrected `HANDOFF.md` or a later change altered a sentence, the second round and the page itself supersede the wording of those cells.
 
 | # | Severity (reviewer) | Finding (the reviewer's words, shortened) | Disposition | Reason |
 |---|---|---|---|---|
@@ -444,9 +477,66 @@ the 31 named statements.
 **After the second round** the changes of C2-F1 to C2-F8 were made and no reviewer has read them. The page of this record is the final
 page.
 
+## Focused read of the final text (2026-12-11): Wolfram AI, gpt-5.4
+
+- **Why:** the text changed after the second Codex round (eight findings of the selector page, three of the action page, and the
+  corrected Part 11 of `HANDOFF.md` on `dev-1.11.0`) had not been read. The coordinator reported that the Codex quota was exhausted
+  (runs exit with code 75, "try again at Dec 18th, 2026 10:23 PM", that is, until 2026-12-18 22:23), so a third Codex round could not
+  run, and applied the maintainer's standing instruction that no review waits: a focused read of the changed text by the Wolfram AI took
+  its place. Three later messages of the coordinator shaped the reads. The model for every Wolfram AI review became gpt-5.4 (with one
+  resubmission with gpt-5-mini on a rate-limit or model error), and the package may carry no person's name, no e-mail address, no path
+  under the home directory and no copy of `lean/approvals.json`. The proof-status rule of 1.11.0 followed (see "Standing of the named
+  Lean statements" and "Change to the rule of 1.11.0"); round B read the page after that change.
+- **Reviewer and tool:** the Wolfram AI, `LLMSynthesize` through Wolfram AI Access, review server, one flat package per read. Round A
+  was first submitted with gpt-5-mini (at 23:17, before the instruction to use gpt-5.4; the review server finished the run at
+  23:20:08 although the waiting script had been stopped), and the same package, rebuilt with the stricter removal of paths and
+  names, was submitted with gpt-5.4 (round A, below). Round B was submitted with gpt-5.4 only. No run failed, so nothing was resubmitted
+  with gpt-5-mini after an error. Each answer is short (14 s to 26 s); none ran Lean, the build or a script.
+- **What it was given:** round A: the prompt; the 10 changed paragraphs and list items of the page since the second Codex round (Before
+  and After); the final text of the page and of the action page; the gradient-flow page; the register of postulates; the proof standard;
+  the output of the symbolic check; the Lean statements of the four later surface-law modules with the proofs removed and their
+  annotation blocks; the writing rules (`AGENTS.md`): 11 files, 177,347 bytes. Round B: the prompt; the 31 changed blocks since round A
+  (Before and After); the final text of the page and of the action page; the list of the 17 recorded statements by name and headline
+  number (`recorded-approvals.txt`, written for the read, without the approvals file); the writing rules: 6 files, 118,355 bytes.
+- **Round A, gpt-5-mini (before the change of model):** PASS, nine non-blocking suggestions. SHA-256 of the output
+  `be68f062a8520a96b6ad6aa5ea0cf72f1be921d54eb6bd5f9bdb73357fdec9bb`; of the text of the page as read
+  `6074de8d3e620024b5aca34edb25a7c631bed73fbd44d52bc0951ecb08dd4d53`, of the changes
+  `dfbcd2622764e455bb5c7dfc9dfafd953f2517cf3fb405b77e0383766cd1cd8d`, of the prompt
+  `550a2de304030fcb8274d013344c1ca734d245f48858909d4a4df7e2df160531`.
+- **Round A, gpt-5.4:** run 23:25:28 (14 s), CHANGES REQUIRED, one blocking finding and one non-blocking. SHA-256 of the output
+  `305740bf0c3a7dfc2d5ad7f7f4450cd503dfd528bc1e33870e5fd2e8860bd41b`; of the text of the page as read
+  `e17ac035f0107dbe74c16cd9dc736e588735c9a387a9e79354dba5fd32df3ee8`, of the changes
+  `e61459e26eb209a117cb790015e374873afb255ac1267d88114ed2346542aefd`, of the prompt
+  `6ea2cce38480e42ae76ee9b9b2cb4acc7fdf1d7512f8e550b6a34a97269907ff`. It did not answer the numbered checks of the prompt, and reported
+  nothing on them.
+- **Round B, gpt-5.4:** run 23:35:54 (26 s), PASS, no finding, with an answer to each of the five checks (the proof-status rule over
+  the whole page and the table of part 7, the status changes against the mathematical claims, the heading, lede and introductions,
+  the item on the full action against the action page, and contradictions). SHA-256 of the output
+  `6bb60b550686b4203a099afc591cfb21954f5f118f68424538b7ec00662489d2`; of the text of the page as read (the final page)
+  `2b1f247bfd41e366b99a8244beaa247cff8f0a758c720b60d7edbe3c03d694cc`, of the changes
+  `fda12dea5743b729aa71ab687c3bf877bffa31ecee0365a2b29196848d2d9c6d`, of the prompt
+  `87627ae81918158dc6518b1d8a73d641e8736b461dda37d088c867aa0fc3bca5`, of the list of recorded statements
+  `3b37cf120e7f4011697b3f353f837fac07d4b0372c2b77e127c5834b4926514a`, of the text of the action page
+  `40e32d95417bdecdc5dd8f1d1f3b363b4ed267992349c23e069f128740ed8611`. The page of this record has the SHA-256 at the head of the
+  record; round B read its text edition.
+
+| # | Round, model | Finding (the reviewer's words, shortened) | Disposition | Reason |
+|---|---|---|---|---|
+| W1 | A, gpt-5.4, blocking | The item "The full action" of part 6 says that the conditions of the free-boundary problem "are described" on the action page, which can be read as claiming more than that page supports (it distinguishes two classes of variations and plans a Lean statement for free field values only) | Applied | Right. The item now says that the action page "derives that a surface on which E^2 exceeds B^2 almost everywhere is not stationary under the full action, and states the conditions of the free-boundary problem for two classes of variations. Neither is proved in Lean." |
+| W2 | A, gpt-5.4, non-blocking | The comma after "problem" splits the subject from its verb | Applied | The sentence was rewritten with W1. |
+| W3 | A, gpt-5-mini, non-blocking | The lemma of the lithium sentence and of the other additions should be cited, or the terse wording of part 1 on the attractor and its basin made more explicit (F1, F2, F3, F7) | Rejected | Requests for more detail or for another register code; the page cites a statement only where Lean states it, and the writing rules forbid a code that stands alone. |
+| W4 | A, gpt-5-mini, non-blocking | F4: say which bilinears change sign under the opposite correspondence | Rejected | The page says what changes ("this bilinear and the spatial components of the matrix current, and nothing else used here"); a list of what does not change is not needed. |
+| W5 | A, gpt-5-mini, non-blocking | F5: say that two reflections suffice | Rejected | The page says "at most two reflections", which is exact. |
+| W6 | A, gpt-5-mini, non-blocking | F6: the statement of the potential source has the hypotheses that the matrix at the time index equals gamma0 and that gamma0 squares to the identity | Applied in part | Right: `hasDerivAt_diracAction_timeComponent` assumes `γ0 * γ0 = 1`. The page now says "in the frame whose time index carries γ0, a matrix that squares to the identity". |
+| W7 | A, gpt-5-mini, non-blocking | F8, F9: cite the register entries for point nuclei and the frame | Rejected | The pages name postulates and theorems by name and do not use register codes. |
+
+The reads gave no finding on the status wording that changed with the rule of 1.11.0; round B found the five
+recorded statements the only ones called proved, and the five rows of the table of part 7 the only ones "Approved headline statement".
+Its answer is as good as the list of 17 statements that it was given.
+
 ## Findings and resolution
 
-The Wolfram AI full review and the second read of 2026-12-11, and what was done with each finding, are in the sections above and below.
+The Wolfram AI full review, the second read, the Codex review and the focused read of the final text (2026-12-11), and what was done with each finding, are in the sections above and below.
 
 ## Verdict
 
@@ -457,7 +547,14 @@ and was applied. No blocking finding stands. The page of this record (SHA-256 ab
 phrase and by the rewrite of the first item of part 6, and has not been read by the Wolfram AI in this form. Codex gpt-6-astra ultra, 2026-12-11: CHANGES REQUIRED on the page with SHA-256
 `599e044992108ed0dcf5928fed3ec739e385f029a3de826a205339e68ce09dbe` (fifteen blocking findings, seven non-blocking); twenty-one applied or
 applied in part, one rejected. A second round on the changed page (a different text, SHA-256 of the full HTML
-`38b992f7d791fb887ed6157231859d78b566bd82e01bc2829fe165c4a9dfd68a`) gave CHANGES REQUIRED with eight more blocking findings, all applied. The
-page of this record is the page after those changes, and no reviewer has read it.
+`38b992f7d791fb887ed6157231859d78b566bd82e01bc2829fe165c4a9dfd68a`) gave CHANGES REQUIRED with eight more blocking findings, seven applied and one in part. A third Codex
+round could not run (quota, until 2026-12-18 22:23). The Wolfram AI with gpt-5.4, 2026-12-11, read the changes made after the second
+Codex round (round A, text SHA-256 `e17ac035f0107dbe74c16cd9dc736e588735c9a387a9e79354dba5fd32df3ee8`): CHANGES REQUIRED, one blocking
+finding (the summary of the action page in part 6), which was right and was applied, and one non-blocking finding, applied; a
+gpt-5-mini read of the same changes, made before the change of model, gave PASS with nine non-blocking suggestions, one applied in
+part. Round B, on the final page after the change to the proof-status rule of 1.11.0 (text SHA-256
+`2b1f247bfd41e366b99a8244beaa247cff8f0a758c720b60d7edbe3c03d694cc`), gave PASS with no finding.
 
-Overall: the Wolfram AI reviews passed earlier texts of the page. The Codex review, the strongest read of a final text so far, gave CHANGES REQUIRED; its findings were applied, and the changed page has not been read again. The page is not a passed page.
+Overall: Codex gave CHANGES REQUIRED twice and its findings were applied; Codex has not read the final text. The Wolfram AI read the
+final text and gave PASS. That is weaker evidence than a Codex pass: the Wolfram AI passes of earlier texts preceded errors that Codex
+then found, and the reads of the final text were short and did not run Lean, the build or the scripts. The page is not a passed page.

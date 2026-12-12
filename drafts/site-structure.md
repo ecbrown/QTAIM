@@ -153,8 +153,8 @@ Reading groups, in order. A page marked with an asterisk has another home sectio
 | nav | Selector and atoms |
 | eyebrow | Step 3 · Which field cuts space |
 | title | The selector and the atoms |
-| lede | A selector is a field built from the state whose gradient flow cuts space into basins, and the atoms are those basins. For a Dirac–Maxwell system the selector postulate takes the electron number density in the rest frame of the nuclei. For the nonrelativistic electron density the rule gives Bader’s atoms. The pages here state the rule, set out what is proved about it, and compare the other candidate fields. |
-| card | The rule that atoms are the basins of a selector field, the selector postulate, what is proved and what is not, and the candidate fields compared. |
+| lede | A selector is a field built from the state whose gradient flow cuts space into basins, and the atoms are those basins. For a Dirac–Maxwell system the selector postulate takes the electron number density in the rest frame of the nuclei. For the nonrelativistic electron density the rule gives Bader’s atoms. The pages here state the rule, set out what Lean checks about it, and compare the other candidate fields. |
+| card | The rule that atoms are the basins of a selector field, the selector postulate, what Lean checks and what is not proved, and the candidate fields compared. |
 | related | `action`, `properties`, `questions`, `background` |
 
 Reading groups, in order. A page marked with an asterisk has another home section and is listed here as well.
@@ -169,7 +169,7 @@ Reading groups, in order. A page marked with an asterisk has another home sectio
    - `research-open-system-definitions` *
    - `research-lchem-subsystem-horizons`
    - `research-horizon-dirac-compton-surface`
-3. **What a proof can settle** (`proof`) The statements about the selector are proved in Lean. This page sets out which kinds of claim a proof assistant can reach.
+3. **What a proof can settle** (`proof`) Lean checks proofs of statements about the selector, and five of them are recorded as approved. This page sets out which kinds of claim a proof assistant can reach.
    - `qa-lean` *
 
 ### 4. The atoms and their properties
@@ -560,7 +560,7 @@ The two new pages and the nine unregistered articles, in the form of the existin
     "title": "What decides where one atom in a molecule ends and the next begins?",
     "source": "site/articles/selector.html",
     "files": {},
-    "card": "The rule that atoms are the basins of a selector field, the selector postulate, the candidate fields compared in dyadic and geometric-algebra form, what Lean proves about it and what it does not, and Bader’s atoms as the nonrelativistic case.",
+    "card": "The rule that atoms are the basins of a selector field, the selector postulate, the candidate fields compared in dyadic and geometric-algebra form, what Lean checks about it and what is not proved, and Bader’s atoms as the nonrelativistic case.",
     "question": null,
     "edits": [],
     "extra_js": [],
@@ -881,8 +881,9 @@ part 11 and judged the rejection of R4-F1 correct.
 | S-F1 | Non-blocking | "Only passed pages appear" leaves out that `landing()` also requires the page to be in the `live` set | Applied | The finding repeats R2-F5, which was rejected on the ground that the sentence says what matters in the public build. The code is `if slug in live and page["review"]["status"] == "passed"`, and the sentence is a statement about the code, so it should give both conditions. The earlier rejection is withdrawn. The row of part 1 now says that a start entry is emitted only if the page is live and its status is `passed`, in the author's words. |
 | S-F2 | Non-blocking | "`landing()` reads `page["label"]` directly, so every page in `start` needs a `label`" should say that the access happens only for an entry that is emitted | Applied | The row now says "for each start entry it emits" and "before it passes". The check of R4-F1 (all five entries of `start` have a label in the candidate) stands. |
 
-Since round 4 the action page says "both proved in Lean" where R3-F4 quotes "both checked in Lean" (the standing of its Lean
-statements changed on 2026-12-11); the card proposed in part 6 keeps "checked in Lean", which remains true.
+Since round 4 the action page said "both proved in Lean" where R3-F4 quotes "both checked in Lean" (the standing of its Lean
+statements changed on 2026-12-11). Under the rule of 1.11.0 (only the 17 statements recorded in `lean/approvals.json` are called proved
+in Lean) the page says "Two statements that Lean checks"; the card proposed in part 6 keeps "checked in Lean", which remains true.
 
 **What it could not check:** it did not run the build or the scripts of part 10; it saw the nine unregistered articles only
 through their first 2400 characters, so the fit of each proposed title and card is checked against the opening only, and the

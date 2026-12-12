@@ -5,9 +5,12 @@
   focused check) was done after the proof-status changes of 2026-12-11 (see "Second read"). At the maintainer's decision of
   2026-12-11 no review waits for Gemini or Codex. A full Codex review (gpt-6-astra, ultra, read-only) was done on 2026-12-11
   (CHANGES REQUIRED; seventeen findings applied or applied in part; a second round of three more findings, all applied; see "Full
-  review (2026-12-11): Codex gpt-6-astra ultra"); the text changed by the second round has not been read again. The author's own checks are not a review.
+  review (2026-12-11): Codex gpt-6-astra ultra"); A third Codex round could not run, because the Codex quota ended (until
+  2026-12-18 22:23, as the coordinator reported); a focused read of the changed text by the Wolfram AI with gpt-5.4 took its place
+  (round A CHANGES REQUIRED, one blocking finding, rejected, and one non-blocking finding, applied; round B on the final text PASS, no
+  finding; see "Focused read of the final text"). Codex has not read the final text. The author's own checks are not a review.
 - **Page:** `site/articles/action-balance.html` (`slug: action-balance`)
-- **Page SHA-256:** `8f2e5e494726fe29a9285e5720121a39e5a5b97e01437deb49a415c836e86b08`
+- **Page SHA-256:** `863174ad7eb89b94385704674ce4b48fa1f7ab4df8a1c685f666a29840613b43`
 - **Author:** an AI agent (Claude), 2026-12-11, branch `worktree-agent-a867caa2c346111bc`, from `dev-1.11.0` at `d21cc82`.
 - **Registration:** the page is not in `site.json` yet. The entry (section `action`, status `in-review`) is in
   `drafts/site-structure.md`, part 6. The status is set at merge.
@@ -22,7 +25,7 @@ region. Bader's use of the action is described as the right idea (open systems w
 that does not select the atoms. Two Lean results show that the value of the action on a region does not pick the region
 (a constant on a fixed region; a Lagrangian that vanishes on solutions). The matter action is stationary under every
 surface variation (Lean, headline statement 2); a surface on which E^2 exceeds B^2 almost everywhere is not stationary under the full
-action (derived, not in Lean); the free-boundary condition is overdetermined as a count of equations (argued, not in Lean). The page adds no number
+action (derived, not in Lean); the conditions of the free-boundary problem are stated for two classes of variations (derived, not in Lean). The page adds no number
 beyond the lithium hydride geometry of the source caption.
 
 ## Author's checks (not independent)
@@ -46,65 +49,86 @@ beyond the lithium hydride geometry of the source caption.
 | 1 | Lagrangian density, regional Lagrangian, action; stationarity gives the field equations; Schwinger's form | glossary, Lagrangian density and action, principle of stationary action | |
 | 2 | Noether: phase gives number conservation; translations give momentum and energy balance | standard; HO "The AIM story retold" item 2 | The Lean balances are derived from the Dirac equation, not through Noether; the page does not say otherwise. |
 | 3 | Balance law with moving boundary; Reynolds transport theorem | glossary, balance law on a moving boundary | |
-| 4 | Charge: continuity, compact region, box at rest, translating box; J0 and j defined | ann. `Open.dirac_continuity`, `dirac_charge_balance_region`, `dirac_charge_balance_box`, `dirac_charge_balance_translating_box`, `Open.density`, `Open.current` | Continuity needs differentiability; the region and box statements need once continuous differentiability. The page says each, and since the second read it also says that the matrices alpha_k and beta are Hermitian. The box statement is headline 1; `dirac_continuity`, `dirac_charge_balance_region` and `dirac_charge_balance_translating_box` are approved headlines 24, 43 and 44 (2026-12-11). Codex C-F13, C-F8: the balance formula needs more than a regular boundary (the page now says so). |
-| 5 | Balances of energy, momentum, orbital plus spin angular momentum and spin for one classical (c-number) Dirac field of charge -1 in given potentials (canonical tensor); coupled to Maxwell's equations with prescribed external sources: the total momentum of electrons and field in a rectangular box at rest, and local conservation of the total symmetrized momentum and total energy where the external sources vanish | Lean statements (`DiracStressMatter.lean`, `DiracStressSpin.lean`, `DiracStressCoupled.lean`) and annotation blocks of `DiracStress.energy_balance` (39), `momentum_balance_canonical` (40), `angular_balance_canonical` (37), `spin_balance` (41), `total_force_box` (42), `closed_conservation` (38), and the module blocks | All six are approved headlines (2026-12-11). Hypotheses on the page: Hermitian alpha_k and beta that obey the Dirac multiplication table; for the local statements the spinor twice continuously differentiable, the potentials differentiable and the equation near the point (`spin_balance` needs only differentiability and the equation at the point, a weaker hypothesis); for `total_force_box` spinor and potentials twice continuously differentiable, the equation near every point of the box and Maxwell's equations with the electron and external sources. The last sentence of the bullet echoes the `not:` lines (no derivation from an action; the symmetrized tensor is not preferred). The earlier sentence that the coupled field obeys local balances of momentum, energy, spin and angular momentum was replaced: for the coupled field only `closed_conservation` is a local statement, and `total_force_box` is the box form. Boxes at rest, flat space, classical Maxwell fields. Codex C-F10, C-F14, C-F15: the page now states the nonzero speed of light and the real potentials, writes the spin source as Pi_ij - Pi_ji, and calls the box momentum symmetrized. |
+| 4 | Charge: continuity, compact region, box at rest, translating box; J0 and j defined | ann. `Open.dirac_continuity`, `dirac_charge_balance_region`, `dirac_charge_balance_box`, `dirac_charge_balance_translating_box`, `Open.density`, `Open.current` | Continuity needs differentiability; the region and box statements need once continuous differentiability. The page says each, and since the second read it also says that the matrices alpha_k and beta are Hermitian. The box statement is headline 1; `dirac_continuity`, `dirac_charge_balance_region` and `dirac_charge_balance_translating_box` are approved headlines 24, 43 and 44 (2026-12-11). Codex C-F13, C-F8: the balance formula needs more than a regular boundary (the page now says so). Rule of 1.11.0: of these only the box statement is recorded; the page says "Lean checks the proof" of the others (the page names them under "Lean checks part of this", without the word proved). |
+| 5 | Balances of energy, momentum, orbital plus spin angular momentum and spin for one classical (c-number) Dirac field of charge -1 in given potentials (canonical tensor); coupled to Maxwell's equations with prescribed external sources: the total momentum of electrons and field in a rectangular box at rest, and local conservation of the total symmetrized momentum and total energy where the external sources vanish | Lean statements (`DiracStressMatter.lean`, `DiracStressSpin.lean`, `DiracStressCoupled.lean`) and annotation blocks of `DiracStress.energy_balance` (39), `momentum_balance_canonical` (40), `angular_balance_canonical` (37), `spin_balance` (41), `total_force_box` (42), `closed_conservation` (38), and the module blocks | All six are approved headlines (2026-12-11). Hypotheses on the page: Hermitian alpha_k and beta that obey the Dirac multiplication table; for the local statements the spinor twice continuously differentiable, the potentials differentiable and the equation near the point (`spin_balance` needs only differentiability and the equation at the point, a weaker hypothesis); for `total_force_box` spinor and potentials twice continuously differentiable, the equation near every point of the box and Maxwell's equations with the electron and external sources. The last sentence of the bullet echoes the `not:` lines (no derivation from an action; the symmetrized tensor is not preferred). The earlier sentence that the coupled field obeys local balances of momentum, energy, spin and angular momentum was replaced: for the coupled field only `closed_conservation` is a local statement, and `total_force_box` is the box form. Boxes at rest, flat space, classical Maxwell fields. Codex C-F10, C-F14, C-F15: the page now states the nonzero speed of light and the real potentials, writes the spin source as Pi_ij - Pi_ji, and calls the box momentum symmetrized. Rule of 1.11.0: none of the six is recorded; the page now says "Lean checks the proofs of all six statements". |
 | 6 | Flux form on curved or deforming regions not checked | ann. modules `OpenRegion` (not) and `BasinIntReynolds` (not) | |
-| 7 | Transport for regions carried by a flow; rigidly translating basin | ann. `BasinInt.hasDerivAt_integral_image_flow`, `hasDerivAt_translating_basin`; Lean `BasinIntReynolds.lean` | Approved headlines 26 and 27 (2026-12-11). Since the second read the page gives the hypotheses of both: V once continuously differentiable, bounded and Lipschitz (Tame); the region measurable; theta once continuously differentiable and integrable with the derivative of theta along V integrable; the conclusion at time zero; for the translating basin, rho with once continuously differentiable gradient and velocity c. Codex C-F9: the page now states that the field is time independent and the integrability over all space. |
+| 7 | Transport for regions carried by a flow; rigidly translating basin | ann. `BasinInt.hasDerivAt_integral_image_flow`, `hasDerivAt_translating_basin`; Lean `BasinIntReynolds.lean` | Headlines 26 and 27 (approved on 2026-12-11 as relayed; not recorded in `lean/approvals.json`, so the page says "Lean checks the proof"). Since the second read the page gives the hypotheses of both: V once continuously differentiable, bounded and Lipschitz (Tame); the region measurable; theta once continuously differentiable and integrable with the derivative of theta along V integrable; the conclusion at time zero; for the translating basin, rho with once continuously differentiable gradient and velocity c. Codex C-F9: the page now states that the field is time independent and the integrability over all space. |
 | 8 | The library reports L(Ω), the closure residual, an equilibrium virial estimate | `include/QTAIM.h` (`L`, `closure_residual`, `E_virial`); glossary, closure and atomic Lagrangian; `AGENTS.md` "Honest output" | |
 | 9 | Bader's use: open system, Schwinger's principle on a region, regional theorems | `bo-spine` parts 1 and 2; `bg-calculus-of-variations` part 5; glossary, principle of stationary action | The citations are those of `bo-spine` (tagged record there); none re-read. |
 | 10 | Extending Schwinger's principle to a region is a postulate | reg. B5; `qa-q021-boundary-laws` part 4 | |
 | 11 | L(Ω) = K - G = -(1/4) integral of grad rho . n; the variation; net flux; "zero net flux is the further condition" | `bg-calculus-of-variations` parts 3 to 5; `qa-zero-flux` part 4 (rescaling variation gives -(eps/4) times the net flux, equal to eps L); `qa-q021-boundary-laws` part 4 | The requirement is on the variation of the net flux; zero net flux gives K = G. Codex round 2, C2-F2: the pointwise condition must be imposed on the region of every trial function; the page now says so. |
 | 12 | Three reasons; the Laplacian form; three choices make the atom | HO "The boundary in four settings" (Bader boundary, dyadic); reg. E1; `qa-q021-boundary-laws` part 4 | Codex C-F1: the sign of the divergence on the page was wrong; the Laplacian form is the gradient form plus 1/4 laplacian rho (`qa-q021-boundary-laws` part 4). Codex round 2, C2-F2: the same qualification. |
-| 13 | One-dimensional models: periodic density; free standing wave | ann. `netFlux_zero_not_unique`, `pointwise_flux_zero_boundary_peak`, `OpenAtom.Line.net_flux_does_not_select` | Approved headlines 20, 21 and 7. The page omits the constants of the models and says they are one-dimensional. Codex C-F11: the Lean statement is two flux equalities; that one interval is the closure of the basin of a maximum and the other contains no maximum is elementary and is not in the statement (the page now says so). |
+| 13 | One-dimensional models: periodic density; free standing wave | ann. `netFlux_zero_not_unique`, `pointwise_flux_zero_boundary_peak`, `OpenAtom.Line.net_flux_does_not_select` | Headlines 20 and 21 (approved on 2026-12-11 as relayed; not recorded, so the page says "Lean checks the proof") and 7 (recorded; "proved in Lean"). The page omits the constants of the models and says they are one-dimensional. Codex C-F11: the Lean statement is two flux equalities; that one interval is the closure of the basin of a maximum and the other contains no maximum is elementary and is not in the statement (the page now says so). |
 | 14 | Lithium hydride: three planes of zero net flux; caption | `bg-calculus-of-variations` part 6 and `reviews/bg-calculus-of-variations.md` (net-zero heights reproduce) | The page gives no height. "Flux through each is zero in total and not at individual points": the source's gross-flux column and sentence. |
 | 15 | What the use of the action gets right; the route that does not select | HO "What the variational derivation of the atom gets right, and what the action cannot do" | |
 | 16 | L(Ω) is well defined and a diagnostic; near zero is necessary, not sufficient | HO "Is integrating the Lagrangian density to obtain L(Omega) a problem?"; the figure | |
-| 17 | A constant is a divergence; no field variation changes; regional value any t | ann. `divg_linearField`, `hasDerivAt_add_const_iff`, `exists_const_regional_value` | All three are approved headlines (34, 35 and 18; 2026-12-11) and the page calls them proved in Lean. |
+| 17 | A constant is a divergence; no field variation changes; regional value any t | ann. `divg_linearField`, `hasDerivAt_add_const_iff`, `exists_const_regional_value` | Headline 18 is recorded and the page calls `exists_const_regional_value` proved in Lean; headlines 34 and 35 are not recorded, and the page names them without a status word. |
 | 18 | Limits: finite positive volume; moving regions changed by c times the change of volume; coordinate-dependent divergence | ann. `exists_const_regional_value`, not | |
-| 19 | The symmetrized first-order Dirac Lagrangian vanishes on solutions; every region inside has value zero | ann. `Bridge.lagrangian_zero_of_diracAt`, `Open.dirac_regional_lagrangian_zero`, `regional_value_zero_of_vanishing` | Approved headlines 19, 45 and 23 (2026-12-11). Lean is for the symmetrized form. Codex C-F8: the page now states the hypotheses of both statements (Hermitian matrices, beta^2 = 1, real potentials, differentiability; for the covariant statement the condition on the gamma matrices, natural units). |
+| 19 | The symmetrized first-order Dirac Lagrangian vanishes on solutions; every region inside has value zero | ann. `Bridge.lagrangian_zero_of_diracAt`, `Open.dirac_regional_lagrangian_zero`, `regional_value_zero_of_vanishing` | Headlines 19, 45 and 23 (approved on 2026-12-11 as relayed; not recorded, so the page says "Lean checks the proof"). Lean is for the symmetrized form. Codex C-F8: the page now states the hypotheses of both statements (Hermitian matrices, beta^2 = 1, real potentials, differentiability; for the covariant statement the condition on the gamma matrices, natural units). |
 | 20 | The one-sided form vanishes at once; the forms differ by a divergence that vanishes by continuity | HO "The boundary in four settings" | Classical, not in Lean. |
 | 21 | Cioslowski and Karwowski pointed out the vanishing; the account here is second-hand, from the abstract of Zapata-Escobar and Maldonado (2025); the chapter was not read | `commentary-cioslowski-dirac`; `research-dirac-surfaces` part 11 ("original not read here"); the coordinator's message of 2026-12-11, which gives the settled chapter citation and names the abstract as the source of the account | The chapter citation (title, Springer US 2001, pp. 101-112, DOI 10.1007/978-1-4757-3273-3_7) is marked `[record]` and the paper of Zapata-Escobar and Maldonado `[abstract]`. The author did not see that abstract; the attribution is the coordinator's, from the prior-art research. |
 | 22 | No general impossibility theorem is claimed | ann. `Determination` module not; HO conclusion | |
 | 23 | Shape derivative: integral of the density times the normal displacement | HO "Is the action stationary under variations of the J0 surface?"; `bg-calculus-of-variations` part 5 | Fields held at a solution. Codex C-F2: for a spatial boundary the derivative is that of the regional Lagrangian; the action over a time interval is its time integral. The page now says so. Codex round 2, C2-F1: the factor "length of the interval" holds only where the on-solution density and the boundary do not depend on time; the page now says so and keeps the time integral otherwise. |
 | 24 | The matter action is stationary under surface variations; Lean statement and hypotheses | ann. `Action.regional_action_derivative_of_vanishing`; Lean `DiracRegionalAction.lean` | Headline 2, approved. Hypotheses on the page (the potentials were not on the page until the Codex review, C-F7, although this record said so): psi, eta once continuously differentiable; continuous real potentials; the Lagrangian of psi zero on a compact K; regions measurable in K with symmetric difference of volume tending to zero. The annotation excludes "that any family of atomic regions is continuous in measure"; the Lean regions lie in a compact set, so an unbounded outer atom is not covered. The page says so and rests that case on the pointwise vanishing of the density (classical, not in Lean); the second table of part 7 lists it. |
 | 25 | Maxwell Lagrangian density (E^2 - B^2)/8 pi in Gaussian units, in which E and B have the same dimensions; these are the units of the Lean statements of part 1 that involve the fields (atomic units, the magnetic field in the Gaussian convention, c written out) | HO ("-F F/16 pi = (E^2 - B^2)/8 pi"); `lean/QtaimProofs/DiracMaxwell.lean` (header: "Gaussian units, as used with atomic units elsewhere in this library"; energy density (E^2 + B^2)/8 pi, which is not the Lagrangian density) | The word "Lagrangian" was added after a reviewer read "density" as the energy density. The clause on the units was added after the second read. |
-| 26 | A surface is stationary only where E^2 - B^2 vanishes almost everywhere on it | the author's derivation: the first variation is the surface integral of f times delta n, which vanishes for every delta n only if f = 0 almost everywhere on the surface | Not in Lean; the page says so. Codex C-F5: the page now says that the surface is not stationary if some variation has a nonzero first variation. |
-| 27 | In a molecule E^2 exceeds B^2 almost everywhere | HO (same sentence) | Marked on the page as a physical estimate. Codex C-F4: positivity almost everywhere in volume does not give positivity on a surface; the page now states the hypothesis on the surface. Codex round 2, C2-F3: near-staticity does not give E^2 > B^2 almost everywhere either; the page no longer calls it an estimate and says that it is a property of the fields on the surface, argued for generic molecules and not proved. |
+| 26 | A surface is stationary, for displacements that depend on time as well as position, only where E^2 - B^2 vanishes almost everywhere on it | the author's derivation: the first variation is the surface integral of f times delta n, which vanishes for every delta n only if f = 0 almost everywhere on the surface | Not in Lean; the page says so. Codex C-F5: the page now says that the surface is not stationary if some variation has a nonzero first variation. |
+| 27 | Whether E^2 exceeds B^2 at almost every point of a molecule's J0 surface is a property of its fields, argued for generic molecules and not proved | HO (same sentence) | The page first called it a physical estimate. Codex C-F4: positivity almost everywhere in volume does not give positivity on a surface; the page now states the hypothesis on the surface. Codex round 2, C2-F3: near-staticity does not give E^2 > B^2 almost everywhere either; the page no longer calls it an estimate and says that it is a property of the fields on the surface, argued for generic molecules and not proved. |
 | 28 | The regional value of the full action gains the volume integral of the Maxwell density | HO "The boundary in four settings" (L_chem, dyadic) | |
-| 29 | Planned Lean statement: no stationary variation where E^2 - B^2 is positive on a surface, first for star-shaped regions | HO "Is the action stationary under variations of the J0 surface?" (to prove (a)) | Codex C-F5: the planned statement says that some displacement changes the action; after the correction of `HANDOFF.md` it reads "every continuous normal displacement of one sign that is not identically zero changes the full regional action at first order", with the remark that a displacement that changes sign can have zero first variation. |
-| 30 | Free boundary: natural condition T n = 0; three or four equations for one function; overdetermined | HO (same section); planned (b) | The reading that the condition says no energy or momentum crosses the surface is a direct reading of the equation, not in HO. Codex C-F3: the page now states the variation class (fields carried along: T n = 0; boundary values of the fields varied independently: the natural condition of the fields and the vanishing of the Lagrangian density) and calls the count of equations a count and not a proof. After the correction of `HANDOFF.md` (the count withdrawn) the page states the conditions for the two classes of variations and no count. |
+| 29 | Planned Lean statement: with E^2 - B^2 positive on a regular surface except on a set of zero area, every continuous normal displacement of one sign that is not identically zero changes the full regional action at first order, first for star-shaped regions | HO "Is the action stationary under variations of the J0 surface?" (to prove (a)) | Codex C-F5: the planned statement says that some displacement changes the action; after the correction of `HANDOFF.md` it reads "every continuous normal displacement of one sign that is not identically zero changes the full regional action at first order", with the remark that a displacement that changes sign can have zero first variation. |
+| 30 | Free boundary: with the fields carried along, n T = 0 (no energy or momentum crosses the surface); with free field values, n p = 0 and a vanishing Lagrangian density; no count of equations | HO (same section, as corrected in commit `98b0b3d`); planned (b) | The reading that the condition says no energy or momentum crosses the surface is a direct reading of the equation, not in HO. Codex C-F3: the page now states the variation class (fields carried along: T n = 0; boundary values of the fields varied independently: the natural condition of the fields and the vanishing of the Lagrangian density) and calls the count of equations a count and not a proof. After the correction of `HANDOFF.md` (the count withdrawn) the page states the conditions for the two classes of variations and no count. |
 | 31 | The selector must state six things, including that its basins cover space | reg. section S; the selector page | |
 | 32 | Standing of each named Lean statement | ann. `headline:` lines of `dev-1.11.0`; `lean/approvals.json` | By script. |
 
 ### Standing of the named Lean statements
 
-The maintainer's decisions of 2026-12-11, relayed by the coordinator: headlines 15 to 18 approved ("approve the four, surface
-law waits") and the 46 statements the site cites approved as headlines 19 to 64 ("approve all"). `dev-1.11.0` records them in
-`lean/annotations.txt` as `headline: N` lines (commit `7ed5266`) and, for headlines 15, 17 and 18, in `lean/approvals.json`
-(commit `c3be690`). The entries of `lean/approvals.json` for headlines 19 to 64 were being recorded when this record was
-written. This branch does not contain those commits, so the standing below comes from `dev-1.11.0` and the relayed decisions,
-and the Lean records copied into the review package are those of `dev-1.11.0`.
+The rule for 1.11.0 (the coordinator's message of 2026-12-11, after the maintainer deferred the remaining Lean approvals to a point
+release after 1.11.0): the site calls a statement "proved in Lean" only if it is one of the 17 recorded in `lean/approvals.json`
+(headlines 1 to 15, 17 and 18). Headline 16 (`Determination.basin_meets_hypotheses`), headlines 19 to 64 and every surface-law,
+rigidity and chemical-geometric-algebra statement are not recorded, and the page says "Lean checks the proof" of them. Before that
+message the page called all 22 statements it names "proved in Lean", on the decisions of 2026-12-11 that the coordinator had relayed (headlines 15 to 18
+approved, "approve all" for headlines 19 to 64; `dev-1.11.0` carries them as `headline: N` lines in `lean/annotations.txt`, commit
+`7ed5266`, and, for headlines 15, 17 and 18, in `lean/approvals.json`, commit `c3be690`). The page was changed to the rule; see "Change
+to the rule of 1.11.0" below. At the last check (2026-12-11 23:26, commit `58350b4`) `lean/approvals.json` on `dev-1.11.0` still had its
+17 entries. This branch does not contain those commits, so the standing below comes from `dev-1.11.0`, and the Lean records copied into
+the review packages are those of `dev-1.11.0`.
 A later commit of `dev-1.11.0` (`f94391b`, 2026-12-11 22:57) corrects annotation blocks of other modules and leaves the blocks of
 headlines 1 to 64 byte for byte unchanged, so the standing below is unchanged by it.
 
-Every one of the 22 statements the page names is an approved headline statement, and the page calls each proved in Lean:
+Of the 22 statements the page names, four are recorded in `lean/approvals.json` and the page calls them proved in Lean:
 `Open.dirac_charge_balance_box` (1), `Action.regional_action_derivative_of_vanishing` (2),
-`OpenAtom.Line.net_flux_does_not_select` (7), `Determination.exists_const_regional_value` (18), `Bridge.lagrangian_zero_of_diracAt` (19),
-`Determination.netFlux_zero_not_unique` (20), `Determination.pointwise_flux_zero_boundary_peak` (21),
-`Determination.regional_value_zero_of_vanishing` (23), `Open.dirac_continuity` (24),
-`BasinInt.hasDerivAt_integral_image_flow` (26), `BasinInt.hasDerivAt_translating_basin` (27),
+`OpenAtom.Line.net_flux_does_not_select` (7) and `Determination.exists_const_regional_value` (18). For the other 18 the page says
+"Lean checks the proof", and the table of part 7 reads "Lean checks the proof; the statement is not yet recorded as approved":
+`Bridge.lagrangian_zero_of_diracAt` (19), `Determination.netFlux_zero_not_unique` (20),
+`Determination.pointwise_flux_zero_boundary_peak` (21), `Determination.regional_value_zero_of_vanishing` (23),
+`Open.dirac_continuity` (24), `BasinInt.hasDerivAt_integral_image_flow` (26), `BasinInt.hasDerivAt_translating_basin` (27),
 `Determination.divg_linearField` (34), `Determination.hasDerivAt_add_const_iff` (35), the six `DiracStress` statements
 `angular_balance_canonical` (37), `closed_conservation` (38), `energy_balance` (39), `momentum_balance_canonical` (40),
 `spin_balance` (41) and `total_force_box` (42), `Open.dirac_charge_balance_region` (43),
 `Open.dirac_charge_balance_translating_box` (44) and `Open.dirac_regional_lagrangian_zero` (45). The page no longer uses the
 labels Candidate or Supporting, and the second table of part 7 lists the claims Lean does not check.
 
-## Points for the reviewer to press
+### Change to the rule of 1.11.0
+
+After the second Codex round, and before the final read, the page was changed to the rule above (the coordinator's instruction of
+2026-12-11). The readers of the earlier rounds saw the earlier wording, in which all 22 statements were called proved in Lean. The
+changes:
+
+- Six sentences that said "proved in Lean" of an unrecorded statement now say that Lean checks the proof: the six `DiracStress`
+  statements (part 1), the transport theorem and the translating basin (part 1), the one-dimensional models of the periodic density
+  (part 2), the sentence that opens part 3 ("Two statements that Lean checks"), and the symmetrized Lagrangian (part 3). The
+  sentences on the four recorded statements keep "proved in Lean" (the free standing wave, the constant on a fixed region, the
+  derivative of the regional action).
+- The introduction to part 7 says that a statement is called proved in Lean only when the maintainer has approved its wording and the
+  approval is recorded, names the four recorded statements, and says that for the others Lean checks the proof and the statement is
+  not yet recorded as approved. The first table reads accordingly.
+- The sentence in the paragraph on related pages now says "what Lean checks about them and what is not proved" of the selector page.
+
 
 1. Fairness of part 2 toward Bader: each step against the cited pages, and the sentence "The idea was right, and the
    route to the boundary was not".
-2. Claim 26, the derivation of "stationary only where E^2 - B^2 vanishes almost everywhere", and claim 30, the count of
-   equations against unknowns, which the page labels derived or argued.
+2. Claim 26, the derivation of "stationary only where E^2 - B^2 vanishes almost everywhere" (for displacements that depend on
+   time as well as position), and claim 30, the conditions of the free boundary for each class of variations, which the page labels
+   derived.
 3. Claim 20: the one-sided form of the Dirac Lagrangian.
 4. Claim 2: whether the Noether paragraph overstates what the Lean statements establish.
 5. Claim 14: the phrase "none is an interatomic surface" and the gross-flux reading.
@@ -292,6 +316,8 @@ rendering of the page.
   `ffbbd2752eaa4077b2a012da28b70fccddf596bd4686ab40ca9f419e5ae2c1a2`; of the report
   `d4c765f20ccb264214156671a20d3e46856c170a17835223600fa94018af974d`.
 
+The "page now says" cells of this table describe the page after the first round. Where the second round (below), the corrected `HANDOFF.md` or a later change altered a sentence, the second round and the page itself supersede the wording of those cells.
+
 | # | Severity (reviewer) | Finding (the reviewer's words, shortened) | Disposition | Reason |
 |---|---|---|---|---|
 | C-F1 | Blocking | "The Laplacian form differs from it by the divergence -1/4 laplacian rho" has the wrong sign | Applied | Right. With rho = \|psi\|^2, laplacian rho = 2\|grad psi\|^2 + 2 psi laplacian psi, so the Laplacian form is the gradient form plus 1/4 laplacian rho; `qa-q021-boundary-laws` part 4 gives the same family (lambda = -1 vanishes on solutions). The page now says "the gradient form plus the divergence 1/4 laplacian rho". |
@@ -358,9 +384,59 @@ can have zero first variation.
 **After the second round** the changes of C2-F1 to C2-F3 and of the corrected `HANDOFF.md` were made, and no reviewer has read them.
 The page of this record is the final page.
 
+## Focused read of the final text (2026-12-11): Wolfram AI, gpt-5.4
+
+- **Why:** the text changed after the second Codex round (eight findings of the selector page, three of the action page, and the
+  corrected Part 11 of `HANDOFF.md` on `dev-1.11.0`) had not been read. The coordinator reported that the Codex quota was exhausted
+  (runs exit with code 75, "try again at Dec 18th, 2026 10:23 PM", that is, until 2026-12-18 22:23), so a third Codex round could not
+  run, and applied the maintainer's standing instruction that no review waits: a focused read of the changed text by the Wolfram AI took
+  its place. Three later messages of the coordinator shaped the reads. The model for every Wolfram AI review became gpt-5.4 (with one
+  resubmission with gpt-5-mini on a rate-limit or model error), and the package may carry no person's name, no e-mail address, no path
+  under the home directory and no copy of `lean/approvals.json`. The proof-status rule of 1.11.0 followed (see "Standing of the named
+  Lean statements" and "Change to the rule of 1.11.0"); round B read the page after that change.
+- **Reviewer and tool:** the Wolfram AI, `LLMSynthesize` through Wolfram AI Access, review server, one flat package per read. Round A
+  was first submitted with gpt-5-mini (at 23:17, before the instruction to use gpt-5.4; the review server finished the run at
+  23:21:38 although the waiting script had been stopped), and the same package, rebuilt with the stricter removal of paths and
+  names, was submitted with gpt-5.4 (round A, below). Round B was submitted with gpt-5.4 only. No run failed, so nothing was resubmitted
+  with gpt-5-mini after an error. Each answer is short (14 s to 26 s); none ran Lean, the build or a script.
+- **What it was given:** round A: the prompt; the 9 changed blocks of the page since the second Codex round (Before and After); the
+  final text of the page; the passage of the development notes on the free boundary (`HANDOFF.md` Part 11, as corrected on
+  `dev-1.11.0`, commit `98b0b3d`); the pages on the calculus of variations and on the boundary laws; the writing rules (`AGENTS.md`):
+  7 files, 118,395 bytes. Round B: the prompt; the 27 changed blocks since round A (Before and After); the final text of the page; the
+  passage of the notes; the list of the 17 recorded statements by name and headline number (without the approvals file); the writing
+  rules: 6 files, 75,858 bytes.
+- **Round A, gpt-5-mini (before the change of model):** PASS, five non-blocking suggestions. SHA-256 of the output
+  `8868dd99d9e7784c5e74f660610d2444a4c86c45271a8bc05e7d24c504fc9a3c`; of the text of the page as read
+  `1d1192b969cfad6a6ee6a202516a51edaaab9471dd57207fedea1c5eb22025aa`, of the changes
+  `fb08fa543311b98f35871d46de73725567f29715f6d51e7927b4d7b5baf2a7f8`, of the prompt
+  `d5e704ccd8e1d7736d5965c03d78fbe14efe62e8e9b49123e0ee121caf401504`.
+- **Round A, gpt-5.4:** run 23:25:44 (16 s), CHANGES REQUIRED, one blocking finding and one non-blocking. SHA-256 of the output
+  `1af5c4828d9cb0e7a8da332a977e00d072f270a9d54ba495c465ea0d3986e4fb`; the same inputs as the gpt-5-mini read. It did not answer the
+  numbered checks of the prompt.
+- **Round B, gpt-5.4:** run 23:35:54 (26 s), PASS, no finding, with an answer to each of the six checks (the proof-status rule over
+  the whole page and the first table of part 7, the status changes against the mathematical claims, the sentences on electric
+  dominance, the sentence on free field values, the second table, contradictions). SHA-256 of the output
+  `e91723120749c7fe8abf091da9c6839f26108e3a6b993ab94cd72e1cea63e9bb`; of the text of the page as read (the final page)
+  `40e32d95417bdecdc5dd8f1d1f3b363b4ed267992349c23e069f128740ed8611`, of the changes
+  `483ee3ec4f52764e2f1d6adb26a8ceeb90ce44f47f39be3b551e5264bedc8b1b`, of the prompt
+  `add67bf3ba0a91bc390d918c8d011b13a64d9423cf490f0deb9c88ea31cd199f`, of the passage of the notes
+  `b6b26e680805b8ef0ead8fff66561f1b2d4d7d6d147e58f5340df5d7a7c0bc26`, of the list of recorded statements
+  `3b37cf120e7f4011697b3f353f837fac07d4b0372c2b77e127c5834b4926514a`. The page of this record has the SHA-256 at the head of the
+  record; round B read its text edition.
+
+| # | Round, model | Finding (the reviewer's words, shortened) | Disposition | Reason |
+|---|---|---|---|---|
+| W1 | A, gpt-5.4, blocking | The sentence on free values of the fields, "the natural condition of each field, n_mu p^mu = 0 ...", states a condition for each field and so for the Dirac field, whose consequence (psi = 0 on the surface) the notes mark as unreviewed | Rejected | The sentence states the natural condition of the first variation for a class of variations, which is textbook and needs no consequence for any field; the page states no consequence for the Dirac field, and says that the conditions are derived and not proved in Lean. In round B the same reviewer, asked whether the sentence is inexact in a way that matters, found it acceptable as a high-level statement of the first variation for that class and asked for no change. |
+| W2 | A, gpt-5.4, non-blocking | "It is argued for generic molecules and is not proved" points to an argument that no inlined file gives | Applied | Right, and the same as the point of the gpt-5-mini read (W3 below). The page now says "It is not proved, and this page gives no argument that it holds", and the second table says that the claim for the J0 surface of a molecule "is not proved, and this page gives no argument that it is". The phrase "argued for generic molecules" is that of `HANDOFF.md` Part 11, which still has it; it is for the coordinator to align. |
+| W3 | A, gpt-5-mini, non-blocking | F2: the same point as W2 | Applied | See W2. |
+| W4 | A, gpt-5-mini, non-blocking | F1: the two clauses of the sentence on the stationary state restate one point | Rejected | They state two different things: the case of a boundary that does not move and a density that does not depend on time, and the case in which the displacement depends on time. |
+| W5 | A, gpt-5-mini, non-blocking | F3: state that the fields are fixed and that the density and the displacement are integrable in the planned statement | Rejected | The fields are held at a solution as part 4 says; regularity and integrability belong to the Lean statement, which does not exist yet. |
+| W6 | A, gpt-5-mini, non-blocking | F4: say that the natural condition is one scalar condition for each field | Rejected | A matter of presentation; the statement is for each field, as written. |
+| W7 | A, gpt-5-mini, non-blocking | F5: cross-refer to the unreviewed note on the Dirac spinor | Rejected | A site page may not refer to the development notes, and the unreviewed consequence is not on the page. |
+
 ## Findings and resolution
 
-The Wolfram AI full review and the second read of 2026-12-11, and what was done with each finding, are in the sections above and below.
+The Wolfram AI full review, the second read, the Codex review and the focused read of the final text (2026-12-11), and what was done with each finding, are in the sections above and below.
 
 ## Verdict
 
@@ -370,7 +446,14 @@ Wolfram AI, 2026-12-11: the full review gave PASS in round 3, with no blocking f
 was a misreading; the wording was made clearer. No blocking finding stands. The page of this record (SHA-256 above) differs from the
 page read in round B by two phrases and has not been read by the Wolfram AI in this form. Codex gpt-6-astra ultra, 2026-12-11: CHANGES REQUIRED on the page with SHA-256
 `ba62155c50da8cd8c5bad70f07dbc1b70dcff6829291f26a102bcb3c99a75331` (thirteen blocking findings, four non-blocking), all applied or
-applied in part. A second round on the changed page gave CHANGES REQUIRED with three more blocking findings, all applied. The page of this
-record is the page after those changes, and no reviewer has read it.
+applied in part. A second round on the changed page gave CHANGES REQUIRED with three more blocking findings, all applied. A third Codex round could
+not run (quota, until 2026-12-18 22:23). The Wolfram AI with gpt-5.4, 2026-12-11, read the changes made after the second Codex round
+(round A, text SHA-256 `1d1192b969cfad6a6ee6a202516a51edaaab9471dd57207fedea1c5eb22025aa`): CHANGES REQUIRED, one blocking finding
+(the sentence on free field values), which was not an error and was rejected, and one non-blocking finding (the phrase "argued for
+generic molecules"), applied; a gpt-5-mini read of the same changes, made before the change of model, gave PASS with five
+non-blocking suggestions, one applied. Round B, on the final page after the change to the proof-status rule of 1.11.0 (text SHA-256
+`40e32d95417bdecdc5dd8f1d1f3b363b4ed267992349c23e069f128740ed8611`), gave PASS with no finding.
 
-Overall: the Wolfram AI reviews passed earlier texts of the page. The Codex review, the strongest read of a final text so far, gave CHANGES REQUIRED; its findings were applied, and the changed page has not been read again. The page is not a passed page.
+Overall: Codex gave CHANGES REQUIRED twice and its findings were applied; Codex has not read the final text. The Wolfram AI read the
+final text and gave PASS. That is weaker evidence than a Codex pass: the Wolfram AI passes of earlier texts preceded errors that Codex
+then found, and the reads of the final text were short and did not run Lean, the build or the scripts. The page is not a passed page.
