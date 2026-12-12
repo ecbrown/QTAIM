@@ -6,7 +6,9 @@ way the SCF checks read DIRAC input, and the website.
 - **Windows builds.** The single-file amalgamation builds again with MSVC and clang-cl. `<windows.h>` defines `near`
   as an empty macro, and the amalgamation carries it into every module. The cartoon-seeded search used `near` as a
   variable name, and MSVC also rejected a local variable that shadowed another. Both are renamed. On Linux the object
-  code of the two files is unchanged. The MinGW cross-compiler builds the amalgamation and every module.
+  code of the two files is unchanged. The toy program and the tests build with MSVC and MinGW as well: the toy
+  program shifts a 64-bit one where its result is 64-bit, a test prints sizes in a form that the MinGW runtime
+  knows, and the C++17 check of the header sets up the compiler's environment under a Visual Studio generator.
 - **DIRAC input.** DIRAC reads the first seven characters of a keyword, so `.OPEN SHEL` is its open-shell directive.
   The SCF reference check, its Wolfram Language version and the packer now read it the same way. The packer also
   reads the typed Kohn–Sham PBE references.
