@@ -18,3 +18,12 @@ The page now distinguishes the loader-supported subset from proposed schema bloc
 ## 2026-12-07 independent re-review — passed
 
 I checked the corrected support boundary against `src/qtaim_wfx.c`: extended orbitals are read only with the extended-MO and state-specific 1-RDM blocks; the reader selects a supported 1-RDM override, optionally applies an active 2-RDM, parses six static field components, and reads Gaussian EDF density primitives. The relativistic, transition, nuclear-wavefunction, and periodic tags described here are not consumed as those physical models. The repository does not provide the named external host adapters or a periodic Ewald IQA energy routine. The unsupported B₂⁻ example and the link to the in-review moving-surface calculation have been removed. These distinctions agree with the current source paths; the earlier review record covers the remaining established WFN/primitive-mapping claims. **The narrowed page passes review.**
+
+## Realignment (2026-12-11)
+
+The 1.11.0 realignment tells every page of the site in the same four steps: the calculation supplies the fields; the action gives balance laws that hold for every region and does not choose the regions; the selector postulate (the electron number density J0 in the rest frame of the nuclei) fixes the atoms; the atomic properties, closure and L(Omega) among them, are reported as computed. This section records what changed on this page after the verdict above. That verdict applies to the earlier text.
+
+- **Changes:** The title suffix and the footer name AIM. Nothing else changed; the format name QTAIM-WFX-3.0 and the file names keep QTAIM.
+- **sha256:** before this realignment `31c5deb02b405b8bf62200a6145c42fceae865b53324f96b283ea97f67dda4c5`; after `485c8ddc50919f04e705f4620b5e2d527c0675e5ef1c4a9d6f2d26529e35b97e`.
+- Self-checks before submission: the preview build reports 0 problems; no pinned drawing was edited; American spelling (an en_US and en_GB dictionary comparison and a stem search); no "wall"; no quotation; no numeric token differs between the old and the new text.
+- quick diff check: fresh Claude Sonnet 5.5 agent, low effort, 2026-12-11, PASS, for sha256 `485c8ddc50919f04e705f4620b5e2d527c0675e5ef1c4a9d6f2d26529e35b97e`. The changes are names, spellings and the title suffix only; the agent confirmed that the diff changes no claim, number, equation, opening or framing, that names follow the standard, that the spelling is American, and that the page builds with 0 problems.

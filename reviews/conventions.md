@@ -63,3 +63,13 @@ An implementation-limits callout now identifies the unsupported localization ind
 ## 2026-12-07 independent re-review — passed
 
 I checked the new implementation-limits callout against the current C source and public header. `lambda_loc` is filled from basin population (or zero for one electron), `delta_pair_out` is zeroed, and `dV_surf` is initialized to zero; the public header labels the critical-point field a deprecated local sampled test, not a proof. `QTAIM_HORIZON_AUTO` resolves to a stored scalar and no basin or energy integration consumes it. The crystal constructors use fixed model orbitals/densities, so the callout now distinguishes these examples from ab initio crystals. The historical 1.5.0 IQA-closure caveat is kept version-labeled. This correction matches the code and avoids presenting the listed placeholders as physical outputs. **The corrected conventions page passes review.**
+
+## Realignment (2026-12-11)
+
+The 1.11.0 realignment tells every page of the site in the same four steps: the calculation supplies the fields; the action gives balance laws that hold for every region and does not choose the regions; the selector postulate (the electron number density J0 in the rest frame of the nuclei) fixes the atoms; the atomic properties, closure and L(Omega) among them, are reported as computed. This section records what changed on this page after the verdict above. That verdict applies to the earlier text.
+
+- **Changes:** The title suffix and the footer name AIM; "Born-Oppenheimer QTAIM" became "Born-Oppenheimer AIM"; "centre", "one-neighbour" and "symmetrisation" are respelled.
+- Not changed: library identifiers, file names and the format name QTAIM-WFX-3.0, which keep QTAIM. The page mirrors the root `CONVENTIONS.md`, which this edit does not touch.
+- **sha256:** before this realignment `25b4241ebdd971d1a15382496e87d52eadbd0c0e488f95548a33c54c2e268644`; after `de5f24383c572f0bdeee2218f329db0d060c3a3d242dae3a75542cbfaf35e479`.
+- Self-checks before submission: the preview build reports 0 problems; no pinned drawing was edited; American spelling (an en_US and en_GB dictionary comparison and a stem search); no "wall"; no quotation; no numeric token differs between the old and the new text.
+- quick diff check: fresh Claude Sonnet 5.5 agent, low effort, 2026-12-11, PASS, for sha256 `de5f24383c572f0bdeee2218f329db0d060c3a3d242dae3a75542cbfaf35e479`. The changes are names, spellings and the title suffix only; the agent confirmed that the diff changes no claim, number, equation, opening or framing, that names follow the standard, that the spelling is American, and that the page builds with 0 problems.

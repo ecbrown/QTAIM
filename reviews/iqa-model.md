@@ -33,3 +33,13 @@ The 2026-12-07 re-review additionally narrows the article's extension claim: the
 ## 2026-12-07 independent re-review — passed
 
 The corrected prose now limits the derived field-energy partition to the stated nonrelativistic Born–Oppenheimer model. The extension to external fields, time dependence, quantum nuclei, and relativity is explicitly left to separate derivations. The implementation callout limits the library claim to its actual 1.5.0 status, and the finite ETO description no longer asserts exact cusps. I rechecked these scope changes against the earlier derivation review and the implementation limitations in `SCIENCE_HANDOFF.md`; no new computed values were added. **The narrowed article passes review.**
+
+## Realignment (2026-12-11)
+
+The 1.11.0 realignment tells every page of the site in the same four steps: the calculation supplies the fields; the action gives balance laws that hold for every region and does not choose the regions; the selector postulate (the electron number density J0 in the rest frame of the nuclei) fixes the atoms; the atomic properties, closure and L(Omega) among them, are reported as computed. This section records what changed on this page after the verdict above. That verdict applies to the earlier text.
+
+- **Changes:** The lede is rewritten: the selector fixed the atoms, the potential energy of an atom is an atomic property (the last of the four steps), and its surface terms cancel between neighboring basins; it no longer says that the action moves beyond Born-Oppenheimer.
+- "QTAIM IQA" is renamed "AIM IQA" throughout, including the subscripts of V and E in the equations; the title suffix and the footer name AIM. The list of chapters is "Sections of this page"; the heading of section 2 and its opening sentence (questions) and one exclamation became statements; the first sentence of section 3 says that the basins are those of the selector.
+- **sha256:** before this realignment `edd73b56731572254d27d5fb6e3a8d503c74d802cfa10d8171e047e5e8dc84f3`; after `a08b443466a064b26a502134e6b52d5dcde7e82a8244138fc7709814671a3d64`.
+- Self-checks before submission: the preview build reports 0 problems; no pinned drawing was edited; American spelling (an en_US and en_GB dictionary comparison and a stem search); no "wall"; no quotation; no numeric token differs between the old and the new text.
+- full review pending: Gemini, after 2026-12-12 20:48 CST, for sha256 `a08b443466a064b26a502134e6b52d5dcde7e82a8244138fc7709814671a3d64`. The review package is prepared (old and new page, diff, sources, prompt). The page's status is left for the merge.

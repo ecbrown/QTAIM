@@ -222,3 +222,16 @@ Recheck 2026-12-04 (AI reviewer agent), section 6 route update only: **passed**;
 
 2026-12-05: references to the spine page follow its new title, "Bader's atoms and Schwinger's action principle".
 Checked independently (reviews/site-retitle-2026-12-05.md).
+
+## Realignment (2026-12-11)
+
+The 1.11.0 realignment tells every page of the site in the same four steps: the calculation supplies the fields; the action gives balance laws that hold for every region and does not choose the regions; the selector postulate (the electron number density J0 in the rest frame of the nuclei) fixes the atoms; the atomic properties, closure and L(Omega) among them, are reported as computed. This section records what changed on this page after the verdict above. That verdict applies to the earlier text.
+
+- **Changes:** Section 9: after "It is a condition on which regions are admitted as atoms", two sentences say that the variation gives the same surface term for every region and does not choose one, and that in this project the regions are the basins of the gradient flow of a selector field, fixed up to a set of zero volume under the hypotheses in the glossary (the determination theorem).
+- Section 12: the table row on Schwinger's principle now reads "balance laws for any region, and Bader's equations of an atom when the region is a zero-flux basin"; the closing paragraph says that the action does not choose the regions and that the choice is a separate postulate.
+- Section 14: the heading, the introductory sentences, the row for step 9 and the last paragraph no longer say that an atom is read out of the Lagrangian or that the surface is "still a convention"; they name the balance laws and the selector postulate.
+- AIM replaces QTAIM for the method (title suffix, section 14, footer); Bader's quantum theory of atoms in molecules (QTAIM) keeps its published name in section 9; "practise" and "favour" are respelled; two question-form labels become statements.
+- Not changed: a pinned drawing in section 14 (the staircase) still carries the label "Dirac-Maxwell QTAIM".
+- **sha256:** before this realignment `2b96a640ac86be8116b29932dbaca07e8f6721087e633d008b0a88c053463646`; after `827c23d871526498e1d9b5a708ec553aabfb6345e5dc8180d6d94248fdde029d`.
+- Self-checks before submission: the preview build reports 0 problems; no pinned drawing was edited; American spelling (an en_US and en_GB dictionary comparison and a stem search); no "wall"; no quotation; no numeric token differs between the old and the new text.
+- full review pending: Gemini, after 2026-12-12 20:48 CST, for sha256 `827c23d871526498e1d9b5a708ec553aabfb6345e5dc8180d6d94248fdde029d`. The review package is prepared (old and new page, diff, sources, prompt). The page's status is left for the merge.

@@ -46,3 +46,14 @@ records, not the primary texts), not the page’s other statements, numbers or c
 
 2026-12-05: references to the spine page follow its new title, "Bader's atoms and Schwinger's action principle".
 Checked independently (reviews/site-retitle-2026-12-05.md).
+
+## Realignment (2026-12-11)
+
+The 1.11.0 realignment tells every page of the site in the same four steps: the calculation supplies the fields; the action gives balance laws that hold for every region and does not choose the regions; the selector postulate (the electron number density J0 in the rest frame of the nuclei) fixes the atoms; the atomic properties, closure and L(Omega) among them, are reported as computed. This section records what changed on this page after the verdict above. That verdict applies to the earlier text.
+
+- **Changes:** The opening (meta description, lede) begins with a neutral question and refers to the four steps; the callout "What L_chem's AIM really is" is replaced by the callout "The four steps for L_chem": the calculation supplies the fields; the action gives balance laws that hold for every region and does not choose the regions, with the shape-derivative argument stated with its conditions (fields held at their solution; the Dirac matter density vanishes on solutions; with the Maxwell term no closed surface around an atom is stationary where E^2 exceeds B^2; not a theorem proved in Lean; no general impossibility theorem claimed); the selector postulate and the determination theorem (with a glossary link) and Bader's atoms as the same rule applied to the nonrelativistic density, with the large-c limit not proved; closure and L(Omega) reported as computed.
+- The list of chapters is "Sections of this page". The introduction of section 3 and the Track A, Track B and Track C sentences on moving surfaces, the mass-weighted density and the Dirac surface were reworded to say that the regions come from the selector.
+- AIM replaces QTAIM for the method (meta description). Not changed: the pinned regime-grid drawing still carries the label "Dirac-Maxwell QTAIM".
+- **sha256:** before this realignment `7c38f19f538c4936be760a8f1bc821ee72089768b5711dd2f9b3a3a69dc56e09`; after `af3bbc9c3fda05e190049d75a3d97dbe97553f44a8ce76f4f0920b1ddd4257b5`.
+- Self-checks before submission: the preview build reports 0 problems; no pinned drawing was edited; American spelling (an en_US and en_GB dictionary comparison and a stem search); no "wall"; no quotation; the numeric tokens that differ are labels only (superscript 0 of J0, the exponents and the 8 of 8 pi in the new callout).
+- full review pending: Gemini, after 2026-12-12 20:48 CST, for sha256 `af3bbc9c3fda05e190049d75a3d97dbe97553f44a8ce76f4f0920b1ddd4257b5`. The review package is prepared (old and new page, diff, sources, prompt). The page's status is left for the merge.

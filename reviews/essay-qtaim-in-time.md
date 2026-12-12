@@ -304,3 +304,14 @@ Reviewer: the same AI reviewer agent. Page sha256 `ddb1525a8e163a9a41d3f805d6eb6
 difference cell (2 to 3 x 10^-6) and "within 4 x 10^-7" (to 5 x 10^-7) gives this page byte for byte. The values are
 those E17 expected. `pop.py` differs only as E17 required; `page.py` adds `sci_up`, which rounds the bound up. The page
 parses as XML. Media file times are those of the E16 render. **Passed.**
+
+## Realignment (2026-12-11)
+
+The 1.11.0 realignment tells every page of the site in the same four steps: the calculation supplies the fields; the action gives balance laws that hold for every region and does not choose the regions; the selector postulate (the electron number density J0 in the rest frame of the nuclei) fixes the atoms; the atomic properties, closure and L(Omega) among them, are reported as computed. This section records what changed on this page after the verdict above. That verdict applies to the earlier text.
+
+- **Changes:** Section 3 no longer says that the zero-flux condition is "imposed" at each instant: the atoms are the basins of the gradient flow of the instantaneous density (the selector), the balance law holds for any moving region, and the selector chooses this one. Section 7 is reworded in the same terms.
+- The lede says "superposition" where it said "mixture" (a statistical mixture would have no interference term).
+- AIM replaces QTAIM for the method (title, eyebrow, heading, section 7, footer); "artefact", "centre", "relabelling" and "tunnelling" are respelled; the first use of "selector" links to the glossary.
+- **sha256:** before this realignment `8e5a8f1fb0b0c2ed94ba0fc4d4fe5120487fc4cb0e8ef117f2f98274e8d889dc`; after `f729f783c2c3de21472056a8a5d4e0a00e9b7cdfebd3941deffaa34ed041ad40`.
+- Self-checks before submission: the preview build reports 0 problems; no pinned drawing was edited; American spelling (an en_US and en_GB dictionary comparison and a stem search); no "wall"; no quotation; no numeric token differs between the old and the new text.
+- full review pending: Gemini, after 2026-12-12 20:48 CST, for sha256 `f729f783c2c3de21472056a8a5d4e0a00e9b7cdfebd3941deffaa34ed041ad40`. The review package is prepared (old and new page, diff, sources, prompt). The page's status is left for the merge.
