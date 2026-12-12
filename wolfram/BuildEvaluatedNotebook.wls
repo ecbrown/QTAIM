@@ -89,8 +89,8 @@ cell4 = evalPairCell[
   "rayDir = {0.6, 0.0, 0.8};\n" <>
   "rayNative = qtaimRayBasinIntegrals[wfnNative, 0, rayDir, 1.*^-4, 3.*^-3, 1];\n" <>
   "rayC17 = qtaimCRayBasinIntegrals[h2pSpec, 0, rayDir, 1.*^-4, 3.*^-3, 1];\n" <>
-  "basC17OMP = qtaimCIntegrateBasins[h2pSpec, 8, 12, 16, 1, 1, 4];\n" <>
-  "basC17OST = qtaimCIntegrateBasins[h2pSpec, 8, 12, 16, 1, 2, 4];\n" <>
+  "basC17OMP = qtaimCIntegrateBasins[h2pSpec, 8, 12, 16, 1, 1, $ProcessorCount];\n" <>
+  "basC17OST = qtaimCIntegrateBasins[h2pSpec, 8, 12, 16, 1, 2, $ProcessorCount];\n" <>
   "<|\"C17_OSThreads_TotalEIQA\" -> basC17OST[\"totalEIQA\"],\n" <>
   "  \"CrossStack_Ray_MaxAbsDiff\" -> Max[Abs[rayNative[[1 ;; 8]] - rayC17[[1 ;; 8]]]],\n" <>
   "  \"OpenMP_Equals_OSThreads_BitForBit\" -> (basC17OMP === basC17OST)|>",
@@ -101,7 +101,7 @@ cell5 = evalPairCell[
   "zGrid = Range[-1.2, 3.2, 0.05];\n" <>
   "ptsAxis = Map[Function[{zv}, {0.0, 0.0, zv}], zGrid];\n" <>
   "rhoNative = Lookup[qtaimEvalDensityBatch[wfnNative, ptsAxis, 0, 0], \"rho\"];\n" <>
-  "rhoC17    = Lookup[qtaimCEvalDensityBatch[h2pSpec, ptsAxis, 0, 0, 2, 2], \"rho\"];\n" <>
+  "rhoC17    = Lookup[qtaimCEvalDensityBatch[h2pSpec, ptsAxis, 0, 0, 2, $ProcessorCount], \"rho\"];\n" <>
   "ListLinePlot[{Transpose[{zGrid, rhoNative}], Transpose[{zGrid, rhoC17}]},\n" <>
   "  PlotStyle -> {Directive[RGBColor[0.14, 0.35, 0.65], AbsoluteThickness[2.2]],\n" <>
   "                Directive[RGBColor[0.72, 0.20, 0.16], Dashed, AbsoluteThickness[2.0]]},\n" <>
@@ -135,8 +135,8 @@ cell7 = evalPairCell[
 
 cell8 = evalPairCell[
   "iasH2pWL = qtaimIASGaussMaxwellZeroODE[wfnNative, 0, 1, 4.8, 8, 2];\n" <>
-  "iasH2pC  = qtaimCIASGaussMaxwellZeroODE[h2pSpec, 0, 1, 4.8, 8, 2, 2, 4];\n" <>
-  "dagH2pC  = qtaimCIntegrateBasinsZeroODE[h2pSpec, 10, 16, 20, 1, 2, 4];\n" <>
+  "iasH2pC  = qtaimCIASGaussMaxwellZeroODE[h2pSpec, 0, 1, 4.8, 8, 2, 2, $ProcessorCount];\n" <>
+  "dagH2pC  = qtaimCIntegrateBasinsZeroODE[h2pSpec, 10, 16, 20, 1, 2, $ProcessorCount];\n" <>
   "<|\"MirrorExact_Iters\" -> {iasH2pC[\"mirrorExact\"], iasH2pC[\"nIters\"]},\n" <>
   "  \"IAS_GaussMaxwell_QNet_CrossStackDiff\" -> Abs[iasH2pWL[\"QNet\"] - iasH2pC[\"QNet\"]],\n" <>
   "  \"CompatibilityEntry_TotalEIQA\" -> dagH2pC[\"totalEIQA\"],\n" <>

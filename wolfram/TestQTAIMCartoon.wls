@@ -184,8 +184,8 @@ assertTrue[FailureQ[qtaimCartoonBuild[pOnly, 0]] && FailureQ[qtaimCCartoonEval[p
 (* 5. The seeded search through the bridge                                                                        *)
 (* ------------------------------------------------------------------------------------------------------------ *)
 
-exactS = qtaimCSearchCriticalPoints[water, 0., 0., 0, 64, 2, 2];
-seededS = qtaimCSearchCriticalPointsCartoon[water, 0, 0., 0., 0, 64, 2, 2];
+exactS = qtaimCSearchCriticalPoints[water, 0., 0., 0, 64, 2, $ProcessorCount];
+seededS = qtaimCSearchCriticalPointsCartoon[water, 0, 0., 0., 0, 64, 2, $ProcessorCount];
 assertTrue[AssociationQ[exactS] && AssociationQ[seededS], "both searches return an Association"];
 sameCPs[a_List, b_List] := Length[a] == Length[b] &&
   And @@ (Function[{p}, Count[b, q_ /; q["type"] == p["type"] && Max[Abs[q["xyz"] - p["xyz"]]] < 1.*^-4] == 1] /@ a);
@@ -202,8 +202,8 @@ h2 = <|"atomicZ" -> {1., 1.}, "atomXYZ" -> {{0., 0., -0.7}, {0., 0., 0.7}},
   "shells" -> {<|"atom" -> 1, "l" -> 0, "exponents" -> {3.425251, 0.6239137, 0.1688554}, "coeffs" -> {0.154329, 0.535328, 0.444635}|>,
     <|"atom" -> 2, "l" -> 0, "exponents" -> {3.425251, 0.6239137, 0.1688554}, "coeffs" -> {0.154329, 0.535328, 0.444635}|>},
   "cart" -> 1, "coeffsAreNorm" -> 1, "noOcc" -> {2.}, "noC" -> {{0.55, 0.55}}|>;
-exactH = qtaimCSearchCriticalPoints[h2, 0., 0., 0, 64, 2, 2];
-seededH = qtaimCSearchCriticalPointsCartoon[h2, 0, 0., 0., 0, 64, 2, 2];
+exactH = qtaimCSearchCriticalPoints[h2, 0., 0., 0, 64, 2, $ProcessorCount];
+seededH = qtaimCSearchCriticalPointsCartoon[h2, 0, 0., 0., 0, 64, 2, $ProcessorCount];
 assertTrue[exactH["status"] === 0 && seededH["status"] === 0 && sameCPs[seededH["criticalPoints"], exactH["criticalPoints"]] &&
     Length[exactH["criticalPoints"]] == 3, "H2: the seeded search lists the two nuclei and the bond point of the exact search: " <>
     ToString[InputForm[{exactH["status"], seededH["status"], Length[exactH["criticalPoints"]]}]]];
@@ -212,14 +212,14 @@ attMin = Min[#["rho"] & /@ Select[exactH["criticalPoints"], #["type"] == 1 &]];
 assertTrue[0. < bcpMax < attMin, "H2 has a bond point of lower density than its nuclei: " <> ToString[{bcpMax, attMin}]];
 flo = 1.05 bcpMax;
 assertTrue[flo < attMin, "a floor between the bond point and the nuclei exists: " <> ToString[{flo, attMin}]];
-exactF = qtaimCSearchCriticalPoints[h2, flo, 0., 0, 64, 2, 2];
-seededF = qtaimCSearchCriticalPointsCartoon[h2, 0, flo, 0., 0, 64, 2, 2];
+exactF = qtaimCSearchCriticalPoints[h2, flo, 0., 0, 64, 2, $ProcessorCount];
+seededF = qtaimCSearchCriticalPointsCartoon[h2, 0, flo, 0., 0, 64, 2, $ProcessorCount];
 crF = seededF["cartoon"];
 assertTrue[exactF["status"] === -6 && seededF["status"] === -6 && crF["fallback"] == 1 && crF["fallbackReason"] == 2 && crF["used"] == 0 &&
     sameCPs[seededF["criticalPoints"], exactF["criticalPoints"]] && crF["nEvalFallback"] > 0 &&
     crF["nEvalTotal"] == crF["nEvalBuild"] + crF["nEvalValidation"] + crF["nEvalRefine"] + crF["nEvalZone"] + crF["nEvalFallback"],
   "a floor that cuts the bond point sends the search back to the exact one: " <> ToString[InputForm[{seededF["status"], crF}]]];
-assertTrue[FailureQ[qtaimCSearchCriticalPointsCartoon[water, 9, 0., 0., 0, 64, 2, 2]], "lmax 9: Failure from the search through the bridge"];
+assertTrue[FailureQ[qtaimCSearchCriticalPointsCartoon[water, 9, 0., 0., 0, 64, 2, $ProcessorCount]], "lmax 9: Failure from the search through the bridge"];
 
 (* ------------------------------------------------------------------------------------------------------------ *)
 (* 6. Invalid input is a Failure on both sides                                                                    *)

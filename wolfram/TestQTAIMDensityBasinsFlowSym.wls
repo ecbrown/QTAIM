@@ -30,8 +30,8 @@ spec = <|
   "cart" -> 0, "coeffsAreNorm" -> 1, "noOcc" -> {1.0}, "noC" -> {{cMO, cMO}}
 |>;
 
-c1 = qtaimCIntegrateDensityBasinsFlowSym[spec, "C1", 4, 2, 1];
-maximal = qtaimCIntegrateDensityBasinsFlowSym[spec, "MAXIMAL", 4, 2, 1];
+c1 = qtaimCIntegrateDensityBasinsFlowSym[spec, "C1", 4, 2, $ProcessorCount];
+maximal = qtaimCIntegrateDensityBasinsFlowSym[spec, "MAXIMAL", 4, 2, $ProcessorCount];
 assertTrue[AssociationQ[c1] && AssociationQ[maximal],
   "C1 and MAXIMAL calls return reports: " <> ToString[InputForm[{c1, maximal}]]];
 assertTrue[c1["status"] === 0 && maximal["status"] === 0,
@@ -56,7 +56,7 @@ assertTrue[Max[Abs[maximal["basins"][[1]]["estimatedError"] -
     Abs[maximal["report"]["closureResidual"] - c1["report"]["closureResidual"]] < 2.*^-4,
   "projected errors are inherited and raw population closure agrees between modes"];
 assertTrue[StringQ[maximal["projectedPartnerDiagnosticsNote"]] &&
-    FailureQ[qtaimCIntegrateDensityBasinsFlowSym[spec, "INVALID", 4, 2, 1]],
+    FailureQ[qtaimCIntegrateDensityBasinsFlowSym[spec, "INVALID", 4, 2, $ProcessorCount]],
   "wrapper reports diagnostic inheritance and rejects an unknown symmetry mode"];
 
 WriteString["stdout", "PASS: Wolfram FFI BK density-flow symmetry wrapper\n"];

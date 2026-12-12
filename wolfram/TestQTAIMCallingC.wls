@@ -100,14 +100,14 @@ stateNativeSpec[state_Integer] := <|
     {{0.0, 0.0, 0.0, stateNormPz}, {stateNormS, 0.0, 0.0, 0.0}}
   ]
 |>;
-state1Result = qtaimCEvalWFXDensityBatch[wfxStatePath, 1, "CI_UNRELAXED", statePts, 0, 0, 0, 1];
-state2Result = qtaimCEvalWFXDensityBatch[wfxStatePath, 2, 1, statePts, 0, 0, 0, 1];
-state1RelaxedResult = qtaimCEvalWFXDensityBatch[wfxStatePath, 1, "ZVEC_RELAXED", statePts, 0, 0, 0, 1];
+state1Result = qtaimCEvalWFXDensityBatch[wfxStatePath, 1, "CI_UNRELAXED", statePts, 0, 0, 0, $ProcessorCount];
+state2Result = qtaimCEvalWFXDensityBatch[wfxStatePath, 2, 1, statePts, 0, 0, 0, $ProcessorCount];
+state1RelaxedResult = qtaimCEvalWFXDensityBatch[wfxStatePath, 1, "ZVEC_RELAXED", statePts, 0, 0, 0, $ProcessorCount];
 nativeState1 = qtaimEvalDensityBatch[qtaimCreateGTOWfn[stateNativeSpec[1]], statePts, 0, 0];
 nativeState2 = qtaimEvalDensityBatch[qtaimCreateGTOWfn[stateNativeSpec[2]], statePts, 0, 0];
-missingWFXState = qtaimCEvalWFXDensityBatch[wfxStatePath, 3, "CI_UNRELAXED", statePts, 0, 0, 0, 1];
-badWFXPath = qtaimCEvalWFXDensityBatch[wfxStatePath <> FromCharacterCode[0], 1, 1, statePts, 0, 0, 0, 1];
-badWFXOrdinal = qtaimCEvalWFXDensityBatch[wfxStatePath, 2147483648, 1, statePts, 0, 0, 0, 1];
+missingWFXState = qtaimCEvalWFXDensityBatch[wfxStatePath, 3, "CI_UNRELAXED", statePts, 0, 0, 0, $ProcessorCount];
+badWFXPath = qtaimCEvalWFXDensityBatch[wfxStatePath <> FromCharacterCode[0], 1, 1, statePts, 0, 0, 0, $ProcessorCount];
+badWFXOrdinal = qtaimCEvalWFXDensityBatch[wfxStatePath, 2147483648, 1, statePts, 0, 0, 0, $ProcessorCount];
 DeleteFile[wfxStatePath];
 assertTrue[AssociationQ[state1Result] && AssociationQ[state2Result] && AssociationQ[state1RelaxedResult],
   "Explicit WFX state load and evaluate"];
