@@ -67,7 +67,8 @@ cl[name_String, status_String, detail_ : Null] :=
   <|"name" -> name, "status" -> status, "class" -> "scf", "detail" -> detail, "in_strict" -> True, "strict_as" -> "fail"|>;
 
 (* a refusal, thrown to the verifier's catch; status is "unsupported", "fail" or "not-run" *)
-refuse[status_String, name_String, message_String] := Throw[<|"refusal" -> True, "status" -> status, "name" -> name, "message" -> message|>, "scfRefusal"];
+refuse[status_String, name_String, message_String, numbers_Association : <||>] :=
+  Throw[<|"refusal" -> True, "status" -> status, "name" -> name, "message" -> message, "numbers" -> numbers|>, "scfRefusal"];
 
 (* Python's str.splitlines for text with \n, \r\n or \r line ends *)
 splitLines[text_String] := Module[{parts = StringSplit[text, RegularExpression["\\r\\n|\\n|\\r"], All]},
@@ -272,8 +273,8 @@ qtaimDiracSCFParseOutput[text_String] := Module[{functionals, weights = <||>, fo
 (* Probe points                                                                                                 *)
 (* ------------------------------------------------------------------------------------------------------------ *)
 
-(* the generalized golden ratio of three dimensions, the real root of x^4 = x + 1 *)
-$phi3 = x /. FindRoot[x^4 - x - 1, {x, 1.2207440846057596, 1.2207440846057596 + 1.*^-3}, WorkingPrecision -> 30];
+(* the generalized golden ratio of three dimensions, the real root of x^4 = x + 1 above 1, to 40 digits *)
+$phi3 = N[Root[#^4 - # - 1 &, 2], 40];
 
 qtaimDiracSCFProbePoints[atoms_List] := Module[
   {offsets = {{0., 0., 0.}, {0.07, 0., 0.}, {0., 0.11, 0.}, {0., 0., 0.19}}, pts, mid, lo, hi, g, alpha},
@@ -308,10 +309,11 @@ jsonString[s_String] := "\"" <> StringJoin[Map[Function[ch,
     Which[
       ch === "\"", "\\\"", ch === "\\", "\\\\", ch === "\n", "\\n", ch === "\r", "\\r", ch === "\t", "\\t",
       ch === "\b", "\\b", ch === "\f", "\\f",
-      code < 32 || code > 126, "\\u" <> IntegerString[code, 16, 4],
+      code < 32 || code > 127, "\\u" <> IntegerString[code, 16, 4],
       True, ch]]], Characters[s]]] <> "\"";
 
-jsonReal[x_Real] := If[realQ[x], ExportString[x, "RawJSON"], "null"];
+(* the shortest text that reads back to the same double, from Wolfram's own JSON writer *)
+jsonReal[x_Real] := If[realQ[x], StringReplace[ExportString[{x}, "RawJSON"], {"[" -> "", "]" -> "", Whitespace -> ""}], "null"];
 
 pySortedKeys[a_Association] := SortBy[Keys[a], ToCharacterCode];
 
@@ -326,6 +328,7 @@ jsonValue[x_, indent_Integer] := Module[{pad = StringJoin[ConstantArray["  ", in
     x === True, "true", x === False, "false", x === Null || MissingQ[x], "null",
     IntegerQ[x], ToString[x],
     Head[x] === Real, jsonReal[x],
+    NumberQ[x] && Head[x] =!= Complex, jsonReal[N[x]],
     StringQ[x], jsonString[x],
     True, jsonString[ToString[x, InputForm]]]
 ];
@@ -529,6 +532,14 @@ relativeError[a_List, b_List, atol_, rtol_] := Module[{d = Abs[a - b], limit = a
 (* The verifier                                                                                                 *)
 (* ------------------------------------------------------------------------------------------------------------ *)
 
+(* The Wolfram code that makes a receipt: the script that was run (when given), this package and the package of the
+   readers. The record names them in that order and gives the SHA-256 of their bytes concatenated in that order, which
+   is what `cat script package readers | sha256sum` prints. *)
+verifierFiles[script_] := Join[If[StringQ[script], {script}, {}], {$packagePath, FileNameJoin[{DirectoryName[$packagePath], "QTAIMDirac.wl"}]}];
+verifierRecord[schema_String, script_] := Module[{files = verifierFiles[script]},
+  <|"schema" -> schema, "basename" -> StringRiffle[FileNameTake /@ files, "+"],
+    "sha256" -> IntegerString[Hash[ByteArray[Join @@ (Normal[ReadByteArray[#]] & /@ files)], "SHA256"], 16, 64]|>];
+
 Options[qtaimDiracSCFVerify] = {"CaptureResult" -> None, "ExpectedCheckpointSHA256" -> None, "ExpectedWFXSHA256" -> None,
   "NativeOutput" -> None, "C" -> True, "VerifierScript" -> None};
 
@@ -713,18 +724,18 @@ qtaimDiracSCFVerify[checkpoint_String, wfx_String, input_String, molecule_String
       If[!AssociationQ[report], refuse["fail", "state_check_ran", "the SCF check returned " <> ToString[report, InputForm]]];
       ag = reportAgreement[native["native"], native["c"]];
       If[useC && !TrueQ[ag["ok"]], refuse["fail", "native_wolfram_agrees_with_c", "the native Wolfram check and libqtaim disagree in " <> ToString[ag["fields_differing"]]]];
-      If[report["occupations_match"] =!= 1, refuse["fail", "pair_occupations", "WFX pair occupations differ from native SCF occupations"]];
-      If[report["energies_match"] =!= 1, refuse["fail", "pair_eigenvalues", "WFX pair eigenvalues differ from native SCF eigenvalues"]];
-      If[report["rdm_match"] =!= 1, refuse["fail", "primitive_1rdm", "WFX large/small primitive 1-RDMs differ from the native checkpoint"]];
+      If[report["occupations_match"] =!= 1, refuse["fail", "pair_occupations", "WFX pair occupations differ from native SCF occupations", KeyTake[report, {"occupation_max_abs", "occupation_max_scaled", "energy_max_abs", "energy_max_scaled", "large_max_abs", "large_relative_frobenius", "small_max_abs", "small_relative_frobenius", "density_max_abs", "density_max_scaled"}]]];
+      If[report["energies_match"] =!= 1, refuse["fail", "pair_eigenvalues", "WFX pair eigenvalues differ from native SCF eigenvalues", KeyTake[report, {"occupation_max_abs", "occupation_max_scaled", "energy_max_abs", "energy_max_scaled", "large_max_abs", "large_relative_frobenius", "small_max_abs", "small_relative_frobenius", "density_max_abs", "density_max_scaled"}]]];
+      If[report["rdm_match"] =!= 1, refuse["fail", "primitive_1rdm", "WFX large/small primitive 1-RDMs differ from the native checkpoint", KeyTake[report, {"occupation_max_abs", "occupation_max_scaled", "energy_max_abs", "energy_max_scaled", "large_max_abs", "large_relative_frobenius", "small_max_abs", "small_relative_frobenius", "density_max_abs", "density_max_scaled"}]]];
       phases = fixedPhases[nPairs];
       wRotL = rotatePairs[w["q_l"], phases]; wRotS = rotatePairs[w["q_s"], phases];
       phaseReport = scfCheck[useC, nPairs, primL["n_prim"], primS["n_prim"], nProbe, w["pair_occupations"], w["pair_occupations"], w["pair_energies"], w["pair_energies"],
         wRotL, w["q_l"], wRotS, w["q_s"], chiL, chiS]["report"];
       If[!AssociationQ[phaseReport] || !(phaseReport["large_relative_frobenius"] <= 1.*^-12 && phaseReport["small_relative_frobenius"] <= 1.*^-12),
         refuse["fail", "phase_gauge", "Kramers phase-gauge regression changed the one-particle density"]];
-      If[report["density_match"] =!= 1, refuse["fail", "density_probes", "native and WFX total density differ at deterministic probes"]];
+      If[report["density_match"] =!= 1, refuse["fail", "density_probes", "native and WFX total density differ at deterministic probes", KeyTake[report, {"occupation_max_abs", "occupation_max_scaled", "energy_max_abs", "energy_max_scaled", "large_max_abs", "large_relative_frobenius", "small_max_abs", "small_relative_frobenius", "density_max_abs", "density_max_scaled"}]]];
       add["numerical_check", KeyTake[report, {"occupation_max_scaled", "energy_max_scaled", "large_relative_frobenius", "small_relative_frobenius", "density_max_scaled"}]];
-      add["native_wolfram_agrees_with_c", ag];
+      add["native_wolfram_agrees_with_c", If[useC, ag, <|"ok" -> True, "compared" -> False|>]];
 
       (* the identity of the native reference *)
       fractional = Select[occNative, # > 1.*^-10 && # < 2. - 1.*^-10 &];
@@ -771,12 +782,10 @@ qtaimDiracSCFVerify[checkpoint_String, wfx_String, input_String, molecule_String
         If[method =!= Null, <|"native_output_method_and_weights_match" -> True,
           "native_output_energy_abs_difference_hartree" -> Abs[nativeOutputCheck["energy_hartree"] - h5Energy]|>, <||>]];
       receipt = <|"schema" -> schema, "verified" -> True,
-        "verifier" -> <|"schema" -> verifierSchema, "basename" -> If[StringQ[script], FileNameTake[script], FileNameTake[$packagePath]],
-          "sha256" -> QTAIMDirac`qtaimDiracDigest[If[StringQ[script], script, $packagePath]]|>,
+        "verifier" -> verifierRecord[verifierSchema, script],
         "claim_scope" -> claimScope, "identity" -> identity, "sources" -> sourcesRec, "checks" -> checks,
         "qtaim_wolfram" -> <|"library" -> QTAIMDirac`qtaimDiracLibrary[],
-          "verifier_files" -> <|"package" -> <|"basename" -> FileNameTake[$packagePath], "sha256" -> QTAIMDirac`qtaimDiracDigest[$packagePath]|>,
-            "script" -> If[StringQ[script], <|"basename" -> FileNameTake[script], "sha256" -> QTAIMDirac`qtaimDiracDigest[script]|>, Null]|>,
+          "verifier_files" -> Association[(FileNameTake[#] -> QTAIMDirac`qtaimDiracDigest[#]) & /@ verifierFiles[script]],
           "probe_points" -> "4 offsets per atom, 3 about the midpoint of atoms 1 and 2, 64 of the R3 Kronecker sequence; no random numbers",
           "phase_gauge" -> "fixed phases phi_k = pi (2 frac(k (sqrt(5) - 1)/2) - 1), the rotated WFX against the WFX, by the same check",
           "native_wolfram_agrees_with_c" -> If[useC, ag, <|"ok" -> True, "compared" -> False|>],
@@ -786,7 +795,8 @@ qtaimDiracSCFVerify[checkpoint_String, wfx_String, input_String, molecule_String
     "scfRefusal"];
   If[AssociationQ[result] && TrueQ[result["refusal"]],
     AppendTo[clauses, cl[result["name"], result["status"], result["message"]]];
-    result = <|"verdict" -> Switch[result["status"], "not-run", "NOT-RUN", "unsupported", "UNSUPPORTED", _, "FAIL"], "message" -> result["message"], "numbers" -> <||>|>];
+    result = <|"verdict" -> Switch[result["status"], "not-run", "NOT-RUN", "unsupported", "UNSUPPORTED", _, "FAIL"], "message" -> result["message"],
+      "numbers" -> result["numbers"]|>];
   result = Join[result, <|"verdict_strict" -> result["verdict"], "clauses" -> clauses, "elapsed_seconds" -> Round[AbsoluteTime[] - t0, 0.001]|>];
   result
 ];
