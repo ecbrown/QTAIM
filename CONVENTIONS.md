@@ -177,7 +177,7 @@ follow the evidence in [HOST_SYNC_SPEC.md](HOST_SYNC_SPEC.md).
 
 `value; x, y, z; xx, xy, xz, yy, yz, zz; xxx, xxy, xxz, xyy, xyz, xzz, yyy, yyz, yzz, zzz; ...`
 
-so that $\partial_x^{l_x} \partial_y^{l_y} \partial_z^{l_z}$ is component `QTAIM_AO_JET_INDEX(lx, ly, lz)` $= n(n+1)(n+2)/6 + (l_y+l_z)(l_y+l_z+1)/2 + l_z$ with $n = l_x+l_y+l_z$. Orders 0 to 2 are computed by the same expressions whatever order is asked for (the same bits under the floating-point model of Section 4.6). Orders 3 to 6 (new in 1.11.0) take, per axis, Leibniz's rule over $x^k$ and the derivatives of the Gaussian, $g_0 = e^{-\alpha x^2}$, $g_1 = -2\alpha x\, g_0$, $g_{m+1} = -2\alpha\,(x\, g_m + m\, g_{m-1})$. The function makes no precision judgment.
+so that $\partial_x^{l_x} \partial_y^{l_y} \partial_z^{l_z}$ is component `QTAIM_AO_JET_INDEX(lx, ly, lz)` $= n(n+1)(n+2)/6 + (l_y+l_z)(l_y+l_z+1)/2 + l_z$ with $n = l_x+l_y+l_z$. Orders 0 to 2 are computed by the same expressions whatever order is asked for (the same bits under the floating-point model of Section 4.6). Orders 3 to 6 (new in 1.11.0) take, per axis, Leibniz's rule over $x^k$ and the derivatives of the Gaussian, $g_0 = e^{-\alpha x^2}$, $g_1 = -2\alpha x\, g_0$, $g_{m+1} = -2\alpha\,(x\, g_m + m\, g_{m-1})$. The function makes no precision judgment. The Wolfram native reference mirrors orders 0 to 2 only: `qtaimEvalAOJet`, `qtaimEvalDensityPoint` and `qtaimEvalDensityBatch` return a `Failure["DerivativeOrder"]` for any other order.
 
 ### 4.6 Judged Density Derivatives (`qtaim_eval_density_jet`)
 
