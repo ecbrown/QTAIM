@@ -44,3 +44,13 @@ moving-basin claims here.
 - Check the cited page claims and the model limits against the source records. No self-consistent electron–field–nuclear calculation, whole-molecule convergence result, or complete ℒ<sub>chem</sub>/𝒢<sub>chem</sub> evaluation is established here.
 
 Until those checks are completed and recorded by a reviewer who did not author the page, the page and this record remain in review.
+
+## Realignment (2026-12-11)
+
+**Verdict: PASS for the realigned text; the page stays in review.** The page was realigned to the message of the 1.11.0 series: the action gives balance laws for every region and does not choose the regions; the selector postulate (the electron number density J0 = psi^dagger psi in the rest frame of the nuclei) chooses them. The review is a full review of the realigned page against AGENTS.md, the glossary and the register of postulates (version 1.4).
+
+Changes: the opening is a neutral question that states the balance law, the selector postulate and the glossary anchors; the scope note and section 1 say that the cap-to-cap law holds for every family of regions, that the selector postulate chooses the regions, and that the component-gradient stationarity result restates the selector as a variational condition and does not derive it; "BCP" is spelled out; "modelling" and the site name in the title follow the American and AIM conventions. Corrections the review required: the boundaries of the basins (not the basins) trace the three-dimensional side in spacetime; the stress-energy substitution carries the factors of c that follow from x0 = ct (j^i = c T^{i nu}, s = c f^nu); the observer's four-velocity is dimensionless; "four-dimensional scalar" became "frame-dependent spacetime density". No number was changed (guard: numeric tokens identical, the 53 MathML expressions of the base unchanged, the only token added is the index 0 of x0 = ct).
+
+- **Reviewer:** Codex (model gpt-6-astra, reasoning effort ultra, read-only, no author context beyond the files), not the author of the edits. Round 1: changes required (2 blocking, 4 advisory). Round 2: PASS, one advisory (applied).
+- **Not checked, for lack of data in this repository:** every number of section 3 (the free Dirac model, the prescribed Maxwell field, the H2+ patch and grounded cavity, HD+, the finite-nucleus LiHe patch); the research-code artifacts pinned above. The pages linked from this one were not available to the reviewer. Because those numbers were not checked, the page stays in review.
+- **sha256 of the realigned page:** `48216e516de5a151fc02c7ddfc92b85dd690963be25addac7af88c71a65a3c69`.
