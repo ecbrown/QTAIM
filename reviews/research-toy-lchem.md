@@ -40,3 +40,14 @@ page's other computed figures, by an independent method; the CODATA constants ag
 from memory only); the timing tables; the toy's changes after `b30cb62` as code;
 whether musl's COPYRIGHT is the copy carried by the linked wasi-libc (not verifiable without a download; the version
 number the notice gave has been removed); Firefox, Safari, macOS, Windows, touch.
+
+## Realignment (2026-12-11)
+
+**Quick diff check: fresh Claude Sonnet 5.5 agent, low effort, 2026-12-11, PASS.** The realignment of this page is mechanical (names, terms and spellings only; no claim, number, equation, opening or framing changed), so it gets a quick check and not a full review. The agent was given only the old page, the new page, the word diff, the Writing and The site sections of AGENTS.md, the glossary and the standards table, and it confirmed four things: the diff changes no claim, number, equation, opening or framing; names follow the standard; spelling is American; the build log ends with 0 problems and the page parses as XML. The status is left for the coordinator to set at merge.
+
+Changes: "QTAIM" became "AIM" in the title, the eyebrow, the h1, the heading "AIM in a few lines", one sentence, the reference line and the footer ("libqtaim" stays; the anchor id s-qtaim is unchanged); British spellings became American (center, centers, colored, licenses, localized, localization, modeled, modeling, normalized, normalization, polarizes, polarizabilities, symmetrized, Neighboring). Thirty hunks in all. The sections marked "Reviewed" contain only spelling and name changes since the review of 2026-12-05; the opening, every number, equation and citation are unchanged.
+
+- **Author's self-checks:** the page parses as XML; the preview build reports 0 problems; comparison with the page at 56981f8: numeric tokens removed: none; numeric tokens added:   none; <svg> spans: identical (1); <script> spans: identical (6); <style> spans: identical (1); <code> spans: identical (0); <math> spans: identical (46); XML parse: ok; forbidden strings: none.
+- **sha256 of the realigned page (the copy the agent checked):** `55e21b729071e6c046e1aa2a0c12fadb11a2091274d264f35634456b136ebb0d`.
+- **Not changed:** the registered figure research-toy-lchem-0 (aria-label and description still say "two-centre"); the page scripts (site/assets/research-toy-lchem/page-core.js, page-explorer.js, page-sections.js) still contain British spellings in interface strings (about twelve lines); the scripts and the module are pinned by hash in PROVENANCE.txt, so they were reported and left.
+- **For site.json:** none; the title and the card agree with the page.
