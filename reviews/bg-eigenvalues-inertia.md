@@ -37,6 +37,10 @@ The reviewer re-derived the spectral theorem steps, the congruence transformatio
 
 - 1 [minor] "J. J. Sylvester, Phil. Mag. 4, 138 (1852) [record]." could not be confirmed from the package; the reviewer proposed to add the title or a DOI. Disposition: Rejected. The tag [record] says that the page rests on the bibliographic record of the paper and not on a reading of it. The reference is in the short form of the page's other entries (journal, volume, page, year), and the reviewer found no error in it; that it could not confirm the entry is a limit of its package, which has no bibliographic service. The title is not needed to find the paper. Checking the citations is the task of the Gemini recheck.
 
+## Spelling pass (2026-12-11, after the full review)
+
+Spelling only, and no change: the page, its figure sources and its assets were scanned for British spellings (the -our, -re, -ise and -yse, doubled-l and other British forms, and every word that the British aspell dictionaries accept and the American one does not). None was found, so this pass did not change the page. No quotation or title of a cited work was touched.
+
 ## Numbers
 
 Added: the parameters 0.7 (radian) and (1, 2, 3) (R3), from the generating script. No result is changed. Notation (the superscript of J⁰, subscripts, section numbers) is not counted as a number.
