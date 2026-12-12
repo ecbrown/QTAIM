@@ -515,6 +515,28 @@ static int test_source(qtaim_ctx *ctx)
               "source: lmax %d: rc %d, %d points", lmax, (int)rc, (int)rsd.n_written);
         CHECK(csd.lmax == lmax, "source: lmax %d reported as %d", lmax, (int)csd.lmax);
     }
+    /* the cartoon of the cube as a density source of its own: the same evaluation, and a search that finds the 27 points of
+     * the cube (the cartoon of eight equal Gaussians at lmax 0 has them all) */
+    {
+        const qtaim_cartoon_options co1 = {0, 0, 0.0, 0.0, 0.0};
+        int32_t st = -99;
+        qtaim_cartoon *cart = qtaim_cartoon_build_source(ctx, &src, &co1, &st);
+        CHECK(cart && st == QTAIM_OK, "source: cartoon of the cube: status %d", (int)st);
+        qtaim_density_source csrc;
+        CHECK(qtaim_cartoon_as_source(cart, &csrc) == QTAIM_OK && csrc.n_centers == 8 && csrc.eval != NULL, "source: as a source");
+        const double probe[3] = {0.4, -0.9, 1.1};
+        double rho_a, g_a[3], H_a[9], rho_b, g_b[3], H_b[9];
+        CHECK(csrc.eval(csrc.user, probe, 2, NULL, &rho_a, g_a, H_a) == QTAIM_OK &&
+                  qtaim_cartoon_eval(cart, 1, probe, 2, &rho_b, g_b, H_b) == QTAIM_OK && rho_a == rho_b &&
+                  memcmp(g_a, g_b, sizeof(g_a)) == 0 && memcmp(H_a, H_b, sizeof(H_a)) == 0,
+              "source: the source and qtaim_cartoon_eval give different values");
+        qtaim_cp cps[MAXCP];
+        qtaim_cp_search_report rep;
+        const int32_t rc = qtaim_search_critical_points_source(ctx, &csrc, NULL, MAXCP, cps, &rep);
+        CHECK(rc == QTAIM_OK && rep.n_written == 27 && rep.euler == 1, "source: the cartoon's own critical points: rc %d, %d points", (int)rc,
+              (int)rep.n_written);
+        qtaim_cartoon_destroy(cart);
+    }
     /* a list that max_cps cuts off is the exact search's list cut off, with the status of a truncation */
     const qtaim_cartoon_options co0 = {0, 0, 0.0, 0.0, 0.0};
     qtaim_cp few[5];
