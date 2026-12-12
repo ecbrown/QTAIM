@@ -127,12 +127,13 @@ that the package carried), the first eight hexadecimal digits of each.
 
 ## The rebase onto dev-1.11.0
 
-After the review the branch was rebased onto `dev-1.11.0` (`bf0246e`). Nothing conflicted: since the base of the branch, `d21cc82`,
-`dev-1.11.0` has changed none of `src/qtaim_cps.c`, `src/qtaim_internal.h`, `include/QTAIM.h`, `CMakeLists.txt`, `tests/` and the
-manual; it has changed `src/QTAIM.c` (the log-density kernel), two lines of `wolfram/QTAIM.wl`, the Wolfram calling test, and
-added Wolfram checks. The commit ids in this record are those before the rebase. The ids after it: `2ca4566` is `5456748`,
-`5c1cd65` is `a23b3c4`, `4c4d03b` is `05c546c`, `fce8175` is `faeb625`, `3e893ef` is `47464a6`, `cef7a00` is `015e510`, and the first
-commit of the branch, `d5e3796`, is `58e1b47`. The branch as it was before the rebase is kept as the local branch
+After the review the branch was rebased onto `dev-1.11.0` (`08e7759` at the time). Nothing conflicted: since the base of the
+branch, `d21cc82`, `dev-1.11.0` has changed none of `src/qtaim_cps.c`, `src/qtaim_internal.h`, `include/QTAIM.h`, `CMakeLists.txt`,
+`tests/` and the manual; it has changed `src/QTAIM.c` (the log-density kernel), two lines of `wolfram/QTAIM.wl`, the Wolfram calling
+test, and added Wolfram checks. The commit ids in this record are those before the rebase. The ids after it: `2ca4566` is
+`b8eae2e`, `5c1cd65` is `7354049`, `4c4d03b` is `889f0ae`, `fce8175` is `c1d83a8`, `3e893ef` is `77f32c1`, `cef7a00` is `8b05a92`, and the
+first commit of the branch, `d5e3796`, is `9383a3b`. These ids hold for the rebase onto `08e7759`; `dev-1.11.0` moves on, and a later
+rebase changes the ids again and not the content. The branch as it was before the rebase is kept as the local branch
 `agent-a96bfc88e15828d5c-before-rebase`.
 
 ## Checks that closed the work
