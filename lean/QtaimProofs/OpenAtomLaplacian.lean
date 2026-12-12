@@ -25,6 +25,13 @@ state the same comparison is `OpenAtomAction.variation_equivalent_functional` at
 and of a box at rest are written out, and so is the vanishing of the first variation under a displacement of the
 region alone.
 
+Hypotheses of the integrated statements: `W` once, and `u`, `v`, `α`, `β` three times, continuously differentiable on
+all of spacetime (which excludes point nuclei); the family of maps twice; `a ≤ b` for the box and `t₁ ≤ t₂` for the
+interval. Where the Schroedinger equation is assumed it is assumed at the points of the unvaried region only. The
+integrals are written on the box with the Jacobian determinant as weight; they are integrals over the image set only
+where the map is injective with non-negative Jacobian determinant (`actionK_fixed_image`). The converse, that a
+vanishing first variation for every variation implies the field equations, is not shown.
+
 Register entries (`POSTULATES.md`): B4 (the action), B5 (variation over a region), E1 (which representative and
 which condition select an atom), C6, F1, F3, F4. In the sense of section S this is layer 0, with every surface term
 kept.
