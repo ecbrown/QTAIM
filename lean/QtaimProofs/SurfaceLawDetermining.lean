@@ -115,6 +115,25 @@ section Determination
 
 variable {n : ℕ}
 
+/-- A continuous function that is positive almost everywhere is nonnegative everywhere. -/
+theorem nonneg_of_ae_pos {f : (Fin n → ℝ) → ℝ} (hf : Continuous f) (pos : ∀ᵐ x : Fin n → ℝ, 0 < f x) :
+    ∀ x, 0 ≤ f x := by
+  by_contra hcon
+  push Not at hcon
+  obtain ⟨x₀, hx₀⟩ := hcon
+  have hopen : IsOpen {x | f x < 0} := isOpen_lt hf continuous_const
+  have hpos' : 0 < volume {x : Fin n → ℝ | f x < 0} := hopen.measure_pos volume ⟨x₀, hx₀⟩
+  have hnull : volume {x : Fin n → ℝ | ¬ 0 < f x} = 0 := ae_iff.1 pos
+  exact absurd (measure_mono_null (fun x hx => not_lt.2 (le_of_lt hx)) hnull) hpos'.ne'
+
+/-- Where a nonnegative differentiable function has a nonzero gradient it is positive: a zero would be a minimum. -/
+theorem pos_of_egrad_ne_zero {f : (Fin n → ℝ) → ℝ} (hnn : ∀ x, 0 ≤ f x) {x : Fin n → ℝ} (hx : egrad f x ≠ 0) :
+    0 < f x := by
+  by_contra hle
+  have hz : f x = 0 := le_antisymm (not_lt.1 hle) (hnn x)
+  have hmin : IsLocalMin f x := Filter.Eventually.of_forall fun y => by rw [hz]; exact hnn y
+  exact hx ((egrad_eq_zero_iff f x).2 hmin.fderiv_eq_zero)
+
 /-- **A zero-flux atom is the basin.** Let the condition `F` hold for a unit normal exactly when the normal is
 orthogonal to the gradient (the right angle), for a positive field value and a nonzero gradient. Let `f` be a twice
 continuously differentiable density, positive almost everywhere, vanishing at infinity, with countably many critical
@@ -128,20 +147,8 @@ theorem isAtom_ae_eq_basin (hn : 1 ≤ n) {F : ℝ → EuclideanSpace ℝ (Fin n
     (hΩ : IsAtom F f a Ω) :
     ∀ᵐ x : Fin n → ℝ, (x ∈ Ω ↔ x ∈ QtaimProofs.Basins.basin (QtaimProofs.Basins.gradient f) a) := by
   -- the density is nonnegative, and positive where its gradient is not zero
-  have hnn : ∀ x, 0 ≤ f x := by
-    by_contra hcon
-    push Not at hcon
-    obtain ⟨x₀, hx₀⟩ := hcon
-    have hopen : IsOpen {x | f x < 0} := isOpen_lt hf.continuous continuous_const
-    have hpos' : 0 < volume {x : Fin n → ℝ | f x < 0} := hopen.measure_pos volume ⟨x₀, hx₀⟩
-    have hnull : volume {x : Fin n → ℝ | ¬ 0 < f x} = 0 := ae_iff.1 pos
-    exact absurd (measure_mono_null (fun x hx => not_lt.2 (le_of_lt hx)) hnull) hpos'.ne'
-  have hfpos : ∀ x, egrad f x ≠ 0 → 0 < f x := by
-    intro x hx
-    by_contra hle
-    have hz : f x = 0 := le_antisymm (not_lt.1 hle) (hnn x)
-    have hmin : IsLocalMin f x := Filter.Eventually.of_forall fun y => by rw [hz]; exact hnn y
-    exact hx ((egrad_eq_zero_iff f x).2 hmin.fderiv_eq_zero)
+  have hnn : ∀ x, 0 ≤ f x := nonneg_of_ae_pos hf.continuous pos
+  have hfpos : ∀ x, egrad f x ≠ 0 → 0 < f x := fun x hx => pos_of_egrad_ne_zero hnn hx
   have flux : ∀ x ∈ frontier Ω, ∀ g : (Fin n → ℝ) → ℝ, IsDefiningAt Ω g x → fderiv ℝ g x ≠ 0 →
       fderiv ℝ g x (QtaimProofs.Basins.gradient f x) = 0 := by
     intro x hx g hg hne
@@ -246,6 +253,55 @@ theorem surface_law_constant (hn : 2 ≤ n) {F : ℝ → EuclideanSpace ℝ (Fin
   have hα₀ : α₀ = π / 2 :=
     angle_eq_pi_div_two_of_const hn (hF.angle.congr fun s γ hs hγ => (hconst s γ hs hγ)) hrange.1 hrange.2 hG hdet
   exact surface_law_of_rigid (by omega) hF fun s γ hs hγ => by rw [hconst s γ hs hγ, hα₀]
+
+/-- The interior of the closure of a set that no solution enters or leaves is again such a set, for a tame field. -/
+theorem invariant_interior_closure {V : (Fin n → ℝ) → (Fin n → ℝ)} (h : QtaimProofs.BasinInt.Tame V)
+    {Ω : Set (Fin n → ℝ)} (hΩ : QtaimProofs.BasinInt.Invariant V Ω) :
+    QtaimProofs.BasinInt.Invariant V (interior (closure Ω)) := by
+  intro γ hγ h0 t
+  rw [congrFun (QtaimProofs.BasinInt.Sol.eq_flow h hγ) t]
+  have hpre : (QtaimProofs.BasinInt.flowHomeomorph h t) ⁻¹' Ω = Ω := by
+    ext x
+    exact hΩ.flow_mem_iff h t x
+  have h1 : (QtaimProofs.BasinInt.flowHomeomorph h t) ⁻¹' interior (closure Ω) = interior (closure Ω) := by
+    rw [(QtaimProofs.BasinInt.flowHomeomorph h t).preimage_interior,
+      (QtaimProofs.BasinInt.flowHomeomorph h t).preimage_closure, hpre]
+  have h2 : γ 0 ∈ (QtaimProofs.BasinInt.flowHomeomorph h t) ⁻¹' interior (closure Ω) := by
+    rw [h1]
+    exact h0
+  exact h2
+
+/-- **Existence of the zero-flux atom, given a regular frontier.** Let `F` be the right angle for a positive field value
+and a nonzero gradient, and let `f` be a tame density whose peak `a` has an attracting neighborhood (as every
+nondegenerate maximum has), as have the other peaks. If the frontier of the regularized basin of `a`, the interior of
+the closure of the basin, is regular off a set of zero `(n - 1)`-dimensional Hausdorff measure, then the regularized
+basin is an atom of `a` under `F`. -/
+theorem isAtom_regularizedBasin {F : ℝ → EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n) → Prop}
+    (hF : ∀ s : ℝ, 0 < s → ∀ g m : EuclideanSpace ℝ (Fin n), g ≠ 0 → ‖m‖ = 1 → (F s g m ↔ ⟪g, m⟫_ℝ = 0))
+    {f : (Fin n → ℝ) → ℝ} (hf : TameDensity f)
+    (attract : ∀ b ∈ QtaimProofs.Basins.peaks f, ∃ U : Set (Fin n → ℝ), IsOpen U ∧ b ∈ U ∧
+      U ⊆ QtaimProofs.Basins.basin (QtaimProofs.Basins.gradient f) b)
+    {a : Fin n → ℝ} (ha : a ∈ QtaimProofs.Basins.peaks f)
+    (hsing : Measure.hausdorffMeasure ((n : ℝ) - 1)
+      (SingularSet (interior (closure (QtaimProofs.Basins.basin (QtaimProofs.Basins.gradient f) a)))) = 0) :
+    IsAtom F f a (interior (closure (QtaimProofs.Basins.basin (QtaimProofs.Basins.gradient f) a))) := by
+  obtain ⟨hf2, pos, dec, count, tame⟩ := hf
+  obtain ⟨hBo, hBinv, haB, honly⟩ := QtaimProofs.Determination.basin_meets_hypotheses tame attract ha
+  have hnn : ∀ x, 0 ≤ f x := nonneg_of_ae_pos hf2.continuous pos
+  have hinv := invariant_interior_closure tame hBinv
+  refine ⟨⟨isOpen_interior, interior_closure_idem, hBo.subset_interior_closure haB, ?_, hsing⟩, ?_⟩
+  · intro b hb hcl
+    exact honly b hb ((closure_mono interior_subset).trans closure_closure.subset hcl)
+  · intro x hx g hg hgne hfne
+    have hflux := hinv.fderiv_boundary_eq_zero tame hx g hg.1.differentiableAt_one hg.eventually_frontier_eq_zero
+    have hinner0 : ⟪egrad g x, egrad f x⟫_ℝ = fderiv ℝ g x (QtaimProofs.Basins.gradient f x) :=
+      inner_egrad g x (QtaimProofs.Basins.gradient f x)
+    have hinner : ⟪egrad g x, egrad f x⟫_ℝ = 0 := by rw [hinner0]; exact hflux
+    have hnorm : ‖egrad g x‖ ≠ 0 := norm_ne_zero_iff.2 hgne
+    have hunit : ‖‖egrad g x‖⁻¹ • egrad g x‖ = 1 := by
+      rw [norm_smul, norm_inv, norm_norm, inv_mul_cancel₀ hnorm]
+    refine (hF (f x) (pos_of_egrad_ne_zero hnn hfne) (egrad f x) _ hfne hunit).2 ?_
+    rw [inner_smul_right, real_inner_comm, hinner, mul_zero]
 
 end Consistency
 

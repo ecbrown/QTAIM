@@ -11276,3 +11276,18 @@ plain: If the only peak of a field is a, then the whole space is an atom of a un
 assumes: A field whose peaks are all equal to a.
 register: none
 not: That the whole space is the only atom (it is the only one under the right angle for a tame density with one peak, by isAtom_ae_eq_basin); that a field with several peaks has an atom.
+
+## QtaimProofs.SurfaceLaw.nonneg_of_ae_pos
+plain: Supporting: a continuous function on coordinate space that is positive almost everywhere is nonnegative everywhere.
+
+## QtaimProofs.SurfaceLaw.pos_of_egrad_ne_zero
+plain: Supporting: where a nonnegative function has a nonzero gradient vector, it is positive, because a zero value would be a minimum.
+
+## QtaimProofs.SurfaceLaw.invariant_interior_closure
+plain: Supporting: for a tame field, the interior of the closure of a region that no solution enters or leaves is again a region that no solution enters or leaves.
+
+## QtaimProofs.SurfaceLaw.isAtom_regularizedBasin
+plain: Existence given a regular frontier: for a tame density whose peaks have attracting neighborhoods, if the frontier of the interior of the closure of the basin of a peak a is regular off a set of zero (n - 1)-dimensional Hausdorff measure, then that region is an atom of a under the right-angle condition.
+assumes: A tame density; an attracting neighborhood of each peak; the stated smallness of the singular frontier of the regularized basin; the condition is the right angle for a positive field value and a nonzero gradient.
+register: S3, F4
+not: That the frontier of a basin has the stated regularity for any density (that regularity of basin boundaries is the open item F4); that a field with several peaks has such a region for each peak.
