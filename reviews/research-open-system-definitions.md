@@ -1,9 +1,9 @@
 # Independent Review: `research-open-system-definitions` ("Which definitions of an open quantum subsystem suit the chemical Lagrangian ℒ_chem?")
 
-- **Reviewer:** none yet. This record was prepared by the AI agent (Claude) that realigned the page; preparing it is not a review.
-- **Status:** in-review; full review pending: Gemini, after 2026-12-12 20:48 CST. Codex, the first choice, was unavailable: its usage limit ends 2026-12-16 22:35 CST.
+- **Reviewer:** the Wolfram AI (gpt-5-mini through Wolfram AI Access), a model of a different family from the page's author (Claude); not a human review. Codex and Gemini have not reviewed this version. This record was prepared by the agent that realigned the page.
+- **Status:** in-review. Wolfram AI full review (2026-12-11): 2 round(s), final verdict PASS. Gemini recheck: after 2026-12-12 20:48 CST. Codex, the first choice, was unavailable: its usage limit ends 2026-12-16 22:35 CST.
 - **Date prepared:** 2026-12-11
-- **Page:** `site/articles/research-open-system-definitions.html`, sha256 `2cf37b070320ea0acc615a5dfa20d49fe1b795248fd06e31a22eb74aa0c9b77b` (the bytes to be reviewed).
+- **Page:** `site/articles/research-open-system-definitions.html`, sha256 `6aa02b47b3604af60de8d20ae10e52e92dfde49ec9159427ee939b4fed7b7a63` (the bytes to be reviewed).
 - **Starting version:** the snapshot page at commit `56981f8`, sha256 `56d989449d5842894834afb07bfd66d0e9c5e5217a9bf3e8cae3ea745c9c2844`.
 - **Section:** the examples section ("Benchmarks and worked examples") (`site.json` section `climb`).
 
@@ -29,6 +29,31 @@
 - E8 (volume and pages for three references). Applied; this adds citation numbers (109, 726, 2009; 137, 134101, 2012; 111, 9859, 2007), taken from the earlier record, which cites Crossref.
 - E9 (wording of two sentences). Applied.
 
+## Full review (2026-12-11): Wolfram AI, gpt-5-mini through Wolfram AI Access (LLMSynthesize)
+
+- **Rounds:** 2. **Final verdict:** PASS (round 2).
+- **Page read by the final round:** sha256 `bd9c7aba5757b4610db69eb15a5525b283919aad338984e0bad704686d236e4e`. Findings 4 and 5 were applied after this round and are read in round 2.
+- **Gemini recheck:** after 2026-12-12 20:48 CST.
+- **The reviewer could not check:** The half-space example, the tail maximum and the E saddle distance of the prose (no source in the package of this round); the aggregate agreement of the two Hirshfeld expressions; the citations, none of which was read.
+
+### Round 1: FAIL (page sha256 `2cf37b070320ea0acc615a5dfa20d49fe1b795248fd06e31a22eb74aa0c9b77b`)
+
+The reviewer re-derived the identities K - G = -1/4 laplacian of rho and L = -1/4 times the flux of the density gradient, matched the numbers of the section 10 table for LiH, HeH+ and water to the JSON results, and confirmed the 0.0052 electron bound for the E basins and the counts of unconverged trajectories. It could not find the sources of five numbers of the prose and called three of them blocking; all five are in the working files of the study, which the package did not give the reviewer as readable text, and the round is repeated with them.
+
+- 1 [blocking] The half-space example in LiH (z* = 1.1003 bohr from Li, 2.1897 electrons, a volume integral of K - G of 2.1e-8 hartree, and 0.0560 hartree for the integral over the plane of the absolute value of the z derivative of ρ, divided by 4) has no source in the supplied data. Disposition: Rejected. The numbers are in the working files of the study. The planes list of lih_plane.json, written by plane_check.py and printed in extra.log, holds z = 1.10025, N = 2.18969 and 0.055964 for that integral; its field L_volume holds 2.11e-8, which is the 2.1e-8 of the page. The package carried extra.log and plane_check.py, but the review driver inlines neither .log nor .py files, and lih_plane.json was left out because its plot grids are large. Round 2 carries a summary of the plane files without the grids, the logs and the scripts as text.
+- 2 [blocking] The local maximum of 9.3e-7 electron per cubic bohr in the LiH tail has no source in the supplied data. Disposition: Rejected. extra.log lists the local maxima of ρ along the LiH axis tail ([-5.75, 9.2914e-07] is the largest), and lih_plane.json holds them as tail.extrema. This is the same gap as finding 1; round 2 carries them.
+- 3 [blocking] The distance of 1.820 bohr from Li to the saddle of E in LiH has no source in the supplied data (the 1.346 bohr of the bond critical point is in lih.json). Disposition: Rejected. phi_saddle of lih_plane.json and extra.log give 1.82049 bohr, with 1.34620 bohr for the bond critical point. This is the same gap as finding 1; round 2 carries them.
+- 4 [minor] "the two expressions above agree to 8.8e-7 hartree over all atoms" has no single file that shows the value. Disposition: Applied in part. The value is the largest of |L - L_from_grad_w| over the Hirshfeld atoms of the three molecules; it belongs to the oxygen atom of water (8.818e-7), and the other six atoms agree to 5.2e-8 or better. It follows from lih.json, hehp.json and h2o.json by the expression of the page generator. The sentence now says "to within 8.8e-7 hartree for every atom of the three molecules". The reviewer's file names are not used, because the page names no working file. Round 2 carries the derived value.
+- 5 [minor] The counts of trajectories that did not converge should name the grid they belong to. Disposition: Applied in part. The counts are those of the finer runs that give the table rows for the density and the electric field of this study (the rho_fine and phi_fine entries of the results files). The sentence now says "of the ∇ρ and E runs of the table". The reviewer's reference to file names is not used.
+- 6 [minor] The tag statement in the references (abstract and record tags, no primary text read) should be replaced by a statement that points to the checked primary source. Disposition: Rejected. The tag statement is the page's own statement of provenance, as the project requires: it says which citations rest on an abstract and which on a record only. The proposed text would say less, and would claim a check that was not made. Checking the citations is the task of the Gemini recheck.
+
+### Round 2: PASS (page sha256 `bd9c7aba5757b4610db69eb15a5525b283919aad338984e0bad704686d236e4e`)
+
+The reviewer re-derived the on-shell identities, the family of kinetic densities and the no-pair edge term, matched the table entries for LiH, HeH+ and water to the JSON results, and found every number of the prose that round 1 could not trace (the half-space example, the tail maximum, the E saddle distance and the Hirshfeld agreement) in the files now supplied; no blocking finding remains and two minor findings concerned wording.
+
+- 1 [minor] The tag statement in the references leaves some attributions resting on abstracts or records; the reviewer proposed to say that the primary texts were not read in full and that a reference entry indicates where a claim depends on a primary text. Disposition: Rejected. The statement on the page is complete: it says what each tag means and that no primary text was read for this page. The proposed text would weaken the last statement to "not in full", which is not what happened, and would promise a note in the entries that they do not carry. Checking the citations is the task of the Gemini recheck.
+- 2 [minor] The column header "ΣN − N" is terse; replace it by "Σ N(atom) − N(molecule)". Disposition: Applied in part. The header stays, because the prose of section 10 uses the same symbol, and the caption of the table now defines it: the sum of the atomic populations minus the number of electrons of the molecule, and ΣL as the sum of the L(Ω) over all atoms.
+
 ## Numbers
 
 Added: the volume, page and year of three references (E8). Removed: the year 2008 of one reference, replaced by 2009. No result is changed. Notation (the superscript of J⁰, subscripts, section numbers) is not counted as a number.
@@ -52,7 +77,8 @@ Added: the volume, page and year of three references (E8). Removed: the year 200
 The old page, the new page, their difference, the earlier records and outputs, the rules, the glossary, the prompt and the sources below, in one folder per page (kept by the realigning agent; the data are not in the repository).
 
 - `build/handoff/open-system-2026-12-04/` (not tracked by Git, without `__pycache__`): `page.py`, `common.py`, `figs.py`, `mm.py`, `part.py`, `rho3.py`, the JSON results for LiH, HeH⁺ and water, the logs and `wfn/`.
+- Added for round 2 of the Wolfram AI review, because round 1 could not find five numbers of the prose (the review driver reads no `.log` or `.py` files, and `lih_plane.json` was left out for its size): the logs and scripts as `.txt` copies, `plane-summaries.json` (the keys of the three `*_plane.json` files other than the plot grids) and `derived-quantities.json` (the aggregates quoted in sections 8 and 10, computed with the expressions of `page.py`). The numbers of the prose are: the half-space example (`planes` of `lih_plane.json`, from `plane_check.py`, and `extra.log`), the tail maximum (`tail.extrema`), the saddle of E (`phi_saddle`), the Hirshfeld agreement (`hirshfeld` blocks of the three JSON results) and the unconverged counts (`unconverged_trajectories`).
 
 ## Not verified
 
-Nothing in this record has been checked by an independent reviewer. The statements above about what was applied are the realigning agent's own, to be checked against the page and the diff.
+The Wolfram AI reviewer worked from the inlined text only (no web, no programs, no Lean, no PySCF), so citations, numbers outside the package and every statement about files not inlined remain for the Gemini recheck. The statements above about what was applied are the realigning agent's own, to be checked against the page and the diff.
