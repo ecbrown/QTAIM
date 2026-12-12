@@ -15,7 +15,7 @@ int main(void)
     const double occupation[] = {1.0};
     const double orbital_coefficient[] = {1.0};
 
-    qtaim_ctx *context = qtaim_ctx_create(QTAIM_EXEC_SERIAL, 1);
+    qtaim_ctx *context = qtaim_ctx_create(QTAIM_EXEC_OSTHREAD, 0); /* 0: every processor */
     if (context == NULL) {
         fprintf(stderr, "Could not create a QTAIM context.\n");
         return 1;

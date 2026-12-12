@@ -50,7 +50,7 @@ int main(void)
     }
 
     /* orders 0 to 2 are the batch's bits */
-    qtaim_ctx *ctx = qtaim_ctx_create(QTAIM_EXEC_SERIAL, 1);
+    qtaim_ctx *ctx = qtaim_ctx_create(QTAIM_EXEC_OSTHREAD, QTAIM_TEST_THREAD_COUNT);
     CHECK(ctx != NULL, "context");
     double rho = 0.0, g[3] = {0}, H[9] = {0};
     CHECK(qtaim_eval_density_batch(ctx, a, 1, far_point, 2, 0, &rho, g, H, NULL, NULL, NULL) == QTAIM_OK, "batch");

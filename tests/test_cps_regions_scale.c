@@ -161,7 +161,7 @@ static int check_quartic(qtaim_ctx *ctx, double k, const double *scale, int n_sc
 
 int main(void)
 {
-    qtaim_ctx *ctx = qtaim_ctx_create(QTAIM_EXEC_SERIAL, 1);
+    qtaim_ctx *ctx = qtaim_ctx_create(QTAIM_EXEC_OSTHREAD, QTAIM_TEST_THREAD_COUNT);
     CHECK(ctx != NULL, "context");
     static const double scale[3] = {1.0, 1e-150, 1e-300};
 

@@ -163,7 +163,7 @@ int main(void)
     ctxs[0] = qtaim_ctx_create(QTAIM_EXEC_SERIAL, 1);
     ctxs[1] = qtaim_ctx_create(QTAIM_EXEC_OPENMP, QTAIM_TEST_THREAD_COUNT);
     ctxs[2] = qtaim_ctx_create(QTAIM_EXEC_OSTHREAD, QTAIM_TEST_THREAD_COUNT);
-    ctxs[3] = qtaim_ctx_create(QTAIM_EXEC_CUSTOM, 5);
+    ctxs[3] = qtaim_ctx_create(QTAIM_EXEC_CUSTOM, QTAIM_TEST_THREAD_COUNT);
     CHECK(ctxs[0] && ctxs[1] && ctxs[2] && ctxs[3], "contexts");
     CHECK(qtaim_ctx_set_custom_executor(ctxs[3], reverse_executor, NULL) == QTAIM_OK, "custom executor");
     const char *label[4] = {"serial", "OpenMP", "OS threads", "custom executor"};

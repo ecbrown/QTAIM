@@ -27,7 +27,7 @@ int main(void)
     const double occ[1] = {1.0};
     const double C[2]   = {c_mo, c_mo};
 
-    qtaim_ctx *ctx = qtaim_ctx_create(QTAIM_EXEC_OSTHREAD, 4);
+    qtaim_ctx *ctx = qtaim_ctx_create(QTAIM_EXEC_OSTHREAD, 0); /* 0: every processor */
     qtaim_wfn *wfn = qtaim_wfn_create_gto(2, Z, xyz, 2, sh_atom, sh_l, sh_np, exps, cfs, 0, 1, 1, occ, C);
     if (!ctx || !wfn) {
         return 1;

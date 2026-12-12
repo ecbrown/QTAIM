@@ -336,7 +336,7 @@ static void test_numbers(qtaim_ctx *ctx)
 
 int main(void)
 {
-    qtaim_ctx *ctx = qtaim_ctx_create(QTAIM_EXEC_SERIAL, 1);
+    qtaim_ctx *ctx = qtaim_ctx_create(QTAIM_EXEC_OSTHREAD, QTAIM_TEST_THREAD_COUNT);
     if (!ctx) return 1;
     test_bounds(ctx);
     test_mixed(ctx);

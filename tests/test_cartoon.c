@@ -125,7 +125,7 @@ static int test_analytic(void)
     src.user = (void *)&QUAD;
     src.n_centers = 1;
     src.center_xyz = ctr;
-    qtaim_ctx *ctx = qtaim_ctx_create(QTAIM_EXEC_SERIAL, 1);
+    qtaim_ctx *ctx = qtaim_ctx_create(QTAIM_EXEC_OSTHREAD, QTAIM_TEST_THREAD_COUNT);
     enum { N = 1000 };
     static double xyz[3 * N];
     points(N, xyz);
@@ -494,7 +494,7 @@ static void cube_setup(cube_model *m, qtaim_density_source *src)
 
 static int test_counts(void)
 {
-    qtaim_ctx *ctx = qtaim_ctx_create(QTAIM_EXEC_SERIAL, 1);
+    qtaim_ctx *ctx = qtaim_ctx_create(QTAIM_EXEC_OSTHREAD, QTAIM_TEST_THREAD_COUNT);
     cube_model m;
     qtaim_density_source src;
     cube_setup(&m, &src);
@@ -627,7 +627,7 @@ static int failure_case(qtaim_ctx *ctx, cube_model *m, const qtaim_density_sourc
 
 static int test_failures(void)
 {
-    qtaim_ctx *ctx = qtaim_ctx_create(QTAIM_EXEC_SERIAL, 1);
+    qtaim_ctx *ctx = qtaim_ctx_create(QTAIM_EXEC_OSTHREAD, QTAIM_TEST_THREAD_COUNT);
     cube_model m;
     qtaim_density_source src;
     cube_setup(&m, &src);
@@ -782,7 +782,7 @@ static int32_t reach_eval(void *user, const double x[3], int32_t order, double *
  * builds in a box that holds only a few shells, and refuses a box smaller than its innermost shell */
 static int test_box(void)
 {
-    qtaim_ctx *ctx = qtaim_ctx_create(QTAIM_EXEC_SERIAL, 1);
+    qtaim_ctx *ctx = qtaim_ctx_create(QTAIM_EXEC_OSTHREAD, QTAIM_TEST_THREAD_COUNT);
     const double ctr[3] = {0.0, 0.0, 0.0};
     reach_model m;
     qtaim_density_source src;
@@ -1025,7 +1025,7 @@ static int32_t gmix_eval(void *user, const double x[3], int32_t order, double *s
 
 static int test_pair_fallback(void)
 {
-    qtaim_ctx *ctx = qtaim_ctx_create(QTAIM_EXEC_SERIAL, 1);
+    qtaim_ctx *ctx = qtaim_ctx_create(QTAIM_EXEC_OSTHREAD, QTAIM_TEST_THREAD_COUNT);
     gmix_model m = {{{1.3931065429661438, -0.51296911178116655, -1.5914975191579446},
                      {-2.0694232198524034, -1.2932280279678918, 1.8110963992997386},
                      {-1.1034515057795578, 1.946708162767917, 1.8429102174542464}},
@@ -1203,7 +1203,7 @@ static int test_random(qtaim_ctx *ctx, int n_models)
  * node, so their slopes jump, and the gradient with them (documented, so not asserted here). */
 static int test_tail(void)
 {
-    qtaim_ctx *ctx = qtaim_ctx_create(QTAIM_EXEC_SERIAL, 1);
+    qtaim_ctx *ctx = qtaim_ctx_create(QTAIM_EXEC_OSTHREAD, QTAIM_TEST_THREAD_COUNT);
     const double ctr[3] = {0.0, 0.0, 0.0};
     qtaim_density_source src;
     memset(&src, 0, sizeof(src));

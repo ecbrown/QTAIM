@@ -34,8 +34,8 @@ spec = <|
 wfnWL  = qtaimCreateGTOWfn[spec];
 rayWL  = qtaimRayBasinIntegrals[wfnWL, 0, {0.6, 0.0, 0.8}, 1.*^-4, 3.*^-3, 1];
 rayC   = qtaimCRayBasinIntegrals[spec, 0, {0.6, 0.0, 0.8}, 1.*^-4, 3.*^-3, 1];
-basOMP = qtaimCIntegrateBasins[spec, 14, 24, 28, 1, 1, 4];
-basOST = qtaimCIntegrateBasins[spec, 14, 24, 28, 1, 2, 4];
+basOMP = qtaimCIntegrateBasins[spec, 14, 24, 28, 1, 1, $ProcessorCount];
+basOST = qtaimCIntegrateBasins[spec, 14, 24, 28, 1, 2, $ProcessorCount];
 
 WriteString["stdout", StringForm[
   "QTAIM Triple Stack Example (H2+ at R = `` bohr):\n  |WL15 Native - C17| on one basin ray = ``\n  WL15->C17 (OMP)   = `` Ha\n  WL15->C17 (OSTh)  = `` Ha\n  Bit-identical OMP == OSTh: ``\n",

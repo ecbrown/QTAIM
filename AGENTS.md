@@ -16,7 +16,10 @@ The 1.11.0 series reels in the exploratory work. Every agent follows these rules
 - **End every session by updating `STATE.md`:** what changed, what is next, and any process you left running, with its
   PID.
 - **Use all processors:** overload is tolerable; underuse is not. Run basin integration in parallel on every core, and
-  work through DIRAC tests one at a time so that each gets the whole machine.
+  work through DIRAC tests one at a time so that each gets the whole machine. Every test and example runs on all
+  processors: `QTAIM_TEST_THREAD_COUNT` (or `n_threads` 0) in C, `$ProcessorCount` in the Wolfram Language and in
+  its calls into C. The only exception is a dedicated single-thread check on a small system, such as an atom or a
+  diatomic.
 
 ## Picking up work
 

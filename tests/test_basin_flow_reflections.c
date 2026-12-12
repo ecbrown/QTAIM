@@ -45,7 +45,7 @@ static qtaim_wfn *make_fixture(int asymmetric_channel, int split_spin, int32_t *
 
 int main(void)
 {
-    qtaim_ctx *ctx = qtaim_ctx_create(QTAIM_EXEC_SERIAL, 1);
+    qtaim_ctx *ctx = qtaim_ctx_create(QTAIM_EXEC_OSTHREAD, QTAIM_TEST_THREAD_COUNT);
     CHECK(ctx != NULL, "context creation");
     const char *path = QTAIM_BINARY_DIR "/test_basin_flow_reflections.wfx";
     int32_t st = 0;

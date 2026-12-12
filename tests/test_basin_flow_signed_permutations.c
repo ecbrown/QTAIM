@@ -340,7 +340,7 @@ static int run_case(qtaim_ctx *ctx, const char *path, int asymmetric, int tetrah
 int main(void)
 {
     const char *path = QTAIM_BINARY_DIR "/test_basin_flow_signed_permutations.wfx";
-    qtaim_ctx *ctx = qtaim_ctx_create(QTAIM_EXEC_SERIAL, 1);
+    qtaim_ctx *ctx = qtaim_ctx_create(QTAIM_EXEC_OSTHREAD, QTAIM_TEST_THREAD_COUNT);
     if (!ctx) return 1;
     int rc = run_case(ctx, path, 0, 0);
     if (rc == 0) rc = run_case(ctx, path, 1, 0);

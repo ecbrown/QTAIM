@@ -97,8 +97,8 @@ int main(void)
         occupations, coefficients, NULL, 0, NULL, NULL, &status);
     CHECK(wfn != NULL && status == QTAIM_OK, "signed raw-primitive construction (%d)", (int)status);
     CHECK(qtaim_wfn_nelec(wfn) == 1.0, "small signed occupation changed electron trace unexpectedly");
-    qtaim_ctx *ctx = qtaim_ctx_create(QTAIM_EXEC_SERIAL, 1);
-    CHECK(ctx != NULL, "serial context creation");
+    qtaim_ctx *ctx = qtaim_ctx_create(QTAIM_EXEC_OSTHREAD, QTAIM_TEST_THREAD_COUNT);
+    CHECK(ctx != NULL, "context creation");
 
     double point[3] = {0.23, -0.31, 0.64};
     int rc = test_signed_density_jets(ctx, wfn, normalized, alpha, point);
