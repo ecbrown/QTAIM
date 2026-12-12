@@ -234,3 +234,15 @@ Recommended, not required (applying exactly these keeps the verdict; record the 
 - `toy/qtaim_toy_presets.c` still has `H2+` and `Schroedinger`, so a fresh export would undo the two string changes in `presets.js`.
 
 Follow-up (main session): applied the three recommended exact replacements of section 6; new page sha256 8c0b013be101b81bd9c91b2bb0e8347f20d4d4b586f14156ba7f424fed1645f5.
+
+## Realignment (2026-12-11)
+
+**Quick diff check: fresh Claude Sonnet 5.5 agent, low effort, 2026-12-11, PASS.** The realignment of this page is mechanical (names, terms and spellings only; no claim, number, equation, opening or framing changed), so it gets a quick check and not a full review. The agent was given only the old page, the new page, the word diff, the Writing and The site sections of AGENTS.md, the glossary and the standards table, and it confirmed four things: the diff changes no claim, number, equation, opening or framing; names follow the standard; spelling is American; the build log ends with 0 problems and the page parses as XML. The status is left for the coordinator to set at merge.
+
+Changes: British spellings became American (center and centers 38 times, Colors, colored, Analogs); "space-time" became "spacetime" (five places, including a section heading and a table header); "QTAIM" became "AIM" in the title, one sentence, two link texts ("AIM in time") and the footer; "wall times" became "elapsed times" (the checker marked this as a term change, accepted as mechanical because it replaces a timing term in a sentence about run times); the aria-label of one inline SVG changed from "coloured" to "colored". The opening, every number, equation, table and citation are unchanged.
+
+- **Author's self-checks:** the page parses as XML; the preview build reports 0 problems; comparison with the page at 56981f8: numeric tokens removed: none; numeric tokens added:   none; <svg> spans: 2 -> 2; removed 1, added 1; <script> spans: identical (3); <style> spans: identical (1); <code> spans: identical (34); <math> spans: identical (4); XML parse: ok; forbidden strings: none.
+- **sha256 of the realigned page (the copy the agent checked):** `b30d7d3bca33d8b60abecb7bf2cb0ddcec07ae70e5f12699284083e7adab2b63`.
+- **Not changed:** the page scripts (site/assets/research-toy-spacetime/toy-explorer.js, presets.js, toy.js) still contain British spellings in interface strings (about eleven lines: "Centre", "centres", "Polarisation", "normalisation", "colours", "neighbouring"); the earlier record pins their hashes, so they were reported and left. The inline SVG edit above changes bytes whose hash the earlier record may pin.
+- **Generator:** the page and its assets come from the research code (branch toy; build/handoff/research-toy-spacetime). The next export would undo these edits unless they are made there too.
+- **For site.json:** the title is in Title Case ("A Few-Parameter Model That Shows The Critical Points Of A Moving Density"); the page links elsewhere cite it in sentence case.
