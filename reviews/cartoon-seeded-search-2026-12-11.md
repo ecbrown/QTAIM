@@ -150,11 +150,13 @@ On the last commit of the code (`cef7a00`; all commits are signed, nothing was p
   integrator and fails the same way on the base commit `d21cc82` (see below).
 - The manual builds with the new section and its C example runs.
 - The slow tests that call the exact search (the basins and density-basins tests, 22 with their amalgamated twins): 22 of 22 passed
-  on commit `2ca4566`; a run on the GCC tree built from the code of `4c4d03b` and the commits after it (they change comments, tests and the initial
-  value of the admit flags only) had 16 of 22 passing when this record was written and was still going (the remaining tests are the
-  heaviest: the tails of LiF and LiH, the near pitchfork).
+  on commit `2ca4566`, and 22 of 22 on the GCC tree built from the code of `4c4d03b` and the commits after it (before the
+  rebase; they change comments, tests and the initial value of the admit flags only).
 - A differential sweep that is part of the tests (`test_cartoon_c random 600`, the figures above): no seeded search without a
   fallback missed a point of the exact search, and every fallback gave the exact result.
+- After the rebase onto `dev-1.11.0` (the same code on a base that changed `src/QTAIM.c` and the Wolfram files): GCC and clang
+  build with no warning and pass the quick suite, 127 of 127 each; every cartoon case and `test_cps_c` are clean under the
+  sanitizers. The Wolfram cartoon test was waiting for a license seat when this record was written.
 
 ## Not checked
 
