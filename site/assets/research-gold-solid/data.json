@@ -5890,7 +5890,7 @@
    "volume": 114.464273,
    "pop": 78.9960484,
    "lap": null,
-   "elapsed": "39s",
+   "wall": "39s",
    "warnings": 0
   },
   {
@@ -5900,7 +5900,7 @@
    "volume": 114.464273,
    "pop": 78.9975223,
    "lap": null,
-   "elapsed": "44s",
+   "wall": "44s",
    "warnings": 0
   },
   {
@@ -5910,7 +5910,7 @@
    "volume": 112.8312,
    "pop": 79.0097134,
    "lap": 131.887479,
-   "elapsed": "31s",
+   "wall": "31s",
    "warnings": 1
   },
   {
@@ -5920,7 +5920,7 @@
    "volume": 117.516863,
    "pop": 79.0741048,
    "lap": 132.028415,
-   "elapsed": "1m 21s",
+   "wall": "1m 21s",
    "warnings": 1
   },
   {
@@ -5930,7 +5930,7 @@
    "volume": 115.655053,
    "pop": 79.029187,
    "lap": 131.937377,
-   "elapsed": "2m 45s",
+   "wall": "2m 45s",
    "warnings": 1
   },
   {
@@ -5940,7 +5940,7 @@
    "volume": 114.464273,
    "pop": 78.9960446,
    "lap": null,
-   "elapsed": "37s",
+   "wall": "37s",
    "warnings": 0
   },
   {
@@ -5950,7 +5950,7 @@
    "volume": 114.464273,
    "pop": 78.9975197,
    "lap": null,
-   "elapsed": "43s",
+   "wall": "43s",
    "warnings": 0
   },
   {
@@ -5960,7 +5960,7 @@
    "volume": 114.464273,
    "pop": 78.9982234,
    "lap": null,
-   "elapsed": "1m 33s",
+   "wall": "1m 33s",
    "warnings": 0
   }
  ],
