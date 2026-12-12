@@ -15,8 +15,14 @@ standard axioms only. Website: 55 pages published; 54 stay in review (the mainta
 
 ## Focus: 1.11.1
 
-Open (maintainer, 2026-12-12): item 1 only. Reader: the Wolfram AI (gpt-5.4), now; two agents re-read 29 and 25
-pages. Item 3's decisions accepted (the B3LYP verdict; the packer half of the KS-PBE patch, being applied).
+Open (maintainer, 2026-12-12): item 1 only, reader the Wolfram AI (gpt-5.4). Done so far: 34 of the 54 pages passed
+and published (site of 89 pages, `952fb13`, pushed and uploaded 2026-12-12). Still in review (20): five climb pages
+(their wording is in the research code's scene data), qa-particles-in-g, qa-h2o-lcao-zero-ode, qa-why-bonds-form
+(recomputation), lchem-ga44-showcase and lagrangian-ga44 (numbers without archive or not reproduced), basin-balances,
+open-system-definitions, neumann-poisson (timings), the five audit-notice pages, elf-orbital-fock, toy-lchem.
+For the maintainer from the re-reads: the second-variation title, card and label say "stable" unqualified; the
+dirac-surfaces label says "proof"; lagrangian and showcase titles differ from their headings; about 15 pages carry
+stale "(page currently in review)" notes. Item 3's decisions accepted and applied (`1d441fd`).
 
 1. **Re-read and republish the pages in review** (54, among them the introduction, the glossary and the climb
    pages): Codex re-reads, after its quota returns on 2026-12-18 22:23, everything only the Wolfram AI read; then set
