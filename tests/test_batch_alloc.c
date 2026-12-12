@@ -13,6 +13,12 @@
  * the default, one that fails on its first call gives QTAIM_ERR_NOMEM, one that would fail on its second gives
  * QTAIM_OK, and passing NULL restores the default.
  *
+ * The zero-flux solver (qtaim_ias_gauss_maxwell_zero_ode) calls both evaluators many times: on H2+ in a minimal basis it
+ * makes 16 requests for scratch. With the K-th request refused, for every K, it returns QTAIM_ERR_NOMEM: not
+ * QTAIM_ERR_CONVERGE for the first two (the evaluation of the segment, the first Jacobian), and not QTAIM_OK for the
+ * trials and refreshes of the collocation, where a failed evaluation was taken for a step to be rejected and a
+ * refresh that failed left the old Jacobian in place.
+ *
  * The test calls an internal function, so it links the static library and has no amalgamated twin.
  *
  * SPDX-License-Identifier: MIT
@@ -22,6 +28,7 @@
 #include "qtaim_internal.h"
 #include "qtaim_test_threads.h"
 
+#include <math.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -103,6 +110,44 @@ static int same(const outputs *a, const outputs *b)
            memcmp(a->phi_e, b->phi_e, sizeof a->phi_e) == 0 && memcmp(a->E_e, b->E_e, sizeof a->E_e) == 0;
 }
 
+/* H2+ in a minimal basis, as tests/test_zero_ode.c has it: one s Gaussian (exponent 0.65) on each proton, R = 2 bohr */
+static qtaim_wfn *h2plus(void)
+{
+    const double Z[2] = {1.0, 1.0}, R = 2.0, xyz[6] = {0.0, 0.0, 0.0, 0.0, 0.0, R}, al = 0.65;
+    const int32_t sh_a[2] = {0, 1}, sh_l[2] = {0, 0}, sh_n[2] = {1, 1};
+    const double exps[2] = {al, al}, cfs[2] = {1.0, 1.0}, occ[1] = {1.0};
+    const double c_mo = 1.0 / sqrt(2.0 * (1.0 + exp(-0.5 * al * R * R))), C[2] = {c_mo, c_mo};
+    return qtaim_wfn_create_gto(2, Z, xyz, 2, sh_a, sh_l, sh_n, exps, cfs, 0, 1, 1, occ, C);
+}
+
+static int check_zero_ode(void)
+{
+    qtaim_wfn *w = h2plus();
+    qtaim_ctx *ctx = qtaim_ctx_create(QTAIM_EXEC_SERIAL, 1);
+    CHECK(w && ctx, "H2+ and a serial context");
+    qtaim_zero_ode_ias_result ref, got;
+    qtaim_ctx_set_scratch_allocator(ctx, counting);
+    g_calls = 0;
+    CHECK(qtaim_ias_gauss_maxwell_zero_ode(ctx, w, 0, 1, 5.2, 8, 2, &ref) == QTAIM_OK, "zero-ODE with the counting allocator");
+    const int requests = g_calls;
+    CHECK(requests > 12, "the solver asked for scratch %d times: fewer than the collocation needs", requests);
+    qtaim_ctx_set_scratch_allocator(ctx, failing_at);
+    for (int k = 1; k <= requests; ++k) {
+        g_calls = 0;
+        g_fail_at = k;
+        const int32_t rc = qtaim_ias_gauss_maxwell_zero_ode(ctx, w, 0, 1, 5.2, 8, 2, &got);
+        CHECK(rc == QTAIM_ERR_NOMEM, "the request %d of %d for scratch refused: status %d, not QTAIM_ERR_NOMEM", k, requests,
+              (int)rc);
+    }
+    qtaim_ctx_set_scratch_allocator(ctx, NULL);
+    CHECK(qtaim_ias_gauss_maxwell_zero_ode(ctx, w, 0, 1, 5.2, 8, 2, &got) == QTAIM_OK && got.Q_net == ref.Q_net &&
+              got.n_iters == ref.n_iters,
+          "the default allocator restored gives the result of the counting one");
+    qtaim_ctx_destroy(ctx);
+    qtaim_wfn_destroy(w);
+    return 0;
+}
+
 int main(void)
 {
     qtaim_wfn *w = model();
@@ -182,6 +227,8 @@ int main(void)
     }
     for (int b = 0; b < 4; ++b) qtaim_ctx_destroy(ctxs[b]);
     qtaim_wfn_destroy(w);
-    printf("PASS: a worker that cannot allocate its scratch is reported by both batch evaluators, on every backend\n");
+    if (check_zero_ode()) return 1;
+    printf("PASS: a worker that cannot allocate its scratch is reported by both batch evaluators, on every backend, and by "
+           "the zero-flux solver at each of its requests\n");
     return 0;
 }
