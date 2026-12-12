@@ -466,8 +466,7 @@ this in Lean:
   generator for every region and selects none. `OpenAtom.hasDerivAt_actionK_on_solution`, with `OpenAtom.lagK_eq_residuals`
   (ℒ_K = ½(uR_u + vR_v), zero where the Schrödinger equation holds) and `OpenAtom.actionK_displacement_stationary` (a
   displacement of the region alone has derivative zero). One particle, no vector potential. *Not shown:* the converse, many
-  electrons, a vector potential, and basins that move with the state. The module `OpenAtomLaplacian` reaches dev-1.11.0 by a
-  separate merge, so it may be absent from a checkout that predates it.
+  electrons, a vector potential, and basins that move with the state (module `OpenAtomLaplacian`).
 
 Schwinger's own formalism says that a divergence in the Lagrange function changes only the generators on the end surfaces:
 "any part of δℒ(x), possessing the form of a divergence, contributes only to the generation of unitary transformations on σ₁
@@ -584,7 +583,7 @@ surface law: statement and plan"):
 | 1. Covariance | a rule V(f, ∇f) covariant under every rotation and reflection is at each point a multiple of ∇f, with a factor that depends only on f and \|∇f\|, and a flux condition along it is the zero-flux condition of the gradient | proved: `SurfaceLaw.covariant_parallel`, `covariant_factor_radial`, `flux_iff_of_parallel` (a real inner product space; the points where the factor vanishes are not covered) |
 | 2. Angle reduction | a covariant scalar condition on a unit normal depends only on f, \|∇f\| and the unoriented angle between **n** and ∇f, because two reflections carry any pair to any pair with the same lengths and inner product | proved: `SurfaceLaw.CovariantCondition.exists_factor_angle`, with `SurfaceLaw.exists_isometry_of_gram_eq`, `CovariantCondition.eq_of_gram_eq`, `CovariantCondition.exists_factor`, `covariantCondition_of_factor` (a real inner product space of any dimension; reflections are used, and with rotations alone the angle would be oriented and the statements fail in dimensions 1 and 2) |
 | 3. Rigidity | for a condition that does not distinguish the two sides of a surface, with an angle continuous in f and \|∇f\|, every angle other than the right angle fails to determine the atom; "determining" has to be read as a uniqueness clause; the right angle determines on tame fields, by the determination theorem plus a bridge lemma (pointwise zero flux implies invariance) that the repository does not yet have | argued (HANDOFF Part 11, "Rigidity (part 3) answered", and the consultation, sections 0, 3 to 7); in Lean the two counterexamples, the bridge lemma and the combined statement are next |
-| 4. Conserved currents | a divergence-free flow preserves volume and has no basin of positive volume; the current of a stationary Dirac state cannot define atoms | proved: `SurfaceLaw.volume_basin_eq_zero`, `volume_selector_basin_eq_zero`, `not_partition_of_divg_eq_zero`, `divg_current_eq_zero_of_stationary`, `not_partition_of_stationary_current` (tame fields, which exclude point nuclei and unbounded currents; positive dimension) |
+| 4. Conserved currents | a divergence-free flow preserves volume and has no basin of positive volume; the current of a stationary Dirac state cannot define atoms | proved: `SurfaceLaw.volume_basin_eq_zero`, `volume_selector_basin_eq_zero`, `not_partition_of_divg_eq_zero`, `divg_current_eq_zero_of_stationary`, `not_partition_of_stationary_current` (tame fields, which exclude point nuclei and unbounded currents; positive dimension); and, in differential form, `jac_flow_eq_one` (module `SurfaceLawJacobian`: a divergence-free flow map that starts at the identity has Jacobian determinant one; the family of maps is a hypothesis) |
 | 5. The Maxwell source | the field equation for the scalar potential has −J⁰ as the electron source; the principle names f = J⁰ | the matter side is proved: `SurfaceLaw.hasDerivAt_diracAction_timeComponent` (in a frame whose time index carries γ⁰, the variation of the first-order Dirac action with respect to the time component of the potential has the source −qψ†ψ), with `SurfaceLaw.diracCurrent_time_eq`; no action for the electromagnetic field is formalized, so Gauss's law is not derived; the choice of f is a postulate (section 7.3) |
 | 6. The full action | a surface is stationary under every displacement only if E² = B² at each of its points; the free boundary | argued (section 5.3) |
 
@@ -643,11 +642,15 @@ J⁰, E2, S2):
 - Zero flux at a regular boundary point is a consequence, not a separate rule: `BasinInt.Invariant.fderiv_boundary_eq_zero`,
   `BasinInt.basin_boundary_gradient_flux_zero`, `BasinInt.j0_basin_boundary_flux_zero`.
 
-These statements are **proved**. Four are headlines of `lean/HEADLINES.md`: `Determination.ae_unique` (15),
+These statements are **proved**. The four selector headlines are `Determination.ae_unique` (15),
 `Determination.basin_meets_hypotheses` (16), `Determination.j0_selector_atom_determined` (17) and
 `Determination.exists_const_regional_value` (18). `lean/approvals.json` records the maintainer's approval of 15, 17 and 18 on
-2026-12-11 ("approve the four, surface law waits"); headline 16 follows its new hash. This document records no approval of its
-own. The statements do not say that any molecular
+2026-12-11 ("approve the four, surface law waits"); the commit that records them says that the approval of headline 16 "follows
+its new hash", so `lean/approvals.json` has no entry for 16 yet. Standard 1.5 marks 46 more theorems that the site cites, several
+of them named here, as headlines 19 to 64 in `lean/annotations.txt`; the message of that commit quotes the maintainer, "approve
+all", and `lean/approvals.json` has no entry for those theorems at the commit merged here. `lean/HEADLINES.md` is generated and
+still lists 18 headlines. This document records no approval of its own. The statements
+do not say that any molecular
 state meets the hypotheses: point nuclei give cusps (nonrelativistic) or singular spinors (Dirac) that a tame field excludes
 (register F1), and finite nuclei are the default (C5). They do not say that a region bounded by a surface of zero flux is
 invariant (the converse of `Invariant.fderiv_boundary_eq_zero`; the consultation, Proposition 6.1, proves it for regular open
@@ -692,7 +695,7 @@ What is proved (modules `SelectorJ0` and `Bridges`, register S5):
 - `Select.decayingState_limit` and `Select.decayingState_locally_uniform`: a family with small part of order 1/c meets the
   hypotheses. The family is not claimed to solve the Dirac equation.
 
-What is **not** shown: that solutions of the Dirac equation meet the S5 hypotheses; any convergence of surfaces or basins; that
+What is **not** shown: that solutions of the Dirac equation meet the hypotheses of `Select.LargeComponentLimit`; any convergence of surfaces or basins; that
 every zero-flux surface of ρ is a limit; the behavior at point nuclei. **The limit is expected, not shown.** Point nuclei give
 cusps in the nonrelativistic density and singular spinors in the Dirac case (register F1), which the smooth-function theorems
 exclude; this is one reason finite nuclei are the default (register C5, S6).
@@ -841,7 +844,8 @@ the current prescribed, which is the setting of (8.209).
     basins of the selector, is reported as computed and not forced to add to anything.
 11. **H₂⁺.** A separate agent will repeat the test of section 6 for H₂⁺ from the Dirac solver. It is planned; this document gives
     no numbers for it.
-12. **Approval.** The Lean statements named here are proved; their approval as headline statements is the maintainer's to record.
+12. **Approval.** The Lean statements named here are proved. Their approval as headline statements is the maintainer's to record;
+    section 7.4 cites the record as it stands.
 
 ## 11. Independent review
 
@@ -849,23 +853,27 @@ The review checks every derivation in sections 3, 5, 6 and 8 by algebra, every a
 transcriptions of the pages read and the extracts of Bader, and every status label against the Lean annotations,
 `lean/POSTULATES.md`, `lean/GAPS.md` and HANDOFF Part 11.
 
-Review note: the Wolfram AI (gpt-5-mini through Wolfram AI Access, on the review server) reviewed this document in three
+Review note: the Wolfram AI (gpt-5-mini through Wolfram AI Access, on the review server) reviewed this document in four
 rounds, as text only. It saw the document, the author's transcriptions of the passages read in the four primary sources (not
 the page images), the Bader extracts, sections 0 and 8 of the consultation, the two Wolfram Language scripts with their
-output, the registers, HANDOFF Part 11, the annotation blocks of the cited Lean declarations and a few small Lean modules. It ran
-neither Lean nor the scripts, and it could not check the transcriptions against the scans. Round 1 put 16 specific claims to it:
-PASS, 16 of 16 correct, four non-blocking findings. In response the units conversion of section 3.4 and the caution about
-Schwinger I in section 9.5 were reworded, and the summary now points to the hypotheses of section 5.2. The citation of Schwinger
-II in section 5.3 was corrected to (20) to (22) on my own check. Round 2, on the revised text and with two further claims on the
-time-dependent variation of the Laplacian representative (section 5.4): PASS, 18 of 18 correct, four non-blocking findings. The
-first concerned the review prompt, the second and third asked for wording that round 1 had already produced, and the fourth for a
-statement of approval status that section 2.2 already makes; none was applied. Between rounds 2 and 3 the branch was rebased on a
-dev-1.11.0 that holds the Lean statements of surface-law parts 2, 4 and the matter side of 5 and the maintainer's approval of
-headlines 15, 17 and 18, and sections 1.1, 2.2, 5.1, 7.2 to 7.4 and 10.2 were updated. Round 3, with two further claims on the
-surface-law table and the approval record: PASS, 20 of 20 correct, two non-blocking findings, neither about this document. One
-notes that `lean/HEADLINES.md` still prints "proposed" for headlines 15 to 18 while `lean/approvals.json` records the approval of
-15, 17 and 18 (a bookkeeping mismatch in the repository, reported to the coordinator); the other concerns the printed sign in (8.265),
-which the chapter 8 document already reports. The page images of every page cited (60 pages) go to the Gemini recheck, which can
-check the transcriptions.
+output, the registers, HANDOFF Part 11, the annotation blocks of the cited Lean declarations and a few small Lean modules. It
+ran neither Lean nor the scripts, and it could not check the transcriptions against the scans. Round 1 put 16 specific claims
+to it: PASS, 16 of 16 correct, four non-blocking findings. In response the units conversion of section 3.4 and the caution
+about Schwinger I in section 9.5 were reworded, and the summary now points to the hypotheses of section 5.2. The citation of
+Schwinger II in section 5.3 was corrected to (20) to (22) on my own check. Round 2, on the revised text and with two further
+claims on the time-dependent variation of the Laplacian representative (section 5.4): PASS, 18 of 18 correct, four
+non-blocking findings. The first concerned the review prompt, the second and third asked for wording that round 1 had already
+produced, and the fourth for a statement of approval status that section 2.2 already makes; none was applied. Between rounds
+2 and 3 the branch was rebased on a dev-1.11.0 that holds the Lean statements of surface-law parts 2, 4 and the matter side
+of 5 and the maintainer's approval of headlines 15, 17 and 18, and sections 1.1, 2.2, 5.1, 7.2 to 7.4 and 10.2 were updated.
+Round 3, with two further claims on the surface-law table and the approval record: PASS, 20 of 20 correct, two non-blocking
+findings, neither about this document. One notes that `lean/HEADLINES.md` still prints "proposed" for headlines 15 to 18
+while `lean/approvals.json` records the approval of 15, 17 and 18 (a bookkeeping mismatch in the repository, reported to the
+coordinator); the other concerns the printed sign in (8.265), which the chapter 8 document already reports. Round 4 was a
+focused read of the sentences added since round 3 (section 5.4, fifth result; sections 7.2 to 7.4 and 10.2, after the merge
+of the newer dev-1.11.0, with the new module `SurfaceLawJacobian` in the row for part 4) and of the attributions to the
+primary sources against the author's transcriptions. It put nine claims: PASS, 9 of 9 correct, no finding. No second reader
+has compared the transcriptions with the scans; section 2.3 says which pages the author read on the page image and which on
+OCR text.
 
-Gemini recheck: after 2026-12-12 20:48 CST
+Wolfram AI focused second read (2026-12-11): PASS, 9 of 9 claims correct, no finding.

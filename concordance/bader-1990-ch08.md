@@ -4,10 +4,13 @@ Groundwork for the 1.12.0 concordance with R. F. W. Bader, *Atoms in Molecules: 
 chapter 8, "The action principle for a quantum subsystem" (pp. 352–426).
 
 Status: an internal research document, not a passed site review. Every step was rederived by hand from the printed
-equations and read against the page images of the scan. One claim, the sign in (8.265), was also checked in exact
-arithmetic by a Wolfram Language script committed beside this document (`bader-1990-ch08-eq8265-sign.wls`). The
-identities behind the first variation were derived by hand and agree with the Lean statements cited. The review
-status is in section 10.
+equations and read against the page images of the scan. Two groups of claims were also checked by Wolfram Language
+scripts: the sign in (8.265), in exact arithmetic (`bader-1990-ch08-eq8265-sign.wls`, committed beside this document),
+and the dyadic terms of section 8.4, symbolically (`wolfram/checks/bader1990_ch08_dyadic_terms.wls`, section 4.6). The
+hydrogen test of the energy partition (section 4.7) is checked in exact arithmetic in the companion document
+`concordance/lchem-to-selector.md`, section 6, with `concordance/lchem-to-selector-hydrogen-stark.wls`. The identities
+behind the first variation were derived by hand and agree with the Lean statements cited. The review status is in
+section 10.
 
 ## 1. Summary
 
@@ -177,7 +180,7 @@ and it vanishes on shell. The family ℒ_λ = ℒ_G + λ(ħ²/4m) Σ_i ∇_i²(�
 *Lean.* For one particle without a vector potential: `OpenAtom.lagDens_on_solution` (the time-dependent density is
 −¼∇²ρ), `OpenAtom.gDens_on_solution` (stationary), `OpenAtom.regional_equivalent_lagrangian` (adding (λ/4)∇²ρ makes
 the regional value ((λ − 1)/4) times the flux of ∇ρ, zero at λ = 1). The kinetic identity K − G = −¼∇²ρ is
-`KineticIdentity.kineticK_sub_kineticG` and, with a vector potential and gauge invariance,
+`kineticK_sub_kineticG` (module `KineticIdentity`) and, with a vector potential and gauge invariance,
 `Core.ckineticK_sub_ckineticG`. For the first-order Dirac Lagrangian, `Bridge.lagrangian_zero_of_diracAt`: the density
 vanishes on every set where the Dirac equation holds. The many-electron reduction and the vector-potential case of the
 on-shell value are derived above and are not in Lean.
@@ -569,8 +572,9 @@ atom except through the generators of (8.33)–(8.38) and the classical analogy 
   −(ħ²/4mN)∮∇²ρ n dS is ℒ⁰δS with δS = ε·n; the potential term gives the force density; the kinetic terms give σ
   together with the Laplacian term. The end result is confirmed through T6 and (8.172), and the dyadic terms of (8.166)–(8.169)
   agree term by term in a symbolic check in Wolfram Language (`wolfram/checks/bader1990_ch08_dyadic_terms.wls`: 23 PASS and
-  6 FAIL as printed, with all four negative controls rejected; the failures are in (8.171) as added to (8.169), (8.187),
-  (8.188), (8.189), (8.190) and (8.192), and are listed in section 9).
+  6 FAIL as printed, with all four negative controls rejected, as reported by its author and reproduced in a rerun through the
+  seat guard for this document; the failures are in (8.171) as added to (8.169), (8.187), (8.188), (8.189), (8.190) and
+  (8.192), and are listed in section 9).
 - **(8.170)–(8.171), p. 395 (PDF 407).** The constraint for this generator. *Holds as stated, and the constraint is an
   identity.* The left side of (8.171) is (ħ²/4m)ε·∮[n∇²ρ − n·∇∇ρ]dS, which vanishes for every closed surface (T6, second
   identity); equivalently, translating state and region together leaves the net flux unchanged. It is not used as a
@@ -721,7 +725,8 @@ atom except through the generators of (8.33)–(8.38) and the classical analogy 
   ⟨Ĥ⟩ = T − ⟨1/r⟩ + 𝓔⟨z⟩ = −T + 2𝓔⟨z⟩. With ⟨z⟩ = −(9/2)𝓔 to first order (the polarizability of hydrogen),
   ⟨Ĥ⟩ = −T − 9𝓔² to second order, while Σ_Ω E(Ω) = −T. The atom is neutral, the net force on the proton is zero, and
   the stated proviso holds. The research code's list of verified errata (rfwb `docs/concordance/ERRATA.md`, item 2)
-  records the same failure.
+  records the same failure. The companion document (`concordance/lchem-to-selector.md`, section 6) derives the polarizability
+  and the energy through second order and checks them in exact arithmetic (`concordance/lchem-to-selector-hydrogen-stark.wls`).
 
 #### Polarizability and susceptibility (8.5.4, pp. 416–422)
 
@@ -1182,8 +1187,7 @@ pointwise zero-flux residual.
 Names are under the namespace `QtaimProofs`; the register entries are those of `lean/annotations.txt`
 (declaration level where it gives one, otherwise the module's list, marked "module"). The status words are
 **proved** (in Lean, under the hypotheses of the statement, scope in parentheses), **argued** (derived by hand here or
-in HANDOFF Part 11, not formalized) and **open**. The rows for module `OpenAtomLaplacian` are taken from the annotation
-file of the branch that adds the module to dev-1.11.0; a checkout that predates that merge does not have them.
+in HANDOFF Part 11, not formalized) and **open**.
 
 Register entries used, by name:
 
@@ -1215,7 +1219,7 @@ Register entries used, by name:
 | Time-dependent first variation for the Laplacian representative on a solution, with no net-flux term; a displacement of the region alone has derivative zero | `OpenAtom.hasDerivAt_actionK_on_solution`, `OpenAtom.lagK_eq_residuals`, `OpenAtom.actionK_displacement_stationary` | module `OpenAtomLaplacian`: B4, B5, C6, E1, F1, F3, F4 | proved (one particle, no vector potential, smooth images of boxes; not shown: the converse, many electrons, a vector potential, basins that move with the state) |
 | Regional action of a solution | `OpenAtom.regional_action`, `OpenAtom.regional_action_zero_of_zero_flux` | module: B4, E1, F1, F3, F4 | proved |
 | Zero net flux does not select (free wave on the line); vanishing iff zero net flux | `OpenAtom.Line.net_flux_does_not_select`, `OpenAtom.Line.regional_lagrangian_zero_iff_net_flux`, `OpenAtom.Line.balance_moving_interval` | B4, B5, C6, E1, F1, F3 | proved (one dimension) |
-| K − G = −¼∇²ρ, and with a vector potential, gauge invariant | `KineticIdentity.kineticK_sub_kineticG`; `Core.ckineticK_sub_ckineticG` | none; F1 | proved |
+| K − G = −¼∇²ρ, and with a vector potential, gauge invariant | `kineticK_sub_kineticG` (module `KineticIdentity`); `Core.ckineticK_sub_ckineticG` | none; F1 | proved |
 | Variation over families of basins | `BasinInt.hasDerivAt_G_over_atoms` | C6, E1, E4, F1, F3 | proved (stationary; family continuity assumed); time-dependent over basins: **open** |
 | N′ = 0 for translation, N′ = 2N for ζ^{3/2}Ψ(ζr) and −N for Ψ(ζr); the many-electron on-shell reduction; the free-displacement derivative for a zero-flux surface | — | — | argued (section 3, T1–T3) |
 
@@ -1240,7 +1244,7 @@ Register entries used, by name:
 | Zero flux on a regular patch of a basin boundary | `BasinInt.Invariant.fderiv_boundary_eq_zero`, `BasinInt.basin_boundary_gradient_flux_zero`, `BasinInt.j0_basin_boundary_flux_zero` | module: F1 | proved (a defining function for the patch is assumed) |
 | Covariance forces the gradient; the flux condition is the zero-flux condition | `SurfaceLaw.covariant_parallel`, `SurfaceLaw.covariant_factor_radial`, `SurfaceLaw.flux_iff_of_parallel` | none | proved |
 | A covariant condition on the normal prescribes only the angle to the gradient | `SurfaceLaw.CovariantCondition.exists_factor_angle`, `SurfaceLaw.exists_isometry_of_gram_eq` | none | proved (reflections used; fails in dimensions 1 and 2 with rotations alone) |
-| A divergence-free tame flow has no basin of positive volume; a stationary Dirac current is not a selector | `SurfaceLaw.volume_basin_eq_zero`, `SurfaceLaw.not_partition_of_divg_eq_zero`, `SurfaceLaw.not_partition_of_stationary_current` | F1, F5, S3 | proved (tame fields; positive dimension) |
+| A divergence-free tame flow has no basin of positive volume; a stationary Dirac current is not a selector | `SurfaceLaw.volume_basin_eq_zero`, `SurfaceLaw.not_partition_of_divg_eq_zero`, `SurfaceLaw.not_partition_of_stationary_current`; in differential form `SurfaceLaw.jac_flow_eq_one` (module `SurfaceLawJacobian`) | F1, F5, S3 | proved (tame fields; positive dimension; for the differential form the family of maps is a hypothesis) |
 | The Dirac action's variation with respect to the time component of the potential has the source −qψ†ψ | `SurfaceLaw.hasDerivAt_diracAction_timeComponent`, `SurfaceLaw.diracCurrent_time_eq` | B4, C1, F1 | proved (matter side only; no action for the electromagnetic field is formalized) |
 | Zero flux passes to the limit c → ∞ | `Select.zero_flux_limit_moving`, `Select.decayingState_locally_uniform` | E1, E2, F1, S5; S5 | proved (convergence of gradients assumed; not of basins) |
 | Atoms at point singularities; additivity | `Cusps.atom_partition`, `Cusps.integral_eq_sum_atoms` | C4, E3, F1, F6 | proved (departs from the finite-nuclei default) |
@@ -1282,8 +1286,8 @@ spin–orbit states to a magnetic field.
    (8.226)–(8.227). The sign printed matches the first. It may be an oversight.
 2. The dyadic terms of (8.166)–(8.173) and (8.186)–(8.192) were checked one by one in a symbolic check in Wolfram Language
    (`wolfram/checks/bader1990_ch08_dyadic_terms.wls`: 23 PASS and 6 FAIL as printed, with all four negative controls
-   rejected). The six failures are the slips of section 9 and not defects of the argument; the check was typed from the
-   page images.
+   rejected; reproduced in a rerun through the seat guard for this document, 4 s). The six failures are the slips of section 9
+   and not defects of the argument; the check was typed from the page images.
 3. Equation-to-page assignments for equations that straddle a page break were taken from the text extracts, and
    checked against the page image only where the equation matters to the argument.
 4. The free-displacement statement for the gradient representative of a particular density (that ∇²ρ does not vanish on
@@ -1317,18 +1321,23 @@ The review checks every rederivation in sections 3 to 5, every attribution to Ba
 statement about the project's results against the Lean files, `lean/annotations.txt`, `lean/POSTULATES.md`,
 `lean/GAPS.md` and HANDOFF Part 11.
 
-Review note: the Wolfram AI (gpt-5-mini through Wolfram AI Access) reviewed this document in three rounds, as text
-only. It saw the chapter 8 and chapter 5 extracts, the registers and the cited Lean modules, but no page images, and it
-ran neither Lean nor the Wolfram Language script. Round 1, FAIL: its four blocking findings were errors in Bader's text
-that this document itself reports ((8.250), (8.265), p. 379, the constraint of (8.114)–(8.117)), misread as defects of
-the document, and none was accepted; its style note on the long closing quotation of p. 424 was applied. Rounds 2 and 3
-used a reworded prompt that put 21 specific claims to the reviewer, first with section 5.9 and the repairs of
-section 6.5 added, then on the text as committed: PASS, no finding, 21 of 21 claims correct each time. One sentence on
-the field's missing flux (HANDOFF Part 11, item 6) was added to section 5.9 after round 3; it is for the Gemini recheck.
-Later revisions, also for the Gemini recheck: the sentences on the shape derivative and the free boundary (sections 5.4,
-5.9 and 7.1) were reworded on the maintainer's correction, from the consultation on the surface law; the time-dependent
-variation for the Laplacian representative was marked proved, with the Lean names of module `OpenAtomLaplacian`; the
-dyadic check in Wolfram Language replaced the wording that the dyadic terms were not rechecked; and the scaling value in
-section 5.5 and the new slips of section 9 were added, each read against the page images (pp. 395, 398, 399, 400).
+Review note: the Wolfram AI (gpt-5-mini through Wolfram AI Access, on the review server) reviewed this document in four
+rounds, as text only. It saw the chapter 8 and chapter 5 extracts, the registers, the cited Lean modules and, in the later
+rounds, the author's transcription of the page images of pp. 395 and 398 to 400. It never saw a page image, and it ran
+neither Lean nor the Wolfram Language scripts. Round 1, FAIL: its four blocking findings were errors in Bader's text that
+this document itself reports ((8.250), (8.265), p. 379, the constraint of (8.114)–(8.117)), misread as defects of the
+document, and none was accepted; its style note on the long closing quotation of p. 424 was applied. Rounds 2 and 3 used a
+reworded prompt that put 21 specific claims to the reviewer, first with section 5.9 and the repairs of section 6.5 added,
+then on the text as committed: PASS, no finding, 21 of 21 claims correct each time. Round 4 put 26 claims on the text as
+revised after round 3: the sentences on the shape derivative and the free boundary, reworded on the maintainer's correction
+from the consultation on the surface law; the time-dependent variation of the Laplacian representative, marked proved with
+the Lean names of module `OpenAtomLaplacian`; the scaling values of section 5.5; and the new slips of section 9, read against
+the page images of pp. 395, 398, 399 and 400. Result: PASS, 26 of 26 claims correct, no finding. Since then the text has
+changed only where the merged dev-1.11.0 or a check of the Lean names required it: the status of module `OpenAtomLaplacian`
+and of the dyadic check script, the module-qualified name `kineticK_sub_kineticG`, and the new module `SurfaceLawJacobian`.
+Round 5 was a focused read of the sentence about the field's missing flux (section 5.9, item 1), of the corrections that came
+from the Lean and Wolfram results, and of the attributions to Bader against the author's transcription of pp. 411, 413, 415
+and 416. It put ten claims: PASS, 10 of 10 correct, no finding. After that read the paragraph at the top (two scripts, not
+one) and section 4.7 (a pointer to the exact check of the companion document) were corrected; neither changes a claim.
 
-Gemini recheck: after 2026-12-12 20:48 CST
+Wolfram AI focused second read (2026-12-11): PASS, 10 of 10 claims correct, no finding.
