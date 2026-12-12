@@ -68,9 +68,9 @@ action are assigned to flagship-followup.
 - **Scope:** the page is realigned to the 1.11.0 message. It names the field of the partition (the relativistic electron marginal Γe = ψ†ψ, the electron number density J⁰ of the selector postulate, in the directed molecular frame of the model) and says that the ledger is a balance law for any region whose boundary moves regularly, so that the selector field and not the balance law gives the region. It does not claim that the moving patch is an atom in the sense of the determination theorem, because the nuclear separation is a quantum coordinate and the choice of frame for moving nuclei is not settled.
 - **Classification:** content and framing (one added paragraph, two changed sentences, three changed section headings).
 - **Baseline:** `sha256: 538c2516dbccc574e456445d0a62a8b02ed7b1ac29ce9fce178b46ab48a73572` (the page at commit 56981f8).
-- **New page:** `site/articles/flagship-h2p-hdp.html`, `sha256: ddcbb189aa71f768f59c84d35437bd08a92ee918552e7b0d03d5a9f18332a7ff`.
+- **New page:** `site/articles/flagship-h2p-hdp.html`, `sha256: 9f81cba4843cd1475cfba4928795ea357f4bc3b5611a6a8fd45f0377209d7162`.
 - **Review:** full review pending: Gemini, after 2026-12-12 20:48 CST. Reviewer: none yet (Codex is unavailable until 2026-12-16). The status in `site.json` is for the coordinator to set at merge.
-- **Author's checks (not independent):** the page parses under `xml.etree.ElementTree`; `python3 tools/build_site.py --preview` reports 0 problems; the numeric tokens of the visible text are identical before and after (123 each); the join check found 0 joins. The page has no Pauli surface, so the coordinator's note on the Pauli and Gordon surfaces needs no change here.
+- **Author's checks (not independent):** the page parses under `xml.etree.ElementTree`; `python3 tools/build_site.py --preview` reports 0 problems; the numeric tokens of the visible text are identical before and after (123 each); the join check found 0 joins. The page has no Pauli surface, so the coordinator's note on the Pauli and Gordon surfaces needs no change here. A second comparison, on the text nodes with all tags removed (so that numerals inside MathML are included), gives the same result.
 
 ### Codes and their names
 
@@ -86,3 +86,24 @@ The page uses no lettered surface or postulate code, so no code is renamed.
 ### Open items
 
 - `site.json` carries this page's card, which speaks of a "reproducibility-first paired pilot"; the phrase is a slogan under the writing rules. The author proposes a replacement in the report to the coordinator.
+
+
+---
+
+## Full review (2026-12-11): Wolfram AI, gpt-5-mini through Wolfram AI Access (LLMSynthesize)
+
+- **Rounds:** 2.
+- **Final verdict:** PASS in round 2 (no blocker and no major finding). Round 1 also returned PASS, with two minor findings, which were applied; round 2 read the page after those edits and returned three minor remarks that ask for no change.
+- **Page read by the final round:** `site/articles/flagship-h2p-hdp.html`, `sha256: 9f81cba4843cd1475cfba4928795ea357f4bc3b5611a6a8fd45f0377209d7162` (the hash that the driver printed for the inlined file). It is the page in the commit. Round 1 read `sha256: ddcbb189aa71f768f59c84d35437bd08a92ee918552e7b0d03d5a9f18332a7ff`, the page before the two edits.
+- **Method:** the driver `build/review-packages/wlai/pagereview.wl` with model gpt-5-mini, through the review guard. The package was slimmed to the prompt, the page (HTML and a flattened text copy), the diff of the flattened texts before and after the realignment, this record, the author's brief, the three notes on the archive, and, as shared files, the glossary, the repository's writing rules and the register of postulates. Round 2 also had the findings of round 1 with their dispositions, and the diff between the two pages. The reviewer could not run code.
+
+| Round | No. | Severity | Finding | Disposition |
+|---|---|---|---|---|
+| 1 | 1 | minor | The meta description says "A reproducibility-first paired ... pilot"; "reproducibility-first" is a slogan (it was not in the diff: the phrase predates the realignment). | Applied: the meta description now begins "A paired H₂⁺/HD⁺ Dirac–radial pilot reports ...". The `site.json` card carries the same phrase; the proposal to drop it is in the author's report to the coordinator. |
+| 1 | 2 | minor | "Γ_e = ψ†ψ, the electron number density J⁰ of the selector postulate, taken in ..." could be read as naming two fields. | Applied: "Γ_e = ψ†ψ (the electron number density J⁰ of the selector postulate), taken in the directed molecular frame of the model". |
+| 2 | 1 | minor | Confirms that the sentence of round 1, finding 2, is clear as edited. | No change. |
+| 2 | 2 | minor | Confirms that the added paragraph on the ledger and the selector matches the message and does not claim an atom in the sense of the determination theorem. | No change. |
+| 2 | 3 | minor | Could not check that the link `../glossary/#determination` resolves to the intended section; suggests checking in a preview build. | Checked: the glossary has `id="determination"` (the section "Determination of the atoms"), and the preview build reports 0 problems. No change. |
+
+- **What the reviewer could not check:** the replay of the archive, the hashes and the numerical provenance (it cannot run the replayer or compute hashes), the live link targets, and the author's build and lint scripts. It found the moving-domain ledger, the commutator and the momentum-source expressions consistent with the archive notes and with the earlier review record, no number changed, and the message on the action and the selector as the brief requires.
+- **Gemini recheck:** not needed. No mathematics changed on this page; the added paragraph is a statement of scope.
