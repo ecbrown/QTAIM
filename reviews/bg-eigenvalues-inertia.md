@@ -39,7 +39,7 @@ The reviewer re-derived the spectral theorem steps, the congruence transformatio
 
 ## Spelling pass (2026-12-11, after the full review)
 
-Spelling only, and no change: the page, its figure sources and its assets were scanned for British spellings (the -our, -re, -ise and -yse, doubled-l and other British forms, and every word that the British aspell dictionaries accept and the American one does not). None was found, so this pass did not change the page. No quotation or title of a cited work was touched.
+Spelling only, and no change: the page, its figure sources and its assets were scanned for British spellings (the -our, -re, -ise and -yse, doubled-l and other British forms, and every word that the British aspell dictionaries accept and the American one does not). None was found, so this pass did not change the page. No quotation or title of a cited work was touched. The three figures of the page are outlines: each was recompiled from its TeX source (`site/figures/bg-eigenvalues-inertia/eig-*.tex`) and reproduces the committed SVG byte for byte, and the TeX text has no British spelling.
 
 ## Numbers
 
