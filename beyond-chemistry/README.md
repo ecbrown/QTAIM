@@ -12,3 +12,4 @@ Rules:
 Contents:
 - `figures/abrikosov_graph.wls`: molecular graph (maxima, saddles, minima, bond paths, dividing lines) of the density |phi|^2 of an Abelian-Higgs vortex lattice. Writes `site/figures/std-model/abrikosov-graph.svg`.
 - `checks/spinor_identities.wls`: numerical checks of the Fierz identities, the chiral-state identities, the spacetime-algebra identities and the Maxwell field invariant used on the Standard Model page. Standalone.
+- `figures/critical_lines_3d.wls`: three-dimensional view of the same lattice showing the critical lines and the bond and dividing sheets. Writes `site/figures/std-model/critical-lines-3d.png`.
