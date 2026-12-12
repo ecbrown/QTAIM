@@ -140,6 +140,8 @@ def statementText (n : Name) : MetaM String := do
     | .inductInfo v =>
       for c in v.ctors do
         if let some cc := env.find? c then out := out ++ s!"\nconstructor {c}\n" ++ canonical (← eraseProofs cc.type)
+      -- the fields in order: a projection is named in a statement, and which argument it takes is fixed only here
+      if isStructure env d then out := out ++ s!"\nfields {(getStructureFields env d).toList}"
     | _ => pure ()
   return out
 
