@@ -86,7 +86,7 @@ Changes: The opening is a neutral question; it states that the balance holds for
 
 **Rounds: 2. Final verdict: PASS.** Round 2 reported no blocking finding. The status is left for the coordinator to set at merge.
 
-The final round read the page with sha256 `a327a99100b3e7673b7f845a2a5497f00c6dc211e6567ca6ab461077b496ab0e`: its text with the large SVG blocks replaced by markers (as `new-page.html`, sha256 `81123e5ad7bf13dfa138647190ea0b73fc5f6e902773e18960cf24194b68db7d`), the word diff against the page at 56981f8, the site rules, the glossary, the register of postulates, the determination theorem, the standards table, the page's earlier review record and the text of the pages it links to. The review outputs are in session scratch, not durable: `/tmp/claude-1000/s/320624983926/scratchpad/a94f0d57bf5cb4bcf/wlai-out/`.
+The final round read the page with sha256 `a327a99100b3e7673b7f845a2a5497f00c6dc211e6567ca6ab461077b496ab0e`: its text with the large SVG blocks replaced by markers (as `new-page.html`, sha256 `81123e5ad7bf13dfa138647190ea0b73fc5f6e902773e18960cf24194b68db7d`), the word diff against the page at 56981f8, the site rules, the glossary, the register of postulates, the determination theorem, the standards table, the page's earlier review record and the text of the pages it links to. The review outputs are in session scratch, not durable: `/tmp/claude-1000/s/320624983926/scratchpad/a94f0d57bf5cb4bcf/wlai-out/`. The final round used prompt version 1 (the first prompt; item 7, that what the package lacks is a limit of the review and not a finding against the page, was added for later runs). Both rounds ran under the first prompt.
 
 Findings and dispositions:
 

@@ -38,7 +38,7 @@ Changes: The opening is a neutral question (whether the localization function, t
 
 **Rounds: 1. Final verdict: PASS.** Round 1 reported no blocking finding. The status is left for the coordinator to set at merge.
 
-The final round read the page with sha256 `f347a2224c02d04943fdfdbe14dbbc889f262c00a44a3f56f48fecefd9e87081`: its text with the large SVG blocks replaced by markers (as `new-page.html`, sha256 `878308a6641482b105a6238274bbaec2b432d4fc11b433988a59be1e43e83651`), the word diff against the page at 56981f8, the site rules, the glossary, the register of postulates, the determination theorem, the standards table, the page's earlier review record and the text of the pages it links to. The review outputs are in session scratch, not durable: `/tmp/claude-1000/s/320624983926/scratchpad/a94f0d57bf5cb4bcf/wlai-out/`.
+The final round read the page with sha256 `f347a2224c02d04943fdfdbe14dbbc889f262c00a44a3f56f48fecefd9e87081`: its text with the large SVG blocks replaced by markers (as `new-page.html`, sha256 `878308a6641482b105a6238274bbaec2b432d4fc11b433988a59be1e43e83651`), the word diff against the page at 56981f8, the site rules, the glossary, the register of postulates, the determination theorem, the standards table, the page's earlier review record and the text of the pages it links to. The review outputs are in session scratch, not durable: `/tmp/claude-1000/s/320624983926/scratchpad/a94f0d57bf5cb4bcf/wlai-out/`. The final round used prompt version 1 (the first prompt; item 7, that what the package lacks is a limit of the review and not a finding against the page, was added for later runs). The only round ran under the first prompt.
 
 Findings and dispositions:
 
