@@ -201,8 +201,8 @@
   {
    "name": "essay-variations-first-2",
    "page": "essay-variations-first",
-   "sha256": "09ab951c828e34884ecb2fba0c291d76e260cee43aa7c7d88dbc0b88eae460bd",
-   "original_aria": "Steps from Calc I up to Dirac-Maxwell QTAIM",
+   "sha256": "5b2f3685c7b9604f84176884a34a24566d435ad60c1c4b378439bdc3be35877e",
+   "original_aria": "Steps from Calc I up to Dirac-Maxwell AIM",
    "label": "Steps from Calc I up to Dirac-Maxwell AIM",
    "style": "",
    "tex": "site/figures/essay-variations-first/essay-variations-first-2.tex",
@@ -256,7 +256,7 @@
   {
    "name": "lchem-0",
    "page": "lchem",
-   "sha256": "da3f2ba2c7dc923441e45a2cb3062cc629078a48fc09b5454f05dc22278c25fa",
+   "sha256": "111702c6af12d94b905702736bc72b4621183bb24e5032f2e9d50ddc3fbaff33",
    "original_aria": "Two-dimensional regime grid with matter terms of L_chem along the vertical axis and electromagnetic field regimes along the horizontal axis, highlighting the Born-Oppenheimer starting corner",
    "label": "Two-dimensional regime grid with the matter terms of the chemical Lagrangian along the vertical axis and electromagnetic field regimes along the horizontal axis, highlighting the Born-Oppenheimer starting corner",
    "style": "",
