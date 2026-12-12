@@ -30,6 +30,18 @@
  *     the WFX itself.
  *   - The receipt names this package as the basis helper and the script and package digests as the verifier.
  *
+ * Where the typed Kohn-Sham PBE logic differs from the staging patch (the patch changes tools/verify_dirac_scf_reference.py
+ * and tools/pack_dirac_wfx_aim.py; it was never applied to either):
+ *   - Each refusal has a verdict. An explicit .DFT directive without the native output, a functional other than PBE, and a
+ *     native output given for an input without .DFT are UNSUPPORTED, because the verifier has no such reference type. A
+ *     native output that does not show one Kohn-Sham PBE calculation with unit PBEx and PBEC weights and one total energy,
+ *     a total energy that differs from the checkpoint's, and a capture result that does not bind the output by digest are FAIL.
+ *     The messages are those of the patch.
+ *   - A receipt without a typed reference has the key set of schema v2. The patch also wrote capture_result.native_output
+ *     (null) into those receipts; here that key, like sources.native_output, exists only in a typed receipt.
+ *   - Only the verifier half of the patch is carried over. The packer still accepts schema v1 and v2 and the kinds
+ *     SCF_REFERENCE and SCF_AOC_REFERENCE; a typed receipt (schema v3) needs the packer half of the patch.
+ *
  * The scripts in wolfram/verifiers/ load QTAIM.wl, QTAIMC.wl, QTAIMDirac.wl and then this file.
  *
  * SPDX-License-Identifier: MIT
