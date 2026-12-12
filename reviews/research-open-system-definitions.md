@@ -54,6 +54,10 @@ The reviewer re-derived the on-shell identities, the family of kinetic densities
 - 1 [minor] The tag statement in the references leaves some attributions resting on abstracts or records; the reviewer proposed to say that the primary texts were not read in full and that a reference entry indicates where a claim depends on a primary text. Disposition: Rejected. The statement on the page is complete: it says what each tag means and that no primary text was read for this page. The proposed text would weaken the last statement to "not in full", which is not what happened, and would promise a note in the entries that they do not carry. Checking the citations is the task of the Gemini recheck.
 - 2 [minor] The column header "ΣN − N" is terse; replace it by "Σ N(atom) − N(molecule)". Disposition: Applied in part. The header stays, because the prose of section 10 uses the same symbol, and the caption of the table now defines it: the sum of the atomic populations minus the number of electrons of the molecule, and ΣL as the sum of the L(Ω) over all atoms.
 
+## Spelling pass (2026-12-11, after the full review)
+
+Spelling only, and no change: the page, its figure sources and its assets were scanned for British spellings (the -our, -re, -ise and -yse, doubled-l and other British forms, and every word that the British aspell dictionaries accept and the American one does not). None was found, so this pass did not change the page. No quotation or title of a cited work was touched.
+
 ## Numbers
 
 Added: the volume, page and year of three references (E8). Removed: the year 2008 of one reference, replaced by 2009. No result is changed. Notation (the superscript of J⁰, subscripts, section numbers) is not counted as a number.
