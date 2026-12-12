@@ -10926,7 +10926,7 @@ register: none
 not: That any other field is tame; the Lipschitz constant 2 a A (1 + 2 n) is a bound, not the best constant.
 
 ## QtaimProofs.SurfaceLaw.gauss_egrad_radial
-plain: For A > 0 and a > 0, the Euclidean gradient vector of the Gaussian at every point x is a negative multiple of the position vector of x.
+plain: For A > 0 and a > 0, the Euclidean gradient vector of the Gaussian at every point x is a negative multiple of the position vector of x (at x = 0 both are zero).
 assumes: A > 0 and a > 0.
 register: none
 not: That the multiple is determined at the origin (there both sides are the zero vector, whatever the multiple).
@@ -10984,7 +10984,7 @@ plain: Supporting: a point at which a region has a local defining function with 
 
 ## QtaimProofs.SurfaceLaw.IsDefiningAt.flow_mem_frontier
 plain: Local invariance of a regular piece of a frontier. Let g be a local defining function of the region at x with a nonzero derivative, and let a tame field V satisfy g'(V z) = 0 at the frontier points z near x. Then the orbit of x stays in the frontier of the region at all times of small absolute value.
-assumes: A tame field; a defining function that is continuously differentiable at x (no second derivative is used); the tangency g'(V z) = 0 at the frontier points near x.
+assumes: A tame field; a local defining function g of the region at x (continuously differentiable at x, vanishing at x, negative exactly on the region near x; no second derivative is used) with a nonzero derivative; the tangency g'(V z) = 0 at the frontier points z sufficiently near x.
 register: F1
 not: That the orbit stays in the frontier for all time (the global statements add that the region is open and regular and that the saturation of the singular set is null); that a defining function exists at a given frontier point; any bound on the length of the time interval.
 
@@ -11020,7 +11020,7 @@ register: E1, F1
 not: That a region with these properties exists around a point of a given density; that regular openness can be dropped (the answer gives a slit example in which the conclusion fails for a region that is not regular open; the example is not formalized here); that S is small in any other sense (that a set of zero area has a null saturation is volume_saturation_eq_zero, a separate statement); that the defining functions are twice differentiable (one derivative is enough); anything about the angle between the normal and the field.
 
 ## QtaimProofs.SurfaceLaw.ae_eq_basin_of_zero_flux_of_cover
-plain: Supporting: with the hypotheses of invariant_of_zero_flux, a point a of Omega, and a set P of points such that every point of P in the closure of Omega is a and almost every point has a trajectory tending to some point of P, the region Omega and the basin of a agree almost everywhere.
+plain: Supporting: with the hypotheses of invariant_of_zero_flux, a point a of Omega, and a set P of points such that every point of P in the closure of Omega is a and almost every point lies in the basin of some point of P, the region Omega and the basin of a agree almost everywhere.
 assumes: As invariant_of_zero_flux, and coverage almost everywhere (register S3).
 register: E1, F1, S3
 not: That any density meets the coverage hypothesis (ae_basin_peak gives it under stated conditions).
@@ -11122,7 +11122,7 @@ register: none
 not: Points on the axis (the poles), where the surface may be conical; points where the profile is not differentiable.
 
 ## QtaimProofs.SurfaceLaw.profile_normal_angle
-plain: At a nonzero point x satisfying |x| = R(angle e x), off the unit axis, where R is continuously differentiable at angle e x, every local defining function g satisfies <grad g, x> = (1 / sqrt(1 + (R' / R)^2)) ‖grad g‖ ‖x‖. The displayed surface equation is assumed; frontier membership follows from the hypotheses. When grad g is nonzero, its angle with the radial direction has cosine 1 / sqrt(1 + (R' / R)^2); when grad g is zero, the identity holds trivially. The inner product is always nonnegative.
+plain: At a nonzero point x satisfying |x| = R(angle e x), off the unit axis, where R is continuously differentiable at angle e x, every local defining function g satisfies <grad g, x> = (1 / sqrt(1 + (R' / R)^2)) ‖grad g‖ ‖x‖. The displayed surface equation is assumed; frontier membership follows from the hypotheses. When grad g is nonzero, the unoriented angle between grad g and the radial direction has cosine 1 / sqrt(1 + (R' / R)^2), equivalently angle |arctan(R'/R)|; when grad g is zero, the identity holds trivially. The inner product is always nonnegative.
 assumes: A unit axis vector in a real Hilbert space; a positive profile; a nonzero point of the surface |x| = R(angle of x) off the axis; the profile is continuously differentiable at its angle; the defining function is continuously differentiable at the point.
 register: none
 not: Points on the axis, creases, or any statement about a field; the case of a gradient of zero length is included and satisfies the identity trivially.
@@ -11149,13 +11149,13 @@ plain: Supporting: the curve s to cos s e + sin s v has derivative v at s = 0.
 plain: Supporting: the curve s to cos s e + sin s v has derivative -v at s = pi.
 
 ## QtaimProofs.SurfaceLaw.profile_northPole_fderiv
-plain: Where the surface of revolution meets the axis at R(0) e, and the profile has a nonzero right derivative at the angle 0, every local defining function of the profile region has derivative zero there.
+plain: At the point R(0) e on the axis, if g is a local defining function of the profile region there and the profile has a nonzero right derivative at the angle 0, then g has derivative zero there.
 assumes: A unit axis vector with a unit vector orthogonal to it; a continuous positive profile with a nonzero right derivative at 0.
 register: none
 not: That the pole is a regular boundary point (it is not); the pole at the opposite end of the axis, which is the next statement; the case of zero derivative, where the pole may be a smooth point (the ball) and the conclusion fails.
 
 ## QtaimProofs.SurfaceLaw.profile_southPole_fderiv
-plain: Where the surface of revolution meets the axis at -R(pi) e, and the profile has a nonzero left derivative at the angle pi, every local defining function of the profile region has derivative zero there.
+plain: At the point -R(pi) e on the axis, if g is a local defining function of the profile region there and the profile has a nonzero left derivative at the angle pi, then g has derivative zero there.
 assumes: A unit axis vector with a unit vector orthogonal to it; a continuous positive profile with a nonzero left derivative at pi.
 register: none
 not: That the pole is a regular boundary point (it is not); the case of zero derivative, where the pole may be a smooth point (the ball) and the conclusion fails.
@@ -11170,10 +11170,10 @@ not: That these points are singular; that they are regular or not depends on the
 plain: Supporting: a region has the radial angle θ when, at every frontier point x, the gradient of every local defining function has inner product cos(θ x) ‖∇g‖ ‖x‖ with the radial vector x.
 
 ## QtaimProofs.SurfaceLaw.radialAngle_profile
-plain: A profile region whose profile R is continuously differentiable with nonzero derivative at 0 and at pi has, at every frontier point x, the radial angle arctan(R' / R) taken at the angle of x: every local defining function g satisfies <grad g, x> = cos(arctan(R'/R)) ‖grad g‖ ‖x‖. (At the two poles the identity holds because every local defining function has derivative zero there, shown by profile_northPole_fderiv and profile_southPole_fderiv; the nonzero derivatives of R at 0 and at pi are used for this.)
+plain: A profile region whose profile R is continuously differentiable with nonzero derivative at 0 and at pi satisfies the radial inner-product identity at every frontier point x, with cosine cos(arctan(R' / R)) evaluated at the angle of x: every local defining function g satisfies <grad g, x> = cos(arctan(R'/R)) ‖grad g‖ ‖x‖. For nonzero gradients this gives the unoriented angle |arctan(R'/R)| with the radial direction. At the two poles the identity holds because every local defining function has derivative zero there, shown by profile_northPole_fderiv and profile_southPole_fderiv; the nonzero derivatives of R at 0 and at pi are used for this.
 assumes: A complete real inner product space; a unit axis vector with a unit vector orthogonal to it (dimension at least two); a profile continuously differentiable and positive on all of R, with nonzero derivative at 0 and at pi.
 register: none
-not: Profiles that are not differentiable at some angle (those with creases, for which see SurfaceLawVariableProfile); the case of zero derivative at an end. The nonzero derivatives at 0 and at pi are used by this proof, through the pole lemmas, and are not needed for the identity itself: for profiles that also satisfy its continuous-angle and slope hypotheses, radialAngle_varProfile proves it without them; at frontier points off the axis, profile_normal_angle gives the identity under local continuous differentiability of R at the polar angle of the point.
+not: Profiles that are not differentiable at some angle (those with creases, for which see SurfaceLawVariableProfile); the case of zero derivative at an end. The nonzero derivatives at 0 and at pi are used by this proof, through the pole lemmas. For profiles that also satisfy its continuous-angle and slope hypotheses, radialAngle_varProfile proves the identity without them; at frontier points off the axis, profile_normal_angle gives it under local continuous differentiability of R at the polar angle of the point.
 
 @module QtaimProofs.SurfaceLawTransfer
 register: none
@@ -11194,7 +11194,7 @@ plain: Supporting: a point is a regular boundary point of the preimage of a regi
 plain: Supporting: the Euclidean gradient of a function composed with the identification of coordinate space with Euclidean space is Mathlib's gradient at the identified point.
 
 ## QtaimProofs.SurfaceLaw.TwoSidedAngle
-plain: Supporting: a region satisfies the two-sided angle condition with angle function α for a field f when, for every local defining function g at each frontier point where f has a nonzero gradient, |<∇g, ∇f>| = cos(α(f x, ‖∇f‖)) ‖∇g‖ ‖∇f‖.
+plain: Supporting: a region satisfies the two-sided angle condition with angle function α for a field f when, for every local defining function g at each frontier point where f has a nonzero gradient, |<∇g, ∇f>| = cos(α(f x, ‖∇f‖)) ‖∇g‖ ‖∇f‖. At a frontier point where no local defining function has a nonzero gradient (a pole or a crease) the condition holds trivially, so it constrains the region only at its regular boundary points.
 
 ## QtaimProofs.SurfaceLaw.OutwardAngle
 plain: Supporting: a region satisfies the outward angle condition with angle function θ for a field f when, for every local defining function g at each frontier point where f has a nonzero gradient, <∇g, ∇f> = cos(θ(f x, ‖∇f‖)) ‖∇g‖ ‖∇f‖.
@@ -11299,7 +11299,7 @@ plain: Supporting: the point of the first coordinate axis at coordinate r has Eu
 plain: Supporting: in dimension at least one, two concentric Euclidean balls of different positive radii, pulled back to coordinate space, differ in positive volume (the larger minus the smaller has positive volume).
 
 ## QtaimProofs.SurfaceLaw.level_surface_not_determining
-plain: For every Gaussian field there are two bounded regions admissible for its peak that satisfy the two-sided angle condition with angle zero (the normal is parallel to the gradient) and differ in positive volume. The proof takes the balls of radius 1 and 2 about the peak, whose boundaries are level surfaces of the field.
+plain: For every Gaussian field there are two bounded regions admissible for its peak that satisfy the two-sided angle condition with angle zero (at a frontier point where the field has a nonzero gradient, the gradient of every local defining function is parallel to it) and differ in positive volume. The proof takes the balls of radius 1 and 2 about the peak, whose boundaries are level surfaces of the field.
 assumes: A Gaussian A exp(-a sum_i x_i^2) with A and a positive; dimension at least one.
 register: none
 not: That these regions are atoms for any particular boundary condition (that needs the condition to prescribe angle zero); anything about angles other than zero.
@@ -12110,18 +12110,19 @@ register: none
 assumes: A continuous function kappa bounded between two positive numbers where a statement says so; a real inner product space (complete where a gradient is used) with a unit vector e and a unit vector orthogonal to it where a statement says so; the hypotheses written in each statement.
 not: That any angle function exists or has the properties assumed; anything about Gaussians, volumes or Hausdorff measure (see SurfaceLawVariable); that the profile regions are atoms, which also needs their singular frontier to have zero area.
 upstream: Text search of Mathlib v4.36.0 for triangle or sawtooth waves found nothing. The files of Mathlib's ODE directory (Gronwall, Picard-Lindelof, existence and uniqueness, transformations) were listed, not read again: this repository's flow of a tame field uses the Lipschitz form of the existence theorem, which does not cover a merely continuous right-hand side, so the increasing solution is built here as the inverse of an integral. Used from Mathlib: the derivative of the inverse of a function (HasDerivAt.of_local_left_inverse), order isomorphisms of the real line, the derivative and smoothness of arccos, the derivative of an integral with respect to its upper limit and the continuity of the inner product.
-claim: For a continuous positive profile R, a positive natural number N and an angle function a that is continuous at positive radii with 0 <= a(R theta) < pi/2, let R be continuously differentiable with (R'/R)^2 = tan^2(a(R)) wherever sin(N theta) is not zero. Then the gradient of every local defining function of the region inside the profile makes the angle a(|x|) with the radial direction at every frontier point x, the creases and the poles included.
+claim: For a continuous positive profile R, a positive natural number N and an angle function a that is continuous at positive radii with 0 <= a(R theta) < pi/2, let R be continuously differentiable with (R'/R)^2 = tan^2(a(R)) wherever sin(N theta) is not zero. Then every local defining function g of the region inside the profile satisfies the radial-angle identity <grad g(x), x> = cos(a(|x|)) |grad g(x)| |x| at every frontier point x, the creases and the poles included; the identity holds trivially where the gradient is zero.
 page: none
 origin: ours (written for this repository by an AI agent from Mathlib's API, following a scratch outline of the surface-law rigidity answer; the limit argument at the creases and the poles replaces the outline's curves; nothing copied from outside the repository)
 
 ## QtaimProofs.SurfaceLaw.exists_flow
 plain: Supporting: for a continuous function kappa bounded below by a positive number m and above by some number M, and any starting value u0, there is a strictly increasing function psi with psi(0) = u0 and a derivative kappa(psi(tau)) at every tau.
+assumes: A continuous function kappa with a positive lower bound m and an upper bound M (the upper bound cannot be dropped: for kappa(u) = 1 + u^2 the solution of psi' = kappa(psi) exists only on a bounded interval); any starting value.
 
 ## QtaimProofs.SurfaceLaw.contDiff_flow
 plain: Supporting: a function psi with derivative kappa(psi(tau)) at every tau, for a continuous kappa, is continuously differentiable.
 
 ## QtaimProofs.SurfaceLaw.triWave
-plain: Supporting: the triangle wave T_N(theta) = arccos(cos(N theta)) / N.
+plain: Supporting: for a natural number N, the function T_N(theta) = arccos(cos(N theta)) / N; for N > 0 it is the triangle wave of period 2 pi / N.
 
 ## QtaimProofs.SurfaceLaw.continuous_triWave
 plain: Supporting: the triangle wave is continuous.
@@ -12151,7 +12152,7 @@ plain: Supporting: where sin(N theta) is not zero, the triangle wave is smooth o
 plain: Supporting: a local defining function of a region at a point is, at every frontier point of the region near that point, a local defining function there.
 
 ## QtaimProofs.SurfaceLaw.inner_eq_cos_of_tendsto
-plain: Supporting: if a vector field G is continuous at x, a function a is continuous at the norm of x, and <G z, z> = cos(a |z|) |G z| |z| holds eventually along points z that tend to x (along a filter that is not trivial), then it holds at x.
+plain: Supporting: if a vector field G is continuous at x, a function a is continuous at the norm of x, and z tends to x along a filter l on the reals that is not trivial, with <G (z s), z s> = cos(a |z s|) |G (z s)| |z s| for l-almost every s, then <G x, x> = cos(a |x|) |G x| |x|.
 
 ## QtaimProofs.SurfaceLaw.exists_unit_repr
 plain: Supporting: given a unit vector e and a unit vector orthogonal to it, every vector x equals |x| (cos(theta) e + sin(theta) w) for some unit vector w orthogonal to e, where theta is the angle between e and x.
@@ -12163,7 +12164,7 @@ plain: Supporting: the gradient of a local defining function is continuous at th
 plain: Supporting: if sin(theta) = 0 then sin(N theta) = 0 for every natural number N.
 
 ## QtaimProofs.SurfaceLaw.radialIdentity_regular
-plain: In a real Hilbert space, at a frontier point x of the region inside a profile R where sin(N theta) is not zero, R is continuously differentiable with (R'/R)^2 = tan^2(a(R)) and 0 <= a(R) < pi/2, every local defining function g of the region satisfies <grad g(x), x> = cos(a(|x|)) |grad g(x)| |x|.
+plain: In a real Hilbert space, for a unit vector e, a continuous positive profile R and a natural number N, let R be continuously differentiable with (R'/R)^2 = tan^2(a(R)) wherever sin(N theta) is not zero, and let 0 <= a(R theta) < pi/2 for every angle. Then at a frontier point x of the region inside R where sin(N theta) is not zero, every local defining function g of the region satisfies <grad g(x), x> = cos(a(|x|)) |grad g(x)| |x|.
 assumes: A unit vector e; a continuous positive profile R; a natural number N; continuous differentiability and the slope identity where sin(N theta) is not zero; the angle function a with values in [0, pi/2) on the values of R.
 register: none
 not: Anything at the creases and the poles, where sin(N theta) is zero (see radialAngle_varProfile); that a local defining function exists.
@@ -12292,7 +12293,7 @@ register: none
 not: That such an interval exists; anything about the angle off the interval.
 
 ## QtaimProofs.SurfaceLaw.exists_two_regions_of_angle
-plain: In dimension n at least 2, let alpha, a function of the field value and the length of the gradient, be continuous on the positive quadrant with values in [0, pi/2], and let alpha(s0, gamma0) < pi/2 at some positive s0 and gamma0. Then for some A > 0, the Gaussian gauss A 1 has two regions, admissible for its peak 0, each satisfying the two-sided angle condition of alpha for it, such that the second minus the first has positive volume.
+plain: In dimension n at least 2, let alpha, a function of the field value and the length of the gradient, be continuous on the positive quadrant with values in [0, pi/2], and let alpha(s0, gamma0) < pi/2 at some positive s0 and gamma0. Then for some A > 0, the Gaussian gauss A 1 has two regions, admissible for its peak 0, each satisfying the two-sided angle condition of alpha for it, with the part of the second outside the first of positive volume.
 assumes: Dimension at least 2; alpha continuous on the positive quadrant (as a function of two variables) with values in [0, pi/2] at positive arguments (on the whole quadrant, as an AngleCondition provides; weaker local hypotheses may suffice and are not formalized); one pair of positive values at which alpha is below pi/2.
 register: none
 not: That alpha prescribes the boundary condition of any particular law; a general theorem for discontinuous alpha (the answer gives a one-point counterexample to rigidity without continuity; it is not formalized here); the case alpha identically pi/2 (the right angle), where this statement does not apply; dimension one; that the two regions are atoms of any condition other than the angle condition of alpha; that the two regions have corners nowhere (they have creases and poles in general).
@@ -12307,19 +12308,19 @@ page: none
 origin: ours (written for this repository by an AI agent from the recommended statement of the surface-law rigidity answer; nothing copied from outside the repository)
 
 ## QtaimProofs.SurfaceLaw.angle_eq_pi_div_two
-plain: Rigidity for a continuous angle: if a boundary condition prescribes an angle function whose restriction to positive field values and positive gradient lengths is continuous and takes values in [0, pi/2], in dimension at least two, and is determining on a class of fields that contains the Gaussians A exp(-sum_i x_i^2), then the angle is pi/2 at every positive field value and gradient length.
-assumes: Dimension at least two; an AngleCondition; a class of fields containing the Gaussians A exp(-sum_i x_i^2) for every positive A, on which the condition is determining.
+plain: Rigidity for a continuous angle: if a boundary condition prescribes an angle function whose restriction to positive field values and positive gradient lengths is continuous and takes values in [0, pi/2], in dimension at least two, and is determining on a class of fields that contains every Gaussian A exp(-sum_i x_i^2) with A > 0, then the angle is pi/2 at every positive field value and gradient length.
+assumes: Dimension at least two; an AngleCondition; a class of fields containing the Gaussians A exp(-sum_i x_i^2) for every positive A, on which the condition is determining. The amplitude A is chosen from the pair of values at which the angle is not a right angle, so every positive amplitude is used.
 register: none
 not: That the hypotheses are minimal (weaker hypotheses may suffice; that is not formalized); that a peak is a local maximum (it is a critical point at positive field value with no direction of positive curvature; a degenerate one need not be a local maximum); that the right angle is determining (that is zeroFlux_determining and isAtom_ae_eq_basin); a discontinuous angle function (for which rigidity fails by an example in the answer); an angle that depends on more than the field value and the length of the gradient.
 
 ## QtaimProofs.SurfaceLaw.surface_law_of_angle
-plain: The surface law under the hypotheses the proofs use: let a boundary condition prescribe an angle function that is continuous and takes values in [0, pi/2] on the positive quadrant, in dimension at least two, and let it be determining on a class of fields that contains the Gaussians A exp(-sum_i x_i^2). Then it is the right angle: for a positive field value, a nonzero gradient and a unit normal it holds exactly when the normal is orthogonal to the gradient; and every atom of a tame density agrees with the basin of its point up to a set of volume zero.
+plain: The surface law under the hypotheses the proofs use: let a boundary condition prescribe an angle function that is continuous and takes values in [0, pi/2] on the positive quadrant, in dimension at least two, and let it be determining on a class of fields that contains every Gaussian A exp(-sum_i x_i^2) with A > 0. Then it is the right angle: for a positive field value, a nonzero gradient and a unit normal it holds exactly when the normal is orthogonal to the gradient; and every atom of a tame density agrees with the basin of its marked point up to a set of volume zero.
 assumes: An AngleCondition; dimension at least two; a class of fields containing the Gaussians A exp(-sum_i x_i^2) for every positive A, on which the condition is determining.
 register: S3, F4
 not: That the hypotheses are minimal (weaker hypotheses may suffice; that is not formalized); that a peak is a local maximum (it is a critical point at positive density with no direction of positive curvature); that atoms exist; that any real boundary condition has the assumed form; the Maxwell-source principle, which names the density.
 
 ## QtaimProofs.SurfaceLaw.surface_law
-plain: A formal version of the surface law, with this repository's definitions of peak, atom and tame density: let a boundary condition be local and first order (a relation of the field value, a gradient vector and a unit normal), covariant under rotations and reflections, two-sided, and prescribe one angle function that is continuous and takes values in [0, pi/2] on the positive quadrant, in dimension at least two, and let it be determining on a class of fields that contains the Gaussians A exp(-sum_i x_i^2). Then it is the right angle: for a positive field value, a nonzero gradient and a unit normal it holds exactly when the normal is orthogonal to the gradient; and every atom of a tame density agrees with the basin of its point up to a set of volume zero (this holds for every tame density, whether or not it belongs to the class). The answer asks that the class contain the Gaussians A exp(-a sum_i x_i^2) of every width a; this statement asks only for the width a = 1 (every amplitude A), which is a weaker hypothesis on the class.
+plain: A formal version of the surface law, with this repository's definitions of peak, atom and tame density: let a boundary condition be local and first order (a relation of the field value, a gradient vector and a unit normal), covariant under rotations and reflections, two-sided, and prescribe one angle function that is continuous and takes values in [0, pi/2] on the positive quadrant, in dimension at least two, and let it be determining on a class of fields that contains every Gaussian A exp(-sum_i x_i^2) with A > 0. Then it is the right angle: for a positive field value, a nonzero gradient and a unit normal it holds exactly when the normal is orthogonal to the gradient; and every atom of a tame density agrees with the basin of its marked point up to a set of volume zero (this holds for every tame density, whether or not it belongs to the class). The answer asks that the class contain the Gaussians A exp(-a sum_i x_i^2) of every width a; this statement asks only for the width a = 1 (every amplitude A), which is a weaker hypothesis on the class.
 assumes: A SurfaceCondition; dimension at least two; a class of fields containing the Gaussians A exp(-sum_i x_i^2) for every positive A, on which the condition is determining.
 register: S3, F4
 not: That atoms exist; that any real boundary condition has the assumed form; covariance and two-sidedness are carried as hypotheses as in the answer, for all arguments of the condition and not only for a positive field value, a nonzero gradient and a unit normal, and are not used (surface_law_of_angle does not assume them); that the hypotheses are minimal (weaker hypotheses may suffice; that is not formalized); that a peak is a local maximum (it is a critical point at positive density with no direction of positive curvature); existence and the converse, which are separate declarations (isAtom_regularizedBasin, zeroFlux_determining); the Maxwell-source principle, which names the density.

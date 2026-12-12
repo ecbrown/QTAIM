@@ -518,8 +518,8 @@ theorem hasDerivAt_meridian_pi (e v : E) :
   convert h1.add h2 using 1
   simp
 
-/-- **The north pole.** Where the surface meets the axis at `R 0 • e`, and `R` has a nonzero right derivative at the
-angle `0`, every local defining function of the profile region has derivative zero: the boundary is conical there. -/
+/-- **The north pole.** If `g` is a local defining function of the profile region at `R 0 • e` on the axis, and `R` has
+a nonzero right derivative at the angle `0`, then `g` has derivative zero there: the boundary is conical. -/
 theorem profile_northPole_fderiv {e : E} (he : ‖e‖ = 1) (hv : ∃ v : E, ‖v‖ = 1 ∧ ⟪e, v⟫_ℝ = 0) {R : ℝ → ℝ}
     (hR : Continuous R) (hpos : ∀ t, 0 < R t) {R' : ℝ} (hRd : HasDerivWithinAt R R' (Ici 0) 0) (hR' : R' ≠ 0)
     {g : E → ℝ} (hg : IsDefiningAt (profile e R) g (R 0 • e)) : fderiv ℝ g (R 0 • e) = 0 := by
@@ -533,8 +533,8 @@ theorem profile_northPole_fderiv {e : E} (he : ‖e‖ = 1) (hv : ∃ v : E, ‖
     filter_upwards [hmem] with s hs
     exact meridian_mem_frontier he hv1 hv2 hR hpos hs.1 hs.2
 
-/-- **The south pole.** Where the surface meets the axis at `-(R π) • e`, and `R` has a nonzero left derivative at the
-angle `π`, every local defining function of the profile region has derivative zero. -/
+/-- **The south pole.** If `g` is a local defining function of the profile region at `-(R π) • e` on the axis, and `R`
+has a nonzero left derivative at the angle `π`, then `g` has derivative zero there. -/
 theorem profile_southPole_fderiv {e : E} (he : ‖e‖ = 1) (hv : ∃ v : E, ‖v‖ = 1 ∧ ⟪e, v⟫_ℝ = 0) {R : ℝ → ℝ}
     (hR : Continuous R) (hpos : ∀ t, 0 < R t) {R' : ℝ} (hRd : HasDerivWithinAt R R' (Iic π) π) (hR' : R' ≠ 0)
     {g : E → ℝ} (hg : IsDefiningAt (profile e R) g ((-R π) • e)) : fderiv ℝ g ((-R π) • e) = 0 := by

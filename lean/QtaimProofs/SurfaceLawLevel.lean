@@ -192,7 +192,8 @@ theorem volume_diff_ball_pos (hn : 1 ≤ n) {ρ₁ ρ₂ : ℝ} (h₁ : 0 < ρ�
   exact lt_of_lt_of_le (hU.measure_pos volume hne) (measure_mono hsub)
 
 /-- **Level surfaces do not determine the atom.** For every Gaussian field there are two bounded regions, admissible
-for its peak, that satisfy the two-sided angle condition with angle zero (the normal is parallel to the gradient) and
+for its peak, that satisfy the two-sided angle condition with angle zero (at a frontier point where the field has a
+nonzero gradient, the gradient of every local defining function is parallel to it) and
 differ in positive volume. The dimension is at least one. The proof takes the balls of radius 1 and 2 about the peak,
 whose boundaries are level surfaces of the field. -/
 theorem level_surface_not_determining {A a : ℝ} (hA : 0 < A) (ha : 0 < a) (hn : 1 ≤ n) :
