@@ -9577,3 +9577,51 @@ plain: A flux condition along a nonzero multiple of the gradient holds exactly w
 assumes: A vector that is a nonzero multiple of the gradient.
 register: none
 not: The points where the factor vanishes; there the flux condition says nothing.
+
+@module QtaimProofs.SurfaceLawAngle
+register: none
+assumes: A real inner product space of any dimension; a condition of a field value and two vectors of the space that is covariant under every linear isometry of the space, rotations and reflections alike.
+not: That any boundary condition used in chemistry has this form; conditions of second order (curvature, the Hessian) or built from several fields are outside these statements. Reflections are used: with rotations alone the angle would be oriented, and the statements fail in dimensions 1 and 2. Nothing is said about which angle a condition prescribes (the rigidity step of the surface law).
+upstream: Automatic identical-type search over Mathlib; text search of Mathlib v4.36.0 for Gram matrices and isometries. Mathlib has reflections across subspaces (Submodule.reflection, reflection_sub, reflection_mem_subspace_eq_self), the extension of a linear isometry from a subspace of a finite-dimensional space (LinearIsometry.extend in PiL2) and the generation of the orthogonal group by reflections (LinearIsometryEquiv.reflections_generate in Projection/FiniteDimensional); no statement that linear isometries carry any pair of vectors to any other pair with the same lengths and inner product was found. The proof here is two reflections.
+claim: A covariant first-order boundary condition depends only on the field value, the length of the gradient and the angle between the normal and the gradient.
+page: none
+origin: ours (written for this repository by an AI agent from Mathlib's API; nothing copied)
+
+## QtaimProofs.SurfaceLaw.exists_isometry_of_gram_eq
+plain: Two pairs of vectors in a real inner product space with the same lengths and the same inner product are carried one to the other by a linear isometry of the space, a composition of two reflections.
+assumes: A real inner product space; equal lengths of the first vectors, equal lengths of the second vectors, equal inner products of the two pairs.
+register: none
+not: That the isometry is a rotation: it may reverse orientation. Nothing about three or more vectors.
+
+## QtaimProofs.SurfaceLaw.CovariantCondition
+plain: Supporting: a condition F(s, g, n) on a field value s, a gradient g and a normal n is covariant when every linear isometry R (rotation or reflection) satisfies F(s, R g, R n) = F(s, g, n).
+
+## QtaimProofs.SurfaceLaw.CovariantCondition.eq_of_gram_eq
+plain: A covariant condition takes the same value at two pairs (g, n) and (g', n') that have the same lengths and the same inner product, at the same field value.
+assumes: A covariant condition; equal lengths and equal inner products.
+register: none
+not: Which condition is meant, or what value it prescribes; anything for conditions that are covariant under rotations only.
+
+## QtaimProofs.SurfaceLaw.CovariantCondition.exists_factor
+plain: A covariant condition F(s, g, n) is a function of the field value s, the length of g, the length of n and the inner product of g and n: some function G satisfies F(s, g, n) = G(s, |g|, |n|, g . n) for every s, g and n.
+assumes: A covariant condition on a real inner product space.
+register: none
+not: Any regularity of G (it is built by choice, and its values off the attained lengths and inner products are arbitrary); which condition is meant.
+
+## QtaimProofs.SurfaceLaw.covariantCondition_of_factor
+plain: Every function G(s, |g|, |n|, g . n) of the field value, the two lengths and the inner product is a covariant condition.
+assumes: Any function G of four real numbers.
+register: none
+not: Nothing beyond the statement; with exists_factor it says the covariant conditions are exactly the functions of these four numbers.
+
+## QtaimProofs.SurfaceLaw.CovariantCondition.eq_of_inner_eq
+plain: Supporting: for a fixed gradient, a covariant condition takes the same value at two normals of the same length that have the same inner product with the gradient.
+
+## QtaimProofs.SurfaceLaw.CovariantCondition.eq_of_angle_eq
+plain: Supporting: a covariant condition takes the same value at two pairs (g, n) and (g', n') with the same lengths and the same unoriented angle between g and n, at the same field value.
+
+## QtaimProofs.SurfaceLaw.CovariantCondition.exists_factor_angle
+plain: Angle reduction: a covariant condition F(s, g, n) on a unit normal n is a function of the field value, the length of the gradient and the unoriented angle between the normal and the gradient.
+assumes: A covariant condition on a real inner product space; the normal has length 1.
+register: none
+not: That the angle is oriented; that any particular angle is prescribed (the rigidity step); the value at a zero gradient beyond the convention that the angle with a zero vector is a right angle.
