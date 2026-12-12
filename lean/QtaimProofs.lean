@@ -159,3 +159,6 @@ import QtaimProofs.SurfaceLawLevel
 import QtaimProofs.SurfaceLawSpiral
 import QtaimProofs.SurfaceLawDetermining
 import QtaimProofs.Gchem
+import QtaimProofs.SurfaceLawVariableProfile
+import QtaimProofs.SurfaceLawVariable
+import QtaimProofs.SurfaceLawMain
