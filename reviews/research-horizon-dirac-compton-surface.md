@@ -245,3 +245,8 @@ The reviewer's own account of what it checked in the final read (reported as giv
 - Message fit: The edited text fits the site message: the selector postulate remains with J0 in the nuclear rest frame; the action is not said to determine atoms; proposals stay marked as proposals;
 
 Run of the final read: Run 2026-12-11T23:26:32 from Wolfram Language 15.0.1 for Linux x86 (64-bit) (July 2, 2026); elapsed 21 s.
+
+## Cross-page sweep (2026-12-12), item 1: the HD⁺ basin populations
+
+- **Checked, no change:** the fixed-R finite-mass populations N_e(Ω_D) = 0.500340 and N_e(Ω_H) = 0.499658, and the raw closure −2.0×10⁻⁶, are verified against `site/assets/hdp-mass-ramp/mass_ramp.csv` (sha256 prefix 372059462e2b73ee), the rows for HD⁺ at λ = 1.0. N = 36: N_right = 0.5003397263576397, N_H = 0.4996582837926859, raw_closure_e = −1.98985×10⁻⁶. N = 40: 0.5003397198476903 and 0.4996582903027785. The rounded values are those of the page. The value 0.5003419467 that an earlier reader found in the recheck's `hdp.json` (`tools/horizon-recheck-2026-12-05/work/hdp.json` of the rfwb tree, commit 5b9c3c4) is the first-order estimate in the mass perturbation, a different approximation; it prints as 0.500342.
+- **Status:** the earlier finding that these two populations had no data in the package is settled by the file above. The status in `site.json` is not changed.
