@@ -1441,6 +1441,7 @@ their hypotheses; the failure of (8.171) is a pointwise bookkeeping slip with no
 citations are narrowed (translating basin, punctured box, stationary current, signed-Jacobian integrals) and the register
 cells follow the declarations; three attributions are corrected ((8.247), (8.279), (8.286)); and the charge source is written
 ρ_ch, J_ch. The findings on style were applied in part: the order of section 9, the list of section 8 and the title were not
-changed. The revised text has not been reviewed again.
+changed. The revised text has not been reviewed again: Codex's quota is exhausted until 2026-12-18 22:23, so a second pass
+cannot run before then.
 
-Latest reviews (2026-12-11): Wolfram AI second read PASS; Codex CHANGES REQUIRED (34 findings), applied, not reviewed again.
+Latest reviews (2026-12-11): Wolfram AI second read PASS; Codex CHANGES REQUIRED (34 findings), applied, not reviewed again (quota until 2026-12-18 22:23).

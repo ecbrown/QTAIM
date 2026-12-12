@@ -964,6 +964,7 @@ Lean citations for the translating basin, the momentum row, the Noether connecti
 narrowed; the virial bullet of section 7.5 is limited to the nonrelativistic setting; the units are restored (m c² in the
 virial, ħc in the boundary current, the action as a time integral); Schwinger II writes j for the charged-field current and J
 for the external one; the energy-momentum density (5.14) of Bogoliubov and Shirkov is acknowledged; (8.218) is on p. 407; and
-the scan of Bader is the 1994 printing. The revised text has not been reviewed again.
+the scan of Bader is the 1994 printing. The revised text has not been reviewed again: Codex's quota is exhausted until
+2026-12-18 22:23, so a second pass cannot run before then.
 
-Latest reviews (2026-12-11): Wolfram AI second read PASS; Codex CHANGES REQUIRED (32 findings), applied, not reviewed again.
+Latest reviews (2026-12-11): Wolfram AI second read PASS; Codex CHANGES REQUIRED (32 findings), applied, not reviewed again (quota until 2026-12-18 22:23).
