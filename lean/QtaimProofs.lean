@@ -177,3 +177,4 @@ import QtaimProofs.SurfaceLawMain
 import QtaimProofs.SelectorUniqueness
 import QtaimProofs.FirstPrinciples
 import QtaimProofs.FirstPrinciplesND
+import QtaimProofs.FirstPrinciplesGaps
