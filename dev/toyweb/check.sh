@@ -8,11 +8,14 @@
 #      control of the page is first moved through its ends.
 # Needs what build.sh needs, a site.local.json (see site.local.example.json), the research code that the preview build
 # reads (RFWB, default ~/src/rfwb), Chrome or Chromium, a C compiler for the two checking programs, and libexpat with its
-# header for the first of them (EXPAT_CFLAGS and EXPAT_LIBS, default -lexpat, say where they are). Python runs only
-# tools/build_site.py and the standard library's local server: no Python is committed under dev/. Each run writes its logs
-# and results into a folder of its own, build/toyweb-check.XXXXXX, which it names first and does not remove, so that two
-# runs do not read each other's report; and it writes nothing else outside build/, preview/ and a temporary browser
-# profile. Stops only the processes it starts, by their ids.
+# header for the first of them, check_article.c. The compiler finds them on its own paths (it is given -lexpat); where
+# they are elsewhere (Homebrew, vcpkg, a prefix), set EXPAT_CFLAGS and EXPAT_LIBS, for example
+#   EXPAT_CFLAGS="$(pkg-config --cflags expat)" EXPAT_LIBS="$(pkg-config --libs expat)" dev/toyweb/check.sh
+# libexpat is needed by this development check only: nothing in the library build uses it (see README.md). Python runs
+# only tools/build_site.py and the standard library's local server: no Python is committed under dev/. Each run writes
+# its logs and results into a folder of its own, build/toyweb-check.XXXXXX, which it names first and does not remove, so
+# that two runs do not read each other's report; and it writes nothing else outside build/, preview/ and a temporary
+# browser profile. Stops only the processes it starts, by their ids.
 # Usage: dev/toyweb/check.sh [smoke]
 # SPDX-License-Identifier: MIT
 set -euo pipefail

@@ -8,7 +8,9 @@
  *      Python looked for those spellings only) is "#rrggbb" or "none".
  *
  * Usage: check_article <article.html>. Exit status 0 when all of it holds; otherwise 1, with the reasons on standard
- * error. Needs libexpat and its header: cc -std=c17 check_article.c -lexpat
+ * error. Needs libexpat and its header, which the compiler finds on its own paths: cc -std=c17 check_article.c -lexpat.
+ * Elsewhere, check.sh and test_check_tools.sh take EXPAT_CFLAGS and EXPAT_LIBS (see README.md). This is a development
+ * tool: nothing in the library build uses libexpat.
  * SPDX-License-Identifier: MIT
  */
 #include <expat.h>
