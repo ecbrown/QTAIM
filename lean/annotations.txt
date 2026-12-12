@@ -6441,7 +6441,7 @@ assumes: Conditional: assumes that almost every point has a trajectory of the gr
 plain: Every point of positive density has a trajectory that ends at a critical point of at least that density.
 
 ## QtaimProofs.Basins.ae_basin_peak
-plain: S3 for a gradient flow. Let ρ be twice continuously differentiable, positive almost everywhere, vanishing at infinity, with countably many critical points where it is positive. Then almost every point lies in the basin of a peak.
+plain: The covering part of S3 for a gradient flow. Let ρ be twice continuously differentiable, positive almost everywhere, vanishing at infinity, with countably many critical points where it is positive. Then almost every point lies in the basin of a peak.
 assumes: rho twice continuously differentiable on all of space, positive almost everywhere, tending to zero at infinity, with countably many critical points at which it is positive; any dimension.
 not: That a peak is a maximum (a peak is a critical point of positive density at which no direction has positive curvature, so degenerate points that are not maxima are allowed); that the basins are measurable or disjoint (measurableSet_basin and basin_disjoint are separate statements, and basinPartition_of_peaks combines them with this one for distinct labeled points that include every peak); that there are finitely many peaks or that each peak has a basin of positive volume; that any molecular density meets the hypotheses (point nuclei); basin boundaries or zero flux.
 headline: 30
@@ -6879,7 +6879,7 @@ plain: It is the Cartesian Laplacian for a C2 function.
 plain: On a measurable region invariant under the gradient flow the Laplacian integrates to zero under the stated integrability.
 
 ## QtaimProofs.BasinInt.basin_integral_laplacian
-plain: The same on a basin of the gradient flow.
+plain: If the gradient of rho is once continuously differentiable, bounded and Lipschitz, and the Laplacian of rho and the norm of the gradient divided by one plus the norm of x are integrable over the basin of a point under the gradient flow, then the Laplacian of rho integrates to zero over that basin.
 assumes: The gradient of rho, Lean's coordinate gradient (zero where rho is not differentiable; rho itself is not assumed differentiable), is once continuously differentiable, bounded and Lipschitz on all of space; the norm of the gradient divided by one plus the norm of x, and the Laplacian of rho (the divergence of that gradient), are integrable over the basin of the point a under the gradient flow; any dimension and any point a.
 not: That any given density meets these hypotheses (nuclear cusps are excluded); that the basin is nonempty, bounded or has a regular boundary; a flux through a boundary surface (no surface is constructed or used); that rho is positive, decays at infinity or has finitely many critical points.
 headline: 25
@@ -9740,7 +9740,7 @@ assumes: None beyond the definitions: n + 1 coordinates for any n (at least one)
 not: That this field is built from the fields of any physical system (for nonzero c it depends on the coordinates and is not a decaying current); that any region or action is selected.
 headline: 34
 ## QtaimProofs.Determination.hasDerivAt_add_const_iff
-plain: a constant added to a function of a variation parameter changes no derivative, so on a fixed region a constant added to the Lagrangian density changes no field variation.
+plain: a constant added to a function of a variation parameter changes no derivative at zero.
 assumes: None beyond the definitions: any real function A of one real parameter and any real numbers d and C; the derivative is taken at the parameter value 0.
 not: That the statement speaks of a Lagrangian, a region or an action: it concerns a real function A of one real parameter, and reading A as the action on a fixed region needs a region of finite volume and an integrable density; that adding a constant to a density leaves variations that move the region unchanged (the added term may then depend on the parameter, and this statement need not apply).
 headline: 35
