@@ -75,7 +75,7 @@ liftPrecisionQTAIM[x_, prec_] :=
 doubleFactorialOdd[n_Integer] :=
   If[n <= 1, 1, Product[k, {k, 1, n, 2}]];
 
-qtaimVersion[] := <|"major" -> 1, "minor" -> 11, "patch" -> 0|>;
+qtaimVersion[] := <|"major" -> 1, "minor" -> 11, "patch" -> 1|>;
 
 $keithTab35 = {
   {0, 0, 0},

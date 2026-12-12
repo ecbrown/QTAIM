@@ -1,3 +1,20 @@
+# AIM 1.11.1
+
+A point release of AIM 1.11.0. The library computes the same numbers as 1.11.0. The changes are a build fix, the
+way the SCF checks read DIRAC input, and the website.
+
+- **Windows builds.** The single-file amalgamation builds again with MSVC and clang-cl. `<windows.h>` defines `near`
+  as an empty macro, and the amalgamation carries it into every module. The cartoon-seeded search used `near` as a
+  variable name, and MSVC also rejected a local variable that shadowed another. Both are renamed. On Linux the object
+  code of the two files is unchanged. The MinGW cross-compiler builds the amalgamation and every module.
+- **DIRAC input.** DIRAC reads the first seven characters of a keyword, so `.OPEN SHEL` is its open-shell directive.
+  The SCF reference check, its Wolfram Language version and the packer now read it the same way. The packer also
+  reads the typed Kohn–Sham PBE references.
+- **Website.** Thirty-four of the 54 pages that 1.11.0 left in review passed a new full review and are published
+  again. Among them are the introduction, the glossary, and the pages on the selector and the action. Of 109 pages,
+  89 are published and 20 stay in review. Sections are numbered from 1. The Dirac zoo draws water with the oxygen on
+  top, and the gallery of molecular graphs draws its bond paths heavier.
+
 # AIM 1.11.0
 
 This release determines the atoms by a selector and checks the results the website relies on in Lean. The library,
