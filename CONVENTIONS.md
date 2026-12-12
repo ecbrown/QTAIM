@@ -95,7 +95,7 @@ V_{\mathrm{IQA}}(Ω_A) = (8\pi)^{-1} \int_{Ω_A} \left[ 2\,𝐄_A^{\mathrm{nuc}}
 $$
 
   and $E_{\mathrm{IQA}}(Ω_A) = T(Ω_A) + V_{\mathrm{IQA}}(Ω_A)$ with outward basin normal $𝐧_A$ satisfying $V_{\mathrm{IQA}}(Ω_A) = V_{\mathrm{pot}}(Ω_A) - \Delta V_{\mathrm{surf}}(Ω_A)$ and $\sum_A E_{\mathrm{IQA}}(Ω_A) = E_{\mathrm{BO}}$ at all geometries.
-- **Kinetic & Regional Lagrangian Notation (`ℒ` vs `L`):** Calligraphic `ℒ` denotes a **3D spatial or 4D spacetime density** (`ℒ_BO`, `ℒ_chem`), while upright italic $L = \int \text{ℒ}\,d^3𝐫$ denotes its **volume integral**. Specifically, $G(𝐫) = (1/2)\sum_i n_i |\boldsymbol{\pi}\psi_i(𝐫)|^2 \ge 0$, $K(𝐫) = (1/2)\sum_i n_i \operatorname{Re}[\psi_i^*(𝐫)\boldsymbol{\pi}^2\psi_i(𝐫)]$, and $ℒ(𝐫) = -(1/4)\nabla^2\rho(𝐫) = K(𝐫) - G(𝐫)$.
+- **Kinetic & Regional Lagrangian Notation (`ℒ` vs `L`):** Calligraphic `ℒ` denotes a **3D spatial or 4D spacetime density** (`ℒ_BO`, `ℒ_chem`), while upright (roman) $\mathrm{L} = \int \text{ℒ}\,d^3𝐫$ denotes its **volume integral**, as AGENTS.md states. Specifically, $G(𝐫) = (1/2)\sum_i n_i |\boldsymbol{\pi}\psi_i(𝐫)|^2 \ge 0$, $K(𝐫) = (1/2)\sum_i n_i \operatorname{Re}[\psi_i^*(𝐫)\boldsymbol{\pi}^2\psi_i(𝐫)]$, and $ℒ(𝐫) = -(1/4)\nabla^2\rho(𝐫) = K(𝐫) - G(𝐫)$.
 - **McWeeny RDM Normalization:** $\int \rho(𝐫)\,d^3𝐫 = N$, $\iint \rho_2(𝐫_1, 𝐫_2)\,d^3𝐫_1\,d^3𝐫_2 = N(N - 1)$, and $\rho_{\mathrm{xc}}(𝐫_1, 𝐫_2) = \rho_2(𝐫_1, 𝐫_2) - \rho(𝐫_1)\rho(𝐫_2) = \sum_\nu \lambda_\nu g_\nu(𝐫_1) g_\nu^*(𝐫_2)$, obeying $\lambda(A) + (1/2)\sum_{B \neq A}\delta(A, B) = N(Ω_A)$.
 
 ---

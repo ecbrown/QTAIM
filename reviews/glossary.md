@@ -77,3 +77,9 @@ The entry "Punctured basin" said that the inner spherical boundary contributes a
 to remove it", while the article it summarizes, Punctured Basins and Green's Identities, finds a nonzero limit. The
 entry now says that the inner boundary is retained until its flux limit has been evaluated, and that the limit need not
 vanish (wording from the Codex review of that article, 2026-12-11). No number changed.
+
+The entry "Determination of the atoms" said "as proved in Lean" for the whole statement. For 1.11.0 only the 17
+recorded headlines may be called proved in Lean (lean/approvals.json). The basin identification it states is headline
+33, not yet recorded, while the uniqueness up to a set of zero volume is the recorded headline 15
+(Determination.ae_unique). The entry now says that Lean checks the proofs and that the uniqueness is an approved
+headline. No number changed.
