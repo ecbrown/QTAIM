@@ -1893,7 +1893,7 @@
       "edits": [],
       "extra_js": [],
       "review": {
-        "status": "in-review",
+        "status": "passed",
         "record": "reviews/research-bader-keith.md"
       }
     },
@@ -1909,7 +1909,7 @@
       "edits": [],
       "extra_js": [],
       "review": {
-        "status": "in-review",
+        "status": "passed",
         "record": "reviews/research-certified-critical-points.md"
       }
     },
@@ -1925,7 +1925,7 @@
       "edits": [],
       "extra_js": [],
       "review": {
-        "status": "in-review",
+        "status": "passed",
         "record": "reviews/research-moving-surface-control.md"
       }
     },
@@ -1941,7 +1941,7 @@
       "edits": [],
       "extra_js": [],
       "review": {
-        "status": "in-review",
+        "status": "passed",
         "record": "reviews/research-ga-graphics-reconstruction.md"
       }
     },
@@ -2021,7 +2021,7 @@
       "edits": [],
       "extra_js": [],
       "review": {
-        "status": "in-review",
+        "status": "passed",
         "record": "reviews/research-beyond-dyadics-ga44.md"
       }
     },
@@ -2199,7 +2199,7 @@
       "edits": [],
       "extra_js": [],
       "review": {
-        "status": "in-review",
+        "status": "passed",
         "record": "reviews/research-spacetime-cp-tests.md"
       },
       "label": "Spacetime critical points"
@@ -2216,7 +2216,7 @@
       "edits": [],
       "extra_js": [],
       "review": {
-        "status": "in-review",
+        "status": "passed",
         "record": "reviews/research-dirac-surfaces.md"
       },
       "label": "The stationary Dirac surface proof"
@@ -2233,7 +2233,7 @@
       "edits": [],
       "extra_js": [],
       "review": {
-        "status": "in-review",
+        "status": "passed",
         "record": "reviews/research-second-variation.md"
       },
       "label": "What the second variation tests"
@@ -2333,7 +2333,7 @@
       "edits": [],
       "extra_js": [],
       "review": {
-        "status": "in-review",
+        "status": "passed",
         "record": "reviews/essay-variations-first.md"
       }
     },
@@ -2382,7 +2382,7 @@
       "edits": [],
       "extra_js": [],
       "review": {
-        "status": "in-review",
+        "status": "passed",
         "record": "reviews/essay-table-method.md"
       }
     },
@@ -3765,7 +3765,7 @@
       "edits": [],
       "extra_js": [],
       "review": {
-        "status": "in-review",
+        "status": "passed",
         "record": "reviews/research-dmrg-qtaim.md"
       },
       "label": "DMRG wavefunctions"
@@ -3782,7 +3782,7 @@
       "edits": [],
       "extra_js": [],
       "review": {
-        "status": "in-review",
+        "status": "passed",
         "record": "reviews/research-gold-solid.md"
       },
       "label": "Face-centered cubic gold"
