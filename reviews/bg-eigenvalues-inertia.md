@@ -1,7 +1,7 @@
 # Independent Review: `bg-eigenvalues-inertia` ("Eigenvalues, quadratic forms and Sylvester’s law of inertia")
 
-- **Reviewer:** none yet. This record was prepared by the AI agent (Claude) that realigned the page; preparing it is not a review.
-- **Status:** in-review; full review pending: Gemini, after 2026-12-12 20:48 CST. Codex, the first choice, was unavailable: its usage limit ends 2026-12-16 22:35 CST.
+- **Reviewer:** the Wolfram AI (gpt-5-mini through Wolfram AI Access), a model of a different family from the page's author (Claude); not a human review. Codex and Gemini have not reviewed this version. This record was prepared by the agent that realigned the page.
+- **Status:** in-review. Wolfram AI full review (2026-12-11): 1 round(s), final verdict PASS. Gemini recheck: after 2026-12-12 20:48 CST. Codex, the first choice, was unavailable: its usage limit ends 2026-12-16 22:35 CST.
 - **Date prepared:** 2026-12-11
 - **Page:** `site/articles/bg-eigenvalues-inertia.html`, sha256 `09063c6f992a527a5051fed04e2e78ee77570392e6fde8b88ee212d28fb0882e` (the bytes to be reviewed).
 - **Starting version:** the snapshot page at commit `56981f8`, sha256 `9c3e8d3a61c215f4c38662d99aff05320da85ff04b0a64e4c61f16f1340304e0`.
@@ -23,6 +23,19 @@
 - R3 (the rotated frame is never defined). Applied with the parameters of the generating script (0.7 radian about the direction (1, 2, 3)).
 - R4 (the trace step needs Q Qᵀ = I). Applied.
 - Recommended and applied: the extreme value theorem remark; the molecular graph defined in the caption. Recommended and not applied: the reason after "Hence Av = λv"; the zero-pivot sentence of section 8; the curved-coordinates sentence with two numbers; the crowded label of the cyclopropane figure (TikZ source).
+
+## Full review (2026-12-11): Wolfram AI, gpt-5-mini through Wolfram AI Access (LLMSynthesize)
+
+- **Rounds:** 1. **Final verdict:** PASS (round 1).
+- **Page read by the final round:** sha256 `09063c6f992a527a5051fed04e2e78ee77570392e6fde8b88ee212d28fb0882e`.
+- **Gemini recheck:** after 2026-12-12 20:48 CST.
+- **The reviewer could not check:** The bibliographic details of Sylvester (1852), Horn and Johnson (2013) and Bader (1990), chapter 2; a run of p2.py or of PySCF; the TikZ sources of the figures.
+
+### Round 1: PASS (page sha256 `09063c6f992a527a5051fed04e2e78ee77570392e6fde8b88ee212d28fb0882e`)
+
+The reviewer re-derived the spectral theorem steps, the congruence transformation, Sylvester's law of inertia, the completing-the-square argument and the worked example of section 10 by hand, and matched every number of the cyclopropane tables and frames of section 11 (including the finite-difference checks, the ratio of determinants and the crossing along the segment) to p2.json; one minor finding concerned a citation.
+
+- 1 [minor] "J. J. Sylvester, Phil. Mag. 4, 138 (1852) [record]." could not be confirmed from the package; the reviewer proposed to add the title or a DOI. Disposition: Rejected. The tag [record] says that the page rests on the bibliographic record of the paper and not on a reading of it. The reference is in the short form of the page's other entries (journal, volume, page, year), and the reviewer found no error in it; that it could not confirm the entry is a limit of its package, which has no bibliographic service. The title is not needed to find the paper. Checking the citations is the task of the Gemini recheck.
 
 ## Numbers
 
@@ -50,4 +63,4 @@ The old page, the new page, their difference, the earlier records and outputs, t
 
 ## Not verified
 
-Nothing in this record has been checked by an independent reviewer. The statements above about what was applied are the realigning agent's own, to be checked against the page and the diff.
+The Wolfram AI reviewer worked from the inlined text only (no web, no programs, no Lean, no PySCF), so citations, numbers outside the package and every statement about files not inlined remain for the Gemini recheck. The statements above about what was applied are the realigning agent's own, to be checked against the page and the diff.
