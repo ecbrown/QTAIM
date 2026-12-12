@@ -56,3 +56,12 @@ Scope: only the differences between `build/handoff/bg3/bg-integrating-out.before
 - Recommended changes applied and correct: the Fubini hypothesis, and the definition of the relative density difference (matches the author's script).
 
 **Verdict: passed.**
+
+## Realignment (2026-12-11)
+
+- **Status:** full review pending: Gemini, after 2026-12-12 20:48 CST (not independently reviewed since the realignment).
+- **Page after the realignment:** `site/articles/bg-integrating-out.html`, sha256 `0d0a2e8a42921e58e8f4d29b285263fc4b41592502b670eaf3a78f046b44f01b`.
+- **Class:** content and framing (title; lede; section 8 rewritten).
+- **What changed:** Title: "the Zero-Flux Atom" became "the Atomic Population". Lede: two sentences added (a calculation supplies the electron density by integrating out variables; the population of an atom is the same integral restricted to the basin the selector field determines). Section 8 retitled "The population of an atom" and rewritten: the atom is the basin the selector field determines; a basin of rho has grad rho . n = 0 on its surface because gradient paths do not cross its boundary, and its two kinetic energies agree; a vanishing net flux is necessary for an atom but does not identify one, and the selector, not the flux, determines the atom; the action gives balance laws for every region and does not choose the region (the variational argument for the surface is no longer claimed); the closure is named and linked. No equation or number changed. Footer: AIM.
+- **Self-checks:** The preview build reports 0 problems. A guard script compared the page with its earlier text: svg, script and style blocks and every math block are identical except as listed under What changed; no number was removed or added; the page parses as XML; there is no exclamation mark, backtick, bold MathML attribute or quotation mark in the visible text; spelling is American; every ../slug/ link resolves to a page registered in site.json and every glossary anchor exists. These checks are the realigning agent's own and are not an independent review.
+- **Codex findings received:** none.
