@@ -47,9 +47,9 @@ structure IsAdmissible (f : (Fin n → ℝ) → ℝ) (a : Fin n → ℝ) (Ω : S
   onlyPeak : ∀ b ∈ QtaimProofs.Basins.peaks f, b ∈ closure Ω → b = a
   singularNull : Measure.hausdorffMeasure ((n : ℝ) - 1) (SingularSet Ω) = 0
 
-/-- An atom of the peak `a` of the field `f` under the condition `F`: an admissible region at each regular frontier
-point of which `F` holds for the value and the gradient of `f` and the unit normal of any local defining function,
-wherever `f` has a nonzero gradient. -/
+/-- An atom of the peak `a` of the field `f` under the condition `F`: an admissible region such that, at every frontier
+point, for every local defining function `g` of the region with a nonzero gradient there, if `f` has a nonzero gradient
+there then `F` holds for the value of `f`, the gradient of `f` and the unit outward normal of `g`. -/
 structure IsAtom (F : ℝ → EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n) → Prop)
     (f : (Fin n → ℝ) → ℝ) (a : Fin n → ℝ) (Ω : Set (Fin n → ℝ)) : Prop extends IsAdmissible f a Ω where
   condition : ∀ x ∈ frontier Ω, ∀ g : (Fin n → ℝ) → ℝ, IsDefiningAt Ω g x → egrad g x ≠ 0 → egrad f x ≠ 0 →
