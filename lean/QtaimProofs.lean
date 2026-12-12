@@ -160,4 +160,17 @@ import QtaimProofs.AimAtomicEnergy
 import QtaimProofs.AimQuantumMetric
 import QtaimProofs.AimLengyelRGA
 import QtaimProofs.SurfaceLawJacobian
+import QtaimProofs.SurfaceLawRegion
+import QtaimProofs.SurfaceLawProfile
+import QtaimProofs.SurfaceLawTransfer
+import QtaimProofs.SurfaceLawSaturation
+import QtaimProofs.SurfaceLawGauss
+import QtaimProofs.SurfaceLawBridge
+import QtaimProofs.SurfaceLawAtom
+import QtaimProofs.SurfaceLawLevel
+import QtaimProofs.SurfaceLawSpiral
+import QtaimProofs.SurfaceLawDetermining
 import QtaimProofs.Gchem
+import QtaimProofs.SurfaceLawVariableProfile
+import QtaimProofs.SurfaceLawVariable
+import QtaimProofs.SurfaceLawMain
