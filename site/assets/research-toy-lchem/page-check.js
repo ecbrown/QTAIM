@@ -33,7 +33,8 @@ function compare(out, n, ref) {
 function* run(out) {
   const ref = window.TOYLC_NATIVE, ex = Q.instantiate(), size = ex.__stack_pointer.value;
   const result = { pass: false, cases: ref.cases.length, values: 0, failed: [], maxRel: 0, maxAbs: 0, stackSize: size, stackPeak: 0, stackPeakCase: "", dataAbove: ex.__data_end.value > size, overflowTrapped: false, libm: [], milliseconds: 0, errors: [] };
-  /* the stack is the first `size` bytes of the module's memory; the view is made anew where it is used, because the toy
+  /* the stack is the first `size` bytes of the module's memory (build.sh links it with --stack-first, and the check below
+   * that the static data lie above it tests this); the view is made anew where it is used, because the toy
    * allocates and the memory can grow in a case, which detaches the buffer and leaves an older view empty */
   const rows = [], stackView = () => new Uint8Array(ex.memory.buffer, 0, size);
   const note = Q.status(out, "Running " + ref.cases.length + " cases.");
