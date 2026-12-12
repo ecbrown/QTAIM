@@ -406,9 +406,9 @@ table are those of this document; the text follows.
 
 **Fields varied at a fixed region.** For ψ a solution and η a variation, the derivative of the regional Dirac action along
 ψ + εη over a family of regions that is continuous in measure and has a box at ε = 0 is the flux of the boundary current
-(iħc/2)(ψ̄γ^μη − η̄γ^μψ) through the faces: `Action.regional_action_identity_box`. For η = −iχ, the phase generator, the
-boundary current is ½(ψ̄γχ + χ̄γψ) (`Action.boundaryCurrent_generator`); that for a symmetry generator the identity is the
-balance law of section 5.2 is argued, not proved. The nonrelativistic Laplacian representative has the same structure over moving and deforming regions
+(iħc/2)(ψ̄γ^μη − η̄γ^μψ) through the faces: `Action.regional_action_identity_box`. For η = −iχ with χ = Gψ for a generator G (the phase
+generator is G = 1), the boundary current is ½(ψ̄γ^μχ + χ̄γ^μψ) (`Action.boundaryCurrent_generator`, for any χ); that for a symmetry
+generator the identity is the balance law of section 5.2 is argued, not proved. The nonrelativistic Laplacian representative has the same structure over moving and deforming regions
 (section 5.4: `OpenAtom.hasDerivAt_actionK_on_solution`). Schwinger's principle has the same form: the action is stationary "with respect to variations of the dynamical
 variables in the interior of the region defined by σ₁ and σ₂", and the surface terms give the generators there (Schwinger II,
 p. 7). The field part of the boundary current is the flux of F^{μν}δA_ν. *Argued.*
@@ -451,16 +451,16 @@ pp. 14 and 15). Two statements from the consultation, section 8, argued and not 
 - For the Maxwell field alone the stress tensor is invertible wherever the field is not null (Proposition 8.2: the
   eigenvalues of the stress are −u, −w and +w, with w² = [(E² − B²)² + 4(E·B)²]/(8π)², so the determinant is u w²). Hence
   the traction-free condition T·**n** = 0 has only the solution **n** = 0 there. It is impossible, not merely overdetermined.
-These statements concern the symmetric stress. The condition that follows from the coordinate variation involves the canonical
-tensor, whose normal flux differs from that of the symmetric tensor by a Belinfante term, and independent variations of the fields
-and of the shape on the boundary give conditions on the field momenta and on ℒ itself. That the free-boundary conditions of the
-full action imply the symmetric condition is not shown: it depends on the admissible boundary variations, which would have to be
-specified. The obstruction is therefore argued only for the symmetric stress.
-
 - For the total Dirac–Maxwell stress only a necessary condition is shown: if τ**n** = 0 on a surface then det τ = 0 on it
   (Proposition 8.3). No pointwise obstruction is known, and "in general no closed surface satisfies it" is a genericity claim
   that is not proved. The consultation also notes that the natural boundary condition of the first-order Dirac action under
   free variation of ψ on the surface is ψ̄γ·**n** = 0, which forces ψ = 0 there (unreviewed).
+
+Both statements concern the symmetric stress. The condition that follows from the coordinate variation involves the canonical
+tensor, whose normal flux differs from that of the symmetric tensor by a Belinfante term, and independent variations of the fields
+and of the shape on the boundary give conditions on the field momenta and on ℒ itself. That the free-boundary conditions of the
+full action imply the symmetric condition is not shown: it depends on the admissible boundary variations, which would have to be
+specified. The obstruction is therefore argued only for the symmetric stress.
 
 ### 5.4 What the action does and does not do
 
@@ -964,7 +964,25 @@ Lean citations for the translating basin, the momentum row, the Noether connecti
 narrowed; the virial bullet of section 7.5 is limited to the nonrelativistic setting; the units are restored (m c² in the
 virial, ħc in the boundary current, the action as a time integral); Schwinger II writes j for the charged-field current and J
 for the external one; the energy-momentum density (5.14) of Bogoliubov and Shirkov is acknowledged; (8.218) is on p. 407; and
-the scan of Bader is the 1994 printing. The revised text has not been reviewed again: Codex's quota is exhausted until
-2026-12-18 22:23, so a second pass cannot run before then.
+the scan of Bader is the 1994 printing. Codex has not read the revised text: its quota is exhausted until
+2026-12-18 22:23, so a second pass cannot run before then. The Wolfram AI read it (next paragraph).
 
-Latest reviews (2026-12-11): Wolfram AI second read PASS; Codex CHANGES REQUIRED (32 findings), applied, not reviewed again (quota until 2026-12-18 22:23).
+Focused read of the revised text (2026-12-11): Wolfram AI, gpt-5.4, text only, the first reader of the text that the transcription check and the
+Codex review changed. One request of 11 claims, with the changes since the second read shown word by word: the nuclear terms (the symmetrized time
+derivative, the profile w_s and the density of the centers n_s, the on-shell value), the narrowed claims about the full action and the free boundary
+(including the eigenvalues of the Maxwell stress in Gaussian units), the Lean citations that the Codex review corrected (the variations of the action,
+the balance-law table, the five results of section 5.4, the basins and the surface law), the attributions after correction, the limit c → ∞ with its
+example, the sign of the hydrogen displacement, and the other changes. It had this document, the changes, my transcription of the passages of the four
+sources brought to the page images where the document was corrected (Greiner and Reinhardt p. 117, Bogoliubov and Shirkov p. 48, Schwinger II pp. 37 to
+39, Schwinger III p. 4, Bader's title page and p. 407), the statements (up to `:=`, no proofs) of 49 Lean theorems, the annotations of the cited names,
+`POSTULATES.md`, `GAPS.md`, HANDOFF Parts 11 and 6, the consultation, and the two Wolfram Language checks with their output. Result: 11 of 11 claims
+correct, no finding, VERDICT: PASS. It did not notice a defect that I found while preparing the package and that a separate blind reading of the Lean
+statement confirmed (the model, asked without the document's wording, said that `Action.boundaryCurrent_generator` covers a family of variations
+η = −iχ and not only the phase generator): section 5.3 called η = −iχ "the phase generator", and now says that the statement holds for any χ, with the
+phase generator as χ = ψ. I also found that the paragraph that narrows the free-boundary statements stood between the two statements it concerns, and
+moved it after them. The blind rounds on the Lean statements and on the printed equations of Bader are described in the chapter 8 document, section 10.
+The limits are those given there: the model's recall of subtle errors is weak, it compared the document with my transcriptions and not with the scans,
+and it saw Lean statements and annotations, not the Lean sources. The two changes made after the read (the wording about η = −iχ and the move of the paragraph) are small and have not been
+read by anyone but me.
+
+Latest reviews (2026-12-11): Wolfram AI second read PASS; Codex CHANGES REQUIRED (32 findings), applied; Wolfram AI focused read of the revised text (gpt-5.4, text only) PASS, no finding; Codex has not read the revised text (quota until 2026-12-18 22:23).
