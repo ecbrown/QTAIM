@@ -4601,6 +4601,25 @@ The parts, in order:
 
 Then the combined statement for the maintainer's approval and an independent review.
 
+**Rigidity (part 3) answered, 2026-12-11** (a consultation with Fable; the answer, with proofs, numerics and a Lean
+skeleton, is in `build/review-packages/fable-rigidity/`, which git ignores). Level surfaces fail determination: for f
+= exp(−|x|²) two balls about the peak both satisfy the condition and differ in volume. A constant angle 0 < α < π/2
+fails too: for every radially decreasing f the regions |x| < r₀ exp(tan α · ϑ), with ϑ the polar angle, form a
+continuum satisfying the two-sided condition. An angle depending on f and |∇f| changes nothing, provided it is
+continuous. On a compact C¹ boundary free of critical points every angle in (0, π/2] is vacuous, the right angle
+included, so atomic boundaries have corners, critical points or unbounded parts. "Determining" must be stated as
+uniqueness over regions that contain the peak, have no other peak in their closure, and have a boundary C¹ off a set
+of zero area; read literally, the draft clause fails even for zero flux. The right angle is determining under the
+determination theorem's hypotheses through a bridge lemma that Lean still lacks: pointwise zero flux on a piecewise
+C¹ boundary of a regular open region implies that no gradient path enters or leaves it
+(`Invariant.fderiv_boundary_eq_zero` is the converse). Recommended combined statement: among local, first-order,
+covariant, two-sided conditions prescribing one continuously varying angle, the right angle is the only one under
+which a peak has at most one atom, and under it the atom is the basin. For the free boundary: the shape derivative on
+star-shaped regions is ∫ L R² η dσ, so not all variations are stationary and no one-signed one is; for the Maxwell
+field alone the stress tensor is invertible wherever the field is not null, so the traction-free condition is
+impossible there; for the total Dirac-Maxwell stress only a necessary condition is shown. Next in Lean: the two
+counterexamples, the bridge lemma and the combined statement, for the maintainer's approval.
+
 ### The terms of ℒ_chem that the derivation leaves out (2026-12-11)
 
 The maintainer's reading, and the point of the whole program: the variational derivation of the atom omits the terms
@@ -4680,8 +4699,8 @@ branch).
    (e/c)A, A and φ given functions, the nuclei fixed at X_α, and no field term.
 
    On shell the Dirac matter density vanishes, so the regional action of ℒ_chem is S(Ω) = ∫dt ∫_Ω (E² − B²)/8π d³r,
-   and a displacement δn of the boundary changes it by δS = ∫dt ∮_∂Ω (E² − B²)/8π δn dS: nonzero where E² > B², so no
-   surface is stationary. ℒ_BO has no such term; its on-shell density is the nonrelativistic remainder −(ħ²/4m)∇²ρ,
+   and a displacement δn of the boundary changes it by δS = ∫dt ∮_∂Ω (E² − B²)/8π δn dS: nonzero for every displacement of one
+   sign supported where E² > B² (a displacement that changes sign can leave it unchanged), so no surface is stationary. ℒ_BO has no such term; its on-shell density is the nonrelativistic remainder −(ħ²/4m)∇²ρ,
    whose integral is by Gauss's theorem the net flux ∮∇ρ·n dS, the source of the zero-flux condition. That remainder is
    absent in the Dirac theory. The zero-flux condition therefore rests on a feature of ℒ_BO, and the term ℒ_chem adds
    overrules it. The same term carries the field's stress and energy flux, T_ij = (1/4π)[E_iE_j + B_iB_j − ½δ_ij(E² +
@@ -4713,7 +4732,9 @@ candidate plan by the Wolfram AI (LLMSynthesize through Wolfram AI Access; the r
    5 material it relies on and to section 8.5. A master document in the repository; a manual chapter after its
    independent review; site pages only after a passed review. Allow several verdict tags per item (many are both
    "added hypothesis" and "depends on a choice"). Commit the numerical checks in Wolfram Language (the sign check of
-   (8.265)).
+   (8.265)). The H₂⁺ Stark and EPR experiment of 2026-12-11 is the molecular case of the hydrogen check of section 8.5.
+   It is parked in `concordance/h2p-stark-epr.md`, with its results, their provenance in the research code, the state
+   of its review, and the steps to resume it.
 
 5. **Ports from the research code** (the delocalization and localization indices, the spinor evaluators, the
    noise-atom flag, two saved worktree patches): only what is finished, validated against Multiwfn and critic2, and

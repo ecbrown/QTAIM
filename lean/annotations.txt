@@ -96,22 +96,22 @@ register: F1
 plain: If the density of smooth enough real orbitals has zero normal derivative on the faces of a box, the integrals of K and of G over that box are equal.
 page: qa-zero-flux
 claim: Equality of the integrals of K and G under zero flux, shown for boxes only.
-
+headline: 54
 ## QtaimProofs.integral_lap_eq_flux
 plain: The integral of the Laplacian over a box equals the sum over directions of the difference of the face integrals of the normal derivative.
-
+headline: 55
 ## QtaimProofs.integral_lap_eq_zero
 register: F1
 plain: If a function is twice continuously differentiable everywhere and its normal derivative vanishes on every face of a rectangular box, the integral of its Laplacian over the box is zero.
 assumes: Twice continuously differentiable on all of space; a box with lower corner not above the upper corner.
 not: Anything about an atomic basin: a box is not one. Nuclear cusps are excluded.
-
+headline: 56
 ## QtaimProofs.lap
 plain: The sum of the second partial derivatives.
 
 ## QtaimProofs.lap_eq_laplacian
 plain: The coordinate Laplacian equals Mathlib's Laplacian on Euclidean space.
-
+headline: 59
 ## QtaimProofs.partialD
 plain: Partial derivative along one coordinate.
 
@@ -158,7 +158,7 @@ plain: The left side of the adjoint equation at a point.
 
 ## QtaimProofs.adjointOp_diracBar
 plain: Under the stated matrix condition with real potential, charge and mass, the adjoint side evaluated on psi^dagger gamma0 is the Dirac adjoint of the Dirac side.
-
+headline: 50
 ## QtaimProofs.diracBar
 register: C1
 plain: The Dirac adjoint psi^dagger gamma0.
@@ -169,16 +169,16 @@ plain: The symmetrised first-order Dirac Lagrangian density at a point.
 
 ## QtaimProofs.diracLagrangian_eq_half
 plain: For any data, the Lagrangian equals half of (phi contracted with the Dirac side plus the adjoint side contracted with psi).
-
+headline: 51
 ## QtaimProofs.diracLagrangian_eq_zero
 plain: If both equations hold at the point, the Lagrangian is zero there.
-
+headline: 52
 ## QtaimProofs.diracLagrangian_eq_zero_of_dirac
 demote: the candidate dirac_regional_lagrangian_zero contains it for every region
-plain: At one point: if the matrices satisfy (gamma^mu)^dagger gamma0 = gamma0 gamma^mu, the potential, charge and mass are real, and the Dirac equation holds for psi and its derivative values, then the symmetrised first-order Lagrangian with psi^dagger gamma0 is zero there.
+plain: At one point: if the matrices satisfy (gamma^mu)^dagger gamma0 = gamma0 gamma^mu, the potential, charge and mass are real, and the Dirac equation holds for psi and its derivative values, then the symmetrized first-order Lagrangian with psi^dagger gamma0 is zero there.
 assumes: Natural units; the derivative of psi^dagger gamma0 is taken as (derivative of psi)^dagger gamma0.
 not: That solutions exist, or how an atom should be bounded relativistically.
-
+headline: 53
 ## QtaimProofs.diracOp
 register: C1
 plain: The left side of the Dirac equation at a point.
@@ -441,13 +441,13 @@ demote: it supports headline 2 and can be supporting
 plain: The rank of a real symmetric matrix is the number of its positive eigenvalues plus the number of its negative eigenvalues, counted with multiplicity.
 assumes: Real symmetric matrices; exact arithmetic.
 not: How to decide numerically whether an eigenvalue is zero.
-
+headline: 61
 ## QtaimProofs.sigNeg_eq_numNeg
 plain: Mathlib's negative index equals the number of negative eigenvalues.
-
+headline: 62
 ## QtaimProofs.sigPos_eq_numPos
 plain: Mathlib's positive index of the quadratic form equals the number of positive eigenvalues.
-
+headline: 63
 ## QtaimProofs.toQuadraticForm_diagonal
 plain: The quadratic form of a diagonal matrix is the sum of squares weighted by its diagonal.
 
@@ -455,7 +455,7 @@ plain: The quadratic form of a diagonal matrix is the sum of squares weighted by
 plain: If H is a real symmetric matrix, P is invertible and P^T H P is symmetric, then both matrices have the same number of positive eigenvalues, the same number of negative eigenvalues and the same rank.
 assumes: Real square matrices of any finite size; exact arithmetic.
 not: That a change of coordinates acts on a Hessian in this way (the chain rule); anything about floating-point thresholds or a particular density.
-
+headline: 64
 ## QtaimProofs.density
 plain: The density: the sum of occupation times orbital squared.
 
@@ -473,16 +473,16 @@ register: F1
 plain: Take finitely many real orbitals with any real occupations on a finite-dimensional real space with a scalar product. At every point where each orbital is twice continuously differentiable, K minus G equals minus one quarter of the Laplacian of the density.
 assumes: Real orbitals; no vector potential; each orbital twice continuously differentiable at the point.
 not: Complex orbitals, a magnetic field, any wave equation, any integral over an atom.
-
+headline: 57
 ## QtaimProofs.kinetic_identity_one_orbital
 plain: The same identity written out for a single orbital with occupation one.
-
+headline: 58
 ## QtaimProofs.laplacian_density
 plain: The Laplacian of the density is the occupation-weighted sum of those products.
 
 ## QtaimProofs.laplacian_sq
 plain: At such a point the Laplacian of psi squared is 2 psi times the Laplacian of psi plus 2 times the squared gradient length.
-
+headline: 60
 ## QtaimProofs.Squared.DiracMatrices
 plain: The multiplication table of alpha, beta and Sigma, stated as hypotheses.
 
@@ -760,18 +760,17 @@ headline: 1
 ## QtaimProofs.Open.dirac_charge_balance_region
 register: E6, F1, F3
 plain: The same over any compact region, with the integral of div j in place of the surface flux.
-
+headline: 43
 ## QtaimProofs.Open.dirac_continuity
 register: E6, F1, F3
 plain: With Hermitian alpha_k and beta and real potentials, d_t J0 + div j = 0 where psi is differentiable and obeys the Dirac equation.
-
+headline: 24
 ## QtaimProofs.Open.dirac_regional_lagrangian_zero
 register: F1, F3
-plain: For any set of spacetime points and any measure, if psi is differentiable and obeys the Dirac equation at every point of the set, the integral over it of the symmetrised first-order Lagrangian density is zero.
+plain: For any set of spacetime points and any measure, if psi is differentiable and obeys the Dirac equation at every point of the set, the integral over it of the symmetrized first-order Lagrangian density is zero.
 assumes: Natural units, covariant form; (gamma^mu)^dagger gamma0 = gamma0 gamma^mu; real potential, charge and mass; the field differentiable and obeying the equation on the set.
 not: It says nothing that distinguishes one region from another: it selects no atom. No existence of solutions.
-candidate: yes
-
+headline: 45
 ## QtaimProofs.Open.dt
 plain: Time derivative on spacetime.
 
@@ -809,8 +808,7 @@ plain: S3 as a named hypothesis: basins measurable, almost disjoint, covering sp
 plain: For a selector satisfying S3, the integral of an integrable quantity over space is the sum of its integrals over the atoms.
 assumes: A selector whose basins satisfy S3 at the state; finitely many attractor labels; an integrable quantity.
 not: Whether S3 holds for J0 or any quantum selector; nothing about flux through the surfaces themselves.
-candidate: yes
-
+headline: 46
 ## QtaimProofs.Select.Selector.basin
 plain: The atom i: the basin of attractor i.
 
@@ -844,7 +842,7 @@ plain: The gradient of a twice continuously differentiable function is once cont
 
 ## QtaimProofs.Select.contDiff_j0
 plain: J0 is twice continuously differentiable.
-
+headline: 47
 ## QtaimProofs.Select.contDiff_phase
 plain: A phase change keeps a field twice continuously differentiable.
 
@@ -954,7 +952,7 @@ register: E1, E2, F1
 plain: Under the S5 hypotheses, if grad J0 . n_c = 0 at x for all large c and n_c tends to n, then grad(phi^dagger phi) . n = 0 at x.
 assumes: A family of twice continuously differentiable spinors indexed by c whose large part and first derivatives converge pointwise to those of a twice continuously differentiable two-spinor phi, whose small part tends to zero and has bounded first derivatives; normals n_c converging to n.
 not: The point x is fixed and must satisfy the condition for all large c; only this direction; no convergence of surfaces or basins; the convergence hypotheses are assumed, not derived from solutions.
-
+headline: 48
 @module QtaimProofs.Bridges
 register: none
 assumes: The hypotheses written in the statement.
@@ -982,23 +980,22 @@ register: C1
 plain: With Hermitian alpha_k and beta and beta squared 1, these matrices satisfy the condition used by the Lagrangian theorems.
 
 ## QtaimProofs.Bridge.lagrangian_zero_of_diracAt
-plain: On any set of spacetime points where the atomic-unit Dirac equation holds, the integral of the symmetrised first-order Lagrangian density, written covariantly, is zero, for any measure.
+plain: On any set of spacetime points where the atomic-unit Dirac equation holds, the integral of the symmetrized first-order Lagrangian density, written covariantly, is zero, for any measure.
 register: B4, C1, F1, F3
-
+headline: 19
 ## QtaimProofs.Bridge.j0_eq_density
 plain: The J0 of a selector state is the layer-0 density of the four-component spinor made of its two parts.
-
+headline: 31
 ## QtaimProofs.Open.dirac_charge_balance_translating_box
 plain: For a once continuously differentiable Dirac field obeying the equation, the content of psi^dagger psi in a uniformly translating box changes at the flux of v psi^dagger psi - c psi^dagger alpha psi.
 register: E6, F1, F3
-
+headline: 44
 ## QtaimProofs.Select.zero_flux_limit_moving
 plain: If grad J0 converges locally uniformly to grad(phi^dagger phi), points x_c tend to x, normals n_c tend to n and grad J0(x_c) . n_c = 0 for all large c, then grad(phi^dagger phi)(x) . n = 0.
 assumes: Locally uniform convergence of grad J0, assumed and not derived; twice continuously differentiable spinors; the convergent points and normals.
 not: One direction only: not that every zero-flux surface of phi^dagger phi is a limit, no convergence of surfaces or basins, not that phi solves a wave equation or that such a family comes from solutions. No point nuclei.
 register: E1, E2, F1, S5
-candidate: yes
-
+headline: 49
 ## QtaimProofs.Select.decayingState_locally_uniform
 plain: The family with small part of order 1/c has locally uniformly convergent grad J0.
 register: S5
@@ -1488,7 +1485,7 @@ plain: A bilinear form expanded in the standard basis.
 
 ## QtaimProofs.Core.hessianMatrix_comp_of_critical
 plain: At a critical point the Hessian of f after phi is J transpose times the Hessian of f times J.
-
+headline: 32
 ## QtaimProofs.Core.critical_comp_iff
 plain: With invertible Jacobian, x is critical for f after phi exactly when phi x is critical for f.
 
@@ -2868,11 +2865,11 @@ plain: Supporting: a step used in this module; the Lean statement is the content
 ## QtaimProofs.DiracStress.energy_balance
 register: A3, C1, E4, E6, F1
 plain: On solutions: d_t u + div S = -sum_j j_j E_j, j the number current.
-
+headline: 39
 ## QtaimProofs.DiracStress.momentum_balance_canonical
 register: A3, C1, E4, E6, F1
 plain: On solutions: d_t g_i + sum_j d_j Pi_ij equals the Lorentz force density.
-
+headline: 40
 ## QtaimProofs.DiracStress.momentum_balance_transposed
 register: A3, C1, E4, E6, F1
 plain: On solutions: d_t (S_i / c^2) + sum_j d_j Pi_ji equals the same force density.
@@ -2917,8 +2914,7 @@ plain: Supporting: a step used in this module; the Lean statement is the content
 
 ## QtaimProofs.DiracStress.spin_balance
 plain: On solutions at a point: d_t s_ij + sum_k d_k sigma_ijk = Pi_ij - Pi_ji.
-candidate: yes
-
+headline: 41
 ## QtaimProofs.DiracStress.energy_flux_eq
 plain: On solutions at a point: S_i / c^2 = g_i + sum_k d_k s_ik.
 
@@ -2938,7 +2934,7 @@ plain: On solutions near a point: d_t u + div (c^2 G) = -j.E, G the symmetrised 
 ## QtaimProofs.DiracStress.angular_balance_canonical
 register: A3, C1, E4, E6, F1
 plain: On solutions: orbital plus spin angular momentum of the canonical tensor is balanced by the moment of the Lorentz force.
-
+headline: 37
 ## QtaimProofs.DiracStress.angular_balance_symmetric
 register: A3, C1, E4, E6, F1
 plain: On solutions: the moment of the symmetrised momentum alone is balanced by the moment of the Lorentz force.
@@ -2994,8 +2990,8 @@ plain: Total energy with flux c^2 times total symmetrised momentum density: sour
 
 ## QtaimProofs.DiracStress.closed_conservation
 register: A3, C1, D1, E4, E6, F1
-plain: Where the external sources vanish at the point, total symmetrised momentum and total energy are locally conserved.
-
+plain: Where the external sources vanish at the point, total symmetrized momentum and total energy are locally conserved.
+headline: 38
 ## QtaimProofs.DiracStress.contDiff_Dk
 plain: Supporting: a step used in this module; the Lean statement is the content.
 
@@ -3092,10 +3088,10 @@ plain: Box at rest: d/dt of field momentum is the face flux of the Maxwell stres
 
 ## QtaimProofs.DiracStress.total_force_box
 register: A3, B2, C1, D1, E4, E5, E6, F1
-plain: For a c-number Dirac field of charge -1, with c not zero, Hermitian alpha and beta obeying the Dirac multiplication table, and twice continuously differentiable spinor and potentials, on a box at rest where the Dirac equation holds near every point and Maxwell equations hold with the electron and external sources (the external charge and current are unrestricted functions, so Maxwell equations here define them and constrain neither the potentials nor the spinor): each component of the total momentum in the box (symmetrised matter tensor plus field) changes at minus the integral of the Lorentz force on the external sources, minus the flux of (symmetrised matter flux minus Maxwell stress) through the faces.
+plain: For a c-number Dirac field of charge -1, with c not zero, Hermitian alpha and beta obeying the Dirac multiplication table, and twice continuously differentiable spinor and potentials, on a box at rest where the Dirac equation holds near every point and Maxwell equations hold with the electron and external sources (the external charge and current are unrestricted functions, so Maxwell equations here define them and constrain neither the potentials nor the spinor): each component of the total momentum in the box (symmetrized matter tensor plus field) changes at minus the integral of the Lorentz force on the external sources, minus the flux of (symmetrized matter flux minus Maxwell stress) through the faces.
 assumes: As stated. Departs from the C2 default (one c-number spinor, no projector, its own field acts on it) and from the C3 default (full classical self-field, not Dirac-Coulomb-Breit).
-not: That Maxwell equations restrict anything here (coupled_with_free_sources); that the symmetrised tensor is preferred (E5 is a default); gauge independence (D2); derivation from an action; moving or curved regions; atoms; existence of solutions.
-
+not: That Maxwell equations restrict anything here (coupled_with_free_sources); that the symmetrized tensor is preferred (E5 is a default); gauge independence (D2); derivation from an action; moving or curved regions; atoms; existence of solutions.
+headline: 42
 ## QtaimProofs.DiracStress.total_torque_box
 register: A3, C1, D1, E4, E6, F1
 plain: Open box, matter and field: d/dt of the moment of total symmetrised momentum is minus the integrated moment of force on external sources minus the face flux.
@@ -5775,6 +5771,196 @@ plain: The net flux of the trial density over one member of the family at one ti
 ## QtaimProofs.OpenAtom.surfTerm_eq_current_net_flux
 plain: The surface term is minus the flux of the generator current, minus the generator carried by the moving boundary, minus a quarter of the first variation of the net flux.
 
+@module QtaimProofs.OpenAtomLaplacian
+register: B4, B5, C6, E1, F1, F3, F4
+assumes: One particle, atomic units, real multiplicative potential, no vector potential, psi = u + i v smooth on all of spacetime, regions that are images of boxes under a given smooth family, integrals written on the box with the Jacobian determinant as weight.
+not: Integrals equal those over the image set only where the map is injective with non-negative Jacobian determinant (shown for a fixed region). The names generator and generator current label formulas; nothing shows they belong to an operator. No atom or basin is constructed and no region is built from the density. The converse, that a vanishing first variation for every variation implies the field equations, is not shown. Point nuclei excluded; one particle only; no condition at the end times or on the boundary; no existence of a family satisfying a boundary condition.
+upstream: Mathlib v4.36.0 supplies the calculus, measure theory, determinants, change of variables and box divergence theorem used; the checker's identical-type search applies. No further text search for this statement was made.
+claim: Time-dependent first variation of the action of the Laplacian representative over moving regions: the field equations plus a current-flux term, with no term in the net flux of the gradient of the density.
+page: research-open-system-definitions
+origin: ours (written for this repository by an AI agent from Mathlib's API; nothing copied)
+
+## QtaimProofs.OpenAtom.lagK
+plain: The Laplacian representative of the Schroedinger Lagrangian density: v times the time derivative of u, minus u times the time derivative of v, plus a half of (u times the Laplacian of u plus v times the Laplacian of v), minus W times (u squared plus v squared).
+
+## QtaimProofs.OpenAtom.resU
+plain: The residual of the real part of the Schroedinger equation: the Laplacian of u, minus twice the time derivative of v, minus twice W times u.
+
+## QtaimProofs.OpenAtom.resV
+plain: The residual of the imaginary part of the Schroedinger equation: the Laplacian of v, plus twice the time derivative of u, minus twice W times v.
+
+## QtaimProofs.OpenAtom.lagKLin
+plain: The term of the Laplacian representative that is linear in the variation, given by a formula; lagK_expand shows that it is the coefficient of s in the representative of the varied pair.
+
+## QtaimProofs.OpenAtom.halfCurT
+plain: Component k of the generator current, a half of (alpha times the k-th derivative of u, minus u times that of alpha, plus beta times that of v, minus v times that of beta), as a field on spacetime.
+
+## QtaimProofs.OpenAtom.lagK_eq_lagDens_add
+plain: The Laplacian representative is the gradient representative of the Lagrangian density plus a quarter of the spatial Laplacian of the density.
+
+## QtaimProofs.OpenAtom.lagK_eq_residuals
+plain: The Laplacian representative is a half of (u times the first residual plus v times the second).
+
+## QtaimProofs.OpenAtom.schrAt_iff_residuals
+plain: The Schroedinger equation holds at a point exactly when both residuals vanish there.
+
+## QtaimProofs.OpenAtom.lagK_on_solution
+plain: The Laplacian representative vanishes at every point where the Schroedinger equation holds.
+
+## QtaimProofs.OpenAtom.dx_add'
+plain: Space derivative of a sum.
+
+## QtaimProofs.OpenAtom.dx_sub'
+plain: Space derivative of a difference.
+
+## QtaimProofs.OpenAtom.dx_mul'
+plain: Space derivative of a product.
+
+## QtaimProofs.OpenAtom.dx_const_mul'
+plain: Space derivative of a constant multiple.
+
+## QtaimProofs.OpenAtom.dx_neg'
+plain: Space derivative of a negative.
+
+## QtaimProofs.OpenAtom.dt_genDens
+plain: Time derivative of the generator density.
+
+## QtaimProofs.OpenAtom.lapx_add_mul
+plain: The spatial Laplacian of f plus s times g is that of f plus s times that of g.
+
+## QtaimProofs.OpenAtom.lagK_expand
+plain: The Laplacian representative of the varied pair (u + s alpha, v + s beta) is the representative of (u, v), plus s times the linear term, plus s squared times the representative of (alpha, beta).
+
+## QtaimProofs.OpenAtom.dx_halfCurT
+plain: The k-th derivative of the k-th component of the generator current.
+
+## QtaimProofs.OpenAtom.sum_dx_halfCurT
+plain: The spatial divergence of the generator current is a half of (alpha times the Laplacian of u, minus u times that of alpha, plus beta times that of v, minus v times that of beta).
+
+## QtaimProofs.OpenAtom.lagKLin_eq_divergence
+plain: At every point, for twice continuously differentiable fields and with no equation assumed, the linear term of the Laplacian representative is alpha times the first residual plus beta times the second, plus the time derivative of v alpha minus u beta, minus the spatial divergence of the generator current.
+assumes: u, v, alpha, beta twice continuously differentiable on spacetime; W arbitrary.
+not: No equation is assumed, so no statement that the residuals vanish. Pointwise only; no region, no integral, no boundary.
+
+## QtaimProofs.OpenAtom.contDiff_lapx
+plain: The spatial Laplacian of a three times continuously differentiable field is once continuously differentiable.
+
+## QtaimProofs.OpenAtom.contDiff_lagK
+plain: The Laplacian representative is once continuously differentiable.
+
+## QtaimProofs.OpenAtom.contDiff_lagKLin
+plain: The linear term of the Laplacian representative is once continuously differentiable.
+
+## QtaimProofs.OpenAtom.contDiff_resU
+plain: The first residual is once continuously differentiable.
+
+## QtaimProofs.OpenAtom.contDiff_resV
+plain: The second residual is once continuously differentiable.
+
+## QtaimProofs.OpenAtom.contDiff_halfCurT
+plain: Each component of the generator current is once continuously differentiable.
+
+## QtaimProofs.OpenAtom.halfCur_slc
+plain: The generator current of the time slices is the slice of the spacetime current.
+
+## QtaimProofs.OpenAtom.boxFlux_zero
+plain: The flux of the zero field through the faces of a box is zero.
+
+## QtaimProofs.OpenAtom.LregK
+plain: The regional Lagrangian of the Laplacian representative of the trial function over one member of the family of regions at one time, written on the box.
+
+## QtaimProofs.OpenAtom.actionK
+plain: The integral of that regional Lagrangian between two times.
+
+## QtaimProofs.OpenAtom.bulkK
+plain: The field equations contracted with the variation, integrated over the unvaried region at one time, written on the box: alpha times the first residual plus beta times the second.
+
+## QtaimProofs.OpenAtom.currentFlux
+plain: Minus the pulled-back flux of the generator current through the faces, minus the pulled-back flux of the generator carried by the moving boundary, for the unvaried region at one time.
+
+## QtaimProofs.OpenAtom.displacementK
+plain: The pulled-back flux through the faces of the Laplacian representative at the unvaried region times the velocity of the boundary in the variation parameter.
+
+## QtaimProofs.OpenAtom.hasDerivAt_LregK
+plain: At one time, for any smooth fields and any smooth family of images of a box, with no equation assumed, the first variation of the regional Lagrangian of the Laplacian representative is the rate of change of the content of the generator v alpha minus u beta, plus the field-equation term, plus the current-flux term, plus the displacement term.
+assumes: W once, u, v, alpha, beta three times continuously differentiable on spacetime; family of regions twice continuously differentiable; a <= b.
+not: Integrals are written on the box; they equal integrals over the image set only under injectivity and a non-negative Jacobian. No equation is assumed. No atom; no condition on the family.
+
+## QtaimProofs.OpenAtom.contDiff_jacTime
+plain: The Jacobian determinant of the map of the box at time t in the member s of the family is once continuously differentiable as a function of s, t and the label.
+
+## QtaimProofs.OpenAtom.hasDerivAt_timeIntegral
+plain: If a function of the variation parameter, time and label is once continuously differentiable, and at every time in an interval the derivative at zero of its integral over the box is the rate of change of the content of a field over the moving region plus a number S of that time, then the derivative at zero of its integral over the interval is the change of that content between the two times plus the integral of S.
+
+## QtaimProofs.OpenAtom.hasDerivAt_actionK
+plain: Let W be once, and u, v and the trial variation (alpha, beta) three times, continuously differentiable on spacetime, and Theta a family of maps of a box, twice continuously differentiable in the variation parameter, time and label. No equation is assumed. The action of the Laplacian representative of the trial function (u + s alpha, v + s beta) over the images of the box under the member s of the family, between two times, written on the box with the Jacobian determinant as weight, is differentiable at s = 0. Its derivative is the change between the two times of the content of v alpha minus u beta in the unvaried region, plus the time integral of the sum of three terms: the field equations contracted with the variation and integrated over the region; minus the pulled-back flux of the generator current and minus that of the generator carried by the moving boundary; and the pulled-back flux of the Laplacian representative carried by the displacement of the boundary.
+assumes: W once, u, v, alpha, beta three times continuously differentiable on spacetime; family of regions twice continuously differentiable; box a <= b; t1 <= t2.
+not: Integrals are written on the box; they equal integrals over the image set only under injectivity and a non-negative Jacobian. No equation is assumed, and the converse, that a vanishing first variation for every variation gives the equations, is not shown. Generator is a name for the formula. No atom; the family is not built from the density and is not required to be a zero-flux surface; no condition at the end times or on the boundary; no point nuclei; one particle.
+
+## QtaimProofs.OpenAtom.bulkK_eq_zero
+plain: Where the Schroedinger equation holds on the unvaried region at one time, the field-equation term vanishes.
+
+## QtaimProofs.OpenAtom.displacementK_eq_zero
+plain: Where the Schroedinger equation holds on the unvaried region at one time, the displacement term vanishes.
+
+## QtaimProofs.OpenAtom.hasDerivAt_actionK_on_solution
+plain: If, in addition, the Schroedinger equation holds at the points of the unvaried region between the two times, the derivative at s = 0 of the action of the Laplacian representative is the change between the two times of the content of v alpha minus u beta, plus the time integral of minus the pulled-back flux of the generator current and minus the pulled-back flux of the generator carried by the moving boundary. No term in the variation of the net flux of the gradient of the density appears, and no condition is placed on the family of regions.
+assumes: W once, u, v, alpha, beta three times continuously differentiable on spacetime; family of regions twice continuously differentiable; box a <= b; t1 <= t2; the Schroedinger equation at the points of the unvaried region between the two times.
+not: Integrals are written on the box; they equal integrals over the image set only under injectivity and a non-negative Jacobian. The equation is assumed on the unvaried region only, not on the varied ones. Does not say that the current flux vanishes for any region, and does not select a region. Generator is a name for the formula. The converse is not shown. No atom; no point nuclei; one particle.
+
+## QtaimProofs.OpenAtom.regional_action_lagK_zero
+plain: On a solution the action of the Laplacian representative over a smooth image of a box that moves with time, between any two times, is zero.
+
+## QtaimProofs.OpenAtom.fixedFamily
+plain: The family of regions that depends neither on the variation parameter nor on time: the image of the box under a fixed map.
+
+## QtaimProofs.OpenAtom.contDiff_fixedFamily
+plain: It is twice continuously differentiable when the map is.
+
+## QtaimProofs.OpenAtom.vel_of_snd
+plain: A map that depends only on the label has velocity zero.
+
+## QtaimProofs.OpenAtom.pullFlux_zero
+plain: The pulled-back flux of the zero vector is zero.
+
+## QtaimProofs.OpenAtom.hasDerivAt_actionK_fixed
+plain: For the image of a box under a fixed map, with no equation assumed, the first variation of the action of the Laplacian representative is the change between the two times of the Jacobian-weighted integral of the generator over the box, plus the time integral of the field-equation term minus the pulled-back flux of the generator current through the faces.
+
+## QtaimProofs.OpenAtom.hasDerivAt_actionK_fixed_on_solution
+plain: For the image of a box under a fixed map, on a solution, the first variation of the action of the Laplacian representative is the change between the two times of the Jacobian-weighted integral of the generator over the box minus the time integral of the pulled-back flux of the generator current through the faces.
+
+## QtaimProofs.OpenAtom.actionK_fixed_image
+plain: Where the fixed map is injective on the box with non-negative Jacobian determinant, the regional action of the Laplacian representative of the varied pair is the integral over the image set.
+
+## QtaimProofs.OpenAtom.hasDerivAt_actionK_region_on_solution
+plain: Where the fixed map is injective on the box with non-negative Jacobian determinant, on a solution, the derivative at s = 0 of the integral over the image set and over the interval of the Laplacian representative of the varied pair is the change of the integral of the generator over the image set minus the time integral of the pulled-back flux of the generator current through the faces of the box.
+not: The flux is pulled back to the faces of the box; no surface measure or normal is defined and no identification with a surface integral over the boundary of the image set is made. The image set is not an atom. The equation is assumed on the unvaried region only. The converse is not shown.
+
+## QtaimProofs.OpenAtom.jac_id_eq_one
+plain: The Jacobian determinant of the identity map is one.
+
+## QtaimProofs.OpenAtom.pullFlux_id_eq
+plain: The pulled-back flux of a vector field through the face i for the identity map is its i-th component.
+
+## QtaimProofs.OpenAtom.actionK_box
+plain: The action of the Laplacian representative of the varied pair over a box at rest is the integral over the interval and the box.
+
+## QtaimProofs.OpenAtom.hasDerivAt_actionK_box_on_solution
+plain: For a box at rest, on a solution, the derivative at s = 0 of the integral over the interval and the box of the Laplacian representative of the varied pair is the change between the two times of the integral of v alpha minus u beta over the box, minus the time integral of the outward flux through the six faces of the generator current.
+assumes: W once, u, v, alpha, beta three times continuously differentiable on spacetime; box a <= b; t1 <= t2; the Schroedinger equation at the points of the box between the two times.
+not: The box does not move and is not an atom. The equation is assumed on the unvaried state only. The converse is not shown. One particle; no point nuclei.
+
+## QtaimProofs.OpenAtom.halfCur_zero_variation
+plain: The generator current of a zero variation is zero.
+
+## QtaimProofs.OpenAtom.actionK_displacement_stationary
+plain: With the state held at a solution and only the family of regions varied, that is with alpha = beta = 0, the action of the Laplacian representative has derivative zero at s = 0, whatever the smooth family of images of a box.
+assumes: W once, u, v three times continuously differentiable on spacetime; family of regions twice continuously differentiable; box a <= b; t1 <= t2; the Schroedinger equation at the points of the unvaried region between the two times.
+not: Only the derivative at s = 0, with the equation assumed on the unvaried region; nothing about second variations or about the action of the gradient representative. It does not say that any region is preferred; every family has derivative zero. No atom.
+
+## QtaimProofs.OpenAtom.surfTerm_eq_currentFlux_sub_net_flux
+plain: The surface term of the variation of the action of the gradient representative is the current-flux term minus a quarter of the first variation of the net flux of the gradient of the density, which the Laplacian representative lacks.
+
 @module QtaimProofs.OpenAtomOneDim
 register: B4, B5, C6, E1, F1, F3
 assumes: One space dimension, intervals with continuously differentiable end points, smooth fields.
@@ -6212,7 +6398,7 @@ plain: Every point of positive density has a trajectory that ends at a critical 
 
 ## QtaimProofs.Basins.ae_basin_peak
 plain: S3 for a gradient flow. Let ρ be twice continuously differentiable, positive almost everywhere, vanishing at infinity, with countably many critical points where it is positive. Then almost every point lies in the basin of a peak.
-
+headline: 30
 ## QtaimProofs.Basins.unimodal_basin
 plain: Unimodal densities (this includes radially decreasing ones, and one dimension): if a is the only critical point where ρ is positive, then every point of positive density lies in the basin of a.
 
@@ -6648,7 +6834,7 @@ plain: On a measurable region invariant under the gradient flow the Laplacian in
 
 ## QtaimProofs.BasinInt.basin_integral_laplacian
 plain: The same on a basin of the gradient flow.
-
+headline: 25
 ## QtaimProofs.BasinInt.schwartz_gradient_apply
 plain: Components of the gradient of a Schwartz function.
 
@@ -6657,7 +6843,7 @@ plain: A Schwartz function has a bounded Lipschitz C1 gradient, and gradient and
 
 ## QtaimProofs.BasinInt.schwartz_basin_integral_laplacian
 plain: For every Schwartz function and every point, the Laplacian integrates to zero over the basin of the point.
-
+headline: 29
 ## QtaimProofs.BasinInt.hasSum_basin_integral
 plain: Over countably many basins that cover space up to measure zero the integrals of an integrable function add to the whole.
 
@@ -6690,7 +6876,7 @@ plain: The integral of a fixed integrable function over the carried region is co
 
 ## QtaimProofs.BasinInt.hasDerivAt_integral_image_flow
 plain: Reynolds transport at time zero for any measurable set carried by the flow: the rate is the integral over the set of div(theta V).
-
+headline: 26
 ## QtaimProofs.BasinInt.hasDerivAt_integral_image_flow_time
 plain: The same with a time dependent integrand differentiable in the mean.
 
@@ -6708,7 +6894,7 @@ plain: Basins of a translated function are translated basins.
 
 ## QtaimProofs.BasinInt.hasDerivAt_translating_basin
 plain: Rate of change of the content of a basin of a rigidly translating density.
-
+headline: 27
 @module QtaimProofs.BasinIntState
 register: C6, E1, E4, F1, F3
 assumes: Smooth wave functions on all space, a density with bounded Lipschitz gradient, the integrability written in each statement.
@@ -9450,64 +9636,61 @@ origin: ours (written for this repository by an AI agent from Mathlib's API; not
 plain: Supporting: a trajectory of a tame field follows its flow at every later time.
 
 ## QtaimProofs.Determination.mem_iff_mem_basin
-plain: Let a field be tame (once continuously differentiable, bounded and Lipschitz on all of space), let Omega be an open region that no solution enters or leaves, a a point of Omega, and P a set of points such that every point of P in the closure of Omega equals a. Then a point whose trajectory tends to some point of P lies in Omega exactly when its trajectory tends to a.
+plain: let a field be tame (once continuously differentiable, bounded and Lipschitz on all of space), let Omega be an open region that no solution enters or leaves, a a point of Omega, and P a set of points such that every point of P in the closure of Omega equals a. Then a point whose trajectory tends to some point of P lies in Omega exactly when its trajectory tends to a.
 assumes: A tame field; an open region that no solution enters or leaves, containing a; every point of P in its closure equal to a.
 register: F1
-candidate: yes
 not: That a region bounded by a surface of zero flux is invariant; that P contains the maxima of any density; anything about points whose trajectories tend to no point of P. An independent review gave counterexamples when openness near a, invariance in both directions of time, the closure condition or coverage is dropped.
-
+headline: 36
 ## QtaimProofs.Determination.ae_mem_iff_mem_basin
-plain: With the hypotheses of mem_iff_mem_basin, if almost every point has a trajectory tending to some point of P, the region and the basin of a agree almost everywhere.
+plain: with the hypotheses of mem_iff_mem_basin, if almost every point has a trajectory tending to some point of P, the region and the basin of a agree almost everywhere.
 assumes: As mem_iff_mem_basin, and coverage almost everywhere (register S3).
 register: F1, S3
-candidate: yes
-not: That any density meets the coverage hypothesis: ae_basin_peak gives it for a density positive almost everywhere, vanishing at infinity, with countably many critical points at positive density, and shell_not_partition shows a state whose finitely many labelled nuclear basins do not cover space.
-
+not: That any density meets the coverage hypothesis: ae_basin_peak gives it for a density positive almost everywhere, vanishing at infinity, with countably many critical points at positive density, and shell_not_partition shows a state whose finitely many labeled nuclear basins do not cover space.
+headline: 33
 ## QtaimProofs.Determination.ae_unique
 plain: Two regions of the kind in mem_iff_mem_basin around the same point a agree almost everywhere when almost every point has a trajectory tending to some point of P: the region is determined up to a set of measure zero.
 assumes: As ae_mem_iff_mem_basin, for both regions.
 register: F1, S3
-candidate: yes
+headline: 15
 not: Which field is the right one to use: that is the selector (E2, E9). Equality holds only almost everywhere: two such regions can differ at saddle equilibria.
 
 ## QtaimProofs.Determination.disjoint_basin
 plain: Supporting: two basins of a tame field with different limits are disjoint.
 
 ## QtaimProofs.Determination.basin_meets_hypotheses
-plain: For a tame field whose points of P are attracting (each has an open neighbourhood inside its basin), the basin of a point a of P is open, no solution enters or leaves it, it contains a, and no other point of P lies in its closure: the basin itself meets the hypotheses of mem_iff_mem_basin, which are therefore not vacuous.
+plain: For a tame field whose points of P are attracting (each has an open neighborhood inside its basin), the basin of a point a of P is open, no solution enters or leaves it, it contains a, and no other point of P lies in its closure: the basin itself meets the hypotheses of mem_iff_mem_basin, which are therefore not vacuous.
 assumes: A tame field; every point of P attracting.
 register: F1, F6
-candidate: yes
+headline: 16
 not: That a maximum of a density is attracting (true at a nondegenerate maximum, register F6, not shown here); that every peak in the sense of the peaks set is a maximum (an independent review gave a smooth decaying density whose peak at the origin is not a local maximum and has a basin that is not open).
 
 ## QtaimProofs.Determination.j0_atom_determined
-plain: Take a Dirac state whose J0 = psi^dagger psi, the electron number density, is positive almost everywhere, vanishes at infinity and has countably many critical points at positive density, with a tame gradient field. Peaks here are the critical points at positive density where no direction has positive curvature; they need not be maxima. An open region that no ascent of J0 enters or leaves, containing a, in whose closure every peak equals a, agrees almost everywhere with the basin of a. The physical reading of J0 (B2, C1, D1, E6, E9) enters no hypothesis.
+plain: take a Dirac state whose J0 = psi^dagger psi, the electron number density, is positive almost everywhere, vanishes at infinity and has countably many critical points at positive density, with a tame gradient field. Peaks here are the critical points at positive density where no direction has positive curvature; they need not be maxima. An open region that no ascent of J0 enters or leaves, containing a, in whose closure every peak equals a, agrees almost everywhere with the basin of a. The physical reading of J0 (B2, C1, D1, E6, E9) enters no hypothesis.
 assumes: J0 of two twice continuously differentiable two-component fields, positive almost everywhere, vanishing at infinity, with countably many critical points at positive density; a tame gradient field; an open invariant region containing a, in whose closure every peak equals a.
 register: E2, F1, S2, S3
-candidate: yes
-not: That the fields solve the Dirac equation; that any molecular state meets the hypotheses (point nuclei give cusps that a tame field excludes, F1); that every peak is a maximum (a partition labelled by maxima is proved separately under Morse nondegeneracy, j0_allPeak_partition); that a region bounded by a surface of zero flux is invariant; the nuclear rest frame for moving nuclei. For general states a labelled nucleus with nonzero gradient has an empty basin and cannot satisfy these hypotheses.
-
+not: That the fields solve the Dirac equation; that any molecular state meets the hypotheses (point nuclei give cusps that a tame field excludes, F1); that every peak is a maximum (a partition labeled by maxima is proved separately under Morse nondegeneracy, j0_allPeak_partition); that a region bounded by a surface of zero flux is invariant; the nuclear rest frame for moving nuclei. For general states a labeled nucleus with nonzero gradient has an empty basin and cannot satisfy these hypotheses.
+headline: 22
 ## QtaimProofs.Determination.j0_selector_atom_determined
 plain: Under the hypotheses of j0_atom_determined, a region containing nucleus i, in whose closure every peak of J0 equals that nucleus, agrees almost everywhere with the atom that the J0 selector gives nucleus i.
 assumes: As j0_atom_determined, with the region containing nucleus i.
 register: E2, F1, S2, S3
-candidate: yes
+headline: 17
 not: As j0_atom_determined; the nuclear positions serve as labels only.
 
 ## QtaimProofs.Determination.linearField
 plain: Supporting: the field x -> c x_0 e_0.
 
 ## QtaimProofs.Determination.divg_linearField
-plain: Supporting: in positive dimension the divergence of x -> c x_0 e_0 is the constant c, so a constant is a divergence.
-
+plain: in positive dimension the divergence of x -> c x_0 e_0 is the constant c, so a constant is a divergence.
+headline: 34
 ## QtaimProofs.Determination.hasDerivAt_add_const_iff
-plain: Supporting: a constant added to a function of a variation parameter changes no derivative, so on a fixed region a constant added to the Lagrangian density changes no field variation.
-
+plain: a constant added to a function of a variation parameter changes no derivative, so on a fixed region a constant added to the Lagrangian density changes no field variation.
+headline: 35
 ## QtaimProofs.Determination.exists_const_regional_value
 plain: For a fixed region of finite positive volume and a Lagrangian density integrable on it, a constant can be added to the density so that its integral over the region takes any given value. In positive dimension the constant is a divergence (divg_linearField), and on the fixed region it changes no field variation (hasDerivAt_add_const_iff); variations that move the region are changed, by the constant times the change of volume.
 assumes: A region of finite positive volume; a Lagrangian density integrable on it.
 register: B4
-candidate: yes
+headline: 18
 not: Restricted or field-built families of divergences (for multiples of the Laplacian of rho, variation_equivalent_functional changes the coefficient of the net-flux variation to (1 - lambda)/4, which vanishes at lambda = 1); regions of infinite volume, such as most atomic basins; a general impossibility theorem for boundary selection from the full Dirac-Maxwell action. The witness x -> c x_0 e_0 depends on the coordinates; it is not a decaying current built from the fields.
 
 ## QtaimProofs.Determination.cosDensity
@@ -9527,19 +9710,19 @@ plain: For the periodic density rho = 2 + cos x on the line, both [-pi, pi] (the
 assumes: The periodic model density 2 + cos x on the line.
 register: E1
 not: Anything in three dimensions or about a decaying molecular density; that the stronger determination conditions fail (they do not).
-
+headline: 20
 ## QtaimProofs.Determination.pointwise_flux_zero_boundary_peak
 plain: For rho = 2 + cos x, rho' vanishes at 0, at pi and at -pi, and 0 is a maximum: [0, pi] has zero flux at both ends while holding a maximum on its boundary.
 assumes: The periodic model density 2 + cos x on the line.
 register: E1
 not: Anything in three dimensions or about a decaying molecular density; a one-dimensional periodic model only.
-
+headline: 21
 ## QtaimProofs.Determination.regional_value_zero_of_vanishing
 plain: If a Lagrangian density vanishes on a set K, every region inside K has regional value zero.
 assumes: A density vanishing on K; a region inside K.
 register: B4
-not: The full Maxwell-matter action, whose Maxwell term does not vanish on solutions; the vanishing of field variations (the linearised integral and a boundary-current flux remain, see QtaimProofs.Action); that the Dirac matter Lagrangian vanishes on solutions, which is Bridge.lagrangian_zero_of_diracAt; the Dirac reading (C1) enters no hypothesis here.
-
+not: The full Maxwell-matter action, whose Maxwell term does not vanish on solutions; the vanishing of field variations (the linearized integral and a boundary-current flux remain, see QtaimProofs.Action); that the Dirac matter Lagrangian vanishes on solutions, which is Bridge.lagrangian_zero_of_diracAt; the Dirac reading (C1) enters no hypothesis here.
+headline: 23
 @module QtaimProofs.SurfaceLaw
 register: none
 assumes: A real inner product space; a rule taking a field value and a gradient to a vector.
@@ -9577,3 +9760,1570 @@ plain: A flux condition along a nonzero multiple of the gradient holds exactly w
 assumes: A vector that is a nonzero multiple of the gradient.
 register: none
 not: The points where the factor vanishes; there the flux condition says nothing.
+
+@module QtaimProofs.BKChartCrossing
+register: none
+assumes: Real functions on a time interval, or trajectories of a vector field on three-space defined for all later times, with the hypotheses written in each statement.
+not: Nothing about any density, selector or physical flow; no existence of trajectories; nothing about the basin of a particular field beyond the hypotheses written.
+upstream: Mathlib v4.36.0 supplies the intermediate value theorem (intermediate_value_Icc') and the continuity facts used; the checker's identical-type search applies. No further text search for these statements was made.
+claim: A continuous signed chart crosses its zero level exactly once along a trajectory that starts on its positive side and ends on its negative side, when every value after a zero is negative.
+page: none
+origin: ours (written for this repository by an AI agent from Mathlib's API; nothing copied)
+
+## QtaimProofs.BKChartCrossing.Space
+plain: Supporting: a local name for points of three-space, triples of real numbers.
+
+## QtaimProofs.BKChartCrossing.existsUnique_levelCrossing
+plain: Supporting: let f be a real function continuous on [0, T] with T > 0, positive at 0 and negative at T, such that after every zero at a time t > 0 all later values are negative. Then there is exactly one time t > 0 with f(t) = 0.
+
+## QtaimProofs.BKChartCrossing.basinOf_levelCrossing
+plain: Supporting: let x lie in the basin of a under a vector field V on three-space, q a continuous real function with q(x) > 0 and q(a) < 0, and suppose that along every trajectory from x (gamma(0) = x, gamma' = V(gamma) at all times t >= 0), after a zero of q at a time t > 0 every later value of q is negative. Then there is a trajectory from x, with gamma' = V(gamma) at all times t >= 0 and tending to a, along which q vanishes at exactly one time t > 0.
+
+@module QtaimProofs.BKChartCrossingStrict
+register: F1
+assumes: The differentiability and continuity written in each statement: real functions of one variable and, for the chart statement, a differentiable real function on three-space and trajectories of a vector field defined for all later times.
+not: Nothing about any density or selector; no existence of trajectories; no claim that any chart used by a program meets the strict inward condition on its zero level.
+upstream: Mathlib v4.36.0 supplies the derivative as a limit of slopes (HasDerivAt.tendsto_slope), the intermediate value theorem and the minimum of a continuous function on a compact set; the checker's identical-type search applies. No further text search for these statements was made.
+claim: A strictly negative derivative of a chart along the vector field at every point of its zero level gives the condition that every value after a zero is negative, and so a unique crossing along trajectories from the positive side to the negative side.
+page: none
+origin: ours (written for this repository by an AI agent from Mathlib's API; nothing copied)
+
+## QtaimProofs.BKChartCrossing.eventually_pos_left_of_hasDerivAt_neg
+plain: Supporting: if a real function f has derivative f'(t) < 0 at t and f(t) = 0, then f is positive at every point close enough to t on its left.
+
+## QtaimProofs.BKChartCrossing.eventually_neg_right_of_hasDerivAt_neg
+plain: Supporting: if a real function f has derivative f'(t) < 0 at t and f(t) = 0, then f is negative at every point close enough to t on its right.
+
+## QtaimProofs.BKChartCrossing.negative_after_zero_of_deriv_neg
+plain: Supporting: let f be a real function continuous on every interval [a, b] with 0 <= a <= b, with derivative f'(s) at every s >= 0, and with f'(s) < 0 whenever s >= 0 and f(s) = 0. Then if f(t) = 0 at some t >= 0, f(u) < 0 for every u > t.
+
+## QtaimProofs.BKChartCrossing.basinOf_levelCrossing_of_lieDerivative_neg
+plain: Supporting: let x lie in the basin of a under a vector field V on three-space, q a differentiable real function with q(x) > 0 and q(a) < 0, and suppose the derivative of q at z applied to V(z) is negative at every z with q(z) = 0. Then there is a trajectory from x, with gamma' = V(gamma) at all times t >= 0 and tending to a, along which q vanishes at exactly one time t > 0.
+
+@module QtaimProofs.BKCoreBasin
+register: F1
+assumes: A differentiable real chart and, where a density appears, a twice continuously differentiable density on n-dimensional space, with the hypotheses written in each statement.
+not: Nothing about nuclear cusps; no claim that any computed density, chart or core meets the hypotheses; no numerical certificate; no surface measure and no change of variables.
+upstream: Mathlib v4.36.0 supplies smooth bump functions (ContDiffBump), bounded sets in finite dimension and convergence in a compact set with a unique cluster point (IsCompact.tendsto_nhds_of_unique_mapClusterPt); existence of gradient trajectories and the cluster point lemma are this repository's (BasinsGradient). The checker's identical-type search applies. No further text search for these statements was made.
+claim: A compact signed core containing exactly one stationary point, with the chart's derivative along the gradient strictly negative at every point of its zero level, lies in that point's gradient basin.
+page: none
+origin: ours (written for this repository by an AI agent from Mathlib's API; nothing copied)
+
+## QtaimProofs.BKCoreBasin.signedCore
+plain: Supporting: the set of points of n-dimensional space where a real function q (a signed chart) is at most zero.
+
+## QtaimProofs.BKCoreBasin.signedCore_forward_invariant
+plain: Supporting: let q be a differentiable real function on n-dimensional space whose derivative along a vector field V is strictly negative at every point where q = 0. Then a trajectory of V defined for all later times that starts where q <= 0 stays where q <= 0 at all later times.
+
+## QtaimProofs.BKCoreBasin.signedCore_subset_basin
+plain: Supporting: let rho be twice continuously differentiable and q differentiable on n-dimensional space, the set where q <= 0 compact and containing a, a a critical point of rho and the only critical point of rho in that set, and the derivative of q along the gradient of rho strictly negative at every point where q = 0. Then every point where q <= 0 lies in the basin of a under the gradient flow of rho.
+
+@module QtaimProofs.BKNaturalFlow
+register: none
+assumes: Real vectors and matrices indexed by a finite type, vectors of three-space, or vectors indexed by an arbitrary type, where written; the hypotheses written in each statement; derivatives are Euclidean coordinate derivatives.
+not: Nothing about any density or about the integrator program; the change of variables along the flow also needs a transverse launch, unique crossings and coverage of the exterior basin, none of which is shown here.
+upstream: Mathlib v4.36.0 supplies the derivative rules for square roots, quotients and powers (HasDerivAt.sqrt, HasDerivAt.fun_div, HasDerivAt.pow) and the finite sums used; the checker's identical-type search applies. No further text search for these statements was made.
+claim: Derivative and determinant identities for a regularized reverse density-gradient velocity and for the volume factors of a star-shaped launch surface, as statements about real numbers; and two set facts: a radial core contains the segment from its center to each of its points, and a point where the vector field vanishes lies in its own basin.
+page: none
+origin: ours (written for this repository by an AI agent from Mathlib's API; nothing copied)
+
+## QtaimProofs.BKNaturalFlow.magnitude
+plain: Supporting: the Euclidean length of a real vector g, the square root of the sum of the squares of its components.
+
+## QtaimProofs.BKNaturalFlow.reverseComponent
+plain: Supporting: component i of the vector -g / (|g| + eps rho), for a real vector g, a real number eps and a real number rho.
+
+## QtaimProofs.BKNaturalFlow.magnitude_hasDerivAt
+plain: Supporting: let a(t) be real vectors with a(0) = g, g nonzero, whose components a_j(t) have derivatives h_j at t = 0. Then |a(t)| has derivative (sum_j g_j h_j) / |g| at t = 0.
+register: F1
+
+## QtaimProofs.BKNaturalFlow.reverseComponent_hasDerivAt
+plain: Supporting: with a(t) as in magnitude_hasDerivAt and d(t) a real function with d(0) = rho and derivative g_i at 0, suppose |g| > 0 and S = |g| + eps rho > 0. Then component i of -a(t) / (|a(t)| + eps d(t)) has derivative -h_i / S + g_i ((sum_j g_j h_j) / |g| + eps g_i) / S^2 at t = 0.
+register: F1
+
+## QtaimProofs.BKNaturalFlow.normalCurvature
+plain: Supporting: the quadratic form of a matrix H on the vector g / |g|, the sum over i and j of (g_i / |g|) H_ij (g_j / |g|).
+
+## QtaimProofs.BKNaturalFlow.reverseDivergence_eq_rhs
+plain: Supporting: let H be a symmetric matrix, g a vector with N = |g| > 0, and S = N + eps rho > 0. Then the sum over i of -H_ii / S + g_i ((sum_j g_j H_ji) / N + eps g_i) / S^2 equals ((N / S) (k + eps N) - trace H) / S, where k is the quadratic form of H on g / N.
+
+## QtaimProofs.BKNaturalFlow.reverse_flux_pos_iff
+plain: Supporting: for a real vector g and real numbers eps, rho with |g| + eps rho > 0, the vector -g / (|g| + eps rho) has a positive inner product with a vector n exactly when g has a negative inner product with n.
+
+## QtaimProofs.BKNaturalFlow.reverse_flux_isodensity_pos
+plain: Supporting: for a real vector g with |g| > 0, real numbers eps, rho with |g| + eps rho > 0, and c > 0, the vector -g / (|g| + eps rho) has a positive inner product with -c g.
+not: That any region has -c g as its outward normal, or that any density has a nonzero gradient on a region boundary; the statement is an inequality for real vectors.
+
+## QtaimProofs.BKNaturalFlow.triple
+plain: Supporting: the scalar triple product u . (v x w) of three vectors of three-space, written out in components.
+
+## QtaimProofs.BKNaturalFlow.radialGraph_launchJacobian
+plain: Supporting: for vectors v, n, t1, t2 of three-space and real numbers R, d1, d2, the triple product of v, R t1 + d1 n and R t2 + d2 n equals R^2 [v, t1, t2] + R d1 [v, n, t2] + R d2 [v, t1, n], where [u, v, w] is the triple product.
+
+## QtaimProofs.BKNaturalFlow.radialCore_jacobian
+plain: Supporting: for vectors n, t1, t2 of three-space and a real number r, the triple product of n, r t1 and r t2 equals r^2 times the triple product of n, t1 and t2.
+
+## QtaimProofs.BKNaturalFlow.radialCore
+plain: Supporting: the set of points a + r u with u in a given set of directions, r >= 0 and r < R(u), for a center a and a radius function R on the directions.
+
+## QtaimProofs.BKNaturalFlow.radialCore_segment
+plain: Supporting: if x lies in the radial core about a with directions and radius function R, then so does a + t (x - a) for every t with 0 <= t <= 1; the radius function is arbitrary.
+
+## QtaimProofs.BKNaturalFlow.fixedPoint_mem_basin
+plain: Supporting: a point a of three-space at which the vector field V vanishes lies in the basin of a under V, by the constant path.
+
+@module QtaimProofs.BasinBoundaryFlux
+register: F1
+assumes: A tame field (once continuously differentiable, bounded and Lipschitz on all of space) where a statement says so; a function defining a patch of a frontier near one point where written; for the J0 statements, a Dirac state of the selector module.
+not: No claim that an actual molecular density has a tame gradient field or a regular basin frontier; no surface measure and no integral over a surface: the zero-flux identity is pointwise at one frontier point with a local defining function; point nuclei are excluded.
+upstream: Mathlib v4.36.0 supplies homeomorphisms, frontiers of preimages and uniqueness of derivatives used; flows, invariant regions and basins are this repository's (BasinsFlow, BasinIntFlow). The checker's identical-type search applies. No further text search for these statements was made.
+claim: For a tame flow, the frontier of a region that no solution enters or leaves is itself such a region; at a frontier point of a gradient basin with a local defining function the gradient has no component along the gradient of that function; a basin with an open attracting neighborhood is open; a J0 that is positive almost everywhere, tends to zero at infinity and is Morse has a partition labeled by all of its peaks.
+page: none
+origin: ours (written for this repository by an AI agent from Mathlib's API; nothing copied)
+
+## QtaimProofs.BasinInt.flowHomeomorph
+plain: Supporting: for a tame field V and a time t, the map taking a point to its position after time t along V, as a homeomorphism of space whose inverse is the corresponding map for time -t.
+
+## QtaimProofs.BasinInt.Invariant.invariant_frontier
+plain: Supporting: for a tame field V, the frontier of a region that no solution enters or leaves is itself a region that no solution enters or leaves.
+
+## QtaimProofs.BasinInt.isOpen_basin_of_attracting_neighborhood
+plain: Supporting: for a tame field V, if an open set U contains the point a and lies inside the basin of a, then the basin of a is open.
+
+## QtaimProofs.BasinInt.Invariant.fderiv_boundary_eq_zero
+plain: Supporting: for a tame field V, a region that no solution enters or leaves, a point x of its frontier and a real function q differentiable at x that vanishes at the frontier points near x, the derivative of q at x applied to V(x) is zero.
+register: E1, F1
+
+## QtaimProofs.BasinInt.basin_boundary_gradient_flux_zero
+plain: Supporting: let the gradient of rho be a tame field, x a point of the frontier of the basin of a under that gradient, and q a real function differentiable at x that vanishes at the frontier points near x. Then for every real c the inner product of the gradient of rho at x with c times the gradient of q at x is zero.
+register: E1, F1
+
+## QtaimProofs.BasinInt.j0_basin_boundary_flux_zero
+plain: Supporting: the statement of basin_boundary_gradient_flux_zero for rho = J0 of a Dirac state in three-space: with the gradient of J0 tame, x a frontier point of the basin of a under it, q differentiable at x and vanishing at the frontier points near x, the inner product of the gradient of J0 at x with c times the gradient of q at x is zero for every real c.
+register: B2, C1, E1, E2, F1
+
+## QtaimProofs.BasinInt.j0_allPeak_partition
+plain: for the J0 of a Dirac state that is positive almost everywhere, tends to zero at infinity and has every critical point of positive density nondegenerate, the basins of its peaks, labeled by the peaks themselves, are Borel sets, are pairwise disjoint and cover almost every point.
+assumes: J0 of a Dirac state; positive almost everywhere; tending to zero at infinity; nondegenerate critical points wherever the density is positive (Morse).
+not: That any molecular state meets the hypotheses; that a peak is nuclear; that a basin has positive volume; surfaces and zero flux; point nuclei.
+register: B2, C1, E2, F1, F6, S3
+headline: 28
+@module QtaimProofs.TwoCentreBoundary
+register: F1
+assumes: The explicit smooth two-center density twoDensity of BasinsExamples, exp(-((x0^2 - 1)^2 + x1^2 + x2^2)), and trajectories of its gradient flow as defined in BasinsFlow.
+not: Nothing about any molecule or any state of one: the density is a mathematical model; no statement that an actual molecular density has a planar interatomic surface or a surface of any other particular shape.
+upstream: Mathlib v4.36.0 supplies uniqueness for solutions of ordinary differential equations (ODE_solution_unique_of_mem_Icc_left and ODE_solution_unique_of_mem_Icc_right), the intermediate value theorem, monotonicity from the derivative, and the frontier calculus used; the checker's identical-type search applies. No further text search for these statements was made.
+claim: In the explicit two-center model the two attracting basins are the open half-spaces on either side of the plane x0 = 0, the basin of the saddle is that plane, and the gradient of the density has no component normal to the plane at its points.
+page: none
+origin: ours (written for this repository by an AI agent from Mathlib's API; nothing copied)
+
+## QtaimProofs.Basins.linearFlow_zero_iff
+plain: Supporting: let y and k be real functions with k continuous on [0, infinity) and y' = k y at every time t >= 0. Then for every T >= 0, y(T) = 0 exactly when y(0) = 0.
+assumes: Real functions y and k, k continuous on [0, infinity) and y' = k y at every time t >= 0; no density and no trajectory is involved.
+register: F1
+
+## QtaimProofs.Basins.linearFlow_pos_iff
+plain: Supporting: under the hypotheses of linearFlow_zero_iff, for every T >= 0, y(T) > 0 exactly when y(0) > 0.
+assumes: As linearFlow_zero_iff.
+register: F1
+
+## QtaimProofs.Basins.axial_derivative
+plain: Supporting: along a trajectory gamma of the gradient flow of the two-center density rho, for every real s and every t >= 0, the function u -> s gamma_u(0), with gamma_u(0) the first coordinate, has derivative 4 rho(gamma_t) (1 - gamma_t(0)^2) times s gamma_t(0) at t.
+
+## QtaimProofs.Basins.axial_coefficient_continuous
+plain: Supporting: along a trajectory gamma of the gradient flow of the two-center density rho, the function t -> 4 rho(gamma_t) (1 - gamma_t(0)^2) is continuous on [0, infinity).
+
+## QtaimProofs.Basins.axial_sign
+plain: Supporting: along a trajectory gamma of the gradient flow of the two-center density from the point x, for every real s and every t >= 0, s gamma_t(0) > 0 exactly when s x(0) > 0.
+
+## QtaimProofs.Basins.not_tendsto_saddle
+plain: Supporting: a trajectory of the gradient flow of the two-center density from a point x with s x(0) > 0, for s = 1 or s = -1, does not tend to the origin.
+
+## QtaimProofs.Basins.twoDensity_attractor_basin
+plain: Supporting: for s = 1 or s = -1, the basin of the point (s, 0, 0) under the gradient flow of the two-center density is the set of points x with s x(0) > 0, an open half-space.
+register: E1, F1
+
+## QtaimProofs.Basins.twoDensity_saddle_basin
+plain: Supporting: the basin of the origin under the gradient flow of the two-center density is the plane of points x with x(0) = 0.
+register: E1, F1
+
+## QtaimProofs.Basins.twoDensity_attractor_frontier
+plain: Supporting: for s = 1 or s = -1, the frontier of the basin of the point (s, 0, 0) under the gradient flow of the two-center density is the basin of the origin, the plane x(0) = 0.
+register: E1, F1
+
+## QtaimProofs.Basins.twoDensity_plane_zero_flux
+plain: Supporting: at every point x of the plane x(0) = 0, the first component of the gradient of the two-center density is zero.
+register: E1, F1
+
+@module QtaimProofs.DiracActionVariations
+register: B4, C1, F1
+assumes: Any finite number n+1 of spacetime coordinates, any complex matrices gamma0 and gamma^mu, real charge and mass, continuous potentials, a once continuously differentiable field psi, a test variation eta (smooth, with compact support inside the open box) and a fixed box [a, b] with a <= b; no Dirac equation and no adjoint relation of the matrices is assumed.
+not: Nothing about a moving or state-selected region: the box is fixed, so shape and transport terms are absent. No claim that psi solves the Dirac equation or that the action is stationary; no Maxwell dynamics.
+upstream: Automatic identical-type search over Mathlib only; no text search of Mathlib or Physlib was made for this module.
+claim: On a fixed box the Dirac action along the affine variation psi + epsilon eta is a quadratic polynomial in epsilon: its second variation is constant and all variations of order three and higher vanish.
+page: none
+origin: ours (written for this repository by an AI agent from Mathlib's API; nothing copied)
+
+## QtaimProofs.Action.diracActionPath
+plain: Supporting: the complex-valued function of a real parameter epsilon whose value is the Dirac action over the fixed box [a, b] of the field psi + epsilon eta.
+
+## QtaimProofs.Action.diracActionPath_expansion
+plain: Supporting: for continuous potentials, a box [a, b] with a <= b, a once continuously differentiable field psi and a test variation eta, the Dirac action of psi + epsilon eta over the box equals the action of psi, plus epsilon times the box integral of the linearized density of psi and eta, plus epsilon^2 times the box integral of the Lagrangian density of eta, for every real epsilon.
+
+## QtaimProofs.Action.diracActionPath_hasDerivAt
+plain: Supporting: under the hypotheses of diracActionPath_expansion, the derivative with respect to epsilon of the action of psi + epsilon eta at every real epsilon is the box integral of the linearized density plus 2 epsilon times the box integral of the Lagrangian density of eta.
+
+## QtaimProofs.Action.diracActionPath_secondVariation
+plain: Supporting: under the hypotheses of diracActionPath_expansion, the derivative with respect to epsilon of the first derivative of the action of psi + epsilon eta is, at every epsilon, 2 times the box integral of the Lagrangian density of eta.
+
+## QtaimProofs.Action.diracActionPath_thirdVariation
+plain: Supporting: under the hypotheses of diracActionPath_expansion, the derivative with respect to epsilon of the second derivative of the action of psi + epsilon eta is zero at every epsilon.
+
+## QtaimProofs.Action.diracActionPath_higherVariations_zero
+plain: Supporting: under the hypotheses of diracActionPath_expansion, for every natural number k >= 3 the k-th derivative of epsilon -> action of psi + epsilon eta is the zero function.
+
+@module QtaimProofs.IndicesMixedRdm
+register: none
+assumes: Finite basis types E, P and D for three distinguishable species and a complex array of amplitudes; exact arithmetic; the norm is not assumed to be one.
+not: No continuum basis, no antisymmetry or other exchange symmetry (the species are distinguishable), no energies, no mass-weighted field and no basin.
+upstream: Mathlib v4.36.0 supplies the matrix trace, sums over product types and the complex norm squared used; the checker's identical-type search applies. No further text search for these statements was made.
+claim: Contractions of the three-species density matrix to two species and then to one, and the equality of all three traces with the squared norm of the state.
+page: none
+origin: ours (written for this repository by an AI agent from Mathlib's API; nothing copied)
+
+## QtaimProofs.Indices.Mixed.State
+plain: Supporting: a pure state of one particle from each of three distinguishable species with basis labels from the types E, P and D (finite where a statement says so): a complex amplitude for every triple (e, p, d).
+
+## QtaimProofs.Indices.Mixed.jointDensity
+plain: Supporting: the squared modulus of the amplitude of the state at (e, p, d).
+
+## QtaimProofs.Indices.Mixed.jointMass
+plain: Supporting: the sum over all (e, p, d) of the squared modulus of the amplitude, the squared norm of the state.
+
+## QtaimProofs.Indices.Mixed.rdm3
+plain: Supporting: the matrix on triples (e, p, d) whose entry for row (e, p, d) and column (e', p', d') is the amplitude at (e, p, d) times the complex conjugate of the amplitude at (e', p', d').
+
+## QtaimProofs.Indices.Mixed.rdmEP
+plain: Supporting: the matrix on pairs (e, p) whose entry for row (e, p) and column (e', p') is the sum over d of the amplitude at (e, p, d) times the complex conjugate of the amplitude at (e', p', d).
+
+## QtaimProofs.Indices.Mixed.rdmE
+plain: Supporting: the matrix on E whose entry for row e and column e' is the sum over p and d of the amplitude at (e, p, d) times the complex conjugate of the amplitude at (e', p, d).
+
+## QtaimProofs.Indices.Mixed.rdm3_diagonal
+plain: Supporting: the diagonal entry of rdm3 at (e, p, d) is the squared modulus of the amplitude at (e, p, d), as a complex number.
+
+## QtaimProofs.Indices.Mixed.rdm3_contract_D
+plain: Supporting: summing the entries of rdm3 over equal values d of the third label in the row and the column gives the entry of rdmEP for the pairs (e, p) and (e', p').
+
+## QtaimProofs.Indices.Mixed.rdmEP_contract_P
+plain: Supporting: summing the entries of rdmEP over equal values p of the second label in the row and the column gives the entry of rdmE for e and e'.
+
+## QtaimProofs.Indices.Mixed.trace_rdm3
+plain: Supporting: the trace of rdm3 equals the sum over (e, p, d) of the amplitude times its complex conjugate.
+
+## QtaimProofs.Indices.Mixed.trace_rdmEP
+plain: Supporting: the trace of rdmEP equals the sum over (e, p, d) of the amplitude times its complex conjugate.
+
+## QtaimProofs.Indices.Mixed.trace_rdmE
+plain: Supporting: the trace of rdmE equals the sum over (e, p, d) of the amplitude times its complex conjugate.
+
+## QtaimProofs.Indices.Mixed.jointMass_eq_complex
+plain: Supporting: jointMass of the state, as a complex number, equals the sum over (e, p, d) of the amplitude times its complex conjugate.
+
+## QtaimProofs.Indices.Mixed.trace_rdm3_eq_jointMass
+plain: Supporting: the trace of rdm3 equals jointMass of the state, as a complex number.
+
+## QtaimProofs.Indices.Mixed.trace_rdmEP_eq_jointMass
+plain: Supporting: the trace of rdmEP equals jointMass of the state, as a complex number.
+
+## QtaimProofs.Indices.Mixed.trace_rdmE_eq_jointMass
+plain: Supporting: the trace of rdmE equals jointMass of the state, as a complex number.
+
+@module QtaimProofs.IsotopeReflection
+register: none
+assumes: A measurable space with a measure; an integrable real function as the density; where a statement says so, a measurable involution that preserves the measure; set equalities only almost everywhere; the hypotheses written in each statement.
+not: Nothing about any molecule: no claim that a density has the reflection symmetry, that the reflection exchanges two basins, that the basins cover space, or that a density is integrable and normalized. No isotope table and no statement about the C library.
+upstream: Mathlib v4.36.0 supplies the change of variables for a measure-preserving equivalence (MeasurePreserving.setIntegral_preimage_emb), the union rule for set integrals (setIntegral_union) and the almost-everywhere calculus used; the checker's identical-type search applies. No further text search for these statements was made.
+claim: Under a measure-preserving involution that exchanges two sets covering space almost everywhere, the populations of the first set under a density and under its mirror image add to the total, and a reflection-invariant normalized density has population 1/2 in the first set.
+page: none
+origin: ours (written for this repository by an AI agent from Mathlib's API; nothing copied)
+
+## QtaimProofs.IsotopeReflection.basinPopulation
+plain: Supporting: the integral of a real function rho over a set Omega with respect to the measure mu.
+
+## QtaimProofs.IsotopeReflection.population_sum_of_partition
+plain: Supporting: for an integrable real function rho and disjoint sets A and B, B measurable, whose union is the whole space almost everywhere, the integral of rho over A plus the integral of rho over B equals the integral of rho over the whole space.
+
+## QtaimProofs.IsotopeReflection.reversed_pair_left_population_sum
+plain: Supporting: let sigma be a measure-preserving measurable involution (sigma(sigma(x)) = x), A and B disjoint measurable sets whose union is the whole space almost everywhere, with the preimage of A under sigma equal to B almost everywhere, rho an integrable function with total integral 1, and rho_rev a function with rho_rev(sigma(x)) = rho(x) for all x. Then the integral of rho over A plus the integral of rho_rev over A equals 1.
+
+## QtaimProofs.IsotopeReflection.homonuclear_left_population_half
+plain: Supporting: with sigma, A and B as in reversed_pair_left_population_sum and rho an integrable function with total integral 1 and rho(sigma(x)) = rho(x) for all x, the integral of rho over A equals 1/2.
+
+@module QtaimProofs.JointMovingBalance
+register: F1
+assumes: The nine real coordinates of three particles in three dimensions at a common time; a family of maps twice continuously differentiable and fields once continuously differentiable jointly in time and configuration; a box with a <= b; the explicit constant or quadratic functions where named.
+not: No wavefunction, molecule, species marginal or computed state: the explicit functions only check signs and constants. No basin, and no claim that a basin boundary meets the regularity hypotheses. The content is the Jacobian-weighted integral on the box; it is the integral over the moving set only under injectivity and a non-negative Jacobian.
+upstream: Mathlib v4.36.0 supplies the calculus used by the explicit checks; the moving-region balance specialized here is this repository's (OpenAtomTransport). The checker's identical-type search applies. No further text search for these statements was made.
+claim: The continuity balance for a smooth moving image of a box, specialized to the nine configuration coordinates of three particles, with small explicit examples of its ingredients.
+page: none
+origin: ours (written for this repository by an AI agent from Mathlib's API; nothing copied)
+
+## QtaimProofs.JointTransfer.Config9
+plain: Supporting: points of nine-dimensional configuration space, nine real coordinates, standing for the equal-time Cartesian positions of three particles in three dimensions.
+register: none
+
+## QtaimProofs.JointTransfer.oneParticleNormal
+plain: Supporting: the unit vector along the first coordinate of three-space.
+register: none
+
+## QtaimProofs.JointTransfer.massFieldExample
+plain: Supporting: the function 1 + r(0)^2 of the first coordinate r(0) of a point of three-space.
+register: none
+
+## QtaimProofs.JointTransfer.jointDensityExample
+plain: Supporting: the function equal to 1 at every pair of a real number and a point of nine-dimensional configuration space.
+register: none
+
+## QtaimProofs.JointTransfer.jointCurrentExample
+plain: Supporting: the function whose component 0 is 2 and whose other eight components are 0, at every pair of a real number and a point of configuration space.
+register: none
+
+## QtaimProofs.JointTransfer.boundaryNormalSpeedExample
+plain: Supporting: the real number 1.
+register: none
+
+## QtaimProofs.JointTransfer.massFieldExample_zero_conormal
+plain: Supporting: at every point r of three-space with r(0) = 0, the derivative of 1 + r(0)^2 in the direction of the first coordinate is zero.
+register: none
+
+## QtaimProofs.JointTransfer.joint_transport_and_sweep_example
+plain: Supporting: at every pair p of a real number and a point of configuration space, the example density is 1, component 0 of the example current is 2, the density times the example boundary speed is 1, and that product minus component 0 of the current is -1.
+register: none
+
+## QtaimProofs.JointTransfer.jointContinuityExample
+plain: Supporting: at every pair p, the time derivative of the example density plus the sum over the nine coordinates of the derivative of each current component along its own coordinate is zero.
+register: none
+
+## QtaimProofs.JointTransfer.balance_mixed_three_particle
+plain: Supporting: let Phi be a twice continuously differentiable family of maps of nine-dimensional configuration space (Phi(t, xi) is the image of the box point xi at time t), rho and the nine components j_k once continuously differentiable functions of time and configuration, a <= b a box and t a time. If the time derivative of rho plus the sum over k of the derivative of j_k along coordinate k is zero at Phi(t, xi) for every xi in the box, then the content of rho over the moving image of the box (the integral over the box of the Jacobian determinant of the map times rho at the image point), as a function of time, has at t the derivative equal to the flux through the faces of the box of rho times the pulled-back flux of the velocity of the box points, minus the pulled-back flux of the current.
+
+@module QtaimProofs.ManyBodyKinetic
+register: F1
+assumes: A wavefunction with finitely many complex components on a real normed space, twice continuously differentiable where a statement says so; real inverse-mass weights; no wave equation.
+not: No Schroedinger or Dirac equation and no choice of masses; no region, divergence theorem or boundary term; nothing about collision faces or singular wavefunctions; nothing about any molecule.
+upstream: No text search of Mathlib or Physlib was made for these statements; the checker's identical-type search applies.
+claim: For a smooth multicomponent wavefunction the Laplacian form of the inverse-mass weighted kinetic density minus its gradient form is -hbar^2/4 times the weighted Laplacian of the density.
+page: none
+origin: ours (written for this repository by an AI agent from Mathlib's API; nothing copied)
+
+## QtaimProofs.ManyBody.D_fintype_sum
+plain: Supporting: the derivative along a direction v at p of a finite sum of functions, each differentiable at p, is the sum of their derivatives.
+
+## QtaimProofs.ManyBody.D_re_mul
+plain: Supporting: for complex-valued functions f and g differentiable at p, the derivative along v of the real part of f g at p is the real part of (the derivative of f) g + f (the derivative of g) at p.
+
+## QtaimProofs.ManyBody.jointMassLaplacian
+plain: Supporting: the sum over particles a and directions k of kappa_a times the second derivative along e_(a,k) of the density of the wavefunction, at the point p.
+
+## QtaimProofs.ManyBody.jointKineticG
+plain: Supporting: the sum over particles a and directions k of (hbar^2/2) kappa_a times the sum over components s of the squared modulus of the derivative of psi_s along e_(a,k), at the point p.
+
+## QtaimProofs.ManyBody.jointKineticK
+plain: Supporting: the sum over particles a and directions k of -(hbar^2/2) kappa_a times the sum over components s of the real part of the complex conjugate of psi_s(p) times the second derivative of psi_s along e_(a,k), at the point p.
+
+## QtaimProofs.ManyBody.D_D_cdensity
+plain: Supporting: for twice continuously differentiable components psi_s, the second derivative along v at p of the density, the real part of the sum over s of the conjugate of psi_s times psi_s, equals 2 times the sum over s of (the squared modulus of the derivative of psi_s along v at p plus the real part of the conjugate of psi_s(p) times the second derivative of psi_s along v at p).
+
+## QtaimProofs.ManyBody.jointKineticK_sub_jointKineticG
+plain: Supporting: for twice continuously differentiable components psi_s, at every point p the Laplacian-form density jointKineticK minus the gradient-form density jointKineticG equals -(hbar^2/4) times jointMassLaplacian.
+
+@module QtaimProofs.BosonPolynomialCCR
+register: none
+assumes: A commutative ring of coefficients; polynomials, with finitely many terms, in the monomial basis; exact algebra.
+not: Not a Hilbert space of states: no norm, no domain of unbounded operators, no Fock space, no photon or phonon field and no fermions; nothing about any molecule or program.
+upstream: Mathlib v4.36.0 supplies the derivative of polynomials and the partial derivatives of multivariate polynomials with their product rules (Polynomial.derivative_mul, MvPolynomial.pderiv_mul, MvPolynomial.pderiv_comm); the checker's identical-type search applies. No further text search for these statements was made.
+claim: The bosonic canonical commutation relations hold on polynomials for multiplication by a variable and partial differentiation, for any labels of species and modes.
+page: none
+origin: ours (written for this repository by an AI agent from Mathlib's API; nothing copied)
+
+## QtaimProofs.BosonPolynomialCCR.oneModeCreate
+plain: Supporting: multiplication of a polynomial in one variable by that variable X.
+
+## QtaimProofs.BosonPolynomialCCR.oneModeAnnihilate
+plain: Supporting: the formal derivative of a polynomial in one variable.
+
+## QtaimProofs.BosonPolynomialCCR.oneModeCCR
+plain: Supporting: for every polynomial p in one variable, the derivative of X p minus X times the derivative of p equals p.
+
+## QtaimProofs.BosonPolynomialCCR.State
+plain: Supporting: the polynomials in variables labeled by a type iota with coefficients in a commutative semiring R.
+
+## QtaimProofs.BosonPolynomialCCR.create
+plain: Supporting: multiplication of a polynomial by the variable of label i.
+
+## QtaimProofs.BosonPolynomialCCR.annihilate
+plain: Supporting: the partial derivative of a polynomial with respect to the variable of label i.
+
+## QtaimProofs.BosonPolynomialCCR.annihilate_create_commutator
+plain: Supporting: for labels i and j with decidable equality and a polynomial p, the partial derivative in X_i of X_j p minus X_j times the partial derivative of p in X_i equals p if i = j and 0 otherwise.
+
+## QtaimProofs.BosonPolynomialCCR.create_commute
+plain: Supporting: multiplying a polynomial by the variables of two labels in either order gives the same polynomial.
+
+## QtaimProofs.BosonPolynomialCCR.annihilate_commute
+plain: Supporting: taking the partial derivatives of a polynomial with respect to the variables of two labels in either order gives the same polynomial.
+
+## QtaimProofs.BosonPolynomialCCR.distinct_label_commutator_zero
+plain: Supporting: for distinct labels i and j and a polynomial p, the partial derivative in X_i of X_j p minus X_j times the partial derivative of p in X_i is zero.
+
+## QtaimProofs.BosonPolynomialCCR.distinct_species_or_mode_commutator_zero
+plain: Supporting: for labels given as pairs (species, mode), if the pairs (s, m) and (t, n) differ, then for every polynomial p the partial derivative in X_(s,m) of X_(t,n) p minus X_(t,n) times the partial derivative of p in X_(s,m) is zero.
+
+@module QtaimProofs.OpenAtomGraphFlux
+register: F1
+assumes: Where written: a map Phi of three-space twice and a field w once continuously differentiable, a box with a <= b, Jacobian columns (1, 0, p), (0, 1, q) and (0, 0, 1) of Phi at every point, and for graph_gauss and graphImage_gauss a twice continuously differentiable function g on the plane; the statements about pulled-back flux components and the Jacobian determinant need only the column conditions.
+not: A graph slab is not an atomic basin: no curved atomic boundary of a molecule, no singular field, no surface measure beyond the written integrals over rectangles; nothing says that any basin boundary is a graph.
+upstream: Mathlib v4.36.0 supplies the calculus, determinants and set integrals used; the Gauss theorem for smooth images of boxes is this repository's (OpenAtomBoxImage). The checker's identical-type search applies. No further text search for these statements was made.
+claim: Gauss' theorem for a vertical graph slab over a rectangular base: the volume integral of a divergence equals the flux through the two graph caps and the four side walls, each written as an integral over a rectangle: over the base for the caps and over the vertical face for each side wall.
+page: none
+origin: ours (written for this repository by an AI agent from Mathlib's API; nothing copied)
+
+## QtaimProofs.OpenAtom.GraphPatch.V3
+plain: Supporting: points and vectors of three-space, triples of real numbers.
+
+## QtaimProofs.OpenAtom.GraphPatch.V2
+plain: Supporting: points of the plane, pairs of real numbers.
+
+## QtaimProofs.OpenAtom.GraphPatch.areaVec
+plain: Supporting: the vector (-p(xi), -q(xi), 1) for two real functions p and q on three-space and a point xi.
+
+## QtaimProofs.OpenAtom.GraphPatch.dot3
+plain: Supporting: the dot product of two vectors of three-space, u(0) v(0) + u(1) v(1) + u(2) v(2).
+
+## QtaimProofs.OpenAtom.GraphPatch.faceValue
+plain: Supporting: for i = 2, the dot product of w(Phi(xi)) with the vector (-p(xi), -q(xi), 1); for i = 0 and i = 1, component i of w(Phi(xi)).
+
+## QtaimProofs.OpenAtom.GraphPatch.faceDomain
+plain: Supporting: for a coordinate i of three-space, the rectangle in the two other coordinates between the corresponding coordinates of the corners a and b.
+
+## QtaimProofs.OpenAtom.GraphPatch.sideFlux
+plain: Supporting: the integral over the rectangle of the two coordinates other than i, between the corners a and b, of component i of w(Phi(xi)), at the point xi whose coordinate i is t and whose other coordinates are the integration variables.
+
+## QtaimProofs.OpenAtom.GraphPatch.capFlux
+plain: Supporting: the integral over the rectangle of the first two coordinates, between the corners a and b, of the dot product of w(Phi(xi)) with (-p(xi), -q(xi), 1), at the point xi whose third coordinate is t and whose first two coordinates are the integration variables.
+
+## QtaimProofs.OpenAtom.GraphPatch.graphSlabBoundaryFlux
+plain: Supporting: the sum of three differences: the side integral in direction 0 at b(0) minus that at a(0), the side integral in direction 1 at b(1) minus that at a(1), and the cap integral at b(2) minus that at a(2).
+
+## QtaimProofs.OpenAtom.GraphPatch.pullFlux_graphCap
+plain: Supporting: if the columns of the Jacobian matrix of Phi at every point xi are (1, 0, p(xi)), (0, 1, q(xi)) and (0, 0, 1), then at every xi the Jacobian determinant of Phi with column 2 replaced by w(Phi(xi)) equals the dot product of w(Phi(xi)) with (-p(xi), -q(xi), 1).
+
+## QtaimProofs.OpenAtom.GraphPatch.pullFlux_graphSide0
+plain: Supporting: under the same column conditions on Phi, at every xi the Jacobian determinant of Phi with column 0 replaced by w(Phi(xi)) equals component 0 of w(Phi(xi)).
+
+## QtaimProofs.OpenAtom.GraphPatch.pullFlux_graphSide1
+plain: Supporting: under the same column conditions on Phi, at every xi the Jacobian determinant of Phi with column 1 replaced by w(Phi(xi)) equals component 1 of w(Phi(xi)).
+
+## QtaimProofs.OpenAtom.GraphPatch.jac_graphSlab
+plain: Supporting: under the same column conditions on Phi, the Jacobian determinant of Phi is 1 at every xi.
+
+## QtaimProofs.OpenAtom.GraphPatch.pullFlux_graphFace
+plain: Supporting: under the same column conditions on Phi, for each i in {0, 1, 2} and every xi, the Jacobian determinant of Phi with column i replaced by w(Phi(xi)) equals the face value of w at i and xi.
+
+## QtaimProofs.OpenAtom.GraphPatch.boxFlux_eq_graphSlabBoundary
+plain: Supporting: under the same column conditions on Phi, the flux through the faces of the box [a, b] of the pulled-back flux components of w composed with Phi equals graphSlabBoundaryFlux: the side-wall differences in directions 0 and 1 plus the cap difference in direction 2.
+
+## QtaimProofs.OpenAtom.GraphPatch.graphSlab_gauss
+plain: Supporting: let Phi be twice and w once continuously differentiable on three-space, with the same column conditions on Phi, and a <= b. Then the integral over the box [a, b] of the divergence of w at Phi(xi) equals graphSlabBoundaryFlux: the side-wall differences in directions 0 and 1 plus the cap difference in direction 2.
+
+## QtaimProofs.OpenAtom.GraphPatch.horizontalBase
+plain: Supporting: the first two coordinates of a point of three-space, as a point of the plane.
+
+## QtaimProofs.OpenAtom.GraphPatch.verticalUnit
+plain: Supporting: the unit vector along the third coordinate of three-space.
+
+## QtaimProofs.OpenAtom.GraphPatch.graphChart
+plain: Supporting: the map that adds g of the first two coordinates of a point to its third coordinate, for a real function g on the plane.
+
+## QtaimProofs.OpenAtom.GraphPatch.graphSlope
+plain: Supporting: the derivative of g at the first two coordinates of xi in the direction of coordinate i of the plane.
+
+## QtaimProofs.OpenAtom.GraphPatch.horizontalBaseCLM
+plain: Supporting: the first two coordinates of a point of three-space, as a continuous linear map from three-space to the plane.
+
+## QtaimProofs.OpenAtom.GraphPatch.horizontalBase_eq_clm
+plain: Supporting: horizontalBase and horizontalBaseCLM are the same function.
+
+## QtaimProofs.OpenAtom.GraphPatch.horizontalBase_single
+plain: Supporting: horizontalBaseCLM applied to the unit vector of coordinate i of three-space is the vector of the plane whose entry j is 1 if coordinate j of the plane is coordinate i of three-space, and 0 otherwise.
+
+## QtaimProofs.OpenAtom.GraphPatch.horizontalBase_single_zero
+plain: Supporting: horizontalBaseCLM sends the unit vector of coordinate 0 of three-space to the unit vector of coordinate 0 of the plane.
+
+## QtaimProofs.OpenAtom.GraphPatch.horizontalBase_single_one
+plain: Supporting: horizontalBaseCLM sends the unit vector of coordinate 1 of three-space to the unit vector of coordinate 1 of the plane.
+
+## QtaimProofs.OpenAtom.GraphPatch.horizontalBase_single_last
+plain: Supporting: horizontalBaseCLM sends the unit vector of coordinate 2 of three-space to the zero vector.
+
+## QtaimProofs.OpenAtom.GraphPatch.fderiv_graphChart
+plain: Supporting: for twice continuously differentiable g, the derivative of graphChart g at xi applied to a vector v is v plus the derivative of g at the first two coordinates of xi applied to the first two coordinates of v, times the unit vector along the third coordinate.
+
+## QtaimProofs.OpenAtom.GraphPatch.graphChart_columns
+plain: Supporting: for twice continuously differentiable g, the columns of the Jacobian matrix of graphChart g at every point xi are (1, 0, slope 0), (0, 1, slope 1) and (0, 0, 1), where slope i is the derivative of g at the first two coordinates of xi along coordinate i of the plane.
+
+## QtaimProofs.OpenAtom.GraphPatch.graphChart_contDiff
+plain: Supporting: for twice continuously differentiable g, graphChart g is twice continuously differentiable.
+
+## QtaimProofs.OpenAtom.GraphPatch.graphChartInv
+plain: Supporting: the map that subtracts g of the first two coordinates of a point from its third coordinate, for a real function g on the plane.
+
+## QtaimProofs.OpenAtom.GraphPatch.horizontalBase_graphChart
+plain: Supporting: graphChart g leaves the first two coordinates of every point unchanged.
+
+## QtaimProofs.OpenAtom.GraphPatch.graphChartInv_left
+plain: Supporting: graphChartInv g applied to graphChart g of a point returns that point.
+
+## QtaimProofs.OpenAtom.GraphPatch.graphChart_injective
+plain: Supporting: graphChart g is injective, for every real function g on the plane.
+
+## QtaimProofs.OpenAtom.GraphPatch.graph_gauss
+plain: Supporting: for g twice continuously differentiable on the plane, w once continuously differentiable on three-space and a <= b, the integral over the box [a, b] of the divergence of w at graphChart g (xi) equals graphSlabBoundaryFlux for graphChart g with p and q the two slopes of g.
+
+## QtaimProofs.OpenAtom.GraphPatch.graphImage_gauss
+plain: Supporting: for g twice continuously differentiable on the plane, w once continuously differentiable on three-space and a <= b, the integral of the divergence of w over the image of the box [a, b] under graphChart g equals graphSlabBoundaryFlux for graphChart g with p and q the two slopes of g.
+
+@module QtaimProofs.SpacetimeCriticalConstraints
+register: F1
+assumes: For the stationary lift, a real normed space for the spatial slice and a real function on it, differentiable or twice continuously differentiable as written; for the four-dimensional count, a function on four-dimensional space three times continuously differentiable, with the gradient pointing inward outside some ball and a finite set that is exactly the set of zeros of the gradient, each with nonzero Hessian determinant; for the Dirac statement, the hypotheses written there.
+not: No claim that any spacetime scalar built from a state has these properties; no particular action density; no cusps and no degenerate zeros; not a complete root census for a named local action density, which would need a certificate for the state and the domain.
+upstream: Automatic identical-type search over Mathlib; the four-dimensional count uses this repository's Poincare-Hopf theorem (TopologyPoincareHopf), for which a text search of Mathlib v4.36.0 found no Poincare-Hopf theorem or Morse theory (see that module). No further text search for these statements was made.
+claim: A time-independent function lifts to a function of time and position whose critical points are the worldlines of its critical points, with the time direction in the kernel of its second derivative; a four-dimensional smooth scalar with an inward gradient and nondegenerate zeros has an alternating count of 1 and an odd number of zeros; for matrices with the adjoint relation, the real part of the symmetrized Dirac Lagrangian density vanishes on a solution of the Dirac equation on four-dimensional space.
+page: none
+origin: ours (written for this repository by an AI agent from Mathlib's API; nothing copied)
+
+## QtaimProofs.Spacetime.stationaryLift
+plain: Supporting: the function of time and position that ignores the time and equals f at the position, for a real function f on a type E.
+
+## QtaimProofs.Spacetime.fderiv_stationaryLift
+plain: Supporting: if f is differentiable at x, the derivative of stationaryLift f at (t, x) is the derivative of f at x composed with the projection onto the position, for every t.
+
+## QtaimProofs.Spacetime.stationaryLift_critical_iff
+plain: Supporting: if f is differentiable at x, then for every t the derivative of stationaryLift f at (t, x) is zero exactly when the derivative of f at x is zero.
+
+## QtaimProofs.Spacetime.stationaryLift_hessian_time_kernel
+plain: Supporting: for twice continuously differentiable f, the second derivative of stationaryLift f at (t, x), applied to the time direction (1, 0), is zero, for every t and x.
+
+## QtaimProofs.Spacetime.poincare_hopf_spacetime
+plain: Supporting: let f be three times continuously differentiable on four-dimensional space with its gradient pointing inward outside some ball, and S a finite set that is exactly the set of zeros of the gradient, each with nonzero Hessian determinant. With c_k the number of points of S whose Hessian has exactly k negative eigenvalues, c_0 - c_1 + c_2 - c_3 + c_4 = 1.
+register: F1, F6, F7
+
+## QtaimProofs.Spacetime.odd_card_spacetime_critical_of_inward
+plain: Supporting: under the hypotheses of poincare_hopf_spacetime, the number of points of S is odd.
+register: F1, F6, F7
+
+## QtaimProofs.Spacetime.diracMatterLag_real_eq_zero_on_solution
+plain: Supporting: let the matrices satisfy (gamma^mu)^dagger gamma0 = gamma0 gamma^mu, with prescribed real potentials, charge and mass, and let psi satisfy the Dirac equation with them at every point of four-dimensional space. Then the real part of the symmetrized first-order Lagrangian density of psi is zero at every point.
+assumes: Four spacetime coordinates; natural units; the adjoint relation of the matrices; the Dirac equation at every point with the stated potentials.
+not: That solutions exist; anything about the Maxwell term of the action; any statement about regions or atoms.
+register: B4, C1, F1
+
+@module QtaimProofs.SpacetimeSignatureCount
+register: none
+assumes: Real symmetric 4 by 4 matrices (Hessians) and the diagonal matrices on the index types Coord4 p q, with p and q from 0 to 4 and, where a statement says so, p + q <= 4; eigenvalues counted with multiplicity; exact arithmetic.
+not: Nothing about any function: whether the Hessian of a particular action density takes any of these inertia types, or how often; no numerical threshold for a zero eigenvalue; no spacetime metric.
+upstream: Mathlib v4.36.0 supplies the signature of a weighted sum of squares (QuadraticForm.sigPos_weightedSumSquares and sigNeg_weightedSumSquares) and decidable finite cardinalities; the link between those signatures and eigenvalue counts is this repository's (Inertia). The checker's identical-type search applies. No further text search for these statements was made.
+claim: A real symmetric 4 by 4 matrix has one of fifteen inertia types (positive and negative eigenvalue counts), five of them of full rank, each realized by a diagonal matrix.
+page: none
+origin: ours (written for this repository by an AI agent from Mathlib's API; nothing copied)
+
+## QtaimProofs.SpacetimeSignature.InertiaPair4
+plain: Supporting: the pairs (n_plus, n_minus) of numbers from 0 to 4 with n_plus + n_minus <= 4.
+
+## QtaimProofs.SpacetimeSignature.rankSignature
+plain: Supporting: for an inertia pair (n_plus, n_minus), the pair of the natural number n_plus + n_minus and the integer n_plus - n_minus.
+
+## QtaimProofs.SpacetimeSignature.inertiaPair4_card
+plain: Supporting: there are exactly 15 inertia pairs.
+
+## QtaimProofs.SpacetimeSignature.FullRankPair4
+plain: Supporting: the inertia pairs (n_plus, n_minus) with n_plus + n_minus = 4.
+
+## QtaimProofs.SpacetimeSignature.fullRankPair4_card
+plain: Supporting: there are exactly 5 inertia pairs with n_plus + n_minus = 4.
+
+## QtaimProofs.SpacetimeSignature.ProperPair4
+plain: Supporting: the inertia pairs (n_plus, n_minus) with n_plus + n_minus > 0.
+
+## QtaimProofs.SpacetimeSignature.properPair4_card
+plain: Supporting: there are exactly 14 inertia pairs with n_plus + n_minus > 0.
+
+## QtaimProofs.SpacetimeSignature.RankFiber4
+plain: Supporting: for r from 0 to 4, the inertia pairs (n_plus, n_minus) with n_plus + n_minus = r.
+
+## QtaimProofs.SpacetimeSignature.rankFiber4_card
+plain: Supporting: for each r from 0 to 4 there are exactly r + 1 inertia pairs with n_plus + n_minus = r.
+
+## QtaimProofs.SpacetimeSignature.rankSignature_injective
+plain: Supporting: two inertia pairs with the same rankSignature are equal.
+
+## QtaimProofs.SpacetimeSignature.matrixInertia
+plain: Supporting: for a real symmetric 4 by 4 matrix, the inertia pair (number of positive eigenvalues, number of negative eigenvalues).
+
+## QtaimProofs.SpacetimeSignature.matrixInertia_rankSignature
+plain: Supporting: the rankSignature of the inertia pair of a real symmetric 4 by 4 matrix H is the pair of the rank of H and the number of positive minus the number of negative eigenvalues of H.
+
+## QtaimProofs.SpacetimeSignature.Coord4
+plain: Supporting: the index type made of p positive indices, q negative indices and 4 - (p + q) null indices (natural-number subtraction, so none if p + q > 4), for p and q from 0 to 4.
+
+## QtaimProofs.SpacetimeSignature.diagWeight4
+plain: Supporting: the weight 1 on the p positive indices, -1 on the q negative indices and 0 on the null indices of Coord4 p q.
+
+## QtaimProofs.SpacetimeSignature.diagonalHessian4
+plain: Supporting: the diagonal matrix on the indices of Coord4 p q whose diagonal entries are the weights diagWeight4.
+
+## QtaimProofs.SpacetimeSignature.diagonalHessian4_isHermitian
+plain: Supporting: diagonalHessian4 p q is Hermitian, that is symmetric, since its entries are real.
+
+## QtaimProofs.SpacetimeSignature.positiveIndex4Equiv
+plain: Supporting: a bijection between the indices of Coord4 p q with positive weight and the numbers 0, ..., p - 1.
+
+## QtaimProofs.SpacetimeSignature.negativeIndex4Equiv
+plain: Supporting: a bijection between the indices of Coord4 p q with negative weight and the numbers 0, ..., q - 1.
+
+## QtaimProofs.SpacetimeSignature.coord4_card
+plain: Supporting: if p + q <= 4, Coord4 p q has exactly 4 elements.
+
+## QtaimProofs.SpacetimeSignature.diagonalHessian4_numPos
+plain: Supporting: the number of positive eigenvalues of diagonalHessian4 p q is p.
+
+## QtaimProofs.SpacetimeSignature.diagonalHessian4_numNeg
+plain: Supporting: the number of negative eigenvalues of diagonalHessian4 p q is q.
+
+## QtaimProofs.SpacetimeSignature.diagonalHessian4_rank
+plain: Supporting: if p + q <= 4, the rank of diagonalHessian4 p q is p + q.
+
+## QtaimProofs.SpacetimeSignature.every_inertiaPair4_has_diagonalRepresentative
+plain: Supporting: for every inertia pair (n_plus, n_minus), Coord4 n_plus n_minus has exactly 4 elements, and diagonalHessian4 n_plus n_minus has exactly n_plus positive and exactly n_minus negative eigenvalues.
+
+@module QtaimProofs.SurfaceLawAngle
+register: none
+assumes: A real inner product space of any dimension; a condition of a field value and two vectors of the space that is covariant under every linear isometry of the space, rotations and reflections alike.
+not: That any boundary condition used in chemistry has this form; conditions of second order (curvature, the Hessian) or built from several fields are outside these statements. Reflections are used: with rotations alone the angle would be oriented, and the statements fail in dimensions 1 and 2. Nothing is said about which angle a condition prescribes (the rigidity step of the surface law).
+upstream: Automatic identical-type search over Mathlib; text search of Mathlib v4.36.0 for Gram matrices and isometries. Mathlib has reflections across subspaces (Submodule.reflection, reflection_sub, reflection_mem_subspace_eq_self), the extension of a linear isometry from a subspace of a finite-dimensional space (LinearIsometry.extend in PiL2) and the generation of the orthogonal group by reflections (LinearIsometryEquiv.reflections_generate in Projection/FiniteDimensional); no statement that linear isometries carry any pair of vectors to any other pair with the same lengths and inner product was found. The proof here is two reflections.
+claim: A covariant first-order boundary condition depends only on the field value, the length of the gradient and the angle between the normal and the gradient.
+page: none
+origin: ours (written for this repository by an AI agent from Mathlib's API; nothing copied)
+
+## QtaimProofs.SurfaceLaw.exists_isometry_of_gram_eq
+plain: Two pairs of vectors in a real inner product space with the same lengths and the same inner product are carried one to the other by a linear isometry of the space, a composition of two reflections.
+assumes: A real inner product space; equal lengths of the first vectors, equal lengths of the second vectors, equal inner products of the two pairs.
+register: none
+not: That the isometry is a rotation: it may reverse orientation. Nothing about three or more vectors.
+
+## QtaimProofs.SurfaceLaw.CovariantCondition
+plain: Supporting: a condition F(s, g, n) on a field value s, a gradient g and a normal n is covariant when every linear isometry R (rotation or reflection) satisfies F(s, R g, R n) = F(s, g, n).
+
+## QtaimProofs.SurfaceLaw.CovariantCondition.eq_of_gram_eq
+plain: A covariant condition takes the same value at two pairs (g, n) and (g', n') that have the same lengths and the same inner product, at the same field value.
+assumes: A covariant condition; equal lengths and equal inner products.
+register: none
+not: Which condition is meant, or what value it prescribes; anything for conditions that are covariant under rotations only.
+
+## QtaimProofs.SurfaceLaw.CovariantCondition.exists_factor
+plain: A covariant condition F(s, g, n) is a function of the field value s, the length of g, the length of n and the inner product of g and n: some function G satisfies F(s, g, n) = G(s, |g|, |n|, g . n) for every s, g and n.
+assumes: A covariant condition on a real inner product space.
+register: none
+not: Any regularity of G (it is built by choice, and its values off the attained lengths and inner products are arbitrary); which condition is meant.
+
+## QtaimProofs.SurfaceLaw.covariantCondition_of_factor
+plain: Every function G(s, |g|, |n|, g . n) of the field value, the two lengths and the inner product is a covariant condition.
+assumes: Any function G of four real numbers.
+register: none
+not: Nothing beyond the statement; with exists_factor it says the covariant conditions are exactly the functions of these four numbers.
+
+## QtaimProofs.SurfaceLaw.CovariantCondition.eq_of_inner_eq
+plain: Supporting: for a fixed gradient, a covariant condition takes the same value at two normals of the same length that have the same inner product with the gradient.
+
+## QtaimProofs.SurfaceLaw.CovariantCondition.eq_of_angle_eq
+plain: Supporting: a covariant condition takes the same value at two pairs (g, n) and (g', n') with the same lengths and the same unoriented angle between g and n, at the same field value.
+
+## QtaimProofs.SurfaceLaw.CovariantCondition.exists_factor_angle
+plain: Angle reduction: a covariant condition F(s, g, n) on a unit normal n is a function of the field value, the length of the gradient and the unoriented angle between the normal and the gradient.
+assumes: A covariant condition on a real inner product space; the normal has length 1.
+register: none
+not: That the angle is oriented; that any particular angle is prescribed (the rigidity step); the value at a zero gradient beyond the convention that the angle with a zero vector is a right angle.
+
+@module QtaimProofs.SurfaceLawSource
+register: B4, C1, F1
+assumes: Natural units; the first-order Dirac action of a box with continuous real potentials and a once continuously differentiable spinor field; the matrix at the named index equal to gamma0, which squares to the identity; the hypotheses written in each statement.
+not: That the atoms are the basins of this source density: that the selector follows the Maxwell source is the selector postulate (E9), which is not proved and enters no hypothesis here. Any action for the electromagnetic field: none is formalized, so Gauss's law itself is not derived; that the stationarity of the full action with respect to the time component equates the divergence of E over 4 pi with q psi-dagger psi is the Maxwell equation with the Dirac current as source (D1, E6), taken as stated there. That the spinor solves the Dirac equation (none is assumed). Second quantization, gauge fixing, and the sign of the charge (q is any real number; C1 sets minus one for the electron).
+upstream: Automatic identical-type search over Mathlib; text search of Mathlib v4.36.0 for the Dirac adjoint, minimal coupling and Lagrangian densities found nothing. Mathlib's Matrix.dotProduct_mulVec, Matrix.mulVec_mulVec and Complex.conj_mul' are used for the algebra. No search of Physlib was made for this module.
+claim: In the frame whose time index carries gamma0, the variation of the Dirac matter action with respect to the time component of the potential has the source minus q times psi-dagger psi, proportional to the density.
+page: none
+origin: ours (written for this repository by an AI agent from Mathlib's API; nothing copied)
+
+## QtaimProofs.SurfaceLaw.diracBar_dotProduct_self
+plain: If the matrix gamma0 squares to the identity, then psi-bar gamma0 psi = psi-dagger psi for every spinor: the Dirac adjoint psi-dagger gamma0 contracted with gamma0 psi is the conjugate transpose of psi contracted with psi.
+assumes: A square complex matrix gamma0 with gamma0 gamma0 = 1; any spinor.
+register: C1
+not: That gamma0 is Hermitian or satisfies the rest of the Dirac algebra; anything about a field or an equation.
+
+## QtaimProofs.SurfaceLaw.star_dotProduct_self_eq
+plain: Supporting: psi-dagger psi is the real number that is the sum of the squared moduli of the components of psi.
+
+## QtaimProofs.SurfaceLaw.star_dotProduct_self_nonneg
+plain: The density psi-dagger psi of a spinor is a real number that is not negative: its imaginary part is zero and its real part is at least zero.
+assumes: Any spinor, a finite family of complex components.
+register: none
+not: That the density is positive: it is zero at a node, where the whole spinor vanishes. Nothing about a field or an equation.
+
+## QtaimProofs.SurfaceLaw.star_dotProduct_self_eq_zero_iff
+plain: The density psi-dagger psi of a spinor is zero exactly when the spinor is zero.
+assumes: Any spinor, a finite family of complex components.
+register: none
+not: Anything about a field: the statement is about the value of one spinor.
+
+## QtaimProofs.SurfaceLaw.diracCurrent_time_eq
+plain: If the index i0 carries gamma0 (the matrix at i0 equals gamma0, which squares to the identity), the component i0 of the Dirac current of a spinor field is the density: psi-bar gamma^0 psi = psi-dagger psi = the sum of the squared moduli of the components, at every point.
+assumes: The matrix at i0 equal to gamma0; gamma0 gamma0 = 1; any spinor field (no differentiability).
+register: B2, C1
+not: That the field solves the Dirac equation or that the current is conserved; which index is time (it is the one that carries gamma0, a choice of frame); the other components of the current.
+
+## QtaimProofs.SurfaceLaw.continuous_diracCurrent
+plain: Supporting: each component of the Dirac current of a continuous spinor field is continuous.
+
+## QtaimProofs.SurfaceLaw.lag_potential_shift
+plain: Supporting: replacing the potential A_mu by A_mu + eps dA_mu changes the first-order Dirac Lagrangian density at each point by minus eps q times the sum over mu of dA_mu psi-bar gamma^mu psi.
+
+## QtaimProofs.SurfaceLaw.diracAction_potential_shift
+plain: Supporting: the first-order Dirac action of a box with the potential A_mu + eps dA_mu is its value at A_mu minus eps q times the integral over the box of the sum over mu of dA_mu psi-bar gamma^mu psi.
+
+## QtaimProofs.SurfaceLaw.hasDerivAt_diracAction_potential
+plain: At every eps, the derivative of the first-order Dirac action of a box along the potential A_mu + eps dA_mu is minus q times the integral over the box of the sum over mu of dA_mu psi-bar gamma^mu psi.
+assumes: Continuous real potentials A_mu and dA_mu; a once continuously differentiable spinor field; a box.
+register: B4, C1, F1
+not: That the spinor solves the Dirac equation (none is used); that the variation has compact support (none is needed, because the action is affine in the potential); any action for the electromagnetic field.
+
+## QtaimProofs.SurfaceLaw.hasDerivAt_diracAction_timeComponent
+plain: Let the index i0 carry gamma0 (the matrix at i0 equals gamma0, which squares to the identity) and vary only the potential component A_i0, by eps chi. At every eps the derivative of the first-order Dirac action of a box is the integral over the box of chi times minus q psi-dagger psi: the source that this action contributes for the time component of the potential is minus q psi-dagger psi, proportional to the density.
+assumes: Continuous real potentials and a continuous variation chi; a once continuously differentiable spinor field; the matrix at i0 equal to gamma0; gamma0 gamma0 = 1.
+register: B4, C1, F1
+not: As for the module: no electromagnetic action, so no Gauss law; no Dirac equation; no atom. That a selector must follow this source is the selector postulate (E9), not proved.
+
+@module QtaimProofs.SurfaceLawConserved
+register: F1, F5, S3
+assumes: Space of positive dimension where a statement says so; a field once continuously differentiable, bounded and Lipschitz on all of space (Tame), with zero divergence; for the stationary current, the Dirac equation in atomic units at every point of one time, a density with zero time derivative there, and a tame current.
+not: That any actual flow is tame: bounded Lipschitz fields exclude point nuclei and unbounded currents (F1, F5); that the current of any actual stationary state is tame or meets the hypotheses; that a selector must be a gradient flow (the other parts of the surface law). The measure-preserving statement for a complete flow that is not tame is a hypothesis (volume_basin_eq_zero_of_measurePreserving), not derived. In dimension zero the statement is false (volume_basin_ne_zero_of_dim_zero).
+upstream: Automatic identical-type search over Mathlib; text search of Mathlib v4.36.0 for Egorov's theorem, Liouville and volume-preserving flows. Mathlib has Egorov's theorem (MeasureTheory.tendstoUniformlyOn_of_ae_tendsto); it is not used, because the sets of points that stay in a ball from a given time on increase to the set of points that converge, and continuity of a measure from below for arbitrary sets (Monotone.measure_iUnion) finishes the argument. Also used from Mathlib: measure-preserving maps (MeasurePreserving.measure_preimage), the measure of closed thickenings (tendsto_measure_cthickening_of_isClosed) and is_const_of_deriv_eq_zero. Mathlib has Liouville's theorems for entire and harmonic functions, for elementary antiderivatives in differential fields and for approximation of real numbers (Liouville numbers); none concerns flows or volume, and no statement that a divergence-free flow preserves volume was found. This repository supplies its integral form (BasinInt.hasDerivAt_integral_comp_flow), from which preservation follows here.
+claim: A divergence-free tame flow preserves volume, so no point has a basin of positive volume, and a selector with such a flow and countably many attractors has atoms of volume zero that cannot cover space.
+page: none
+origin: ours (written for this repository by an AI agent from Mathlib's API and this repository's BasinInt modules; nothing copied)
+
+## QtaimProofs.SurfaceLaw.measure_setOf_tendsto_eq_zero
+plain: Let a sequence of maps each preserve a measure, let a point carry no mass, and let some closed ball about it have finite measure. Then the set of points whose images under the maps converge to that point has measure zero.
+assumes: A metric space with a measure for which open sets are measurable; each map measure preserving; the point of mass zero; a closed ball of finite measure about it.
+register: none
+not: Nothing about flows or fields; no measurability of the set of convergent points is assumed or needed. Egorov's theorem is not used.
+
+## QtaimProofs.SurfaceLaw.integral_comp_flow_eq_of_divg_eq_zero
+plain: Supporting: for a tame field with zero divergence, the integral of any integrable function composed with the flow does not depend on the time (Liouville's theorem in integral form).
+
+## QtaimProofs.SurfaceLaw.volume_preimage_flow_le
+plain: Supporting: for a tame field with zero divergence, the preimage under the flow at any time of a measurable set has volume at most that of the set.
+
+## QtaimProofs.SurfaceLaw.volume_preimage_flow_eq
+plain: Supporting: for a tame field with zero divergence, the preimage under the flow at any time of a measurable set has the same volume as the set.
+
+## QtaimProofs.SurfaceLaw.measurePreserving_flow
+plain: The flow of a tame field with zero divergence preserves volume at every time: Lebesgue measure is carried to itself by each map of the flow.
+assumes: A field once continuously differentiable, bounded and Lipschitz on all of space, with zero divergence at every point.
+register: F1, F5
+not: That the flow of an actual current is tame. Tameness gives the flow for all times; no derivative of the flow in its starting point is used.
+
+## QtaimProofs.SurfaceLaw.volume_basin_eq_zero_of_measurePreserving
+plain: Let a field be once continuously differentiable on space of positive dimension, and let a family of maps take each point along the solution from it for non-negative times and preserve volume. Then the basin of every point has volume zero.
+assumes: A once continuously differentiable field; positive dimension; maps that follow the solutions for non-negative times; volume preserved by each map at non-negative times.
+register: F1
+not: That the preservation holds: it is a hypothesis here (volume_basin_eq_zero derives it from zero divergence for tame fields). Nothing about which field a selector uses.
+
+## QtaimProofs.SurfaceLaw.volume_basin_eq_zero
+plain: For a tame field (once continuously differentiable, bounded, Lipschitz) with zero divergence on space of positive dimension, the basin of every point has volume zero: a conserved flow has no attractor with a basin of positive volume.
+assumes: A tame field with zero divergence at every point; positive dimension.
+register: F1, F5
+not: That any actual current is tame; dimension zero, where the statement is false. The consequences for selectors are volume_selector_basin_eq_zero and not_partition_of_divg_eq_zero.
+
+## QtaimProofs.SurfaceLaw.not_ae_exists_mem_basin
+plain: Supporting: for a tame field with zero divergence in positive dimension, it is not true that almost every point lies in the basin of one of countably many points.
+
+## QtaimProofs.SurfaceLaw.volume_selector_basin_eq_zero
+plain: For a selector in three-space whose flow at a state is tame and has zero divergence, every atom at that state (the basin of the attractor with any index) has volume zero.
+assumes: A selector in three-space; a tame flow at the state with zero divergence at every point; any index set.
+register: F1, F5
+not: That any actual selector has a divergence-free flow; which field a selector should use; the gradient of a density is not divergence-free in general, and nothing is said about it.
+
+## QtaimProofs.SurfaceLaw.not_ae_exists_mem_selector_basin
+plain: Supporting: for a selector in three-space whose flow at a state is tame and has zero divergence and whose attractors are countably many, it is not true that almost every point lies in an atom.
+
+## QtaimProofs.SurfaceLaw.not_partition_of_divg_eq_zero
+plain: A selector in three-space whose flow at a state is tame and has zero divergence, with countably many attractors, does not satisfy the partition requirement of the selector structure (property S3) at that state: the covering clause fails, because the atoms, the basins of the attractors, have volume zero.
+assumes: A selector in three-space; countably many attractors; the flow at the state is tame and divergence-free.
+register: F1, F5, S3
+not: That any actual selector has a divergence-free flow; which field a selector should use; that the other clauses of the partition requirement hold or fail (only the covering clause is shown to fail).
+
+## QtaimProofs.SurfaceLaw.volume_basin_ne_zero_of_dim_zero
+plain: In dimension zero there is a tame field with zero divergence whose basin of the single point has positive volume: the hypothesis of positive dimension in volume_basin_eq_zero cannot be dropped.
+assumes: Dimension zero, where space is one point.
+register: none
+not: Anything in positive dimension.
+
+## QtaimProofs.SurfaceLaw.divg_current_eq_zero_of_stationary
+plain: For a once continuously differentiable Dirac field that satisfies the Dirac equation in atomic units at every point of one time, and whose density psi-dagger psi has zero time derivative there, the divergence of the current c psi-dagger alpha psi is zero at that time.
+assumes: Hermitian matrices alpha and beta; the Dirac equation at every point of the time; a time-independent density at that time.
+register: C1, E6, F1
+not: That the field is a stationary state of a Hamiltonian (only the vanishing of the time derivative of the density at the time is used); that the current is bounded or Lipschitz.
+
+## QtaimProofs.SurfaceLaw.not_partition_of_stationary_current
+plain: Let a selector in three-space have, at a state, a flow equal to the current of a Dirac field at one time, where the field solves the Dirac equation at every point of that time and its density has zero time derivative there (as for a stationary state), let that flow be tame, and let the attractors be countably many. Then the selector does not satisfy the partition requirement at that state: the covering clause fails. Equivalently, such a tame current is not the flow of a selector with countably many attractors whose atoms partition space.
+assumes: A once continuously differentiable Dirac field; the Dirac equation at every point of the time; zero time derivative of the density there; a tame current; countably many attractors.
+register: C1, E6, F1, F5, S3
+not: That the current of any actual stationary state is tame or satisfies the hypotheses; that the density of an actual stationary state is shown to have zero time derivative here (it is the hypothesis); that any selector uses a current.
+
+@module QtaimProofs.AimCurvedGauss
+register: E1, F1, F4
+assumes: A structure (CurvedGaussDomain, or CurvedGaussCoord in Cartesian coordinates) that supplies a boundary set, a normal field, a linear functional on real functions called the volume integral, and a functional on vector fields called the surface flux, with zero flux for a field whose component along the normal vanishes on the boundary set, and with the Gauss-Green identity: the volume integral of the divergence of a once continuously differentiable field equals its surface flux (the curved Gauss-Green hypothesis, F4). Twice continuously differentiable fields and orbitals where a statement says so.
+not: That the two functionals are integrals over any region, or that a region bounded by a zero-flux surface exists: nothing in the structure ties them to a set (the zero functionals satisfy it). Curved Gauss-Green on sets of finite perimeter, or stable manifolds, are not constructed from Mathlib; the Gauss-Green identity is the explicit hypothesis.
+upstream: Automatic identical-type search over Mathlib only; no text search was made for this module.
+claim: In a structure with the curved Gauss-Green hypothesis (F4) and the zero-flux condition (E1) at its boundary set, the assumed volume-integral functional takes the value zero on the Laplacian of the density and equal values on the kinetic energy densities K and G.
+page: none
+origin: ours (written for this repository from Mathlib's API; nothing copied). Source brought unchanged into 1.11.0 from the 2.0 line (dev-2.0.0-lean, commit 69be60c), annotations rechecked against the statements on this line; no approval of the 2.0 line carries over.
+
+## QtaimProofs.Aim.vecDiv
+plain: The coordinate-free divergence of a vector field on a finite-dimensional real inner product space: the sum, over the standard orthonormal basis, of the inner product of the derivative of the field along each basis vector with that vector.
+
+## QtaimProofs.Aim.CurvedGaussDomain
+plain: A structure of data and assumptions, not a region: a boundary set, a normal field, a linear functional on real functions (called the volume integral) and a functional on vector fields (called the surface flux), such that the flux is zero for a field whose component along the normal vanishes on the boundary set, and the volume integral of the divergence of a once continuously differentiable field equals its surface flux (the curved Gauss-Green hypothesis, F4).
+
+## QtaimProofs.Aim.AimSurface
+plain: The zero-flux condition (E1) of a scalar field for such a structure: the gradient of the field is orthogonal to the normal at every point of the boundary set.
+
+## QtaimProofs.Aim.volInt_zero
+plain: Supporting: the volume-integral functional of such a structure takes the value zero on the zero function.
+
+## QtaimProofs.Aim.volInt_sub
+plain: Supporting: the volume-integral functional of such a structure is additive under subtraction.
+
+## QtaimProofs.Aim.volInt_congr
+plain: Supporting: the volume-integral functional of such a structure takes equal values on pointwise equal functions.
+
+## QtaimProofs.Aim.contDiff_gradient_of_two
+plain: Supporting: the gradient of a twice continuously differentiable scalar field is once continuously differentiable.
+
+## QtaimProofs.Aim.vecDiv_grad_eq_laplacian
+plain: Supporting: the divergence of the gradient of a twice continuously differentiable scalar field is its Laplacian (Mathlib's).
+
+## QtaimProofs.Aim.aim_laplacian_vanishes_of_net_flux
+plain: Supporting: if the surface flux of the gradient of a twice continuously differentiable scalar field is zero in such a structure, its volume-integral functional takes the value zero on the Laplacian of the field.
+
+## QtaimProofs.Aim.aim_laplacian_vanishes
+plain: In such a structure, for a twice continuously differentiable scalar field whose gradient is orthogonal to the normal at every point of the boundary set, the volume-integral functional takes the value zero on the Laplacian of the field.
+assumes: A structure with its assumed functionals and Gauss-Green identity; a twice continuously differentiable field; zero flux at every point of the boundary set.
+not: That the functional is an integral over a region, or that a region bounded by a zero-flux surface exists or is fixed by the field; the Gauss-Green identity is assumed, not derived.
+
+## QtaimProofs.Aim.contDiff_density
+plain: Supporting: the density of finitely many twice continuously differentiable real orbitals with real occupations is twice continuously differentiable.
+
+## QtaimProofs.Aim.aim_kinetic_K_eq_G
+plain: In such a structure, for finitely many twice continuously differentiable real orbitals whose density has zero flux at the boundary set, the volume-integral functional takes equal values on the Laplacian form K and the gradient form G of the kinetic energy density.
+assumes: A structure with its assumed functionals and Gauss-Green identity; finitely many twice continuously differentiable real orbitals; zero flux of their density at the boundary set.
+not: Complex orbitals or point nuclei (cusps); that the functional is an integral over a region; the Gauss-Green identity is assumed, not derived.
+
+## QtaimProofs.Aim.aim_lagrangian_zero
+plain: Under the hypotheses of aim_kinetic_K_eq_G, the volume-integral functional takes the value zero on G minus K.
+assumes: As aim_kinetic_K_eq_G.
+not: As aim_kinetic_K_eq_G; that the atomic Lagrangian of any actual region is zero.
+
+## QtaimProofs.Aim.coordDiv
+plain: The Cartesian divergence of a vector field on coordinate space: the sum of the partial derivatives of its components along their own coordinates.
+
+## QtaimProofs.Aim.coordGrad
+plain: The Cartesian gradient of a scalar field on coordinate space: the vector of its partial derivatives.
+
+## QtaimProofs.Aim.CurvedGaussCoord
+plain: As CurvedGaussDomain, in Cartesian coordinates: a boundary set, a normal field, an assumed volume-integral functional and an assumed surface-flux functional with the zero-flux property and the curved Gauss-Green identity (F4); not a region.
+
+## QtaimProofs.Aim.AimSurfaceCoord
+plain: The zero-flux condition (E1) of a scalar field in Cartesian coordinates for such a structure: the Cartesian gradient is orthogonal to the normal at every point of the boundary set.
+
+## QtaimProofs.Aim.coordDiv_grad_eq_lap
+plain: Supporting: the Cartesian divergence of the Cartesian gradient of a scalar field is its coordinate Laplacian.
+
+## QtaimProofs.Aim.contDiff_coordGrad
+plain: Supporting: the Cartesian gradient of a twice continuously differentiable scalar field is once continuously differentiable.
+
+## QtaimProofs.Aim.aim_complex_lap_vanishes
+plain: In a Cartesian structure of this kind, for a twice continuously differentiable scalar field with zero flux at the boundary set, the volume-integral functional takes the value zero on its coordinate Laplacian.
+assumes: A Cartesian structure with its assumed functionals and Gauss-Green identity; a twice continuously differentiable field; zero flux at every point of the boundary set.
+not: That the functional is an integral over a region; the Gauss-Green identity is assumed, not derived.
+
+## QtaimProofs.Aim.aim_complex_kinetic_K_eq_G
+plain: In a Cartesian structure of this kind, for twice continuously differentiable complex orbitals in a differentiable real vector potential, whose density has zero flux at the boundary set, the volume-integral functional takes equal values on the Laplacian form and the gradient form of the kinetic energy density.
+assumes: A Cartesian structure with its assumed functionals and Gauss-Green identity; twice continuously differentiable complex orbitals; a differentiable real vector potential; zero flux of the density at the boundary set.
+not: Point nuclei or spinors; that the functional is an integral over a region; the Gauss-Green identity is assumed, not derived.
+
+## QtaimProofs.Aim.aim_complex_lagrangian_zero
+plain: Under the hypotheses of aim_complex_kinetic_K_eq_G, the volume-integral functional takes the value zero on the gradient form minus the Laplacian form of the kinetic energy density.
+
+@module QtaimProofs.AimLiouvilleFlow
+register: F1, F5
+assumes: A function of one real variable whose derivative at a point is the function times a number, or a twice continuously differentiable flow map that follows a differentiable field; as each statement says.
+not: Does not construct global solutions of the gradient flow ODE or stable manifolds from Mathlib (F5). The statement about steepest descent for a curve and a function (liouville_steepest_descent_log_jac) assumes no relation between them and a flow.
+upstream: Automatic identical-type search over Mathlib; text search of Mathlib v4.36.0 for Liouville found theorems for entire and harmonic functions, for elementary antiderivatives in differential fields and for Liouville numbers; none concerns flows. HasDerivAt.log is used.
+claim: The logarithm of the Jacobian determinant of a twice continuously differentiable flow map that follows a differentiable field V changes at the rate div V along the flow; for steepest descent V = -grad rho the rate is minus the Laplacian of rho.
+page: none
+origin: ours (written for this repository from Mathlib's API; nothing copied). Source brought unchanged into 1.11.0 from the 2.0 line (dev-2.0.0-lean, commit 69be60c), annotations rechecked against the statements on this line; no approval of the 2.0 line carries over.
+
+## QtaimProofs.Aim.log_jacobian_hasDerivAt
+plain: If a function J of a real variable has derivative J(tau) d at tau and J(tau) > 0, then ln J has derivative d at tau.
+
+## QtaimProofs.Aim.steepest_descent_div_grad
+plain: The coordinate-free divergence of the negative gradient of a twice continuously differentiable scalar field rho is minus its Laplacian.
+
+## QtaimProofs.Aim.liouville_steepest_descent_log_jac
+plain: Let rho be twice continuously differentiable, x a curve and J a function such that the derivative of J at tau is J(tau) times the divergence of -grad rho at x(tau), and J(tau) > 0. Then the derivative of ln J at tau is minus the Laplacian of rho at x(tau). No relation of x or J to a flow is assumed.
+assumes: A twice continuously differentiable scalar field rho; any curve x and any function J with the stated derivative at tau and J(tau) > 0.
+not: That x follows steepest descent or that J is a Jacobian determinant (the flow-map statements assume that); the existence of flows (F5).
+
+## QtaimProofs.Aim.eulerian_constant_jac_log_deriv
+plain: Supporting: the derivative of the constant function ln 1 is 0.
+
+## QtaimProofs.Aim.flow_jac_hasDerivAt_liouville
+plain: Let Phi be a twice continuously differentiable flow map and V a differentiable field with the velocity of Phi equal to V of Phi. Then the derivative in tau of the Jacobian determinant of Phi(tau, .) at xi is the divergence of V at Phi(tau, xi) times that determinant.
+assumes: A twice continuously differentiable flow map Phi of coordinate space; a differentiable field V; the flow equation at every point.
+not: That such a flow map exists (F5); that the determinant is positive.
+
+## QtaimProofs.Aim.flow_log_jac_hasDerivAt
+plain: Under the hypotheses of flow_jac_hasDerivAt_liouville, where the Jacobian determinant of Phi(tau, .) at xi is positive, the derivative in tau of its logarithm is the divergence of V at Phi(tau, xi).
+assumes: As flow_jac_hasDerivAt_liouville, and a positive determinant at the point.
+not: Anything where the determinant is not positive.
+
+## QtaimProofs.Aim.flow_log_jac_steepest_descent
+plain: For a twice continuously differentiable flow map that follows steepest descent in Cartesian coordinates, the derivative in tau of the logarithm of the Jacobian determinant of Phi(tau, .) at xi is minus the Laplacian of rho at Phi(tau, xi), where the determinant is positive.
+assumes: A twice continuously differentiable flow map Phi solving steepest descent for a twice continuously differentiable rho; a positive Jacobian determinant at (tau, xi).
+not: Global existence of steepest-descent flow maps (F5).
+
+@module QtaimProofs.SurfaceLawJacobian
+register: F1, F5
+assumes: A twice continuously differentiable family of maps of coordinate space that starts at the identity and follows a differentiable field of zero divergence.
+not: That such a family exists for a given field (F5): it is a hypothesis. Nothing about injectivity or surjectivity of the maps, so nothing about volumes of images; nothing about tameness of the field. Preservation of volume for tame fields is shown in SurfaceLawConserved, from the integral form of Liouville's theorem; this module is not used there.
+upstream: Automatic identical-type search over Mathlib; text search of Mathlib v4.36.0 for Liouville found theorems for entire and harmonic functions, for elementary antiderivatives in differential fields and for Liouville numbers; none concerns flows. Uses Aim.flow_jac_hasDerivAt_liouville (brought unchanged from the 2.0 line), Mathlib's is_const_of_deriv_eq_zero and the determinant of the identity map.
+claim: The Jacobian determinant of a divergence-free flow map that starts at the identity is one.
+page: none
+origin: ours (written for this repository by an AI agent from Mathlib's API and Aim.flow_jac_hasDerivAt_liouville; nothing copied)
+
+## QtaimProofs.SurfaceLaw.jac_flow_eq_one
+plain: Let a twice continuously differentiable family of maps Phi(tau, .) of coordinate space start at the identity and follow a differentiable field V with zero divergence (the velocity of Phi is V of Phi). Then the Jacobian determinant of every Phi(tau, .) is 1 at every point: Liouville's theorem in differential form.
+assumes: A twice continuously differentiable family Phi with Phi(0, xi) = xi; a differentiable field V; the flow equation at every point; zero divergence of V at every point.
+register: F1, F5
+not: That such a family exists; that the maps are injective or onto; that the field is bounded or Lipschitz.
+
+@module QtaimProofs.Gchem
+register: none
+assumes: The diagonal quadratic form of signature (+,-,-,-,+,-,+,+) on eight real coordinates, exact real arithmetic, and the hypotheses written in each statement. The statements of the last section add a selector whose basins satisfy S3, or a field in which 2 is invertible and finitely many modes.
+not: Nothing about the C or Wolfram code or floating-point arithmetic. Nothing about the physical meaning of the algebra: no Dirac equation, Maxwell equation, boundary condition or selector is assumed or derived. No claim that the grade 4 part of a product of regional bivectors is a delocalization index, and no statement about a cohomology of the AIM layer.
+upstream: Text search of Mathlib v4.36.0 by name and by reading the Clifford and exterior algebra files (CliffordAlgebra.ι, lift, reverse, involute, evenOdd, equivExterior, prodEquiv, contractLeft; Module.Basis.ExteriorAlgebra; LinearMap.BilinForm.exteriorPower), and a text search of Mathlib for blade, Faraday, pseudoscalar and geometric algebra, which found nothing. Mathlib has the Clifford algebra, its Z/2 grading, reversion, the linear isomorphism with the exterior algebra and the graded tensor product of an orthogonal sum; it has no blade basis or sign table of a diagonal form and no spacetime-algebra identities. Physlib was not searched for this module.
+claim: The library's 256-blade algebra is Mathlib's Clifford algebra of the stated form; local Maxwell and Dirac identities in its spacetime subalgebra; first operator statements on regions and populations.
+page: none
+origin: ours (written for this repository by an AI agent from Mathlib's API; nothing copied)
+
+## QtaimProofs.Gchem.sig
+plain: Supporting: the signature (+1,-1,-1,-1,+1,-1,+1,+1) of the generators g_0 to g_7, in the order of the library.
+
+## QtaimProofs.Gchem.form
+plain: The diagonal quadratic form on eight real coordinates with the signature sig: the form of the library's algebra G_{4,4,0}.
+
+## QtaimProofs.Gchem.Cl
+plain: The Clifford algebra of that form: Mathlib's model of the library's algebra G_{4,4,0}.
+
+## QtaimProofs.Gchem.form_apply
+plain: Supporting: the form is the sum of sig_i x_i squared.
+
+## QtaimProofs.Gchem.gen
+plain: The generator g_i: the image of the i-th coordinate vector.
+
+## QtaimProofs.Gchem.gen_sq
+plain: Each generator squares to its sign: g_i g_i = sig_i.
+
+## QtaimProofs.Gchem.polar_gen
+plain: Supporting: the polar form of two different coordinate vectors is zero.
+
+## QtaimProofs.Gchem.gen_anticomm
+plain: Two different generators anticommute.
+
+## QtaimProofs.Gchem.blade
+plain: The blade of a set of generators: their product in ascending order of the index.
+
+## QtaimProofs.Gchem.blade_empty
+plain: Supporting: the blade of the empty set is 1.
+
+## QtaimProofs.Gchem.blade_singleton
+plain: Supporting: the blade of one generator is that generator.
+
+## QtaimProofs.Gchem.blade_insert_min
+plain: Supporting: a generator below all members of a set, multiplied on the left of the blade of the set, gives the blade of the enlarged set.
+
+## QtaimProofs.Gchem.toggle
+plain: Supporting: the set with the membership of one element switched.
+
+## QtaimProofs.Gchem.genSign
+plain: Supporting: the sign with which g_i times an ascending blade is a blade: (-1) to the number of members below i, times sig_i if i is a member.
+
+## QtaimProofs.Gchem.gen_mul_blade
+plain: Supporting: g_i times the blade of S is genSign i S times the blade of S with the membership of i switched.
+
+## QtaimProofs.Gchem.inversions
+plain: Supporting: the number of pairs (j, k) with j in a, k in b and k below j: the swaps counted by qtaim_ga44_blade_sign.
+
+## QtaimProofs.Gchem.bladeSign
+plain: The sign of the product of the blades of a and b: (-1) to the number of inversions, times the product of the signs of the common generators. This is the formula of qtaim_ga44_blade_sign and of $ga44SignTable.
+
+## QtaimProofs.Gchem.inversions_insert_min
+plain: Supporting: adding a generator below all members of a adds to the inversions the number of members of b below it.
+
+## QtaimProofs.Gchem.symmDiff_insert_min
+plain: Supporting: adding a generator not in a to a switches its membership in the symmetric difference of a and b.
+
+## QtaimProofs.Gchem.bladeSign_insert_min
+plain: Supporting: adding a generator below all members of a multiplies bladeSign by genSign of that generator and the symmetric difference of a and b.
+
+## QtaimProofs.Gchem.blade_mul
+plain: The product of the blades of a and b is bladeSign a b times the blade of their symmetric difference. This is the sign rule of the library's product, shown for Mathlib's Clifford algebra.
+assumes: The diagonal form with the library's signature; exact arithmetic.
+not: Nothing about the C or Wolfram code, which agree with this rule only as far as their tests show.
+
+## QtaimProofs.Gchem.ofMask
+plain: Supporting: the set of generators whose bit is set in a natural number (the library's bitmask).
+
+## QtaimProofs.Gchem.bladeM
+plain: The blade with a given bitmask, as indexed in qtaim_mv44: bit i stands for the generator g_i.
+
+## QtaimProofs.Gchem.ofMask_xor
+plain: Supporting: the exclusive or of two bitmasks is the symmetric difference of the two sets.
+
+## QtaimProofs.Gchem.bladeM_mul
+plain: The product of the blades with bitmasks a and b is bladeSign times the blade with bitmask a xor b: the rule of qtaim_mv44_gp on basis blades.
+not: Nothing about the C or Wolfram code, which agree with this rule only as far as their tests show.
+
+## QtaimProofs.Gchem.blade_mul_gen_of_lt
+plain: Supporting: a blade on the left of a generator below all its members gives the blade of the enlarged set, with the sign (-1) to the number of members.
+
+## QtaimProofs.Gchem.blade_reverse
+plain: Reversion maps the blade of k generators to (-1) to the power k(k-1)/2 times itself, the sign of qtaim_mv44_reverse.
+assumes: The diagonal form with the library's signature; Mathlib's reversion (the anti-automorphism fixing every generator).
+not: Nothing about the C or Wolfram code.
+
+## QtaimProofs.Gchem.gen_mul_mem_span
+plain: Supporting: multiplying an element of the span of the blades on the left by a generator stays in that span.
+
+## QtaimProofs.Gchem.span_blade
+plain: The 256 blades span the Clifford algebra.
+
+## QtaimProofs.Gchem.finrank_Cl
+plain: The Clifford algebra of the form has dimension 256 over the real numbers.
+
+## QtaimProofs.Gchem.bladeBasis
+plain: The 256 ascending blades form a basis of the Clifford algebra: the 256 coordinates of qtaim_mv44.
+not: Which coordinate of qtaim_mv44 a given program writes where; only that these 256 elements are a basis.
+
+## QtaimProofs.Gchem.bladeBasis_apply
+plain: Supporting: the basis element for S is the blade of S.
+
+## QtaimProofs.Gchem.bladeM_zero
+plain: Supporting: the blade with bitmask 0 is 1.
+
+## QtaimProofs.Gchem.bladeM_mul_eq
+plain: Supporting: the product rule for bitmask blades with the sign and the resulting bitmask given as numbers.
+
+## QtaimProofs.Gchem.gen_eq_bladeM
+plain: Supporting: the generator g_i is the blade with bitmask 2 to the i.
+
+## QtaimProofs.Gchem.I4
+plain: The pseudoscalar I = g_0 g_1 g_2 g_3 of the spacetime algebra (the blade with bitmask 15).
+
+## QtaimProofs.Gchem.e
+plain: The Pauli generator e_k = g_k g_0 of the even spacetime algebra (k = 1, 2, 3, written 0, 1, 2 here), as built in qtaim_maxwell_faraday_stress44.
+
+## QtaimProofs.Gchem.I4_sq
+plain: The pseudoscalar squares to -1.
+
+## QtaimProofs.Gchem.e_zero
+plain: Supporting: e_1 is minus the blade with bitmask 3.
+
+## QtaimProofs.Gchem.e_one
+plain: Supporting: e_2 is minus the blade with bitmask 5.
+
+## QtaimProofs.Gchem.e_two
+plain: Supporting: e_3 is minus the blade with bitmask 9.
+
+## QtaimProofs.Gchem.e_mul_eq
+plain: Supporting: the product of two Pauli generators, from their blade forms and the sign table.
+
+## QtaimProofs.Gchem.I4_mul_e_eq
+plain: Supporting: the product of the pseudoscalar and a Pauli generator, from its blade form and the sign table.
+
+## QtaimProofs.Gchem.e_mul_I4_eq
+plain: Supporting: the product of a Pauli generator and the pseudoscalar, from its blade form and the sign table.
+
+## QtaimProofs.Gchem.e_sq
+plain: Each Pauli generator squares to 1.
+
+## QtaimProofs.Gchem.e_anticomm
+plain: Two different Pauli generators anticommute.
+
+## QtaimProofs.Gchem.I4_comm_e
+plain: The pseudoscalar commutes with each Pauli generator.
+
+## QtaimProofs.Gchem.e_mul_succ
+plain: The product of one Pauli generator and the next (cyclically) is I times the third: e_1 e_2 = I e_3, e_2 e_3 = I e_1, e_3 e_1 = I e_2.
+
+## QtaimProofs.Gchem.pe
+plain: The Pauli vector a_1 e_1 + a_2 e_2 + a_3 e_3 of a real three-vector a.
+
+## QtaimProofs.Gchem.pe_apply
+plain: Supporting: the Pauli vector as the sum of its three terms.
+
+## QtaimProofs.Gchem.pe_zero
+plain: Supporting: the Pauli vector of the zero vector is zero.
+
+## QtaimProofs.Gchem.pe_add
+plain: Supporting: the Pauli vector of a sum is the sum of the Pauli vectors.
+
+## QtaimProofs.Gchem.pe_smul
+plain: Supporting: the Pauli vector of a multiple is the multiple of the Pauli vector.
+
+## QtaimProofs.Gchem.pe_neg
+plain: Supporting: the Pauli vector of the negative is the negative of the Pauli vector.
+
+## QtaimProofs.Gchem.I4_comm_pe
+plain: The pseudoscalar commutes with every Pauli vector.
+
+## QtaimProofs.Gchem.pe_mul
+plain: The Pauli product (a.e)(b.e) = (a.b) + I (a x b).e, with the dot and cross product of real three-vectors: in the even spacetime algebra the pseudoscalar I plays the role of the imaginary unit.
+
+## QtaimProofs.Gchem.faraday
+plain: The Faraday bivector F = E.e + I (B.e) as built in qtaim_maxwell_faraday_stress44, with B in the library's field units (c_au times the atomic-unit magnetic induction).
+not: That E and B solve Maxwell's equations or come from any wavefunction.
+
+## QtaimProofs.Gchem.faraday_sq
+plain: The square of the Faraday bivector is (E.E - B.B) times 1 plus 2 (E.B) times I: a part along 1 and a part along I.
+assumes: Real three-vectors E and B; exact arithmetic.
+not: That the two parts are the grade 0 and grade 4 parts (faraday_parts shows that, with the basis); any field equation, region or boundary.
+
+## QtaimProofs.Gchem.I4_anticomm_gen
+plain: The pseudoscalar anticommutes with each of g_0, g_1, g_2, g_3.
+
+## QtaimProofs.Gchem.I4_comm_faraday
+plain: The pseudoscalar commutes with the Faraday bivector.
+
+## QtaimProofs.Gchem.dualRot
+plain: The duality rotation by the angle t: F goes to cos t F + sin t I F.
+
+## QtaimProofs.Gchem.dualRot_stress
+plain: If the pseudoscalar commutes with F and anticommutes with v, the rotated F satisfies F' v F' = F v F for every angle t: the Maxwell stress F v F is invariant under duality rotation.
+assumes: Elements F and v of the algebra with I F = F I and I v = -v I; any angle.
+not: Nothing about the normalization -1/(8 pi) of the stress or about any region; the statement is about the algebraic expression F v F only.
+
+## QtaimProofs.Gchem.dualRot_sq
+plain: If the pseudoscalar commutes with F, the square of the rotated F is cos 2t F^2 plus sin 2t I F^2: the two parts of F^2 rotate into each other by twice the angle.
+not: Nothing about any region, field equation or boundary.
+
+## QtaimProofs.Gchem.pe_mul_I4_mul
+plain: Supporting: a Pauli vector times (I times y) is I times (the Pauli vector times y).
+
+## QtaimProofs.Gchem.pe_mul_I4
+plain: Supporting: a Pauli vector times I is I times the Pauli vector.
+
+## QtaimProofs.Gchem.I4_mul_I4_mul
+plain: Supporting: I times (I times y) is minus y.
+
+## QtaimProofs.Gchem.reverse_gen
+plain: Supporting: reversion fixes each generator.
+
+## QtaimProofs.Gchem.reverse_e
+plain: Supporting: reversion changes the sign of each Pauli generator.
+
+## QtaimProofs.Gchem.reverse_I4
+plain: Supporting: reversion fixes the pseudoscalar.
+
+## QtaimProofs.Gchem.reverse_pe
+plain: Supporting: reversion changes the sign of a Pauli vector.
+
+## QtaimProofs.Gchem.spinor
+plain: The even element (s + v.e) + I (w0 + w.e) of the spacetime algebra, with s and w0 real and v and w real three-vectors: the general even element, in Pauli form.
+
+## QtaimProofs.Gchem.I4_comm_para
+plain: Supporting: the pseudoscalar commutes with a number plus a Pauli vector.
+
+## QtaimProofs.Gchem.reverse_spinor
+plain: Reversion maps (s + v.e) + I (w0 + w.e) to (s - v.e) + I (w0 - w.e).
+
+## QtaimProofs.Gchem.sigmaP
+plain: Supporting: the part of psi psi~ along 1, s^2 - |v|^2 - w0^2 + |w|^2, for the element with parameters (s, v, w0, w).
+
+## QtaimProofs.Gchem.omegaP
+plain: Supporting: the coefficient of I in psi psi~, 2 (s w0 - v.w), for the element with parameters (s, v, w0, w).
+
+## QtaimProofs.Gchem.spinor_mul_reverse
+plain: For the even element psi with parameters (s, v, w0, w), psi psi~ is sigma times 1 plus omega times I, with sigma = s^2 - |v|^2 - w0^2 + |w|^2 and omega = 2 (s w0 - v.w).
+assumes: Real parameters; exact arithmetic.
+not: That psi solves the Dirac equation; which of sigma and omega is a density.
+
+## QtaimProofs.Gchem.gen_zero_mul_e
+plain: Supporting: g_0 anticommutes with each Pauli generator.
+
+## QtaimProofs.Gchem.gen_zero_mul_pe
+plain: Supporting: g_0 anticommutes with each Pauli vector.
+
+## QtaimProofs.Gchem.gen_zero_mul_I4
+plain: Supporting: g_0 anticommutes with the pseudoscalar.
+
+## QtaimProofs.Gchem.gen_zero_mul_reverse_spinor
+plain: Supporting: g_0 times the reverse of (s, v, w0, w) is the element with parameters (s, v, -w0, -w) times g_0.
+
+## QtaimProofs.Gchem.J0
+plain: The number s^2 + |v|^2 + w0^2 + |w|^2 for the even element with parameters (s, v, w0, w): the sum of the squares of its coordinates.
+
+## QtaimProofs.Gchem.Jvec
+plain: The three-vector 2 (s v + w0 w + v x w) for the even element with parameters (s, v, w0, w).
+
+## QtaimProofs.Gchem.spinor_mul_adj
+plain: The element with parameters (s, v, w0, w) times the element with parameters (s, v, -w0, -w) is J0 times 1 plus the Pauli vector of Jvec.
+
+## QtaimProofs.Gchem.vec4
+plain: The spacetime vector a g_0 + b_1 g_1 + b_2 g_2 + b_3 g_3.
+
+## QtaimProofs.Gchem.e_mul_gen_zero
+plain: Supporting: e_k g_0 is g_k.
+
+## QtaimProofs.Gchem.vec4_eq
+plain: Supporting: the spacetime vector (a, b) is (a + b.e) g_0.
+
+## QtaimProofs.Gchem.current_eq
+plain: For the even element psi with parameters (s, v, w0, w), psi g_0 psi~ is the spacetime vector with time component J0 and space part Jvec.
+assumes: Real parameters; exact arithmetic.
+not: That psi solves the Dirac equation or that this vector is the physical current of any state; no frame is selected.
+
+## QtaimProofs.Gchem.vec4_sq
+plain: A spacetime vector a g_0 + b.g squares to a^2 - |b|^2 times 1.
+
+## QtaimProofs.Gchem.cross_apply_zero
+plain: Supporting: the first component of a cross product.
+
+## QtaimProofs.Gchem.cross_apply_one
+plain: Supporting: the second component of a cross product.
+
+## QtaimProofs.Gchem.cross_apply_two
+plain: Supporting: the third component of a cross product.
+
+## QtaimProofs.Gchem.J0_sq_sub
+plain: (J0)^2 - |Jvec|^2 = sigma^2 + omega^2 for every even element: the Fierz identity of the Dirac current.
+assumes: Real parameters (s, v, w0, w).
+not: That any physical state has these parameters; nothing about the Dirac equation.
+
+## QtaimProofs.Gchem.J0_nonneg
+plain: J0 is not negative.
+
+## QtaimProofs.Gchem.J0_eq_zero_iff
+plain: J0 is zero only for the zero element: it is positive definite on the even elements.
+not: Nothing about nodes of a field; the statement is about one element at a time.
+
+## QtaimProofs.Gchem.dot_self_nonneg
+plain: Supporting: the dot product of a real three-vector with itself is not negative.
+
+## QtaimProofs.Gchem.rho_le_J0
+plain: The square root of sigma^2 + omega^2 never exceeds J0.
+not: Which of these quantities is a density; no frame, no state.
+
+## QtaimProofs.Gchem.abs_sigma_le_rho
+plain: The absolute value of sigma never exceeds the square root of sigma^2 + omega^2.
+not: Which of these quantities is a density; no frame, no state.
+
+## QtaimProofs.Gchem.sigma_pos_example
+plain: Supporting: sigma is positive for the element 1.
+
+## QtaimProofs.Gchem.sigma_neg_example
+plain: Supporting: sigma is negative for the element e_1 (parameters s = 0, v = (1,0,0)).
+
+## QtaimProofs.Gchem.null_example
+plain: The even element with parameters s = 1, v = (1,0,0), w0 = 0, w = 0 has sigma = 0, omega = 0 and J0 positive: by the Fierz identity its current is a nonzero null vector.
+not: That any atomic or molecular state has such a point; the element is a witness for the algebra only.
+
+## QtaimProofs.Gchem.psi8
+plain: The even element of qtaim_dirac_polar_mth with eight real coordinates c: the blades with bitmasks 0, 6, 10, 12, 9, 3, 5, 15 with the signs 1, -1, -1, -1, -1, -1, -1, 1.
+
+## QtaimProofs.Gchem.vpart
+plain: Supporting: the Pauli vector (c_5, c_6, c_4) in the real part of psi8.
+
+## QtaimProofs.Gchem.wpart
+plain: Supporting: the Pauli vector (c_3, -c_2, c_1) in the pseudoscalar part of psi8.
+
+## QtaimProofs.Gchem.vwpart_apply
+plain: Supporting: the components of the two Pauli vectors.
+
+## QtaimProofs.Gchem.psi8_eq
+plain: psi8 of the coordinates c is the even element with parameters (c_0, (c_5, c_6, c_4), c_7, (c_3, -c_2, c_1)).
+
+## QtaimProofs.Gchem.sigma8
+plain: Supporting: the part of psi psi~ along 1 for psi8, in its eight coordinates: c_0^2 + c_1^2 + c_2^2 + c_3^2 - c_4^2 - c_5^2 - c_6^2 - c_7^2, a quadratic form of signature (4,4).
+
+## QtaimProofs.Gchem.omega8
+plain: Supporting: the coefficient of I in psi psi~ for psi8, in its eight coordinates: 2 (c_0 c_7 - c_3 c_5 + c_2 c_6 - c_1 c_4).
+
+## QtaimProofs.Gchem.J08
+plain: Supporting: the time component of the current of psi8: the sum of the squares of the eight coordinates.
+
+## QtaimProofs.Gchem.Jvec8
+plain: Supporting: the spatial current of psi8 in its eight coordinates.
+
+## QtaimProofs.Gchem.sigma_psi8
+plain: Supporting: sigma of the parameters of psi8 is sigma8.
+
+## QtaimProofs.Gchem.omega_psi8
+plain: Supporting: omega of the parameters of psi8 is omega8.
+
+## QtaimProofs.Gchem.J0_psi8
+plain: Supporting: J0 of the parameters of psi8 is J08.
+
+## QtaimProofs.Gchem.Jvec_psi8
+plain: Supporting: Jvec of the parameters of psi8 is Jvec8.
+
+## QtaimProofs.Gchem.psi8_mul_reverse
+plain: psi8 of the coordinates c times its reverse is sigma8 times 1 plus omega8 times I, in the eight coordinates of the library's even spinor.
+not: That psi8 is a Dirac spinor of any state; the check of qtaim_dirac_polar_mth against these formulas is in wolfram/checks/GchemCore.wls.
+
+## QtaimProofs.Gchem.psi8_current
+plain: psi8 of the coordinates c, times g_0, times its reverse, is the spacetime vector with time component J08 (the sum of the squares of the eight coordinates) and space part Jvec8.
+not: That psi8 is a Dirac spinor of any state; no frame or selector.
+
+## QtaimProofs.Gchem.one_ne_zero_Cl
+plain: Supporting: 1 is not zero in the Clifford algebra.
+
+## QtaimProofs.Gchem.scalarPart
+plain: The coefficient of the blade of the empty set: the part of an element along 1, the grade 0 part.
+
+## QtaimProofs.Gchem.pseudoPart
+plain: The coefficient of the blade of g_0 g_1 g_2 g_3: the part of an element along I, the grade 4 part within the spacetime algebra.
+
+## QtaimProofs.Gchem.blade_pseudo_eq
+plain: Supporting: the blade of {0,1,2,3} is the pseudoscalar I.
+
+## QtaimProofs.Gchem.scalarPart_pseudoPart
+plain: The scalar part and the pseudoscalar part of a times 1 plus b times I are a and b: 1 and I are independent.
+
+## QtaimProofs.Gchem.psi8_parts
+plain: The scalar part of psi8 times its reverse is sigma8 and its pseudoscalar part is omega8.
+
+## QtaimProofs.Gchem.faraday_parts
+plain: The scalar part of F^2 is E.E - B.B and the pseudoscalar part is 2 E.B.
+assumes: Real three-vectors E and B.
+not: That E.E - B.B is the Lagrangian density of a Maxwell field or E.B a density of any region; no field equation, region or boundary.
+
+## QtaimProofs.Gchem.faraday_zero_E
+plain: Supporting: the Faraday bivector with B = 0 is the Pauli vector of E.
+
+## QtaimProofs.Gchem.faraday_zero_B
+plain: Supporting: the Faraday bivector with E = 0 is I times the Pauli vector of B.
+
+## QtaimProofs.Gchem.I4_anticomm_vec4
+plain: Supporting: the pseudoscalar anticommutes with every spacetime vector.
+
+## QtaimProofs.Gchem.electric_magnetic_stress
+plain: A purely electric field E and the purely magnetic field with the same vector have the same F v F for every spacetime vector v: the same Maxwell stress.
+assumes: A real three-vector; v any spacetime vector a g_0 + b.g.
+not: That such fields occur in any state; the normalization of the stress.
+
+## QtaimProofs.Gchem.electric_magnetic_square
+plain: The square of the Faraday bivector of a purely electric field E is (E.E) times 1; that of the purely magnetic field with the same vector is minus that.
+not: Any region, field equation or boundary.
+
+## QtaimProofs.Gchem.maxwell_blind_example
+plain: For E = (1,0,0), the squares of the Faraday bivectors of the purely electric and the purely magnetic field differ, while their Maxwell stresses are equal (electric_magnetic_stress): the stress does not determine the square.
+not: That such fields occur in any state.
+
+## QtaimProofs.Gchem.Is
+plain: The element g_2 g_1, the spin plane of the plan: in Hestenes's real form of the Dirac equation, right multiplication by it stands for the imaginary unit (stated in HANDOFF Part 11, not shown here).
+not: That any state uses this form of the Dirac equation; this is a definition of an element.
+
+## QtaimProofs.Gchem.Is_eq
+plain: Supporting: Is equals I e_3.
+
+## QtaimProofs.Gchem.Is_sq
+plain: The spin plane Is squares to -1.
+
+## QtaimProofs.Gchem.I4_central_even
+plain: The pseudoscalar commutes with every element of the subalgebra generated by the Pauli generators e_1, e_2, e_3 (the Pauli algebra of the even spacetime elements).
+
+## QtaimProofs.Gchem.I4_eq_prod_e
+plain: Supporting: I equals e_1 e_2 e_3.
+
+## QtaimProofs.Gchem.Is_mem_even
+plain: Supporting: Is lies in the subalgebra generated by the Pauli generators.
+
+## QtaimProofs.Gchem.Is_not_central
+plain: Is does not commute with every element of the subalgebra generated by the Pauli generators: it anticommutes with e_1.
+
+## QtaimProofs.Gchem.I4_ne_Is
+plain: I is neither Is nor minus Is: the pseudoscalar and the spin plane are two distinct square roots of -1 in the subalgebra generated by the Pauli generators, of which only the first is central there.
+not: Which of them the Dirac equation or the Maxwell duality should use; that is a statement about physical fields.
+
+## QtaimProofs.Gchem.coord_mul
+plain: In the coordinates of the blade basis, the coordinate of a product at U is the sum over pairs (S, T) with S xor T = U of bladeSign S T times the coordinates of the factors at S and T: the convolution computed by qtaim_mv44_gp and qtaimMV44GP.
+assumes: The diagonal form with the library's signature; exact arithmetic.
+not: Nothing about the C or Wolfram code; floating-point rounding.
+
+## QtaimProofs.Gchem.coord_reverse
+plain: In the coordinates of the blade basis, reversion multiplies the coordinate at S by (-1) to the power k(k-1)/2 with k the number of generators in S: the rule of qtaim_mv44_reverse.
+not: Nothing about the C or Wolfram code.
+
+## QtaimProofs.Gchem.gen_sq_mul
+plain: Supporting: g_i times (g_i times x) is sig_i times x.
+
+## QtaimProofs.Gchem.sector_overlap
+plain: The Witt bivector g_1 g_4 (the value of w_1 wedge w^1 in the library) and the dilation g_4 g_5 anticommute, and their product is not zero: the sectors of CONVENTIONS.md section 6 share the generator g_4 and are not an orthogonal sum.
+assumes: The diagonal form with the library's signature.
+not: Whether a different assignment of generators to sectors would be orthogonal; the role split of the plan is not an assignment of generators.
+
+## QtaimProofs.Gchem.idempotent_iff_indicator
+plain: A real function w on any set satisfies w * w = w exactly when each of its values is 0 or 1.
+not: Anything about measurability or about regions in space.
+
+## QtaimProofs.Gchem.partition_idempotents
+plain: If finitely many real weight functions are idempotent (w * w = w) and sum to 1, then at every point exactly one weight is 1, and two different weights have zero product: they are the indicators of disjoint sets that cover the points.
+assumes: Finitely many weights on any set.
+not: Which weights QTAIM or any other method produces; measurability; that the sets are the basins of anything.
+
+## QtaimProofs.Gchem.fuzzy_not_idempotent
+plain: A weight with a value strictly between 0 and 1 at some point is not idempotent: a fuzzy weight is not a projector.
+not: That a given method has such weights.
+
+## QtaimProofs.Gchem.atomic_integral_natural
+plain: For a selector whose basins satisfy S3, the integral over each atom commutes with every continuous linear map applied to the values, and the sum of the atomic integrals of the image is the integral of the image.
+assumes: A selector whose basins satisfy S3 at the state; finitely many attractor labels; an integrable function with values in a complete normed space; a continuous linear map to a second complete normed space.
+register: S3
+not: That the Clifford algebra carries a norm for which its multiplication operators and grade projections are continuous (Mathlib gives it none; the statement is for abstract normed spaces); whether S3 holds for J0 or any quantum selector.
+
+## QtaimProofs.Gchem.numberOp
+plain: The second-quantized one-body operator of a matrix M: B M + (tr M)/2, with B the bivector map of DyadicClifford. For the overlap matrix of an atom it is the number operator of that atom in a finite orbital basis.
+assumes: A field in which 2 is invertible; finitely many orbitals.
+not: Which matrix is the overlap matrix of an atom; that the finite basis is complete.
+
+## QtaimProofs.Gchem.numberOp_add
+plain: Supporting: the operator of a sum of matrices is the sum of the operators.
+
+## QtaimProofs.Gchem.numberOp_sum
+plain: Supporting: the operator of a finite sum of matrices is the sum of the operators.
+
+## QtaimProofs.Gchem.numberOp_commutator
+plain: The commutator of the operators of two matrices is the operator of the commutator of the matrices.
+assumes: A field in which 2 is invertible; finitely many orbitals.
+not: Anything about states or expectation values.
+
+## QtaimProofs.Gchem.numberOp_commute
+plain: The operators of two matrices that commute, commute.
+not: That overlap matrices of regions commute in a finite basis (finite_basis_noncommuting shows they need not).
+
+## QtaimProofs.Gchem.numberOp_commute_iff
+plain: The second-quantized operators of two matrices commute exactly when the two matrices commute.
+not: That the overlap matrices of regions commute in a finite basis (finite_basis_noncommuting shows they need not).
+
+## QtaimProofs.Gchem.fock_wUp_one
+plain: Supporting: an annihilation generator of the Fock representation gives zero on the vacuum.
+
+## QtaimProofs.Gchem.fock_numberOp_vacuum
+plain: In the Fock representation on the exterior algebra, the operator of any matrix gives zero on the vacuum.
+not: Nothing about the physical vacuum of a field theory; the vacuum here is the empty determinant.
+
+## QtaimProofs.Gchem.fock_numberOp_creation
+plain: In the Fock representation, applying the operator of a matrix M to a determinant with an orbital x added is: the added orbital times the operator applied to the rest, plus the added orbital M x times the rest: the operator is the derivation of the exterior algebra that extends M.
+assumes: A field in which 2 is invertible; finitely many orbitals.
+not: Any inner product or expectation value; positivity.
+
+## QtaimProofs.Gchem.fock_numberOp_one_particle
+plain: On a one-particle state, the operator of M maps the orbital x to the orbital M x.
+not: Any inner product or expectation value.
+
+## QtaimProofs.Gchem.numberOp_resolution
+plain: If matrices sum to the identity, their operators sum to the operator of the identity.
+not: That the identity operator counts particles (it does, by fock_numberOp_creation with M = 1, but this statement does not say so).
+
+## QtaimProofs.Gchem.tightFrame
+plain: Supporting: three rational vectors u_k in a two-dimensional orbital space with the sum of u_k u_k^T equal to the identity.
+
+## QtaimProofs.Gchem.finite_basis_noncommuting
+plain: With the three rank-one matrices u_k u_k^T of tightFrame, which sum to the identity of a two-orbital space, the operators of the first two do not commute.
+assumes: Exact rational arithmetic; the particular matrices.
+not: That the exact basin indicators fail to commute: they commute. That a given basis set produces such overlap matrices; the example is realized by piecewise-constant orthonormal orbitals on three regions.
+
+## QtaimProofs.Gchem.formA
+plain: The form on the first block of generators g_0 to g_3 (the spacetime algebra).
+
+## QtaimProofs.Gchem.formB
+plain: The form on the second block of generators g_4 to g_7.
+
+## QtaimProofs.Gchem.splitEquiv
+plain: Supporting: the linear equivalence of the eight coordinates with the pair of the two blocks of four.
+
+## QtaimProofs.Gchem.form_split
+plain: Supporting: the form on the eight coordinates is the sum of the forms on the two blocks.
+
+## QtaimProofs.Gchem.blockSplit
+plain: The Clifford algebra of the eight coordinates is isomorphic, as an algebra, to the graded tensor product of the even-odd graded Clifford algebras of the two blocks of four generators (Mathlib's CliffordAlgebra.prodEquiv).
+not: That the library's sectors are these blocks (sector_overlap shows they are not); anything about the roles of the calculation and of AIM.
+
+## QtaimProofs.Gchem.scalarPart_smul_blade
+plain: Supporting: the scalar part of c times a blade is c for the blade of the empty set and 0 for every other blade.
+
+## QtaimProofs.Gchem.scalarPart_gen_mul_gen
+plain: Supporting: the scalar part of g_j g_k is sig_j if j = k and 0 otherwise.
+
+## QtaimProofs.Gchem.svec
+plain: The spatial vector a_1 g_1 + a_2 g_2 + a_3 g_3 of a real three-vector a.
+
+## QtaimProofs.Gchem.svec_mul_add_swap
+plain: For spatial vectors, the two orders of the product add up to minus twice the dot product: svec a svec b + svec b svec a = -2 (a.b).
+
+## QtaimProofs.Gchem.svec_sq
+plain: A spatial vector squares to minus the dot product with itself, svec a svec a = -(a.a); a unit spatial vector squares to -1.
+
+## QtaimProofs.Gchem.scalarPart_svec_mul
+plain: The scalar part (grade 0) of svec a times svec b is minus the dot product a.b. With a the unit normal n of a surface and b the gradient of a field, the pointwise zero-flux condition is the vanishing of the grade 0 part of n b; the rest of n b is a bivector.
+assumes: Real three-vectors.
+not: That the bivector part must vanish pointwise. Its integral over a closed surface vanishes for b = grad f because the curl of a gradient is zero, which is not shown here. No surface, no field, no boundary condition is constructed.
+
+## QtaimProofs.Gchem.mul_eq_zero_of_unit
+plain: If n n = -1 and n M = 0 then M = 0: demanding that every grade of n M vanish is demanding M = 0.
+assumes: An element n of the algebra with n n = -1 (a unit spatial vector, by svec_sq).
+not: Which grades of n M a boundary condition should require to vanish; the statement is about the algebra only.
+
+## QtaimProofs.Gchem.hessE
+plain: The second partial derivative d_i d_j rho at x of a real function on three-space, from Mathlib's iterated Frechet derivative.
+
+## QtaimProofs.Gchem.hessE_symm
+plain: Supporting: at a point where rho is twice continuously differentiable, the mixed second derivatives agree, d_i d_j rho = d_j d_i rho.
+assumes: Twice continuous differentiability at the point.
+register: F1
+not: Anything at a point where rho is not twice differentiable, such as a nuclear cusp.
+
+## QtaimProofs.Gchem.gradGrad
+plain: The geometric derivative of the gradient at x: the sum over i and j of (d_i d_j rho) g_i g_j.
+
+## QtaimProofs.Gchem.gradGrad_eq
+plain: At a point where rho is twice continuously differentiable, grad grad rho is minus the Laplacian of rho times 1: it has no bivector part, because the mixed second derivatives agree.
+assumes: rho twice continuously differentiable at the point; the spatial generators square to -1 (West Coast signature).
+register: F1
+not: Anything at a nuclear cusp. The integral statement, that the flux of the bivector part through a closed surface vanishes, needs the fundamental theorem of geometric calculus, which is not proved here.
+
+## QtaimProofs.Gchem.pontryagin_blind_example
+plain: The Faraday bivector of E = (1,0,0) and its duality rotation by pi/4 have the same F v F for every v that anticommutes with the pseudoscalar, while the pseudoscalar part of F^2 is 0 for the first and 1 for the second: the stress does not determine the pseudoscalar (Pontryagin) part.
+not: That the rotated element is the Faraday bivector of fields in any state; the normalization of the stress.

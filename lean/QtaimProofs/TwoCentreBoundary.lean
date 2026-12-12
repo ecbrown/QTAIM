@@ -13,7 +13,7 @@ namespace QtaimProofs.Basins
 /-- A real scalar solution of `y' = k y` preserves the sign of `y`.
 The coefficient can depend on time and only needs to be continuous on the
 forward interval. -/
-private theorem linearFlow_zero_iff {y k : ℝ → ℝ} {T : ℝ} (hT : 0 ≤ T)
+theorem linearFlow_zero_iff {y k : ℝ → ℝ} {T : ℝ} (hT : 0 ≤ T)
     (ck : ContinuousOn k (Ici 0)) (dy : ∀ t, 0 ≤ t → HasDerivAt y (k t * y t) t) :
     y T = 0 ↔ y 0 = 0 := by
   obtain ⟨M, bound⟩ := isCompact_Icc.exists_bound_of_continuousOn (ck.mono Icc_subset_Ici_self)
@@ -46,7 +46,7 @@ private theorem linearFlow_zero_iff {y k : ℝ → ℝ} {T : ℝ} (hT : 0 ≤ T)
       continuousOn_const (fun t _ => (dz t).hasDerivWithinAt) (fun _ _ => mem_univ _) atStart
     exact agrees (right_mem_Icc.mpr hT)
 
-private theorem linearFlow_pos_iff {y k : ℝ → ℝ} {T : ℝ} (hT : 0 ≤ T)
+theorem linearFlow_pos_iff {y k : ℝ → ℝ} {T : ℝ} (hT : 0 ≤ T)
     (ck : ContinuousOn k (Ici 0)) (dy : ∀ t, 0 ≤ t → HasDerivAt y (k t * y t) t) :
     0 < y T ↔ 0 < y 0 := by
   have cy : ContinuousOn y (Icc 0 T) := fun t ht => (dy t ht.1).continuousAt.continuousWithinAt
@@ -65,7 +65,7 @@ private theorem linearFlow_pos_iff {y k : ℝ → ℝ} {T : ℝ} (hT : 0 ≤ T)
 
 variable {x : Space} {γ : ℝ → Space}
 
-private theorem axial_derivative (hγ : Traj (gradient twoDensity) x γ) (s t : ℝ) (ht : 0 ≤ t) :
+theorem axial_derivative (hγ : Traj (gradient twoDensity) x γ) (s t : ℝ) (ht : 0 ≤ t) :
     HasDerivAt (fun u => s * γ u 0)
       ((4 * twoDensity (γ t) * (1 - (γ t 0)^2)) * (s * γ t 0)) t := by
   apply ((hasDerivAt_pi.1 (hγ.2 t ht) 0).const_mul s).congr_deriv
@@ -73,13 +73,13 @@ private theorem axial_derivative (hγ : Traj (gradient twoDensity) x γ) (s t : 
   simp only [Pi.smul_apply, smul_eq_mul, Matrix.cons_val_zero]
   ring
 
-private theorem axial_coefficient_continuous (hγ : Traj (gradient twoDensity) x γ) :
+theorem axial_coefficient_continuous (hγ : Traj (gradient twoDensity) x γ) :
     ContinuousOn (fun t => 4 * twoDensity (γ t) * (1 - (γ t 0)^2)) (Ici 0) := by
   have co := (continuous_apply (0 : Fin 3)).comp_continuousOn hγ.continuousOn
   exact (continuousOn_const.mul (contDiff_twoDensity.continuous.comp_continuousOn hγ.continuousOn)).mul
     (continuousOn_const.sub (co.pow 2))
 
-private theorem axial_sign (hγ : Traj (gradient twoDensity) x γ) (s t : ℝ) (ht : 0 ≤ t) :
+theorem axial_sign (hγ : Traj (gradient twoDensity) x γ) (s t : ℝ) (ht : 0 ≤ t) :
     0 < s * γ t 0 ↔ 0 < s * x 0 := by
   rw [← hγ.1]
   exact linearFlow_pos_iff ht (axial_coefficient_continuous hγ) fun u hu => axial_derivative hγ s u hu
@@ -87,7 +87,7 @@ private theorem axial_sign (hγ : Traj (gradient twoDensity) x γ) (s t : ℝ) (
 /-- Away from the plane, the unstable coordinate prevents an ascent path
 from tending to the saddle. Once sufficiently near zero, the signed axial
 coordinate would be positive and nondecreasing. -/
-private theorem not_tendsto_saddle (hγ : Traj (gradient twoDensity) x γ) (s : ℝ)
+theorem not_tendsto_saddle (hγ : Traj (gradient twoDensity) x γ) (s : ℝ)
     (hs : s = 1 ∨ s = -1) (start : 0 < s * x 0) : ¬ Tendsto γ atTop (𝓝 0) := by
   intro limit
   let y := fun t : ℝ => s * γ t 0

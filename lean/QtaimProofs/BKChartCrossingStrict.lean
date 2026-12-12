@@ -10,7 +10,7 @@ namespace QtaimProofs.BKChartCrossing
 
 /-- At a zero, a strictly negative derivative forces positive values immediately to
 the left. The one-sided domain here is the actual left neighborhood of the zero. -/
-private theorem eventually_pos_left_of_hasDerivAt_neg
+theorem eventually_pos_left_of_hasDerivAt_neg
     {f f' : ℝ → ℝ} {t : ℝ}
     (hd : HasDerivAt f (f' t) t) (hzero : f t = 0) (hderiv : f' t < 0) :
     ∀ᶠ s in 𝓝[<] t, f s > 0 := by
@@ -30,7 +30,7 @@ private theorem eventually_pos_left_of_hasDerivAt_neg
 
 /-- At a zero, a strictly negative derivative forces negative values immediately
 to the right. -/
-private theorem eventually_neg_right_of_hasDerivAt_neg
+theorem eventually_neg_right_of_hasDerivAt_neg
     {f f' : ℝ → ℝ} {t : ℝ}
     (hd : HasDerivAt f (f' t) t) (hzero : f t = 0) (hderiv : f' t < 0) :
     ∀ᶠ s in 𝓝[>] t, f s < 0 := by

@@ -21,7 +21,7 @@ variable {α : Type*} [MeasurableSpace α] {μ : Measure α}
 noncomputable def basinPopulation (ρ : α → ℝ) (Ω : Set α) : ℝ :=
   ∫ x in Ω, ρ x ∂μ
 
-private theorem population_sum_of_partition
+theorem population_sum_of_partition
     {A B : Set α} (ρ : α → ℝ)
     (hρ : Integrable ρ μ)
     (hdisj : Disjoint A B)

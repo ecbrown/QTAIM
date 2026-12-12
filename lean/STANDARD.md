@@ -1,4 +1,4 @@
-# The QTAIM proof standard, version 1.4 (adopted by the maintainer, 2026-12-06)
+# The QTAIM proof standard, version 1.5 (adopted by the maintainer, 2026-12-11)
 
 A versioned set of definitions and theorem statements that anyone can check, or dispute line by line.
 
@@ -19,7 +19,7 @@ A versioned set of definitions and theorem statements that anyone can check, or 
 
 - `STATEMENTS.md` lists the headline statements first, then the supporting ones: plain words beside the Lean statement,
   its assumptions, what it does not show, ours or theirs, and its approval state.
-- Headline statements are the ones the site would cite, kept few enough to be read in one sitting (10 to 40, spanning the non-relativistic, relativistic Dirac–Maxwell, multivector, and certification spine).
+- Headline statements are the ones the site would cite, kept few enough to be read in one sitting (10 to 80, spanning the non-relativistic, relativistic Dirac–Maxwell, multivector, and certification spine).
 - An approval is recorded against a hash of the statement and the definitions it uses. If either changes, the approval
   lapses and the check says so.
 - States: proposed (written, not reviewed), reviewed (independent review passed), approved (maintainer), disputed.
@@ -40,6 +40,8 @@ Upstream results stay theirs, under their licences. The ledger (`LEDGER.md`) rec
 
 ## History
 
+- 1.5 (2026-12-11): raise the headline statement range to 10-80, so that every statement the site cites as proved can be a
+  headline (maintainer: "approve all", choosing a cap of 80 over keeping 40).
 - 1.4 on the 1.11 line (2026-12-11): this version taken whole from the 2.0 line by the maintainer's decision ("40"),
   so that four selector headlines (15 to 18) fit; the optional build of 1.2 and 1.3 does not exist on this line.
 - 1.4 (2026-12-06): raise the headline statement range to 10-40, spanning the non-relativistic, relativistic Dirac-Maxwell, multivector, and certification spine (maintainer, 2026-12-06).
