@@ -207,7 +207,7 @@
    "style": "",
    "tex": "site/figures/essay-variations-first/essay-variations-first-2.tex",
    "svg": "site/figures/essay-variations-first/essay-variations-first-2.svg",
-   "tex_sha256": "4243d9363db9225c63f6ca93b25a68acb3236faf7212f55a011d1912d49b7f3d"
+   "tex_sha256": "a62cf1044c9b4f1dd1f162f6872b04d5f10abd3e44d9bb5d3a578f22c11e4508"
   },
   {
    "name": "essay-variations-first-brach",
@@ -262,7 +262,7 @@
    "style": "",
    "tex": "site/figures/lchem/lchem-0.tex",
    "svg": "site/figures/lchem/lchem-0.svg",
-   "tex_sha256": "833c66cea9e28b8b4fe6326be8fc4ff7e18b9cf51dfd566b7897218a32412fc1"
+   "tex_sha256": "a7ac93b3794e70fc713ab7c32e8bc8c42b161ba3ac9a13dd50800dc76e0317de"
   },
   {
    "name": "qa-alkane-methyls-0",
