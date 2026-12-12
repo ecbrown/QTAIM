@@ -642,6 +642,26 @@ If[testCase === "verify",
     Module[{noCapture = runVerify[fx]},
       assertTrue[noCapture["verdict"] === "PASS" && noCapture["receipt"]["sources"]["capture_result"] === Null, "no capture result: null"]]];
 
+  (* the agreement of the two stacks: integers exactly, reals within 1e-10 or the floor of their field, the absolute density
+     difference not at all, the scaled density difference within a thousandth *)
+  Module[{ag = QTAIMDiracSCF`Private`reportAgreement, base, with},
+    base = <|"n_pairs" -> 3, "occupations_match" -> 1, "large_max_abs" -> 1.*^-11, "large_relative_frobenius" -> 1.*^-16,
+      "density_max_abs" -> 1.*^-12, "density_max_scaled" -> 5.*^-6, "wfx_electrons" -> 6.|>;
+    with[changes_Association] := ag[base, Join[base, changes], <|"large_max_abs" -> 1.*^-6|>];
+    assertTrue[ag[base, base]["ok"] === True, "equal reports agree"];
+    assertTrue[with[<|"occupations_match" -> 0|>]["fields_differing"] === {"occupations_match"}, "a verdict that differs is a disagreement"];
+    assertTrue[with[<|"large_max_abs" -> 5.*^-7|>]["ok"] === True, "a difference below the floor of its field agrees"];
+    assertTrue[with[<|"large_max_abs" -> 2.*^-6|>]["fields_differing"] === {"large_max_abs"}, "a difference above the floor does not"];
+    assertTrue[with[<|"large_relative_frobenius" -> 1.*^-9|>]["fields_differing"] === {"large_relative_frobenius"}, "a field without a floor is held to 1e-10"];
+    assertTrue[with[<|"density_max_abs" -> 1.|>]["ok"] === True, "the absolute density difference is not compared"];
+    assertTrue[with[<|"density_max_scaled" -> 5.*^-6 + 5.*^-4|>]["ok"] === True &&
+      with[<|"density_max_scaled" -> 5.*^-6 + 2.*^-3|>]["fields_differing"] === {"density_max_scaled"}, "the scaled density difference: a thousandth"];
+    assertTrue[with[<|"wfx_electrons" -> 6. + 1.*^-8|>]["fields_differing"] === {"wfx_electrons"}, "the other reals are held to 1e-10"];
+    assertTrue[ag[base, <|"x" -> 1|>]["ok"] === False && ag[base, Missing["NotRun"]]["ok"] === False, "reports with other keys, or none, disagree"];
+    (* the largest diagonal entry of D: two pairs of occupations 2 and 1, two primitives; D(1,1) = 2 + 9, D(2,2) = 2 4 + 4 *)
+    assertTrue[QTAIMDiracSCF`Private`gramScale[{2., 1.}, {{{1., 0., 0., 0.}, {0., 2., 0., 0.}}, {{0., 0., 3., 0.}, {1., 1., 1., 1.}}}] === 12.,
+      "the largest diagonal entry of the 1-RDM"]];
+
   (* an open-shell reference: one half-filled pair of a hydrogen-like atom, the deck declares .OPEN SHELL *)
   Module[{fx, r, ns},
     fx = makeFixture[<|"deck" -> Append[defaultDeck, ".OPEN SHELL"], "Z" -> 1., "occC1" -> 0.5,
