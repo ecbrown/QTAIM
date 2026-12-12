@@ -10,7 +10,8 @@ The bindings of Part 1 are in `wolfram/QTAIMC.wl`. What changed at the merge:
 - C1 below was fixed in 1.7.1 (`8b87f47`): `qtaim_integrate_basins_sym` integrates every atom whatever `sym_mode` and
   `unfold_full_orbit` are, and `n_unique_computed_out` is the number of atoms. The test asserts that contract.
 - C2: `dV_surf` is still the placeholder 0 and `lambda_loc` is now NaN (see `qtaim_atom_result` in `include/QTAIM.h`);
-  the bridge returns neither.
+  the bridge returns neither. The header gives `delta_pair_out` of `qtaim_integrate_basins_sym` no size and does not allow
+  NULL; C 1.11.0 writes `n_atoms^2` zeros there, so the bridge supplies that buffer and returns none of it.
 - `qtaimCIntegrateBasinsSym` and `qtaimCIntegrateBasinsTol` take `$ProcessorCount` threads by default, and the calls
   that took a spec, `qtaimCIntegrateDensityBasinsFlowSym` included, take a handle.
 - The tests are `wolfram/TestQTAIMCallingCFiles.wls`, registered as `stack3_wolfram_files_handles`; the big calling

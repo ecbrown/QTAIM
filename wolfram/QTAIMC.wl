@@ -53,7 +53,7 @@ qtaimCWfnHandle::usage = "qtaimCWfnHandle[id] is a live libqtaim wavefunction ha
 qtaimCLoadWfn::usage = "qtaimCLoadWfn[path] loads a classic .wfn, Wide-WFN or .wfx / QTAIM-WFX-3.0 file with qtaim_wfn_load_file and gives a handle, or Failure with the C status in \"Code\".";
 qtaimCCreateWfn::usage = "qtaimCCreateWfn[spec] makes a persistent handle from a spec Association with qtaim_wfn_create_gto.";
 qtaimCDestroyWfn::usage = "qtaimCDestroyWfn[handle] releases the handle; later use of it gives Failure.";
-qtaimCWithWfn::usage = "qtaimCWithWfn[pathOrSpec, f] applies f to a handle and releases the handle afterwards, also on abort.";
+qtaimCWithWfn::usage = "qtaimCWithWfn[path, f] loads the file, and qtaimCWithWfn[spec, f] makes a handle from the spec; each applies f to the handle and releases it afterwards, also on abort. A handle that the caller made is not accepted: the caller releases it with qtaimCDestroyWfn.";
 qtaimCWfnInfo::usage = "qtaimCWfnInfo[source] gives atom, AO and electron counts, nuclear charges and coordinates, the pair-density (XC) tier and, for a loaded file, the format, orthonormality error and permutation repair flag.";
 qtaimCXCInfo::usage = "qtaimCXCInfo[source] calls qtaim_wfn_xc_info.";
 qtaimCSetRHFExchangeCumulant::usage = "qtaimCSetRHFExchangeCumulant[handle] calls qtaim_wfn_set_rhf_exchange_cumulant and gives its status.";
@@ -63,7 +63,7 @@ qtaimCSetActive2RDM::usage = "qtaimCSetActive2RDM[handle, <|\"nInact\", \"inactI
 qtaimCSetXCMetadata::usage = "qtaimCSetXCMetadata[handle, tier, truncResidual, lambdaC] calls qtaim_wfn_set_xc_metadata and gives its status.";
 qtaimCWriteWideWfn::usage = "qtaimCWriteWideWfn[source, path] calls qtaim_wfn_write_wide_wfn and gives its status.";
 qtaimCWriteWFX3::usage = "qtaimCWriteWFX3[source, path] calls qtaim_wfn_write_wfx3 and gives its status.";
-qtaimCTraceBondPath::usage = "qtaimCTraceBondPath[source, bcpXYZ, dirSign, stepBohr, maxSteps] calls qtaim_trace_bond_path from the bond point bcpXYZ (dirSign negative: the other way) and gives the path, at most maxSteps points (2 to 10^7), and the 0-based atom where it ends (-1: none).";
+qtaimCTraceBondPath::usage = "qtaimCTraceBondPath[source, bcpXYZ, dirSign, stepBohr, maxSteps] calls qtaim_trace_bond_path from the bond point bcpXYZ (dirSign negative: the other way) and gives the path, at most maxSteps points, and the 0-based atom where it ends (-1: none). maxSteps is at most 10^7 here, and C refuses fewer than 2.";
 qtaimCIntegrateBasinsSym::usage = "qtaimCIntegrateBasinsSym[source, nTheta, nPhi, nRad, computeIQA, symMode, unfold, backend, nThreads] calls qtaim_integrate_basins_sym and gives the status, the atoms and the sums. Since libqtaim 1.7.1 every atom is integrated and written, whatever symMode (1 maximal, 0 C1) and unfold are: both are passed on and have no effect, and nUniqueComputed is the number of atoms. nThreads defaults to $ProcessorCount.";
 qtaimCIntegrateBasinsTol::usage = "qtaimCIntegrateBasinsTol[source, nTheta, nPhi, tolN, tolL, computeIQA, backend, nThreads] calls qtaim_integrate_basins_tol and gives the status, the atoms (as qtaimCIntegrateBasinsSym) and the radial error report of each. nThreads defaults to $ProcessorCount.";
 
@@ -158,8 +158,10 @@ $ffiSigs = <|
       "OpaqueRawPointer", ptrStateSpectralReportType
     } -> "CInt"},
   "boysBatch"     -> {"qtaim_boys_batch", {"CInt", "Integer64", ptrDoubleType, ptrDoubleType} -> "CInt"},
-  (* A slot that the header allows to be NULL is "OpaqueRawPointer", as in the state-check bindings: it takes
-     OpaqueRawPointer[0] or any typed pointer. Here that is ref_mo_C of qtaim_wfn_set_active_2rdm. *)
+  (* A slot that the header allows to be NULL is declared "OpaqueRawPointer", as in the state-check bindings: it takes
+     OpaqueRawPointer[0] or any typed pointer. That is the one intended approximation of a type here: ref_mo_C, a
+     const double * that may be NULL, in qtaim_wfn_set_active_2rdm. The entry wfnSetAct passes NULL; wfnSetActRef declares
+     the same slot as the typed double pointer and passes the reference orbitals. *)
   "wfnLoadFile" -> {"qtaim_wfn_load_file", {ptrByteType, ptrInt32Type, ptrDoubleType, ptrInt32Type, ptrInt32Type} -> "OpaqueRawPointer"},
   "wfnNAtoms"    -> {"qtaim_wfn_natoms", {"OpaqueRawPointer"} -> "CInt"},
   "wfnNElec"     -> {"qtaim_wfn_nelec", {"OpaqueRawPointer"} -> "CDouble"},
@@ -624,7 +626,7 @@ int32Q[x_] := IntegerQ[x] && -2147483648 <= x <= 2147483647;
 cPathQ[s_] := StringQ[s] && s =!= "" && !StringContainsQ[s, FromCharacterCode[0]];
 cStringPtr[s_String] := RawMemoryExport[Join[ToCharacterCode[s, "UTF-8"], {0}], "UnsignedInteger8"];
 
-(* shape faults of a spec; {} if none. Values (finiteness, exponent range, 1*^6 bohr) are judged by C or below *)
+(* the first shape fault of a spec, as a string; None if there is none. Values (finiteness, exponent range, 1*^6 bohr) are judged by C or below *)
 specFault[spec_Association] := Module[{z, xyz, sh, cart, occ, c, nao, modes},
   If[!AllTrue[{"atomicZ", "atomXYZ", "shells", "noOcc", "noC"}, KeyExistsQ[spec, #] &], Return["MissingKey", Module]];
   {z, xyz, sh, occ, c} = Lookup[spec, {"atomicZ", "atomXYZ", "shells", "noOcc", "noC"}];
@@ -776,7 +778,7 @@ cNumber[s_String] := Module[{p = StringSplit[s, "e"]},
 
 (* C has no accessor for the nuclei of a handle: they are read back from a Wide-WFN written to a temporary file, which
    holds coordinates with 17 digits and charges with 10 decimals *)
-geometryPtr[ptr_] := Module[{file = CreateFile[], rc, lines, rows},
+geometryPtr[ptr_] := Module[{file = ExpandFileName[CreateFile[]], rc, lines, rows},
   WithCleanup[
     rc = ffi["wfnWriteWide"][ptr, cStringPtr[file]];
     If[rc != 0,
@@ -831,6 +833,9 @@ qtaimCSetActive2RDM[h_qtaimCWfnHandle, a_Association] := withCWfn[h,
          a negative count goes to C, which refuses it *)
       If[!(int32Q[nIn] && int32Q[nAct] && nIn <= 46340 && nAct <= 46340),
         Return[Failure["InvalidSpec", <|"Fault" -> "counts"|>], Module]];
+      (* The header lets C take NULL index arrays for the default ranges 0 .. n_inact - 1 and n_inact .. n_inact + n_act - 1.
+         The bridge builds those ranges itself, to check them against the rows of refMOs, and passes explicit arrays, which
+         are the same indices; an empty array goes as one zero that C does not read, its count being zero. *)
       inIdx = Replace[Lookup[a, "inactIdx", Automatic], Automatic :> Range[0, nIn - 1]];
       actIdx = Replace[Lookup[a, "actIdx", Automatic], Automatic :> Range[nIn, nIn + nAct - 1]];
       ref = Lookup[a, "refMOs", None];
@@ -893,7 +898,8 @@ atomStructC[r_List] := <|"atomIndex" -> r[[1]], "nuclearCharge" -> r[[2]], "cent
 basinErrorC[r_List] := <|"radialErrorN" -> r[[1]], "radialErrorL" -> r[[2]], "nPoints" -> r[[3]],
   "nUnconvergedPanels" -> r[[4]]|>;
 
-(* a context for a call that fills records; C takes backends 0 to 3 and refuses others with no context *)
+(* a context for a call that fills records; C takes the backends of enum qtaim_exec_backend, 0 to 3, and refuses others
+   with no context *)
 newCtx[backend_Integer, nThreads_Integer] := Module[{ctx},
   If[!(int32Q[backend] && int32Q[nThreads]), Return[Failure["InvalidArgument", <|"Backend" -> backend, "Threads" -> nThreads|>], Module]];
   ctx = ffi["ctxCreate"][backend, nThreads];

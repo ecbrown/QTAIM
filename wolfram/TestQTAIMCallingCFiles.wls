@@ -36,7 +36,7 @@ keepGoing = Environment["QTAIM_WL_KEEP_GOING"] === "1";
 failed = {};
 nChecks = 0;
 tempFiles = {};
-newTempFile[] := With[{f = CreateFile[]}, AppendTo[tempFiles, f]; f];
+newTempFile[] := With[{f = ExpandFileName[CreateFile[]]}, AppendTo[tempFiles, f]; f];
 cleanupTempFiles[] := (Scan[If[FileExistsQ[#], DeleteFile[#]] &, tempFiles]; tempFiles = {});
 
 (* the message is built only when the check fails *)
@@ -216,6 +216,14 @@ assertTrue[qtaimCSetCumulantModes[h, {modeRHF}] === 0 && Abs[probe[h] - uRHF] < 
 assertTrue[AllTrue[{{<|"lambda" -> 1.0, "aoMat" -> {{1.0}}|>}, {<|"lambda" -> {}, "aoMat" -> modeRHF["aoMat"]|>},
     {<|"lambda" -> I, "aoMat" -> modeRHF["aoMat"]|>}, {<|"lambda" -> 1.0|>}, {<|"lambda" -> 1.0, "aoMat" -> I modeRHF["aoMat"]|>}},
   FailureQ[qtaimCSetCumulantModes[h, #]] &] && Abs[probe[h] - uRHF] < 1.*^-13, "modes of the wrong shape or type are refused and change nothing"];
+(* two modes of different weights, given to QTAIM.wl as well (symmetric matrices), in both orders: the pairs of a weight and
+   its matrix must stay together, and the sum does not depend on the order *)
+modesTwo = {<|"lambda" -> -1.3, "aoMat" -> {{0.4, 0.1}, {0.1, 0.2}}|>, <|"lambda" -> 0.7, "aoMat" -> {{0.3, -0.2}, {-0.2, 0.5}}|>};
+uNatTwo = nativeU[<|specH2, "cumulantModes" -> modesTwo|>];
+assertTrue[qtaimCSetCumulantModes[h, modesTwo] === 0 && Abs[probe[h] - uNatTwo] < 1.*^-11 && Abs[uNatTwo - uHartree] > 1.*^-6 &&
+  Abs[uNatTwo - uRHF] > 1.*^-6 && qtaimCSetCumulantModes[h, Reverse[modesTwo]] === 0 && Abs[probe[h] - uNatTwo] < 1.*^-11,
+  "two explicit modes of different weights against QTAIM.wl given the same modes: " <>
+    ToString[InputForm[{probe[h], uNatTwo, uHartree, uRHF}]]];
 
 (* an active 2-RDM that describes the same determinant: one doubly occupied orbital, as the active space or as the
    inactive core (P2 = 2, trace N (N - 1) = 2) *)
