@@ -399,7 +399,7 @@ qtaimCKeithTypeToLXYZ[ptype_Integer] := Module[{pOut, rc},
 qtaimCLXYZToKeithType[{lx_Integer, ly_Integer, lz_Integer}] := ffi["lToKeith"][lx, ly, lz];
 
 qtaimCEvalWFXDensityBatch[path_String, stateOrdinal_Integer, densityKind_, pts_List,
-  derivOrder_Integer: 0, needKin_Integer: 0, backend_Integer: 2, nThreads_Integer: 2] :=
+  derivOrder_Integer: 0, needKin_Integer: 0, backend_Integer: 2, nThreads_Integer: $ProcessorCount] :=
   withCWFXState[path, stateOrdinal, densityKind, Function[{handle, info}, Module[{density},
     density = cEvalDensityBatch[handle, pts, derivOrder, needKin, backend, nThreads];
     If[FailureQ[density], Return[density, Module]];
@@ -737,7 +737,9 @@ qtaimCLoadWfn[path_String] := Module[{pFmt, pErr, pPerm, pSt, ptr, st, fmt},
   pSt = allocZeroInt32[1];
   ptr = ffi["wfnLoadFile"][cStringPtr[ExpandFileName[path]], pFmt, pErr, pPerm, pSt];
   st = First[RawMemoryImport[pSt, {"List", 1}]];
-  If[nullPtrQ[ptr], Return[Failure["CWfnLoadError", <|"Code" -> st, "Path" -> path|>], Module]];
+  (* C returns NULL with the status when a load fails; a handle that came with an error status would not be kept *)
+  If[!nullPtrQ[ptr] && st != 0, ffi["wfnDestroy"][ptr]];
+  If[nullPtrQ[ptr] || st != 0, Return[Failure["CWfnLoadError", <|"Code" -> st, "Path" -> path|>], Module]];
   fmt = First[RawMemoryImport[pFmt, {"List", 1}]];
   registerHandle[ptr, <|"load" -> <|"path" -> path, "format" -> fmt,
     "formatName" -> If[0 <= fmt < Length[$formatNames], $formatNames[[fmt + 1]], "Unknown"],
@@ -804,7 +806,7 @@ qtaimCWfnInfo[source : _Association | _qtaimCWfnHandle] := withCWfn[
         <|"nAtoms" -> ffi["wfnNAtoms"][ptr], "nAO" -> ffi["wfnNAO"][ptr], "nElectrons" -> ffi["wfnNElec"][ptr]|>,
         geom,
         xc,
-        If[MatchQ[source, _qtaimCWfnHandle], Lookup[$handles[First[source]], "load", <||>], <||>]
+        If[MatchQ[source, _qtaimCWfnHandle], Lookup[Lookup[$handles, First[source], <||>], "load", <||>], <||>]
       ]
     ]
   ]
@@ -815,7 +817,8 @@ qtaimCSetRHFExchangeCumulant[h_qtaimCWfnHandle] := withCWfn[h, Function[{p}, ffi
 qtaimCSet1eExactCumulant[h_qtaimCWfnHandle] := withCWfn[h, Function[{p}, ffi["wfnSet1e"][p]]];
 qtaimCSetXCMetadata[h_qtaimCWfnHandle, tier_Integer, resid_, lambdaC_] := withCWfn[h,
   Function[{p},
-    If[!(int32Q[tier] && realQ[resid] && realQ[lambdaC]),
+    (* tier is enum qtaim_xc_tier, 0 to 5; C refuses a negative Compton wavelength *)
+    If[!(MemberQ[Range[0, 5], tier] && realQ[resid] && realQ[lambdaC]),
       Failure["InvalidArgument", <|"Function" -> "qtaimCSetXCMetadata"|>],
       ffi["wfnSetXCMeta"][p, tier, N[resid], N[lambdaC]]]]];
 qtaimCSetCumulantModes[h_qtaimCWfnHandle, modes_List] := withCWfn[h,
@@ -846,7 +849,7 @@ qtaimCSetActive2RDM[h_qtaimCWfnHandle, a_Association] := withCWfn[h,
         Return[Failure["InvalidSpec", <|"Fault" -> "sizes"|>], Module]];
       (* C cannot know the number of rows of the reference orbitals *)
       If[ref =!= None && !(MatrixQ[ref] && Dimensions[ref][[2]] === nao && VectorQ[Join[inIdx, actIdx], int32Q] &&
-            AllTrue[Join[inIdx, actIdx], # < Length[ref] &] && AllTrue[Flatten[ref], stateRealEntryQ]),
+            AllTrue[Join[inIdx, actIdx], 0 <= # < Length[ref] &] && AllTrue[Flatten[ref], stateRealEntryQ]),
         Return[Failure["InvalidSpec", <|"Fault" -> "refMOs"|>], Module]];
       If[!AllTrue[Join[d1, d2], stateRealEntryQ], Return[Failure["InvalidSpec", <|"Fault" -> "values"|>], Module]];
       (* Indeterminate and +-Infinity are written as NaN and +-Inf, so that C refuses them (QTAIM_ERR_UNSUPPORTED) and
@@ -966,7 +969,7 @@ qtaimCEvalDensityBatch[
   derivOrder_Integer: 0,
   needKin_Integer: 0,
   backend_Integer: 2,
-  nThreads_Integer: 2
+  nThreads_Integer: $ProcessorCount
 ] := withCWfn[
   spec,
   Function[{wfnPtr},
@@ -976,8 +979,9 @@ qtaimCEvalDensityBatch[
 
 cEvalDensityBatch[wfnPtr_, pts_List, derivOrder_Integer, needKin_Integer, backend_Integer, nThreads_Integer] :=
   Module[{ctx, nPts, pPts, pRho, pGrad, pHess, pLap, pG, pK, rc, rhoL, gradL, hessL, lapL, gL, kL},
-      ctx = ffi["ctxCreate"][backend, nThreads];
-      If[!pointsQ[pts], ffi["ctxDestroy"][ctx]; Return[Failure["InvalidPoints", <||>], Module]];
+      If[!pointsQ[pts], Return[Failure["InvalidPoints", <||>], Module]];
+      ctx = newCtx[backend, nThreads];
+      If[FailureQ[ctx], Return[ctx, Module]];
       nPts = Length[pts];
       pPts  = allocDouble[pts];
       pRho  = allocZeroDouble[nPts];
@@ -1039,11 +1043,12 @@ qtaimCCertifyCriticalPoint[spec : _Association | _qtaimCWfnHandle, seedXYZ_List,
 ];
 
 qtaimCSearchCriticalPoints[spec : _Association | _qtaimCWfnHandle, rhoFloor_: 0., boxMargin_: 0., maxRounds_Integer: 0,
-  maxCPs_Integer: 256, backend_Integer: 2, nThreads_Integer: 3] := withCWfn[
+  maxCPs_Integer: 256, backend_Integer: 2, nThreads_Integer: $ProcessorCount] := withCWfn[
   spec,
   Function[{wfnPtr},
     Module[{ctx, pCPs, pRep, rc, r, flat, cps},
-      ctx = ffi["ctxCreate"][backend, nThreads];
+      ctx = newCtx[backend, nThreads];
+      If[FailureQ[ctx], Return[ctx, Module]];
       pCPs = allocZeroDouble[14 * maxCPs];
       pRep = allocZeroDouble[20];
       rc = ffi["searchCPFlat"][ctx, wfnPtr, N[rhoFloor], N[boxMargin], maxRounds, maxCPs, pCPs, pRep];
@@ -1092,13 +1097,14 @@ qtaimCEvalMaxwellFieldsBatch[
   pts_List,
   puncturedAtomA_Integer: -1,
   backend_Integer: 2,
-  nThreads_Integer: 2
+  nThreads_Integer: $ProcessorCount
 ] := withCWfn[
   spec,
   Function[{wfnPtr},
     Module[{ctx, nPts, pPts, pPT, pET, pPE, pEE, pU, rc, ptL, etL, peL, eeL, uL},
-      ctx = ffi["ctxCreate"][backend, nThreads];
-      If[!pointsQ[pts], ffi["ctxDestroy"][ctx]; Return[Failure["InvalidPoints", <||>], Module]];
+      If[!pointsQ[pts], Return[Failure["InvalidPoints", <||>], Module]];
+      ctx = newCtx[backend, nThreads];
+      If[FailureQ[ctx], Return[ctx, Module]];
       nPts = Length[pts];
       pPts = allocDouble[pts];
       pPT  = allocZeroDouble[nPts];
@@ -1144,11 +1150,12 @@ qtaimCRayBasinIntegrals[spec : _Association | _qtaimCWfnHandle, atom_Integer, di
 
 qtaimCIntegrateAtomAdaptive[spec : _Association | _qtaimCWfnHandle, atom_Integer, nTheta_Integer: 24, nPhi_Integer: 48,
   tolN_: 5.*^-5, tolE_: 3.*^-3, maxRays_Integer: 400000, computeIQA_Integer: 1, backend_Integer: 2,
-  nThreads_Integer: 4] := withCWfn[
+  nThreads_Integer: $ProcessorCount] := withCWfn[
   spec,
   Function[{wfnPtr},
     Module[{ctx, pAt, pRep, rc, b, r},
-      ctx = ffi["ctxCreate"][backend, nThreads];
+      ctx = newCtx[backend, nThreads];
+      If[FailureQ[ctx], Return[ctx, Module]];
       pAt = allocZeroDouble[14];
       pRep = allocZeroDouble[9];
       rc = ffi["integrateAtomAdaptiveFlat"][ctx, wfnPtr, atom, nTheta, nPhi, N[tolN], N[tolE], maxRays, computeIQA, pAt, pRep];
@@ -1174,7 +1181,8 @@ qtaimCIntegrateAttractorBasinImpl[ffiKey_String, spec : _Association | _qtaimCWf
   Function[{wfnPtr},
     Module[{ctx, pX, pAt, pRep, rc, b, r},
       If[!pointsQ[attractors], Return[Failure["CBasinError", <|"Code" -> -1|>], Module]];
-      ctx = ffi["ctxCreate"][backend, nThreads];
+      ctx = newCtx[backend, nThreads];
+      If[FailureQ[ctx], Return[ctx, Module]];
       pX = allocDouble[attractors];
       pAt = allocZeroDouble[14];
       pRep = allocZeroDouble[9];
@@ -1189,21 +1197,22 @@ qtaimCIntegrateAttractorBasinImpl[ffiKey_String, spec : _Association | _qtaimCWf
 ];
 
 qtaimCIntegrateAttractorBasin[spec : _Association | _qtaimCWfnHandle, attractors_List, target_Integer, nTheta_Integer: 24,
-  nPhi_Integer: 48, tolN_: 5.*^-5, maxRays_Integer: 400000, backend_Integer: 2, nThreads_Integer: 4] :=
+  nPhi_Integer: 48, tolN_: 5.*^-5, maxRays_Integer: 400000, backend_Integer: 2, nThreads_Integer: $ProcessorCount] :=
   qtaimCIntegrateAttractorBasinImpl["attractorBasinFlat", spec, attractors, target, nTheta, nPhi, tolN, maxRays,
     backend, nThreads];
 
 qtaimCIntegrateAttractorBasinRay[spec : _Association | _qtaimCWfnHandle, attractors_List, target_Integer, nTheta_Integer: 24,
-  nPhi_Integer: 48, tolN_: 5.*^-5, maxRays_Integer: 400000, backend_Integer: 2, nThreads_Integer: 4] :=
+  nPhi_Integer: 48, tolN_: 5.*^-5, maxRays_Integer: 400000, backend_Integer: 2, nThreads_Integer: $ProcessorCount] :=
   qtaimCIntegrateAttractorBasinImpl["attractorBasinRayFlat", spec, attractors, target, nTheta, nPhi, tolN, maxRays,
     backend, nThreads];
 
 qtaimCIntegrateDensityBasins[spec : _Association | _qtaimCWfnHandle, nTheta_Integer: 24, nPhi_Integer: 48, tolN_: 5.*^-5,
-  maxRays_Integer: 400000, maxBasins_Integer: 64, backend_Integer: 2, nThreads_Integer: 4] := withCWfn[
+  maxRays_Integer: 400000, maxBasins_Integer: 64, backend_Integer: 2, nThreads_Integer: $ProcessorCount] := withCWfn[
   spec,
   Function[{wfnPtr},
     Module[{ctx, pAt, pCen, pRep, pSum, rc, rows, centers, reps, s, n},
-      ctx = ffi["ctxCreate"][backend, nThreads];
+      ctx = newCtx[backend, nThreads];
+      If[FailureQ[ctx], Return[ctx, Module]];
       pAt = allocZeroDouble[14 * maxBasins];
       pCen = allocZeroDouble[3 * maxBasins];
       pRep = allocZeroDouble[9 * maxBasins];
@@ -1266,7 +1275,7 @@ qtaimCIntegrateDensityBasinsFlowSym[
   symMode_: "MAXIMAL",
   maxBasins_Integer: 64,
   backend_Integer: 2,
-  nThreads_Integer: 4,
+  nThreads_Integer: $ProcessorCount,
   cpOptions_Association: <||>,
   flowOptions_Association: <||>
 ] := Module[{mode, cpVals, flowVals, flowFn, result},
@@ -1295,8 +1304,8 @@ qtaimCIntegrateDensityBasinsFlowSym[
   result = withCWfn[spec, Function[{wfnPtr}, Module[
     {ctx, pCP, pFlow, pBasins, pReport, pUnique, rc, reportRaw, report, nBasins, unique,
      rows, basins, summary},
-    ctx = ffi["ctxCreate"][backend, nThreads];
-    If[NullRawPointerQ[ctx], Return[Failure["CContextCreationFailed", <||>], Module]];
+    ctx = newCtx[backend, nThreads];
+    If[FailureQ[ctx], Return[ctx, Module]];
     pCP = RawMemoryExport[{cpVals}, cpSearchOptionsFFIType];
     pFlow = RawMemoryExport[{flowVals}, flowOptionsFFIType];
     pBasins = RawMemoryExport[ConstantArray[zeroFFIStruct[basinFlowResultFFIType], maxBasins], basinFlowResultFFIType];
@@ -1332,14 +1341,15 @@ qtaimCIntegrateBasins[
   nRad_Integer: 32,
   computeIQA_Integer: 1,
   backend_Integer: 2,
-  nThreads_Integer: 4
+  nThreads_Integer: $ProcessorCount
 ] := withCWfn[
   spec,
   Function[{wfnPtr},
     Module[{ctx, nAtoms, pAtoms, pSum, rc, rows, sum4, atomicZ, atomXYZ, atomsOut, geom},
       geom = geometryFor[spec, wfnPtr];
       If[FailureQ[geom], Return[geom, Module]];
-      ctx = ffi["ctxCreate"][backend, nThreads];
+      ctx = newCtx[backend, nThreads];
+      If[FailureQ[ctx], Return[ctx, Module]];
       atomicZ = geom["atomicZ"];
       atomXYZ = geom["atomXYZ"];
       nAtoms = Length[atomicZ];
@@ -1389,12 +1399,13 @@ qtaimCIASGaussMaxwellZeroODE[
   nCheb_Integer: 8,
   mFourier_Integer: 2,
   backend_Integer: 2,
-  nThreads_Integer: 4
+  nThreads_Integer: $ProcessorCount
 ] := withCWfn[
   spec,
   Function[{wfnPtr},
     Module[{ctx, pOut, rc, b},
-      ctx = ffi["ctxCreate"][backend, nThreads];
+      ctx = newCtx[backend, nThreads];
+      If[FailureQ[ctx], Return[ctx, Module]];
       pOut = allocZeroDouble[15];
       rc = ffi["iasZeroODEFlat"][ctx, wfnPtr, atomCup, atomOther, N[rBallBohr], nCheb, mFourier, pOut];
       b = RawMemoryImport[pOut, {"List", 15}];
@@ -1426,14 +1437,15 @@ qtaimCIntegrateBasinsZeroODE[
   nRad_Integer: 32,
   computeIQA_Integer: 1,
   backend_Integer: 2,
-  nThreads_Integer: 4
+  nThreads_Integer: $ProcessorCount
 ] := withCWfn[
   spec,
   Function[{wfnPtr},
     Module[{ctx, nAtoms, pAtoms, pSum, rc, rows, sum4, atomicZ, atomXYZ, atomsOut, geom},
       geom = geometryFor[spec, wfnPtr];
       If[FailureQ[geom], Return[geom, Module]];
-      ctx = ffi["ctxCreate"][backend, nThreads];
+      ctx = newCtx[backend, nThreads];
+      If[FailureQ[ctx], Return[ctx, Module]];
       atomicZ = geom["atomicZ"];
       atomXYZ = geom["atomXYZ"];
       nAtoms = Length[atomicZ];
@@ -1504,7 +1516,8 @@ qtaimCCrystalAudit[kind_String, aBohr_: 6.597, nkMP_Integer: 0] := Module[
   (* libqtaim 1.7.1 refuses a constant that is not a positive finite number and a cell whose lattice sums would be cut
      short: the constructor returns NULL (1.7.0 built the default cell for BCC aBohr <= 2 and rock-salt aBohr <= 3) *)
   If[NullRawPointerQ[crPtr], Return[Failure["CCrystalRefused", <|"Crystal" -> kind, "aBohr" -> N[aBohr]|>], Module]];
-  ctx = ffi["ctxCreate"][2, 4];
+  ctx = newCtx[2, 4];
+  If[FailureQ[ctx], ffi["crystDestroy"][crPtr]; Return[ctx, Module]];
   pFlux  = allocZeroDouble[2];
   pNBRC  = allocZeroInt32[4];
   pEuler = allocZeroInt32[1];

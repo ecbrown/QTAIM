@@ -237,6 +237,7 @@ assertTrue[qtaimCSetActive2RDM[h, <|"nInact" -> 1, "nAct" -> 0|>] === 0 && qtaim
   Abs[probe[h] - uRHF] < 1.*^-13, "a determinant given as an inactive orbital, with and without its index"];
 assertTrue[FailureQ[qtaimCSetActive2RDM[h, <|"nAct" -> 1, "rdm1" -> {{2.0}}, "rdm2" -> {2.0, 0.0}|>]] &&
   FailureQ[qtaimCSetActive2RDM[h, <|"nAct" -> 1, "actIdx" -> {1}, "refMOs" -> {{cMO, cMO}}, "rdm1" -> {{2.0}}, "rdm2" -> {2.0}|>]] &&
+  FailureQ[qtaimCSetActive2RDM[h, <|"nAct" -> 1, "actIdx" -> {-1}, "refMOs" -> {{cMO, cMO}}, "rdm1" -> {{2.0}}, "rdm2" -> {2.0}|>]] &&
   FailureQ[qtaimCSetActive2RDM[h, <|"nAct" -> 1.5, "rdm1" -> {{2.0}}, "rdm2" -> {2.0}|>]] &&
   FailureQ[qtaimCSetActive2RDM[h, <|"nInact" -> 10^9|>]] && FailureQ[qtaimCSetActive2RDM[h, <|"nAct" -> 1, "rdm1" -> {{I}}, "rdm2" -> {2.0}|>]],
   "active 2-RDM sizes, counts and values are checked before C"];
@@ -261,9 +262,10 @@ qtaimCDestroyWfn[hN];
 assertTrue[qtaimCSetXCMetadata[h, 2, 3.5*^-4, 0.0125] === 0 &&
   Module[{i = qtaimCXCInfo[h]}, i["xcTier"] == 2 && i["xcTierName"] === "LOWRANK_MODES" && sameDouble[i["truncResidual"], 3.5*^-4] &&
     sameDouble[i["lambdaC"], 0.0125]], "xc metadata, set and read back"];
-assertTrue[qtaimCSetXCMetadata[h, 6, 0., 0.] === -1 && qtaimCSetXCMetadata[h, -1, 0., 0.] === -1 &&
+assertTrue[FailureQ[qtaimCSetXCMetadata[h, 6, 0., 0.]] && FailureQ[qtaimCSetXCMetadata[h, -1, 0., 0.]] &&
   qtaimCSetXCMetadata[h, 3, 0., -1.] === -1 && FailureQ[qtaimCSetXCMetadata[h, 3, I, 0.]] &&
-  FailureQ[qtaimCSetXCMetadata[h, 3, 0., "x"]] && qtaimCXCInfo[h]["xcTier"] == 2, "xc metadata refusals change nothing"];
+  FailureQ[qtaimCSetXCMetadata[h, 3, 0., "x"]] && qtaimCXCInfo[h]["xcTier"] == 2,
+  "xc metadata refusals change nothing: the bridge refuses a tier outside 0 to 5, C a negative Compton wavelength (-1)"];
 assertTrue[qtaimCSetXCMetadata[h, 5, 0.0, 0.0] === 0 && qtaimCXCInfo[h]["xcTierName"] === "UNAVAILABLE" &&
   failCode[qtaimCEvalMaxwellFieldsBatch[h, {ptIQA}, 0, 2, $ProcessorCount]] === -8 &&
   failCode[qtaimCIntegrateBasinsSym[h, 8, 8, 8, 1, 1, 1, 2, $ProcessorCount]] === -8, "an unavailable pair density withholds IQA"];
@@ -443,6 +445,28 @@ assertTrue[FailureQ[qtaimCIntegrateAttractorBasin[hAll, {{0., 0., I}}, 0]] && Fa
   "a handle in the attractor-basin and flow-symmetry calls; an attractor list of the wrong shape or type is refused"];
 qtaimCDestroyWfn[hAll];
 qtaimCDestroyWfn[hSpec];
+
+(* every call that makes a context refuses a backend that C does not know, with a Failure and no call of C: the older
+   calls as well as the new ones (C would take a NULL context and run serially); points that are wrong are refused first *)
+badBackend = {
+  qtaimCEvalDensityBatch[specH2p, ptsRT, 0, 0, 9, $ProcessorCount],
+  qtaimCEvalMaxwellFieldsBatch[specH2p, ptsRT, 0, 9, $ProcessorCount],
+  qtaimCSearchCriticalPoints[specH2p, 0., 0., 0, 256, 9, $ProcessorCount],
+  qtaimCIntegrateAtomAdaptive[specH2p, 0, 6, 8, 1.*^-3, 3.*^-3, 400000, 0, 9, $ProcessorCount],
+  qtaimCIntegrateAttractorBasin[specH2p, attH2p, 1, 6, 8, 1.*^-2, 2000, 9, $ProcessorCount],
+  qtaimCIntegrateAttractorBasinRay[specH2p, attH2p, 1, 6, 8, 1.*^-2, 2000, 9, $ProcessorCount],
+  qtaimCIntegrateDensityBasins[specH2p, 6, 8, 1.*^-2, 2000, 4, 9, $ProcessorCount],
+  qtaimCIntegrateDensityBasinsFlowSym[specH2p, "C1", 4, 9, $ProcessorCount],
+  qtaimCIntegrateBasins[specH2p, 6, 8, 8, 0, 9, $ProcessorCount],
+  qtaimCIntegrateBasinsZeroODE[specH2p, 6, 8, 8, 0, 9, $ProcessorCount],
+  qtaimCIASGaussMaxwellZeroODE[specH2p, 0, 1, 4.8, 8, 2, 9, $ProcessorCount]};
+assertTrue[Length[badBackend] == 11 && AllTrue[badBackend, FailureQ[#] && #[[1]] === "CContextCreationFailed" &],
+  "a backend that C refuses gives a Failure from every call that makes a context: " <>
+    ToString[InputForm[Map[If[FailureQ[#], #[[1]], Head[#]] &, badBackend]]]];
+assertTrue[FailureQ[qtaimCEvalDensityBatch[specH2p, {{0.0, 0.0}}, 0, 0, 9, $ProcessorCount]] &&
+  qtaimCEvalDensityBatch[specH2p, {{0.0, 0.0}}, 0, 0, 9, $ProcessorCount][[1]] === "InvalidPoints" &&
+  qtaimCEvalMaxwellFieldsBatch[specH2p, {{0.0, 0.0}}, 0, 9, $ProcessorCount][[1]] === "InvalidPoints",
+  "wrong points are refused before a context is made"];
 
 assertTrue[QTAIMC`Private`$handles === <||>, "every handle of this script is released: " <> ToString[Keys[QTAIMC`Private`$handles]]];
 cleanupTempFiles[];

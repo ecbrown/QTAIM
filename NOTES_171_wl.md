@@ -12,8 +12,10 @@ The bindings of Part 1 are in `wolfram/QTAIMC.wl`. What changed at the merge:
 - C2: `dV_surf` is still the placeholder 0 and `lambda_loc` is now NaN (see `qtaim_atom_result` in `include/QTAIM.h`);
   the bridge returns neither. The header gives `delta_pair_out` of `qtaim_integrate_basins_sym` no size and does not allow
   NULL; C 1.11.0 writes `n_atoms^2` zeros there, so the bridge supplies that buffer and returns none of it.
-- `qtaimCIntegrateBasinsSym` and `qtaimCIntegrateBasinsTol` take `$ProcessorCount` threads by default, and the calls
-  that took a spec, `qtaimCIntegrateDensityBasinsFlowSym` included, take a handle.
+- Every thread default of the bridge is `$ProcessorCount` (the maintainer's decision, made in this merge for the older
+  calls as well as the new ones), and every call that makes a context checks it (`newCtx`): a backend that C refuses
+  gives a Failure and no call with a NULL context. The calls that took a spec, `qtaimCIntegrateDensityBasinsFlowSym`
+  included, take a handle.
 - The tests are `wolfram/TestQTAIMCallingCFiles.wls`, registered as `stack3_wolfram_files_handles`; the big calling
   test no longer reads them.
 
