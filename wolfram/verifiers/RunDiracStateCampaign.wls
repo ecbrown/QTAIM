@@ -100,7 +100,7 @@ If[MemberQ[routes, "COSCI"],
           nBase += Length[base]; nMine += Length[mine];
           If[Sort[Keys[mine]] =!= Sort[Keys[base]], setMismatch++];
           Do[
-            With[{m = Lookup[mine, Key[k], <||>], b = base[Key[k]]},
+            With[{m = Lookup[mine, Key[k], <||>], b = Lookup[base, Key[k], <||>]},
               If[m["status"] === "rejected", nRejectedMine++];
               If[b["status"] === "rejected", nRejectedBase++];
               If[(m["status"] === "rejected") =!= (b["status"] === "rejected"), statusMismatch++];
@@ -121,7 +121,7 @@ controlClass[r_Association, strict_] := Module[{v = If[strict, r["verdict_strict
   Which[MemberQ[{"PASS", "PASS-LIMITED"}, v], "accepted", v === "FAIL" && compared, "rejected-numerical", True, "rejected-unrelated-grounds"]];
 Module[{rows = {}, counts = <||>},
   Do[
-    If[MemberQ[routes, c["route"]],
+    If[MemberQ[routes, If[c["kind"] === "mp2-wrong-checkpoint", "MP2", "CCSDG"]],
       With[{r = Module[{route = If[c["kind"] === "mp2-wrong-checkpoint", "MP2", "CCSDG"], rr},
         QTAIMDirac`qtaimDiracClearCache[];
         rr = Quiet[Check[If[route === "MP2", QTAIMDirac`qtaimDiracVerifyMP2[c["checkpoint"], c["wfx"]],

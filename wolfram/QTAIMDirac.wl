@@ -482,7 +482,8 @@ parseJSONObject[s_] := If[!StringQ[s], $Failed,
 
 (* Python's "type(x) is int": a JSON integer, and not a bool *)
 isInt[x_] := IntegerQ[x];
-isNum[x_] := (IntegerQ[x] || Head[x] === Real) && realQ[N[x]];
+(* A JSON number that Wolfram reads as an integer, a rational (1e-06 has no decimal point) or a real; N makes it a real *)
+isNum[x_] := NumberQ[x] && realQ[N[x]];
 
 (* The native MP2 density in pair form. Returns <|"ok" -> True, "pair" -> P (n_mo x n_mo), "info" -> ...|>, or the
    clauses that stop the comparison. *)
