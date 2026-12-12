@@ -1,9 +1,10 @@
 # Review record: `selector` ("The selector and the atoms")
 
 - **Status:** Wolfram AI full review done on 2026-12-11 (2 rounds, final verdict PASS with no blocking finding; see "Full
-  review" below). Gemini recheck: after 2026-12-12 20:48 CST. The author's own checks are not a review.
+  review" below). A second read of the final text, after the proof-status changes of 2026-12-11, is in progress. At the
+  maintainer's decision of 2026-12-11 no review waits for Gemini or Codex. The author's own checks are not a review.
 - **Page:** `site/articles/selector.html` (`slug: selector`)
-- **Page SHA-256:** `890ff0ea760a7718d56e8f0a5c813ab66e417bebf1e151aa2be921e534d87def`
+- **Page SHA-256:** `4acff58cea91a9262815c3dd82b355ab483e4f11f575d61d312d2ccf89fd09e3`
 - **Author:** an AI agent (Claude), 2026-12-11, branch `worktree-agent-a867caa2c346111bc`, from `dev-1.11.0` at `d21cc82`.
 - **Registration:** the page is not in `site.json` yet. The entry (section `atoms`, status `in-review`) is in
   `drafts/site-structure.md`, part 6. The status is set at merge.
@@ -50,33 +51,33 @@ Source files are in the repository at `d21cc82`. `ann.` is `lean/annotations.txt
 | 2 | Most maxima lie at nuclei; a non-nuclear maximum has a basin of its own | glossary, attractor | |
 | 3 | No path crosses a basin boundary; where regular, the gradient is tangent: zero flux follows from the rule | glossary, atom (callout); `bg-gradient-flows` part 6; Lean `BasinInt.invariant_basin` | Classical for a regular surface. The page says the converse is not shown (ann. of `mem_iff_mem_basin`). |
 | 4 | Six requirements S1 to S6, with the standard names | reg. section S table; the coordinator's names | Wording condensed. |
-| 5 | Additivity over atoms when the basins cover space | ann. `Select.Selector.additivity` | Candidate. |
+| 5 | Additivity over atoms when the basins cover space | ann. `Select.Selector.additivity` | Approved headline 46 (2026-12-11). |
 | 6 | A density with a sphere of maxima has no countable covering family | ann. `Basins.shell_not_covered` | Approved headline 10. |
 | 7 | Bader's atom: attractor and basin, zero-flux boundary | glossary, atom and zero-flux surface (Bader 1990) | Bader 1990 not re-read. |
 | 8 | Lithium dimer: three maxima, three basins, two surfaces; 5.051 bohr, RHF, def2-TZVP | `bg-gradient-flows` part 9 and `reviews/bg-gradient-flows.md`; the glossary's captions | That page's verdict is "changes required" (R1 to R4); the record says the lithium-dimer numbers reproduce, and the glossary passed with this figure. |
-| 9 | Laplacian integrates to zero over a basin; L(Ω) = -(1/4) integral of the Laplacian | ann. module `BasinIntZeroFlux` (assumes, not); Lean `setIntegral_laplacian_eq_zero`, `basin_integral_laplacian`, `schwartz_basin_integral_laplacian`; glossary, atomic Lagrangian | Hypotheses on the page: bounded Lipschitz gradient, integrability of the Laplacian and a weighted gradient norm over the basin; Schwartz class for every basin. The annotation excludes point nuclei and cusps; the page says so. |
+| 9 | Laplacian integrates to zero over a basin; L(Ω) = -(1/4) integral of the Laplacian | ann. module `BasinIntZeroFlux` (assumes, not); Lean `setIntegral_laplacian_eq_zero`, `basin_integral_laplacian`, `schwartz_basin_integral_laplacian`; glossary, atomic Lagrangian | Hypotheses on the page: bounded Lipschitz gradient, integrability of the Laplacian and a weighted gradient norm over the basin; Schwartz class for every basin. The annotation excludes point nuclei and cusps; the page says so. `basin_integral_laplacian` and `schwartz_basin_integral_laplacian` are approved headlines 25 and 29 (2026-12-11). The page now says that the vanishing of the integral of the Laplacian over a basin is proved in Lean and leaves the step to L(Omega) = 0 and K = G as an identity; it does not call that step a Lean result. |
 | 10 | Postulate text | reg. E9 | "positive" of the register is replaced by "never negative" (AGENTS.md: no claim of strict positivity; the theorems assume positivity almost everywhere). |
 | 11 | Maxwell source: charge density -J0, current -j for charge -1 | reg. E9, E6, D1; glossary, J0 | |
 | 12 | Never negative; can vanish; many-electron J0 from the density matrix | glossary, J0; reg. E6 | |
-| 13 | Continuity equation | ann. `Open.dirac_continuity` | Supporting. |
+| 13 | Continuity equation | ann. `Open.dirac_continuity` | Approved headline 24 (2026-12-11). |
 | 14 | Frame named; uniqueness and moving nuclei not established | reg. E9 (last sentence); glossary, rest frame | |
 | 15 | The postulate motivates and does not derive; the surface law narrows the step | reg. E9 ("motivates, but does not derive"); HO plan | |
 | 16 | Six surfaces, in the coordinator's order, with one descriptive clause each | HO "Can the determination be unique?" and the positivity paragraph (null rings, sign change of psibar psi, the Gordon field not a gradient); `research-dirac-surfaces` part 8; reg. section S table | The Pauli surface clause follows the coordinator's formula; the spin term is `s` of `research-dirac-surfaces` part 1. HO marks parts of this unreviewed. |
 | 17 | Only the J0 surface uses the density that enters the Maxwell source | HO "Can the determination be unique?" | HO compares four surfaces; the page extends the sentence to the large-component and Pauli surfaces, which are built from the large component alone. |
 | 18 | The zero-flux condition of J0 comes from one chosen form of the action | `research-dirac-surfaces` parts 4 and 8 | |
 | 19 | Expected limit as c grows | `research-dirac-surfaces` part 5 ("expected, not shown"); reg. S5 | |
-| 20 | Determination theorem: hypotheses; two regions of the kind agree almost everywhere | ann. `ae_unique` (approved headline 15, 2026-12-11); the proof goes through `mem_iff_mem_basin` and `ae_mem_iff_mem_basin` (supporting only); Lean statements | Mapping: tame = `Tame V`; "contains a" = `ha`; "every point of P in its closure is a" = `only`; coverage = `cover`. The page does not require a to lie in P; Lean does not either. The page names the two supporting statements only as the steps `ae_unique` rests on. |
+| 20 | Determination theorem: hypotheses; two regions of the kind agree almost everywhere | ann. `ae_unique` (approved headline 15, 2026-12-11); the proof goes through `mem_iff_mem_basin` (approved headline 36) and `ae_mem_iff_mem_basin` (approved headline 33); Lean statements | Mapping: tame = `Tame V`; "contains a" = `ha`; "every point of P in its closure is a" = `only`; coverage = `cover`. The page does not require a to lie in P; Lean does not either. The page names the two statements as the steps `ae_unique` rests on and calls them proved in Lean. |
 | 21 | Counterexamples when a hypothesis is dropped | ann. `mem_iff_mem_basin`, not | |
 | 22 | Zero-flux-bounded implies invariant is not shown | ann. `mem_iff_mem_basin`, not | |
 | 23 | Non-vacuity; with `ae_unique`, the basin is the only region of the kind up to a null set | ann. `basin_meets_hypotheses` (approved headline 16, 2026-12-11) | The page states the combination only for attracting candidate attractors, as `basin_meets_hypotheses` requires. |
 | 24 | Peak: critical point, positive, no positive curvature | Lean `peaks`, `criticalSet`; ann. `j0_atom_determined` | |
-| 25 | Chain: `j0_eq_density`, `contDiff_j0`, `ae_basin_peak`, `j0_partition`, `j0_selector_atom_determined`, `ae_basin_max_of_morse`; `j0_atom_determined` as a supporting step | the annotation of each | The page calls `j0_partition`, `j0_selector_atom_determined` and `ae_basin_max_of_morse` proved in Lean (approved headlines 14, 17, 9); `j0_atom_determined` is supporting only and is named as the step `j0_selector_atom_determined` rests on. `j0_allPeak_partition` has no annotation block; the page names it only as the register and the annotation of `j0_atom_determined` do. |
+| 25 | Chain: `j0_eq_density`, `contDiff_j0`, `ae_basin_peak`, `j0_partition`, `j0_selector_atom_determined`, `ae_basin_max_of_morse`; `j0_atom_determined` as a supporting step | the annotation of each | The page calls all of them proved in Lean (approved headlines 31, 47, 30, 14, 17, 9 and, for the step `j0_selector_atom_determined` rests on, 22). The statement the page called `j0_allPeak_partition` is `BasinInt.j0_allPeak_partition` (`BasinBoundaryFlux.lean`), approved headline 28 with an annotation block on `dev-1.11.0`; the sentence follows its plain words and `not:` line (basins of the peaks, labeled by the peaks, measurable, pairwise disjoint, covering almost every point; a peak need not be nuclear; no basin need have positive volume). One inference is the author's: with every critical point of positive density nondegenerate, a peak (no direction of positive curvature) has a negative definite Hessian and is a maximum. |
 | 26 | One spinor field; many-electron J0 not covered | ann. `Select.DiracState`; ann. `j0_atom_determined` | The sentence that the general statements apply to a many-electron J0 if it has the stated properties is the author's reading. |
 | 27 | Surface law part 1 | ann. `covariant_parallel`, `covariant_factor_radial`, `flux_iff_of_parallel`; `lean/QtaimProofs/SurfaceLaw.lean` | Covariant = every linear isometry. The page says "Lean checks the proof; the statement awaits the maintainer's approval", as the coordinator instructed (the surface law is approved only after its independent review, from Wednesday). It does not call the statement proved. |
 | 28 | Planned parts: statement, angle reduction, rigidity, conserved currents, Maxwell source | HO "The surface law: statement and plan"; `STATE.md` item 5 | Wording follows HO. The arguments of angle reduction and rigidity are HO's, not re-derived. |
-| 29 | Limit of large c: pointwise statement only | ann. `Select.zero_flux_limit`, `zero_flux_limit_moving` | |
+| 29 | Limit of large c: pointwise statement only | ann. `Select.zero_flux_limit`, `zero_flux_limit_moving` | Approved headlines 48 and 49 (2026-12-11). The page says only the pointwise statement is proved. |
 | 30 | Molecular states, frame, Morse genericity, cusp | ann. `j0_atom_determined`, not; HO "Can the determination be unique?" (to prove before adopting it) | |
-| 31 | Standing of each named statement | the maintainer's decisions of 2026-12-11 as relayed by the coordinator (below); ann. flags and `lean/approvals.json` for the rest | The table of part 7 follows the list below. |
+| 31 | Standing of each named statement | the maintainer's decisions of 2026-12-11 as relayed by the coordinator, headlines 15 to 18 and 19 to 64 (below); ann. flags of `dev-1.11.0` and `lean/approvals.json` for the rest | The table of part 7 follows the list below. |
 | 32 | Part 4, opening: three fields from one spinor; the conventional form, which the project's {dyadic, G} notation calls the dyadic form, as Gibbs vectors and dyadics in space and, for the spinor, a column of four complex numbers with bilinears from 4x4 matrices, each a set of components in a frame; Lean checks none of it | the maintainer's request as relayed by the coordinator, 2026-12-11; `CONVENTIONS.md` section 6 ("classic 3x3 Gibbs vectors and dyadics", "{dyadic, G}") | `CONVENTIONS.md` defines the dyadic side as the Gibbs vectors and 3x3 dyadics. The page follows the maintainer's title and extends the word to the column-and-matrix description of the Dirac spinor, which is the conventional counterpart of the multivector there. The same word ("the dyadic form") is used throughout part 4; "matrix form" was removed. |
 | 33 | Conventions: signature (+,-,-,-); four anticommuting vectors with squares +1,-1,-1,-1; the subalgebra of G(4,4,0) generated by the first four vectors; scalar part; product of vectors = dot + wedge; reverse; I = g0 g1 g2 g3, I^2 = -1, reverse of I is I; I commutes with even products and anticommutes with vectors | check script A1-A8, B9; `src/qtaim_ga44_plugin.c` (`k_ga44_sig`, `qtaim_ga44_blade_sign`, `I4` = mask 0x0F); `wolfram/QTAIM.wl` | Exact symbolic checks on the library's basis. "On the even multivectors ... it behaves as an imaginary unit" is the page's phrase for B1 and B9. |
 | 34 | A Dirac spinor is an even multivector: eight real numbers, as many as the four complex components of the column | Hestenes 1966, 1967; Doran and Lasenby 2003, chs. 8-9, as cited on `research-ga-multivector-stress` (line 39) and `research-oneelec-surfaces` | Attribution copied, not read. The library uses eight even blades (`k_sta_even_mask`). |
@@ -134,32 +135,38 @@ attributions, or the statement that a rotor of the identity component is a boost
 
 ### Standing of the named Lean statements
 
-The page follows the maintainer's decisions of 2026-12-11, relayed by the coordinator, who records them in
-`lean/annotations.txt` and `lean/approvals.json` on `dev-1.11.0`. This branch does not yet contain that record, so the
-Lean records copied into the review package predate it; check the table against the updated files after the merge.
+The maintainer's decisions of 2026-12-11, relayed by the coordinator: headlines 15 to 18 approved ("approve the four, surface
+law waits") and the 46 statements the site cites approved as headlines 19 to 64 ("approve all"). `dev-1.11.0` records them in
+`lean/annotations.txt` as `headline: N` lines (commit `7ed5266`) and, for headlines 15, 17 and 18, in `lean/approvals.json`
+(commit `c3be690`). The entries of `lean/approvals.json` for headline 16 and for headlines 19 to 64 were being recorded when
+this record was written; headline 16 follows its new hash. This branch does not contain those commits, so the standing below
+comes from `dev-1.11.0` and the relayed decisions, and the Lean records copied into the review package are those of `dev-1.11.0`.
 
-- Approved as headline statements on 2026-12-11: `Determination.ae_unique` (15), `Determination.basin_meets_hypotheses`
-  (16), `Determination.j0_selector_atom_determined` (17) and `Determination.exists_const_regional_value` (18; named on
-  the action page). The page calls them proved in Lean.
-- Approved earlier: `Basins.shell_not_covered` (10), `Basins.j0_partition` (14), `Basins.ae_basin_max_of_morse` (9).
-  The page calls them proved in Lean.
-- Supporting only: `Determination.mem_iff_mem_basin`, `Determination.ae_mem_iff_mem_basin`,
-  `Determination.j0_atom_determined`. The page names them only as steps that a headline statement rests on.
-- Not approved: the surface law (`SurfaceLaw.covariant_parallel`, `covariant_factor_radial`, `flux_iff_of_parallel`).
-  The page says "Lean checks the proof; the statement awaits the maintainer's approval". Approval follows its
-  independent review, from Wednesday.
-- Unchanged by the decisions: candidates `Select.Selector.additivity` and `Select.zero_flux_limit_moving`; the other
-  named statements supporting; `j0_allPeak_partition` without an annotation block.
+- Approved headline statements, called proved in Lean on the page (19 names): `Basins.ae_basin_max_of_morse` (9),
+  `Basins.shell_not_covered` (10), `Basins.j0_partition` (14), `Determination.ae_unique` (15),
+  `Determination.basin_meets_hypotheses` (16), `Determination.j0_selector_atom_determined` (17),
+  `Determination.j0_atom_determined` (22), `Open.dirac_continuity` (24), `BasinInt.basin_integral_laplacian` (25),
+  `BasinInt.j0_allPeak_partition` (28), `BasinInt.schwartz_basin_integral_laplacian` (29), `Basins.ae_basin_peak` (30),
+  `Bridge.j0_eq_density` (31), `Determination.ae_mem_iff_mem_basin` (33), `Determination.mem_iff_mem_basin` (36),
+  `Select.Selector.additivity` (46), `Select.contDiff_j0` (47), `Select.zero_flux_limit` (48) and
+  `Select.zero_flux_limit_moving` (49).
+- Not approved: the first part of the surface law (`SurfaceLaw.covariant_parallel`, `covariant_factor_radial`,
+  `flux_iff_of_parallel`). The page says "Lean checks the proof; the statement awaits the maintainer's approval". Approval
+  follows its independent review.
+- The page no longer uses the labels Candidate or Supporting; every row of the table in part 7 but the three surface-law rows
+  reads "Approved headline statement". Ten supporting statements, the two candidates (`Select.Selector.additivity`,
+  `Select.zero_flux_limit_moving`) and the statement that had no annotation block (`j0_allPeak_partition`) changed standing
+  with the decision of 2026-12-11.
 
 ## Points for the reviewer to press
 
-1. Wording of proof status: part 5 calls only approved headline statements "proved in Lean", names supporting statements
-   so that they can be found without citing them as proved on their own, and says of the first part of the surface law
-   that Lean checks the proof and the statement awaits approval. Does every sentence of parts 1 to 3, 5 and 6 keep within
-   `lean/STANDARD.md` (only approved headline statements may be cited as proved)? In particular the sentences that
-   state a supporting statement's content: `Basins.ae_basin_peak` (named as the supporting statement the next two chain
-   items rest on), `Bridge.j0_eq_density`, `Select.contDiff_j0`, `Open.dirac_continuity` and
-   `BasinInt.basin_integral_laplacian`.
+1. Wording of proof status: every statement the page names, except the first part of the surface law, is an approved headline
+   statement (the decisions of 2026-12-11), and the page calls each proved in Lean; for the surface law it says that Lean checks
+   the proof and the statement awaits approval. Does every sentence of parts 1 to 3, 5 and 6 that names a statement keep within
+   that statement's plain words and its `assumes:` and `not:` lines? In particular `Bridge.j0_eq_density`, `Select.contDiff_j0`,
+   `Open.dirac_continuity`, `BasinInt.basin_integral_laplacian`, `BasinInt.schwartz_basin_integral_laplacian`,
+   `Basins.ae_basin_peak`, and `BasinInt.j0_allPeak_partition` (new on the page since the first read: the sentence on labels by
+   peaks, and the inference that a peak is a maximum when every critical point of positive density is nondegenerate).
 2. The plain-word renderings of "tame", "peak" and "no solution enters or leaves" against the Lean definitions.
 3. Claim 3: the step from invariance of a basin to tangency on a regular boundary is classical and not in Lean.
 4. Claims 16 and 17: the surface descriptions rest on HANDOFF text that is marked unreviewed in places.
@@ -194,8 +201,14 @@ Lean records copied into the review package predate it; check the table against 
 
 ## Not checked
 
-The Lean build was not re-run (`lean/axioms.txt` does not list the `Determination` or `SurfaceLaw` statements; `STATE.md`
-and commit `1261814` record that they use the standard axioms only). Bader (1990) was not read. No reference was looked
+The development branch holds Lean modules for angle reduction, conserved currents and the source of the potential
+(`SurfaceLawAngle.lean`, `SurfaceLawConserved.lean`, `SurfaceLawJacobian.lean`, `SurfaceLawSource.lean`). They are annotated,
+are not in `lean/axioms.txt` and carry no candidate or headline flag. Part 6 still describes those parts of the surface law as
+planned, as the base of this branch did, and the page does not cite them; their wording is for the maintainer to settle
+(the surface law waits).
+
+The Lean build was not re-run (`lean/axioms.txt` of this branch does not list the `Determination` or `SurfaceLaw` statements; `STATE.md`
+and commit `1261814` record that they use the standard axioms only; on `dev-1.11.0` the file lists the three first-part surface-law statements). Bader (1990) was not read. No reference was looked
 up on the network. For part 4: none of Hestenes (1966, 1967, 1973), Doran and Lasenby (2003), Takabayasi (1957) or Fierz
 (1937) was read, and their attributions are copied from the research pages named in claims 34, 37 and 43; the order
 estimate (claim 46) has no check; the symbolic script checks algebra and the library's reference implementation, not the

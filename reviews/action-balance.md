@@ -1,10 +1,11 @@
 # Review record: `action-balance` ("The action and its balance laws")
 
 - **Status:** Wolfram AI full review done on 2026-12-11 (3 rounds, final verdict PASS with no blocking finding, on the page before
-  one change of the references and one sentence; see "Full review" below). Gemini recheck: after 2026-12-12 20:48 CST. The
-  author's own checks are not a review.
+  one change of the references and one sentence; see "Full review" below). A second read of the final text, after the
+  proof-status changes of 2026-12-11, is in progress. At the maintainer's decision of 2026-12-11 no review waits for Gemini
+  or Codex. The author's own checks are not a review.
 - **Page:** `site/articles/action-balance.html` (`slug: action-balance`)
-- **Page SHA-256:** `653fb31623d2051cf48aafdadcb2e92302399e897155bff71c2e5ae6f767f228`
+- **Page SHA-256:** `b3a276b7858198ccb97c2116b5311a3f477116989b62629e879fe9bcd8e45ba9`
 - **Author:** an AI agent (Claude), 2026-12-11, branch `worktree-agent-a867caa2c346111bc`, from `dev-1.11.0` at `d21cc82`.
 - **Registration:** the page is not in `site.json` yet. The entry (section `action`, status `in-review`) is in
   `drafts/site-structure.md`, part 6. The status is set at merge.
@@ -43,22 +44,22 @@ beyond the lithium hydride geometry of the source caption.
 | 1 | Lagrangian density, regional Lagrangian, action; stationarity gives the field equations; Schwinger's form | glossary, Lagrangian density and action, principle of stationary action | |
 | 2 | Noether: phase gives number conservation; translations give momentum and energy balance | standard; HO "The AIM story retold" item 2 | The Lean balances are derived from the Dirac equation, not through Noether; the page does not say otherwise. |
 | 3 | Balance law with moving boundary; Reynolds transport theorem | glossary, balance law on a moving boundary | |
-| 4 | Charge: continuity, compact region, box at rest, translating box; J0 and j defined | ann. `Open.dirac_continuity`, `dirac_charge_balance_region`, `dirac_charge_balance_box`, `dirac_charge_balance_translating_box`, `Open.density`, `Open.current` | Continuity needs differentiability; the region and box statements need once continuous differentiability. The page says each. The box statement is headline 1, approved. |
-| 5 | Momentum, energy, spin, angular momentum balances; coupled to Maxwell; integrated forms for boxes at rest; conserved where external sources vanish | ann. blocks of `DiracStress.momentum_balance_canonical`, `energy_balance`, `spin_balance` (candidate), `angular_balance_canonical`, `total_force_box`, `closed_conservation`, and the module blocks of `DiracStressMatter`, `DiracStressCoupled`, `DiracStressSpin` | Boxes at rest, flat space, classical Maxwell fields. Supporting statements, named so that they can be found (`spin_balance` is a candidate). |
+| 4 | Charge: continuity, compact region, box at rest, translating box; J0 and j defined | ann. `Open.dirac_continuity`, `dirac_charge_balance_region`, `dirac_charge_balance_box`, `dirac_charge_balance_translating_box`, `Open.density`, `Open.current` | Continuity needs differentiability; the region and box statements need once continuous differentiability. The page says each. The box statement is headline 1; `dirac_continuity`, `dirac_charge_balance_region` and `dirac_charge_balance_translating_box` are approved headlines 24, 43 and 44 (2026-12-11). |
+| 5 | Balances of energy, momentum, orbital plus spin angular momentum and spin for one classical (c-number) Dirac field of charge -1 in given potentials (canonical tensor); coupled to Maxwell's equations with prescribed external sources: the total momentum of electrons and field in a rectangular box at rest, and local conservation of the total symmetrized momentum and total energy where the external sources vanish | Lean statements (`DiracStressMatter.lean`, `DiracStressSpin.lean`, `DiracStressCoupled.lean`) and annotation blocks of `DiracStress.energy_balance` (39), `momentum_balance_canonical` (40), `angular_balance_canonical` (37), `spin_balance` (41), `total_force_box` (42), `closed_conservation` (38), and the module blocks | All six are approved headlines (2026-12-11). Hypotheses on the page: Hermitian alpha_k and beta that obey the Dirac multiplication table; for the local statements the spinor twice continuously differentiable, the potentials differentiable and the equation near the point (`spin_balance` needs only differentiability and the equation at the point, a weaker hypothesis); for `total_force_box` spinor and potentials twice continuously differentiable, the equation near every point of the box and Maxwell's equations with the electron and external sources. The last sentence of the bullet echoes the `not:` lines (no derivation from an action; the symmetrized tensor is not preferred). The earlier sentence that the coupled field obeys local balances of momentum, energy, spin and angular momentum was replaced: for the coupled field only `closed_conservation` is a local statement, and `total_force_box` is the box form. Boxes at rest, flat space, classical Maxwell fields. |
 | 6 | Flux form on curved or deforming regions not checked | ann. modules `OpenRegion` (not) and `BasinIntReynolds` (not) | |
-| 7 | Transport for regions carried by a flow; rigidly translating basin | ann. `BasinInt.hasDerivAt_integral_image_flow`, `hasDerivAt_translating_basin` | |
+| 7 | Transport for regions carried by a flow; rigidly translating basin | ann. `BasinInt.hasDerivAt_integral_image_flow`, `hasDerivAt_translating_basin` | Approved headlines 26 and 27 (2026-12-11). |
 | 8 | The library reports L(Ω), the closure residual, an equilibrium virial estimate | `include/QTAIM.h` (`L`, `closure_residual`, `E_virial`); glossary, closure and atomic Lagrangian; `AGENTS.md` "Honest output" | |
 | 9 | Bader's use: open system, Schwinger's principle on a region, regional theorems | `bo-spine` parts 1 and 2; `bg-calculus-of-variations` part 5; glossary, principle of stationary action | The citations are those of `bo-spine` (tagged record there); none re-read. |
 | 10 | Extending Schwinger's principle to a region is a postulate | reg. B5; `qa-q021-boundary-laws` part 4 | |
 | 11 | L(Ω) = K - G = -(1/4) integral of grad rho . n; the variation; net flux; "zero net flux is the further condition" | `bg-calculus-of-variations` parts 3 to 5; `qa-zero-flux` part 4 (rescaling variation gives -(eps/4) times the net flux, equal to eps L); `qa-q021-boundary-laws` part 4 | The requirement is on the variation of the net flux; zero net flux gives K = G. |
 | 12 | Three reasons; the Laplacian form; three choices make the atom | HO "The boundary in four settings" (Bader boundary, dyadic); reg. E1; `qa-q021-boundary-laws` part 4 | |
-| 13 | One-dimensional models: periodic density; free standing wave | ann. `netFlux_zero_not_unique`, `pointwise_flux_zero_boundary_peak`, `OpenAtom.Line.net_flux_does_not_select` | The page omits the constants of the models and says they are one-dimensional. |
+| 13 | One-dimensional models: periodic density; free standing wave | ann. `netFlux_zero_not_unique`, `pointwise_flux_zero_boundary_peak`, `OpenAtom.Line.net_flux_does_not_select` | Approved headlines 20, 21 and 7. The page omits the constants of the models and says they are one-dimensional. |
 | 14 | Lithium hydride: three planes of zero net flux; caption | `bg-calculus-of-variations` part 6 and `reviews/bg-calculus-of-variations.md` (net-zero heights reproduce) | The page gives no height. "Flux through each is zero in total and not at individual points": the source's gross-flux column and sentence. |
 | 15 | What the use of the action gets right; the route that does not select | HO "What the variational derivation of the atom gets right, and what the action cannot do" | |
 | 16 | L(Ω) is well defined and a diagnostic; near zero is necessary, not sufficient | HO "Is integrating the Lagrangian density to obtain L(Omega) a problem?"; the figure | |
-| 17 | A constant is a divergence; no field variation changes; regional value any t | ann. `divg_linearField`, `hasDerivAt_add_const_iff`, `exists_const_regional_value` | The last is approved headline 18 (2026-12-11) and the page calls it proved in Lean; the other two are supporting. |
+| 17 | A constant is a divergence; no field variation changes; regional value any t | ann. `divg_linearField`, `hasDerivAt_add_const_iff`, `exists_const_regional_value` | All three are approved headlines (34, 35 and 18; 2026-12-11) and the page calls them proved in Lean. |
 | 18 | Limits: finite positive volume; moving regions changed by c times the change of volume; coordinate-dependent divergence | ann. `exists_const_regional_value`, not | |
-| 19 | The symmetrized first-order Dirac Lagrangian vanishes on solutions; every region inside has value zero | ann. `Bridge.lagrangian_zero_of_diracAt`, `Open.dirac_regional_lagrangian_zero`, `regional_value_zero_of_vanishing` | Lean is for the symmetrized form. |
+| 19 | The symmetrized first-order Dirac Lagrangian vanishes on solutions; every region inside has value zero | ann. `Bridge.lagrangian_zero_of_diracAt`, `Open.dirac_regional_lagrangian_zero`, `regional_value_zero_of_vanishing` | Approved headlines 19, 45 and 23 (2026-12-11). Lean is for the symmetrized form. |
 | 20 | The one-sided form vanishes at once; the forms differ by a divergence that vanishes by continuity | HO "The boundary in four settings" | Classical, not in Lean. |
 | 21 | Cioslowski and Karwowski pointed out the vanishing; the account here is second-hand, from the abstract of Zapata-Escobar and Maldonado (2025); the chapter was not read | `commentary-cioslowski-dirac`; `research-dirac-surfaces` part 11 ("original not read here"); the coordinator's message of 2026-12-11, which gives the settled chapter citation and names the abstract as the source of the account | The chapter citation (title, Springer US 2001, pp. 101-112, DOI 10.1007/978-1-4757-3273-3_7) is marked `[record]` and the paper of Zapata-Escobar and Maldonado `[abstract]`. The author did not see that abstract; the attribution is the coordinator's, from the prior-art research. |
 | 22 | No general impossibility theorem is claimed | ann. `Determination` module not; HO conclusion | |
@@ -75,20 +76,24 @@ beyond the lithium hydride geometry of the source caption.
 
 ### Standing of the named Lean statements
 
-Approved headline statements: `Open.dirac_charge_balance_box` (1), `Action.regional_action_derivative_of_vanishing` (2),
-`OpenAtom.Line.net_flux_does_not_select` (7) and, on 2026-12-11 as relayed by the coordinator,
-`Determination.exists_const_regional_value` (18). The page calls them proved in Lean. The candidate is
-`Open.dirac_regional_lagrangian_zero`; the rest are supporting, and the page does not cite them as proved on their own.
-The approval of 2026-12-11 is being recorded in `lean/annotations.txt` and `lean/approvals.json` on `dev-1.11.0` and is
-not yet in this branch, so the Lean records copied into the review package predate it; check part 7's table against
-the updated files after the merge. The page lists each statement with its file in part 7, and lists in a second table
-the claims Lean does not check.
+The maintainer's decisions of 2026-12-11, relayed by the coordinator: headlines 15 to 18 approved ("approve the four, surface
+law waits") and the 46 statements the site cites approved as headlines 19 to 64 ("approve all"). `dev-1.11.0` records them in
+`lean/annotations.txt` as `headline: N` lines (commit `7ed5266`) and, for headlines 15, 17 and 18, in `lean/approvals.json`
+(commit `c3be690`). The entries of `lean/approvals.json` for headlines 19 to 64 were being recorded when this record was
+written. This branch does not contain those commits, so the standing below comes from `dev-1.11.0` and the relayed decisions,
+and the Lean records copied into the review package are those of `dev-1.11.0`.
 
-The six `DiracStress` statements the page names in part 1 (`momentum_balance_canonical`, `energy_balance`, `spin_balance`,
-`angular_balance_canonical`, `total_force_box`, `closed_conservation`) are not in `lean/approvals.json` and carry no headline flag.
-`spin_balance` has the annotation flag `candidate: yes` and the page gives it the standing Candidate; the other five are
-supporting. The table of part 7 changed in this respect after round 1 (the namespace row was replaced by these six rows); the
-table read in rounds 2 and 3 is the final one.
+Every one of the 22 statements the page names is an approved headline statement, and the page calls each proved in Lean:
+`Open.dirac_charge_balance_box` (1), `Action.regional_action_derivative_of_vanishing` (2),
+`OpenAtom.Line.net_flux_does_not_select` (7), `Determination.exists_const_regional_value` (18), `Bridge.lagrangian_zero_of_diracAt` (19),
+`Determination.netFlux_zero_not_unique` (20), `Determination.pointwise_flux_zero_boundary_peak` (21),
+`Determination.regional_value_zero_of_vanishing` (23), `Open.dirac_continuity` (24),
+`BasinInt.hasDerivAt_integral_image_flow` (26), `BasinInt.hasDerivAt_translating_basin` (27),
+`Determination.divg_linearField` (34), `Determination.hasDerivAt_add_const_iff` (35), the six `DiracStress` statements
+`angular_balance_canonical` (37), `closed_conservation` (38), `energy_balance` (39), `momentum_balance_canonical` (40),
+`spin_balance` (41) and `total_force_box` (42), `Open.dirac_charge_balance_region` (43),
+`Open.dirac_charge_balance_translating_box` (44) and `Open.dirac_regional_lagrangian_zero` (45). The page no longer uses the
+labels Candidate or Supporting, and the second table of part 7 lists the claims Lean does not check.
 
 ## Points for the reviewer to press
 
@@ -103,15 +108,22 @@ table read in rounds 2 and 3 is the final one.
    condition for J0.
 7. Gaussian units against the atomic units of the rest of the page. In the library's convention (`qtaimMaxwellFaradayStress44`:
    F = E + c I B, B in atomic units, density <F^2>_0/8 pi) the density is (E^2 - c^2 B^2)/8 pi; the page's (E^2 - B^2)/8 pi is
-   the form with B in Gaussian units. Is the sentence clear that it is the Gaussian form?
+   the form with B in Gaussian units. The Lean statements of `DiracStress` use the Gaussian form with c explicit
+   (`lean/QtaimProofs/DiracMaxwell.lean`: the energy density (E^2 + B^2)/8 pi, the momentum density E x B/(4 pi c), the
+   electric field -grad phi - (1/c) dA/dt). Is the sentence "On solutions the Maxwell density is (E^2 - B^2)/8 pi in Gaussian
+   units" correct as written, and is it clear that it is the Gaussian form?
 8. Claim 24: whether the sentence on unbounded regions is accurate and sufficient, and whether the matter action is
    "stationary under variations of the J0 surface" is stated within what the Lean statement and the pointwise argument
    each support.
-9. Part 1, the bullet on momentum and energy. The four local names (`momentum_balance_canonical`, `energy_balance`, `spin_balance`,
-   `angular_balance_canonical`) sit in the modules for the Dirac field in given potentials, yet the sentence also says that the
-   field coupled to Maxwell's equations obeys local balances; for the coupled field the page cites only `total_force_box` (the
-   only box form named) and `closed_conservation`. Do the names support every clause? No reviewer has seen the Lean statements
-   of these six (`lean/QtaimProofs/DiracStressMatter.lean`, `DiracStressSpin.lean`, `DiracStressCoupled.lean`).
+9. Part 1, the bullet "Momentum, energy, spin and angular momentum" (rewritten after round 3, and read by no reviewer). Compare each clause
+   with the Lean statements of the six names (`DiracStressMatter.lean`, `DiracStressSpin.lean`, `DiracStressCoupled.lean` in the
+   package) and their annotation blocks: the hypotheses (a classical Dirac field of charge -1 in given potentials, Hermitian
+   matrices with the Dirac multiplication table, the regularity, the equation near the point), the right-hand sides (the work
+   of the electric field on the electrons; the Lorentz force density; the moment of that force; the antisymmetric part of the
+   canonical momentum flux), what `total_force_box` says (a rectangular box at rest, matter and field together, the force on the
+   external sources, the flux of the symmetrized matter flux less the Maxwell stress) and what `closed_conservation` says
+   (a local statement at a point where the external sources vanish). Does the bullet claim more than the six statements, or
+   omit a hypothesis?
 10. The attribution of the vanishing of the first-order Dirac Lagrangian to Cioslowski and Karwowski (2001), with the account
     marked second-hand from the abstract of Zapata-Escobar and Maldonado (2025) (claim 21). The author did not see that abstract;
     the attribution was relayed. Does the sentence stay within what `research-dirac-surfaces` records of that paper?
