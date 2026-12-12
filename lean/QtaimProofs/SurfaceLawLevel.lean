@@ -133,7 +133,7 @@ theorem regularAt_ball {ρ : ℝ} (hρ : 0 < ρ) {x : Fin n → ℝ}
 theorem isAdmissible_ball {A a ρ : ℝ} (hA : 0 < A) (ha : 0 < a) (hρ : 0 < ρ) :
     IsAdmissible (gauss A a) 0
       (WithLp.toLp 2 ⁻¹' Metric.ball (0 : EuclideanSpace ℝ (Fin n)) ρ : Set (Fin n → ℝ)) := by
-  refine isAdmissible_preimage_toLp Metric.isOpen_ball ?_ (by simpa using hρ)
+  refine isAdmissible_preimage_toLp ?_ (by simpa using hρ)
     (fun b hb => by simpa [gauss_peaks hA ha] using hb) ?_
   · rw [closure_ball _ hρ.ne', interior_closedBall _ hρ.ne']
   · have : SingularSet (WithLp.toLp 2 ⁻¹' Metric.ball (0 : EuclideanSpace ℝ (Fin n)) ρ : Set (Fin n → ℝ)) = ∅ := by
@@ -162,7 +162,8 @@ theorem norm_toLp_single {r : ℝ} (hr : 0 ≤ r) (hn : 1 ≤ n) :
   change ‖(EuclideanSpace.single ⟨0, hn⟩ r : EuclideanSpace ℝ (Fin n))‖ = r
   rw [PiLp.norm_single, Real.norm_of_nonneg hr]
 
-/-- Two concentric balls of different radii differ in positive volume. -/
+/-- In dimension at least one, the larger of two concentric balls of different positive radii has positive volume
+outside the smaller. -/
 theorem volume_diff_ball_pos (hn : 1 ≤ n) {ρ₁ ρ₂ : ℝ} (h₁ : 0 < ρ₁) (h : ρ₁ < ρ₂) :
     0 < volume (WithLp.toLp 2 ⁻¹' Metric.ball (0 : EuclideanSpace ℝ (Fin n)) ρ₂ \
       WithLp.toLp 2 ⁻¹' Metric.ball (0 : EuclideanSpace ℝ (Fin n)) ρ₁ : Set (Fin n → ℝ)) := by

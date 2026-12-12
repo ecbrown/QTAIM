@@ -16,15 +16,16 @@ This module proves the two halves of the surface law.
 * **Rigidity** (`angle_eq_pi_div_two_of_const`). A condition that prescribes a constant angle and is determining on a
   class of fields that contains the Gaussians prescribes the right angle. The proof is the counterexample of
   `SurfaceLawLevel` and `SurfaceLawSpiral`.
-* **Determination** (`isAtom_ae_eq_basin`). Where the condition is the right angle (zero flux), every atom of a tame
-  positive field agrees up to volume zero with the basin of its peak. The proof is the bridge lemma of
+* **Determination** (`isAtom_ae_eq_basin`). Where the condition implies the right angle (zero flux), every atom of a
+  tame positive field agrees up to volume zero with the basin of its marked point. The proof is the bridge lemma of
   `SurfaceLawBridge`, with the saturation lemma of `SurfaceLawSaturation` supplying the null saturation of the
   singular frontier.
 * **The right angle satisfies the hypotheses** (`zeroFlux_surfaceCondition`, `zeroFlux_determining`,
   `gauss_tameDensity`): the surface law is not vacuous.
 * **Existence, beside the law.** The whole space is an atom of a field with one peak (`isAtom_univ`); the regularized
-  basin of a peak is an atom of the right angle when its frontier is regular off a set of zero area
-  (`isAtom_regularizedBasin`). Whether the frontier of a basin has that regularity is not shown here.
+  basin of a peak is an atom of the right angle when every peak has an attracting neighborhood and its frontier is
+  regular off a set of zero area (`isAtom_regularizedBasin`). Whether the frontier of a basin has that regularity is not
+  shown here.
 * **The combined statement for a constant angle** (`surface_law_constant`): a prescription of a constant angle in
   `[0, π / 2]`, and the Gaussian `exp (-‖x‖²)` in the class. For a continuous angle function, with the hypotheses the
   proofs use (`AngleCondition`: one prescribed angle, continuous, in `[0, π / 2]`), see `SurfaceLawMain`.
@@ -89,7 +90,7 @@ then the whole space is an atom of `a` under every boundary condition: its front
 theorem isAtom_univ {F : ℝ → EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n) → Prop}
     {f : (Fin n → ℝ) → ℝ} {a : Fin n → ℝ} (hpeaks : ∀ b ∈ QtaimProofs.Basins.peaks f, b = a) :
     IsAtom F f a Set.univ := by
-  refine ⟨⟨isOpen_univ, by simp, mem_univ a, fun b hb _ => hpeaks b hb, ?_⟩, fun x hx => ?_⟩
+  refine ⟨⟨by simp, mem_univ a, fun b hb _ => hpeaks b hb, ?_⟩, fun x hx => ?_⟩
   · have : SingularSet (Set.univ : Set (Fin n → ℝ)) = ∅ := by
       ext x
       simp [SingularSet]
@@ -152,13 +153,13 @@ theorem pos_of_egrad_ne_zero {f : (Fin n → ℝ) → ℝ} (hnn : ∀ x, 0 ≤ f
   have hmin : IsLocalMin f x := Filter.Eventually.of_forall fun y => by rw [hz]; exact hnn y
   exact hx ((egrad_eq_zero_iff f x).2 hmin.fderiv_eq_zero)
 
-/-- **A zero-flux atom is the basin, given coverage.** Let the condition `F` hold for a unit normal exactly when the
-normal is orthogonal to the gradient (the right angle), for a positive field value and a nonzero gradient. Let `f` be
-nonnegative with a tame gradient field, and let almost every point ascend to a peak of `f`. Then every atom of a peak
-`a` of `f` under `F` agrees with the basin of `a` up to a set of volume zero. -/
+/-- **A zero-flux atom is the basin, given coverage.** Let the condition `F`, for a positive field value, a nonzero
+gradient and a unit normal, imply that the normal is orthogonal to the gradient (the right angle, one direction).
+Let `f` be nonnegative with a tame gradient field, and let almost every point ascend to a peak of `f`. Then every atom of
+a point `a` of `f` under `F` agrees with the basin of `a` up to a set of volume zero, in dimension at least one. -/
 theorem isAtom_ae_eq_basin_of_cover (hn : 1 ≤ n)
     {F : ℝ → EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n) → Prop}
-    (hF : ∀ s : ℝ, 0 < s → ∀ g m : EuclideanSpace ℝ (Fin n), g ≠ 0 → ‖m‖ = 1 → (F s g m ↔ ⟪g, m⟫_ℝ = 0))
+    (hF : ∀ s : ℝ, 0 < s → ∀ g m : EuclideanSpace ℝ (Fin n), g ≠ 0 → ‖m‖ = 1 → (F s g m → ⟪g, m⟫_ℝ = 0))
     {f : (Fin n → ℝ) → ℝ} (hnn : ∀ x, 0 ≤ f x)
     (tame : QtaimProofs.BasinInt.Tame (QtaimProofs.Basins.gradient f))
     (cover : ∀ᵐ x : Fin n → ℝ, ∃ b ∈ QtaimProofs.Basins.peaks f, x ∈ QtaimProofs.Basins.basin
@@ -179,7 +180,7 @@ theorem isAtom_ae_eq_basin_of_cover (hn : 1 ≤ n)
       have hnorm : ‖egrad g x‖ ≠ 0 := norm_ne_zero_iff.2 hgne
       have hunit : ‖‖egrad g x‖⁻¹ • egrad g x‖ = 1 := by
         rw [norm_smul, norm_inv, norm_norm, inv_mul_cancel₀ hnorm]
-      have h0 := (hF (f x) (hfpos x hfe) (egrad f x) _ hfe hunit).1 hcond
+      have h0 := hF (f x) (hfpos x hfe) (egrad f x) _ hfe hunit hcond
       rw [inner_smul_right] at h0
       have : ⟪egrad f x, egrad g x⟫_ℝ = 0 := by
         rcases mul_eq_zero.1 h0 with h | h
@@ -192,13 +193,14 @@ theorem isAtom_ae_eq_basin_of_cover (hn : 1 ≤ n)
       by_contra hreg
       exact hxS ⟨hx, hreg⟩) flux (volume_saturation_eq_zero tame hn hΩ.singularNull) hΩ.mem hΩ.onlyPeak cover
 
-/-- **A zero-flux atom is the basin.** Let the condition `F` hold for a unit normal exactly when the normal is
-orthogonal to the gradient (the right angle), for a positive field value and a nonzero gradient. Let `f` be a twice
+/-- **A zero-flux atom is the basin.** Let the condition `F`, for a positive field value, a nonzero gradient and a unit
+normal, imply that the normal is orthogonal to the gradient (the right angle, one direction). Let `f` be a twice
 continuously differentiable density, positive almost everywhere, vanishing at infinity, with countably many critical
-points at positive density and a tame gradient field. Then every atom of a peak `a` of `f` under `F` agrees with the
-basin of `a` up to a set of volume zero. -/
+points at positive density and a tame gradient field. Then every atom of a point `a` of `f` under `F` agrees with the
+basin of `a` up to a set of volume zero, in dimension at least one. The density hypotheses serve to give coverage and
+nonnegativity; `isAtom_ae_eq_basin_of_cover` takes those directly. -/
 theorem isAtom_ae_eq_basin (hn : 1 ≤ n) {F : ℝ → EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n) → Prop}
-    (hF : ∀ s : ℝ, 0 < s → ∀ g m : EuclideanSpace ℝ (Fin n), g ≠ 0 → ‖m‖ = 1 → (F s g m ↔ ⟪g, m⟫_ℝ = 0))
+    (hF : ∀ s : ℝ, 0 < s → ∀ g m : EuclideanSpace ℝ (Fin n), g ≠ 0 → ‖m‖ = 1 → (F s g m → ⟪g, m⟫_ℝ = 0))
     {f : (Fin n → ℝ) → ℝ} (hf : ContDiff ℝ 2 f) (tame : QtaimProofs.BasinInt.Tame (QtaimProofs.Basins.gradient f))
     (pos : ∀ᵐ x : Fin n → ℝ, 0 < f x) (dec : Tendsto f (cocompact (Fin n → ℝ)) (𝓝 0))
     (count : (QtaimProofs.Basins.criticalSet f).Countable) {a : Fin n → ℝ} {Ω : Set (Fin n → ℝ)}
@@ -261,7 +263,7 @@ theorem zeroFlux_determining (hn : 1 ≤ n) : Determining (zeroFlux n) {f | Tame
   intro f hf a _ Ω Ω' hΩ hΩ'
   obtain ⟨hf2, pos, dec, count, tame⟩ := hf
   have hF : ∀ s : ℝ, 0 < s → ∀ g m : EuclideanSpace ℝ (Fin n), g ≠ 0 → ‖m‖ = 1 →
-      (zeroFlux n s g m ↔ ⟪g, m⟫_ℝ = 0) := fun _ _ _ _ _ _ => Iff.rfl
+      (zeroFlux n s g m → ⟪g, m⟫_ℝ = 0) := fun _ _ _ _ _ _ h => h
   filter_upwards [isAtom_ae_eq_basin hn hF hf2 tame pos dec count hΩ,
     isAtom_ae_eq_basin hn hF hf2 tame pos dec count hΩ'] with x h1 h2
   exact h1.trans h2.symm
@@ -282,21 +284,22 @@ theorem surface_law_of_rigid (hn : 1 ≤ n) {F : ℝ → EuclideanSpace ℝ (Fin
       real_inner_comm]
   refine ⟨h1, fun f hf a Ω hΩ => ?_⟩
   obtain ⟨hf2, pos, dec, count, tame⟩ := hf
-  exact isAtom_ae_eq_basin hn h1 hf2 tame pos dec count hΩ
+  exact isAtom_ae_eq_basin hn (fun s hs g m hg hm h => (h1 s hs g m hg hm).1 h) hf2 tame pos dec count hΩ
 
 /-- **The surface law for a constant angle.** Let a boundary condition prescribe a constant angle `α₀` in `[0, π / 2]`,
 in dimension at least two. Let it be determining on a class of fields that contains the one Gaussian `exp (-‖x‖²)`.
 Then `α₀ = π / 2`, and the condition is the right angle: it holds for a positive field value, a nonzero gradient and a
 unit normal exactly when the normal is orthogonal to the gradient; and every atom of a tame density agrees with the
-basin of its peak up to a set of volume zero. -/
+basin of its point up to a set of volume zero. -/
 theorem surface_law_constant (hn : 2 ≤ n) {F : ℝ → EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n) → Prop}
     {α₀ : ℝ} (hF : PrescribesAngle F (fun _ _ => α₀)) (h0 : 0 ≤ α₀) (h1 : α₀ ≤ π / 2)
     {𝒜 : Set ((Fin n → ℝ) → ℝ)} (hG : gauss (1 : ℝ) 1 ∈ 𝒜) (hdet : Determining F 𝒜) :
+    α₀ = π / 2 ∧
     (∀ s : ℝ, 0 < s → ∀ g m : EuclideanSpace ℝ (Fin n), g ≠ 0 → ‖m‖ = 1 → (F s g m ↔ ⟪g, m⟫_ℝ = 0)) ∧
     (∀ f : (Fin n → ℝ) → ℝ, TameDensity f → ∀ (a : Fin n → ℝ) (Ω : Set (Fin n → ℝ)), IsAtom F f a Ω →
       ∀ᵐ x : Fin n → ℝ, (x ∈ Ω ↔ x ∈ QtaimProofs.Basins.basin (QtaimProofs.Basins.gradient f) a)) := by
   have hα₀ : α₀ = π / 2 := angle_eq_pi_div_two_of_const hn hF h0 h1 hG hdet
-  exact surface_law_of_rigid (by omega) hF fun s γ _ _ => hα₀
+  exact ⟨hα₀, surface_law_of_rigid (by omega) hF fun s γ _ _ => hα₀⟩
 
 /-- The interior of the closure of a set that no solution enters or leaves is again such a set, for a tame field. -/
 theorem invariant_interior_closure {V : (Fin n → ℝ) → (Fin n → ℝ)} (h : QtaimProofs.BasinInt.Tame V)
@@ -315,25 +318,25 @@ theorem invariant_interior_closure {V : (Fin n → ℝ) → (Fin n → ℝ)} (h 
     exact h0
   exact h2
 
-/-- **Existence of the zero-flux atom, given a regular frontier.** Let `F` be the right angle for a positive field value
-and a nonzero gradient, and let `f` be a tame density whose peak `a` has an attracting neighborhood (as every
-nondegenerate maximum has), as have the other peaks. If the frontier of the regularized basin of `a`, the interior of
-the closure of the basin, is regular off a set of zero `(n - 1)`-dimensional Hausdorff measure, then the regularized
-basin is an atom of `a` under `F`. -/
+/-- **Existence of the zero-flux atom, given a regular frontier.** Let `F`, for a positive field value, a nonzero
+gradient and a unit normal, hold whenever the normal is orthogonal to the gradient (the right angle, one direction).
+Let `f` be nonnegative with a tame gradient field, let every peak of `f` have an attracting neighborhood (as every
+nondegenerate maximum has), and let `a` be a peak. If the frontier of the regularized basin of `a`, the interior of the
+closure of the basin, is regular off a set of zero `(n - 1)`-dimensional Hausdorff measure, then the regularized basin
+is an atom of `a` under `F`. -/
 theorem isAtom_regularizedBasin {F : ℝ → EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n) → Prop}
-    (hF : ∀ s : ℝ, 0 < s → ∀ g m : EuclideanSpace ℝ (Fin n), g ≠ 0 → ‖m‖ = 1 → (F s g m ↔ ⟪g, m⟫_ℝ = 0))
-    {f : (Fin n → ℝ) → ℝ} (hf : TameDensity f)
+    (hF : ∀ s : ℝ, 0 < s → ∀ g m : EuclideanSpace ℝ (Fin n), g ≠ 0 → ‖m‖ = 1 → (⟪g, m⟫_ℝ = 0 → F s g m))
+    {f : (Fin n → ℝ) → ℝ} (hnn : ∀ x, 0 ≤ f x)
+    (tame : QtaimProofs.BasinInt.Tame (QtaimProofs.Basins.gradient f))
     (attract : ∀ b ∈ QtaimProofs.Basins.peaks f, ∃ U : Set (Fin n → ℝ), IsOpen U ∧ b ∈ U ∧
       U ⊆ QtaimProofs.Basins.basin (QtaimProofs.Basins.gradient f) b)
     {a : Fin n → ℝ} (ha : a ∈ QtaimProofs.Basins.peaks f)
     (hsing : Measure.hausdorffMeasure ((n : ℝ) - 1)
       (SingularSet (interior (closure (QtaimProofs.Basins.basin (QtaimProofs.Basins.gradient f) a)))) = 0) :
     IsAtom F f a (interior (closure (QtaimProofs.Basins.basin (QtaimProofs.Basins.gradient f) a))) := by
-  obtain ⟨hf2, pos, dec, count, tame⟩ := hf
   obtain ⟨hBo, hBinv, haB, honly⟩ := QtaimProofs.Determination.basin_meets_hypotheses tame attract ha
-  have hnn : ∀ x, 0 ≤ f x := nonneg_of_ae_pos hf2.continuous pos
   have hinv := invariant_interior_closure tame hBinv
-  refine ⟨⟨isOpen_interior, interior_closure_idem, hBo.subset_interior_closure haB, ?_, hsing⟩, ?_⟩
+  refine ⟨⟨interior_closure_idem, hBo.subset_interior_closure haB, ?_, hsing⟩, ?_⟩
   · intro b hb hcl
     exact honly b hb ((closure_mono interior_subset).trans closure_closure.subset hcl)
   · intro x hx g hg hgne hfne
@@ -344,7 +347,7 @@ theorem isAtom_regularizedBasin {F : ℝ → EuclideanSpace ℝ (Fin n) → Eucl
     have hnorm : ‖egrad g x‖ ≠ 0 := norm_ne_zero_iff.2 hgne
     have hunit : ‖‖egrad g x‖⁻¹ • egrad g x‖ = 1 := by
       rw [norm_smul, norm_inv, norm_norm, inv_mul_cancel₀ hnorm]
-    refine (hF (f x) (pos_of_egrad_ne_zero hnn hfne) (egrad f x) _ hfne hunit).2 ?_
+    refine hF (f x) (pos_of_egrad_ne_zero hnn hfne) (egrad f x) _ hfne hunit ?_
     rw [inner_smul_right, real_inner_comm, hinner, mul_zero]
 
 end Consistency

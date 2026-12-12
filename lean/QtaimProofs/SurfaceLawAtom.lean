@@ -10,8 +10,10 @@ of Euclidean space `EuclideanSpace ℝ (Fin n)`. A *region admissible for a peak
 `Fin n → ℝ` is an open region that is the interior of its closure (no slits or punctures), contains `a`, has no other
 peak of `f` in its closure, and whose frontier is regular (a continuously differentiable hypersurface with nonzero
 derivative) off a set of zero `(n - 1)`-dimensional Hausdorff measure (zero area). An *atom* of `(f, a)` under `F` is an
-admissible region at each regular frontier point of which `F` holds, for `f` and for the normal of any local defining
-function, wherever the gradient of `f` is not zero.
+admissible region such that, at every frontier point, for every local defining function of the region with a nonzero
+gradient there, if `f` has a nonzero gradient there then `F` holds for the value of `f`, the gradient of `f` and the
+unit outward normal. The point `a` is marked; that it is a peak is imposed where a statement needs it (`Determining`
+quantifies over peaks).
 
 A condition is *determining* on a class of fields when, for every field of the class and every peak, any two atoms
 agree up to a set of volume zero. This is the uniqueness clause of the surface law. The existence of an atom is a
@@ -38,18 +40,26 @@ variable {n : ℕ}
 def SingularSet (Ω : Set (Fin n → ℝ)) : Set (Fin n → ℝ) :=
   {x | x ∈ frontier Ω ∧ ¬ RegularAt Ω x}
 
-/-- A region admissible for the peak `a` of the field `f`: open and regular open, containing `a`, with no other peak of
-`f` in its closure, and with a singular frontier of zero `(n - 1)`-dimensional Hausdorff measure. -/
+/-- A region admissible for the point `a` of the field `f`: regular open (the interior of its closure, so open),
+containing `a`, with no peak of `f` other than `a` in its closure, and with a singular frontier of zero
+`(n - 1)`-dimensional Hausdorff measure. A peak here is a critical point of `f` at positive density whose Hessian has no
+direction of positive curvature (`QtaimProofs.Basins.peaks`); a degenerate one need not be a local maximum. -/
 structure IsAdmissible (f : (Fin n → ℝ) → ℝ) (a : Fin n → ℝ) (Ω : Set (Fin n → ℝ)) : Prop where
-  isOpen : IsOpen Ω
   regularOpen : interior (closure Ω) = Ω
   mem : a ∈ Ω
   onlyPeak : ∀ b ∈ QtaimProofs.Basins.peaks f, b ∈ closure Ω → b = a
   singularNull : Measure.hausdorffMeasure ((n : ℝ) - 1) (SingularSet Ω) = 0
 
-/-- An atom of the peak `a` of the field `f` under the condition `F`: an admissible region such that, at every frontier
-point, for every local defining function `g` of the region with a nonzero gradient there, if `f` has a nonzero gradient
-there then `F` holds for the value of `f`, the gradient of `f` and the unit outward normal of `g`. -/
+/-- An admissible region is open: it is the interior of its closure. -/
+theorem IsAdmissible.isOpen {f : (Fin n → ℝ) → ℝ} {a : Fin n → ℝ} {Ω : Set (Fin n → ℝ)}
+    (h : IsAdmissible f a Ω) : IsOpen Ω := by
+  rw [← h.regularOpen]
+  exact isOpen_interior
+
+/-- An atom of the point `a` of the field `f` under the condition `F`: an admissible region such that, at every
+frontier point, for every local defining function `g` of the region with a nonzero gradient there, if `f` has a nonzero
+gradient there then `F` holds for the value of `f`, the gradient of `f` and the unit outward normal of `g`. The point
+`a` is marked; that it is a peak is imposed where a statement needs it. -/
 structure IsAtom (F : ℝ → EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n) → Prop)
     (f : (Fin n → ℝ) → ℝ) (a : Fin n → ℝ) (Ω : Set (Fin n → ℝ)) : Prop extends IsAdmissible f a Ω where
   condition : ∀ x ∈ frontier Ω, ∀ g : (Fin n → ℝ) → ℝ, IsDefiningAt Ω g x → egrad g x ≠ 0 → egrad f x ≠ 0 →
@@ -82,11 +92,11 @@ theorem IsAtom.of_twoSidedAngle {F : ℝ → EuclideanSpace ℝ (Fin n) → Eucl
   rw [h2]
   field_simp
 
-/-- **Admissible regions from Euclidean space.** Let `Ω` be an open, regular open subset of Euclidean space that
-contains the origin, let the only peak of `f` be the origin, and let the singular frontier of the region pulled back to
-coordinate space have zero `(n - 1)`-dimensional Hausdorff measure. Then the pulled-back region is admissible for the
-peak `0` of `f`. -/
-theorem isAdmissible_preimage_toLp {Ω : Set (EuclideanSpace ℝ (Fin n))} (hopen : IsOpen Ω)
+/-- **Admissible regions from Euclidean space.** Let `Ω` be a regular open subset of Euclidean space that contains
+the origin, let every peak of `f` be the origin, and let the singular frontier of the region pulled back to coordinate
+space have zero `(n - 1)`-dimensional Hausdorff measure. Then the pulled-back region is admissible for the point `0`
+of `f`. -/
+theorem isAdmissible_preimage_toLp {Ω : Set (EuclideanSpace ℝ (Fin n))}
     (hreg : interior (closure Ω) = Ω) (h0 : (0 : EuclideanSpace ℝ (Fin n)) ∈ Ω) {f : (Fin n → ℝ) → ℝ}
     (hpeaks : ∀ b ∈ QtaimProofs.Basins.peaks f, b = 0)
     (hsing : Measure.hausdorffMeasure ((n : ℝ) - 1)
@@ -94,7 +104,7 @@ theorem isAdmissible_preimage_toLp {Ω : Set (EuclideanSpace ℝ (Fin n))} (hope
     IsAdmissible f 0 (WithLp.toLp 2 ⁻¹' Ω : Set (Fin n → ℝ)) := by
   set T : (Fin n → ℝ) ≃ₜ EuclideanSpace ℝ (Fin n) := (EuclideanSpace.equiv (Fin n) ℝ).symm.toHomeomorph with hT
   have hTe : (T : (Fin n → ℝ) → EuclideanSpace ℝ (Fin n)) = WithLp.toLp 2 := rfl
-  refine ⟨hopen.preimage T.continuous, ?_, ?_, fun b hb _ => hpeaks b hb, hsing⟩
+  refine ⟨?_, ?_, fun b hb _ => hpeaks b hb, hsing⟩
   · have := T.preimage_interior (closure Ω)
     have h2 := T.preimage_closure Ω
     show interior (closure (T ⁻¹' Ω)) = T ⁻¹' Ω

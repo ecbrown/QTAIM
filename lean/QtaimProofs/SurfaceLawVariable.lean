@@ -358,7 +358,8 @@ end SingularNull
 section Region
 
 /-- **A profile region about the first axis is admissible and satisfies the angle condition.** Let the profile be
-continuous and positive, smooth off its creases, with squared logarithmic slope `tan² (ã R)` there, where `ã` is the
+continuous and positive, continuously differentiable off its creases (the zeros of `sin (N ϑ)`, for a positive
+whole number `N`), with squared logarithmic slope `tan² (ã R)` there, where `ã` is the
 angle prescribed along the radius of the Gaussian `gauss A 1` and is below a right angle on the values of the profile.
 Then the region, pulled back to coordinate space, is admissible for the peak of the Gaussian and satisfies the
 two-sided angle condition of `α`. The dimension is `m + 1`, with `m ≥ 1`. -/
@@ -392,8 +393,7 @@ theorem profile_region {m : ℕ} (hm : 1 ≤ m) {A : ℝ} (hA : 0 < A) {α : ℝ
     ⟨(gaussAngle_range hA hrange (hpos ϑ)).1, hrg ϑ⟩
   have hrad : RadialAngle (profile e R) (fun x => gaussAngle α A ‖x‖) :=
     radialAngle_varProfile he hv hRc hpos hN (fun r hr => continuousAt_gaussAngle hA hα hr) hsm hslope hrg'
-  refine ⟨isAdmissible_preimage_toLp (isOpen_profile he0 hRc hpos)
-    (interior_closure_profile he0 hRc hpos) (zero_mem_profile e hpos) ?_
+  refine ⟨isAdmissible_preimage_toLp (interior_closure_profile he0 hRc hpos) (zero_mem_profile e hpos) ?_
     (hausdorffMeasure_singularSet_profile hm hRc hpos hN hsm), ?_⟩
   · intro b hb
     rw [gauss_peaks hA one_pos] at hb

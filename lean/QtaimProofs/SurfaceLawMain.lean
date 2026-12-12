@@ -4,9 +4,12 @@ import QtaimProofs.SurfaceLawVariable
 /-!
 # The surface law, parts 1 to 3: the combined statement
 
-Among local, first-order, covariant, two-sided boundary conditions that prescribe one continuously varying angle, the
-right angle is the only one that is determining on a class of fields containing the Gaussians, and under it every atom
-of a tame density is the basin of its peak, up to a set of volume zero.
+A formal version of the surface law, with this repository's definitions of peak, atom and tame density. Among local,
+first-order, covariant, two-sided boundary conditions that prescribe one continuously varying angle, the right angle is
+the only one that is determining on a class of fields containing the Gaussians, and under it every atom of a tame
+density is the basin of its point, up to a set of volume zero. A peak is a critical point at positive density with no
+direction of positive curvature; a degenerate one need not be a local maximum. Existence of atoms and the converse
+(the right angle is determining) are separate declarations in `SurfaceLawDetermining`.
 
 * `angle_eq_pi_div_two`: rigidity. A condition that prescribes a continuous angle function and is determining on a
   class of fields containing the Gaussians `A exp (-‖x‖²)` prescribes the right angle at every positive field value and

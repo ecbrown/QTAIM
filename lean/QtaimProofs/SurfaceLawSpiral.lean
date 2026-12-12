@@ -158,7 +158,8 @@ theorem twoSidedAngle_egg {e : EuclideanSpace ℝ (Fin n)} (he : ‖e‖ = 1)
     rw [abs_of_pos (Real.cos_arctan_pos k)]
 
 /-- **The spiral region satisfies the outward angle condition with the constant angle `π - arctan k`** for every
-radially decreasing field: the field leaves the region at an obtuse angle with the outward normal. -/
+radially decreasing field: the gradient of the field makes an obtuse angle with the outward normal (it points into the
+region). -/
 theorem outwardAngle_egg {e : EuclideanSpace ℝ (Fin n)} (he : ‖e‖ = 1)
     (hv : ∃ v : EuclideanSpace ℝ (Fin n), ‖v‖ = 1 ∧ ⟪e, v⟫_ℝ = 0) {k r₀ : ℝ} (hk : 0 < k) (hr : 0 < r₀)
     {f : (Fin n → ℝ) → ℝ}
@@ -178,7 +179,7 @@ theorem isAdmissible_egg (hn : 2 ≤ n) {e : EuclideanSpace ℝ (Fin n)} (he : �
     rw [h', norm_zero] at he
     exact zero_ne_one he
   set T : (Fin n → ℝ) ≃L[ℝ] EuclideanSpace ℝ (Fin n) := (EuclideanSpace.equiv (Fin n) ℝ).symm with hT
-  refine isAdmissible_preimage_toLp (isOpen_egg he0 k hr) (interior_closure_egg he0 k hr) (zero_mem_egg e k hr)
+  refine isAdmissible_preimage_toLp (interior_closure_egg he0 k hr) (zero_mem_egg e k hr)
     (fun b hb => by simpa [gauss_peaks hA ha] using hb) ?_
   have hsub : SingularSet (WithLp.toLp 2 ⁻¹' egg e k r₀ : Set (Fin n → ℝ)) ⊆
       {T.symm ((r₀ * Real.exp (k * 0)) • e), T.symm ((-(r₀ * Real.exp (k * π))) • e)} := by

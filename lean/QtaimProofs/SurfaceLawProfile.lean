@@ -298,8 +298,8 @@ section Normal
 variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [CompleteSpace E]
 
 omit [CompleteSpace E] in
-/-- At a frontier point off the axis where the profile is continuously differentiable, `‖y‖² - R(ϑ y)²` is a
-defining function of the region. -/
+/-- At a nonzero point of the surface `‖x‖ = R (angle e x)` off the axis (a frontier point), where the profile is
+continuously differentiable, `‖y‖² - R(ϑ y)²` is a defining function of the region. -/
 theorem isDefiningAt_profile_sq {e x : E} (he : ‖e‖ = 1) {R : ℝ → ℝ} (hpos : ∀ t, 0 < R t)
     (hx : ‖x‖ = R (angle e x)) (hx0 : x ≠ 0) (hsin : Real.sin (angle e x) ≠ 0)
     (hRc : ContDiffAt ℝ 1 R (angle e x)) :
@@ -370,17 +370,17 @@ theorem fderiv_profile_sq_ne_zero {e x : E} (he : ‖e‖ = 1) {R : ℝ → ℝ}
   have hn : 0 < ‖x‖ := norm_pos_iff.2 hx0
   nlinarith
 
-/-- **A frontier point off the axis is a regular boundary point** (the profile being continuously differentiable
-at its angle). -/
+/-- **A point of the surface `‖x‖ = R (angle e x)` off the axis is a regular boundary point** (the profile being
+continuously differentiable at its angle). -/
 theorem regularAt_profile {e x : E} (he : ‖e‖ = 1) {R : ℝ → ℝ} (hpos : ∀ t, 0 < R t)
     (hx : ‖x‖ = R (angle e x)) (hx0 : x ≠ 0) (hsin : Real.sin (angle e x) ≠ 0)
     (hRc : ContDiffAt ℝ 1 R (angle e x)) : RegularAt (profile e R) x :=
   ⟨_, isDefiningAt_profile_sq he hpos hx hx0 hsin hRc, fderiv_profile_sq_ne_zero he hx0 hsin hRc⟩
 
-/-- **The normal of a profile region makes a fixed angle with the radial direction.** At a frontier point `x` off the
-axis, where the profile is continuously differentiable with derivative `R'`, every local defining function `g` of the
-region has a gradient that pairs with `x` to give `cos(arctan(R'/R)) ‖∇g‖ ‖x‖` (the gradient points out of the
-region). -/
+/-- **The normal of a profile region makes a fixed angle with the radial direction.** At a nonzero point `x` of the
+surface `‖x‖ = R (angle e x)` off the axis (a frontier point), where the profile is continuously differentiable with
+derivative `R'`, every local defining function `g` of the region has a gradient that pairs with `x` to give
+`cos(arctan(R'/R)) ‖∇g‖ ‖x‖` (not negative: the gradient points out of the region, or is zero). -/
 theorem profile_normal_angle {e x : E} (he : ‖e‖ = 1) {R : ℝ → ℝ} (hpos : ∀ t, 0 < R t)
     (hx : ‖x‖ = R (angle e x)) (hx0 : x ≠ 0) (hsin : Real.sin (angle e x) ≠ 0)
     (hRc : ContDiffAt ℝ 1 R (angle e x)) {g : E → ℝ} (hg : IsDefiningAt (profile e R) g x) :
