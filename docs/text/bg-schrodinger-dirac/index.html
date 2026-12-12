@@ -7,7 +7,7 @@
 </header>
 
 <section>
-  <h2>0. Symbols and Units</h2>
+  <h2>1. Symbols and Units</h2>
   <p>Hartree atomic units, <code>ℏ = m_(e) = e = 1</code>. The speed of light is <code>c = 137.035999</code>, the value used by the library, and <code>α = 1 / c</code> is the fine-structure constant. The electron has charge <code>− 1</code>. In a scalar potential <code>φ</code> and a vector potential <code>𝐀</code> its potential energy is <code>V = − φ</code>, and with <code>𝐩 = − i ∇</code> the kinetic momentum is <code>𝛑 = 𝐩 + 𝐀 / c</code>. The fields are <code>𝐄 = − ∇ φ − ∂_(t) 𝐀 / c</code> and <code>𝐁 = ∇ × 𝐀</code>.</p>
   <p><code>σ_(k)</code> are the three <code>2 × 2</code> Pauli matrices. Dirac&#x27;s four <code>4 × 4</code> matrices, in <code>2 × 2</code> blocks, are</p>
   <div><span>Dirac matrices, standard representation</span><pre>α_(k) = (0 | σ_(k)
@@ -18,7 +18,7 @@
 </section>
 
 <section>
-  <h2>1. Two Lagrangian Densities, One Euler–Lagrange Step</h2>
+  <h2>2. Two Lagrangian Densities, One Euler–Lagrange Step</h2>
   <p>A field <code>ψ</code> and its conjugate are varied independently (see <a href="../bg-calculus-of-variations/">the calculus of variations</a>). Demanding that the action <code>∫ d t ∫ d V   ℒ</code> be stationary against <code>δ ψ^(†)</code> gives</p>
   <div><span>Euler–Lagrange for the conjugate field</span><pre>(∂ ℒ)/(∂ ψ^(†)) − ∂_(t) (∂ ℒ)/(∂ (∂_(t) ψ^(†))) − ∇ ⋅ (∂ ℒ)/(∂ (∇
 ψ^(†))) = 0.</pre></div>
@@ -45,7 +45,7 @@
 </section>
 
 <section>
-  <h2>2. Order of the Derivatives and the Energy–Momentum Relation</h2>
+  <h2>3. Order of the Derivatives and the Energy–Momentum Relation</h2>
   <p>Schrödinger&#x27;s equation is first order in time and second order in space. Dirac&#x27;s is first order in both, which is what lets time and space transform into each other under a Lorentz transformation. Set <code>V = 0</code>, <code>𝐀 = 0</code> and insert a plane wave <code>e^(i (𝐩 ⋅ 𝐫 − E t))</code>.</p>
   <ol>
     <li>Schrödinger: <code>E = p^(2) / 2</code>, one branch, unbounded above, with speed <code>d E / d p = p</code> that has no limit.</li>
@@ -61,7 +61,7 @@
 </section>
 
 <section>
-  <h2>3. One Complex Function or a Four-Component Spinor</h2>
+  <h2>4. One Complex Function or a Four-Component Spinor</h2>
   <p>Schrödinger&#x27;s <code>ψ (𝐫, t)</code> is one complex number at each point, unchanged in form by a rotation of coordinates. Four anticommuting matrices cannot be realized by numbers, or by <code>2 × 2</code> matrices (there are only three anticommuting Pauli matrices), so the smallest Dirac <code>ψ</code> has four complex components:</p>
   <div><span>Large and small two-spinors</span><pre>ψ = (χ
 η),   χ = (χ_(↑)
@@ -71,7 +71,7 @@
 </section>
 
 <section>
-  <h2>4. Spin and the Magnetic Coupling</h2>
+  <h2>5. Spin and the Magnetic Coupling</h2>
   <p>Schrödinger&#x27;s equation as written above knows nothing of spin. Pauli (1927) made <code>ψ</code> a two-spinor and added a magnetic term by hand, with a factor <code>g</code> taken from experiment:</p>
   <div><span>Pauli equation, g inserted</span><pre>i ∂_(t) χ = [(1)/(2) 𝛑^(2) + V + (g)/(2)   (𝛔 ⋅ 𝐁)/(2 c)] χ.</pre></div>
   <p>In Dirac&#x27;s equation nothing is added. Take time-independent fields and a stationary state, and square the operator.</p>
@@ -93,12 +93,12 @@
   </ol>
   <p>The identities in steps 2 and 7 were also checked by applying both sides to random polynomial fields; they agree to rounding (relative error 2.3 × 10<sup>−16</sup>), whereas the opposite sign of the magnetic term fails (relative error 4.8 × 10<sup>−2</sup>).</p>
   <div><b>What relativity does and does not supply</b>
-    <p><code>g = 2</code> is not by itself a proof of relativity. Lévy-Leblond (1967) linearized the nonrelativistic Schrödinger equation into a first-order four-component equation and obtained <code>g = 2</code> from minimal coupling; equivalently, writing the kinetic energy as <code>(𝛔 ⋅ 𝛑)^(2) / 2</code> instead of <code>𝛑^(2) / 2</code> does it. What Dirac&#x27;s equation adds is Lorentz covariance in first-order form, and with it come the fine-structure terms of section 6. Neither gives the small excess over 2: quantum electrodynamics does, to leading order <code>g = 2 (1 + α / 2 π) = 2.002323</code>.</p>
+    <p><code>g = 2</code> is not by itself a proof of relativity. Lévy-Leblond (1967) linearized the nonrelativistic Schrödinger equation into a first-order four-component equation and obtained <code>g = 2</code> from minimal coupling; equivalently, writing the kinetic energy as <code>(𝛔 ⋅ 𝛑)^(2) / 2</code> instead of <code>𝛑^(2) / 2</code> does it. What Dirac&#x27;s equation adds is Lorentz covariance in first-order form, and with it come the fine-structure terms of section 7. Neither gives the small excess over 2: quantum electrodynamics does, to leading order <code>g = 2 (1 + α / 2 π) = 2.002323</code>.</p>
   </div>
 </section>
 
 <section>
-  <h2>5. Density and Current</h2>
+  <h2>6. Density and Current</h2>
   <p>Multiply each equation by the conjugate field, subtract the conjugate equation times the field, and collect a divergence.</p>
   <div>
     <div><span>Schrödinger</span><pre>ρ = ψ^(*) ψ</pre><pre>𝐣 = R e   [ψ^(*) 𝛑 ψ]</pre><pre>∂_(t) ρ + ∇ ⋅ 𝐣 = 0</pre></div>
@@ -122,7 +122,7 @@
 </section>
 
 <section>
-  <h2>6. The Nonrelativistic Limit, Step by Step</h2>
+  <h2>7. The Nonrelativistic Limit, Step by Step</h2>
   <p>Take a stationary state on the positive-energy electron branch with <code>𝐀 = 0</code>. Eliminating <code>η</code> requires <code>2 c^(2) + ε − V</code> to be nonzero, and expanding the inverse assumes that <code>| ε − V | / (2 c^(2))</code> is small; for a point Coulomb potential the expansion is not uniform near the nucleus. The two block rows of the Dirac equation are exact:</p>
   <div><span>Coupled equations</span><pre>(ε − V)   χ = c   𝛔 ⋅ 𝐩   η,   (ε − V + 2 c^(2))   η = c   𝛔 ⋅ 𝐩   χ.</pre></div>
   <ol>
@@ -151,7 +151,7 @@ c^(2))_(⏟)_(spin–orbit).</pre></div>
 </section>
 
 <section>
-  <h2>7. Negative-Energy States and the No-Pair Approximation</h2>
+  <h2>8. Negative-Energy States and the No-Pair Approximation</h2>
   <p><code>H_(D)</code> has a continuum above <code>+ c^(2)</code>, a second continuum below <code>− c^(2)</code>, and, for nuclei of ordinary charge, bound states in the gap. In quantum field theory the lower branch is reinterpreted: it is filled, and a hole in it is a positron. For chemistry three consequences follow.</p>
   <ul>
     <li><b>The energy has no lower bound</b> if an electron may be varied freely into the lower continuum. Schrödinger&#x27;s variational principle does not transfer unchanged: bound states are saddle points. In conventional finite-basis calculations, kinetic balance relates the small-component basis to the large-component basis (Stanton and Havriliak 1984).</li>
@@ -162,7 +162,7 @@ c^(2))_(⏟)_(spin–orbit).</pre></div>
 </section>
 
 <section>
-  <h2>8. Hydrogen-Like Energies Side by Side</h2>
+  <h2>9. Hydrogen-Like Energies Side by Side</h2>
   <p>For a point nucleus of infinite mass both problems are solvable:</p>
   <div><span>Bound levels</span><pre>ε_(S) = − (Z^(2))/(2 n^(2)),</pre><pre>E_(D) = c^(2) [1 + ((Z α)/(n − | κ | + sqrt(κ^(2) − (Z α)^(2))))^(2)]^(−
 1 / 2),   | κ | = j + (1)/(2).</pre></div>
@@ -177,7 +177,7 @@ c^(2))_(⏟)_(spin–orbit).</pre></div>
 </section>
 
 <section>
-  <h2>9. At the Nucleus: Cusp, Weak Singularity, Finite Size</h2>
+  <h2>10. At the Nucleus: Cusp, Weak Singularity, Finite Size</h2>
   <p>With a point nucleus the Schrödinger density is finite and has Kato&#x27;s cusp: for the spherical average, <code>ρ^(′) (0) = − 2 Z ρ (0)</code>. The hydrogen-like ground state is <code>ρ_(S) = (Z^(3) / π)   e^(− 2 Z r)</code>. For the <code>| κ | = 1</code> states the point-nucleus Dirac radial factors behave instead as <code>r^(γ − 1)</code>, with <code>γ = sqrt(1 − (Z α)^(2)) &lt; 1</code>. For the ground state the density, averaged over the two spin orientations or taken for either one, is exactly</p>
   <div><span>Dirac 1s, point nucleus; Γ(·) is Euler&#x27;s gamma function</span><pre>Γ_(e) (r) = ((2 Z)^(2 γ + 1))/(4 π   Γ (2 γ + 1))   r^(2 γ − 2)   e^(− 2
 Z r),</pre><pre>(Q)/(P) = − (1 − γ)/(Z α),   ∫ η^(†) η   d V = (1 − γ)/(2).</pre></div>
@@ -192,7 +192,7 @@ Z r),</pre><pre>(Q)/(P) = − (1 − γ)/(Z α),   ∫ η^(†) η   d V = (1 �
 </section>
 
 <section>
-  <h2>10. Nodes</h2>
+  <h2>11. Nodes</h2>
   <p>A density is zero only where every component is zero. Count real conditions in three-dimensional space (Powell 1968 discusses relativistic electrons and nodes for chemists).</p>
   <ul>
     <li>A real Schrödinger orbital: one condition. It generically vanishes on surfaces.</li>
@@ -210,7 +210,7 @@ Z r),</pre><pre>(Q)/(P) = − (1 − γ)/(Z α),   ∫ η^(†) η   d V = (1 �
 </section>
 
 <section>
-  <h2>11. Boundary Terms and the Atoms</h2>
+  <h2>12. Boundary Terms and the Atoms</h2>
   <p>Integration by parts leaves a part of the variation of the action on the boundary of a region. For the Schrödinger Lagrangian, a uniform change of amplitude makes this part, up to a constant factor, the flux of <code>∇ ρ</code> through the boundary, and Bader asked for regions on which the flux vanishes wherever the boundary has a normal (see <a href="../bg-calculus-of-variations/">the calculus of variations</a>). The part exists for every region. Over a region <code>Ω</code> with outward normal <code>𝐧</code>, that part is <code>∮_(∂ Ω) [δ ψ^(†)   𝐧 ⋅ ∂ ℒ / ∂ (∇ ψ^(†)) + c.c.] d S</code>. Compare the two, with <code>𝐀 = 0</code> and one electron.</p>
   <div>
     <div><span>Schrödinger surface term</span><pre>− (1)/(2) ∮ 𝐧 ⋅ (δ ψ^(*)   ∇ ψ + δ ψ   ∇ ψ^(*))   d S</pre></div>
@@ -248,7 +248,7 @@ Z r),</pre><pre>(Q)/(P) = − (1 − γ)/(Z α),   ∫ η^(†) η   d V = (1 �
 </section>
 
 <section>
-  <h2>12. Where Relativity Matters in Chemistry</h2>
+  <h2>13. Where Relativity Matters in Chemistry</h2>
   <p>The scale is <code>(Z α)^(2)</code>: 0.0019 for carbon, 0.036 for iron, 0.332 for gold, 0.358 for lead. Inner <code>s</code> and <code>p_(1 / 2)</code> shells contract directly. Valence <code>s</code> shells contract too, since they also penetrate to the nucleus, where the electron moves fast; <code>d</code> and <code>f</code> shells, better screened as a result, expand. Spin–orbit coupling splits <code>p</code>, <code>d</code> and <code>f</code> shells. The hydrogen-like table above is not a model of a valence electron, only of the source of these effects (Pyykkö and Desclaux 1979; Pyykkö 1988).</p>
   <div>
     <div><h3>The Color of Gold</h3><p>A smaller gap between the <code>5 d</code> band and the <code>6 s p</code> states moves absorption into the visible. In a calculation of bulk gold by Romaniello and de Boeij (2005), the onset of interband transitions moved from about 3.5 eV without relativity to about 1.9 eV with it.</p></div>
@@ -259,7 +259,7 @@ Z r),</pre><pre>(Q)/(P) = − (1 − γ)/(Z α),   ∫ η^(†) η   d V = (1 �
 </section>
 
 <section>
-  <h2>13. Side by Side</h2>
+  <h2>14. Side by Side</h2>
   <div><table><thead><tr><th scope="col">Records</th></tr></thead><tbody><tr><td><p><strong>: derivatives</strong></p><p><strong>Schrödinger:</strong> time first, space second order</p><p><strong>Dirac:</strong> both first order</p></td></tr><tr><td><p><strong>: free energy</strong></p><p><strong>Schrödinger:</strong> <code>p^(2) / 2</code></p><p><strong>Dirac:</strong> <code>± sqrt(c^(4) + c^(2) p^(2))</code></p></td></tr><tr><td><p><strong>: wavefunction</strong></p><p><strong>Schrödinger:</strong> one complex function (two with Pauli spin)</p><p><strong>Dirac:</strong> four-component spinor</p></td></tr><tr><td><p><strong>: spin and <code>g</code></strong></p><p><strong>Schrödinger:</strong> added; <code>g</code> chosen</p><p><strong>Dirac:</strong> built in; <code>g = 2</code></p></td></tr><tr><td><p><strong>: density</strong></p><p><strong>Schrödinger:</strong> <code>ψ^(*) ψ</code></p><p><strong>Dirac:</strong> <code>Γ_(e) = ψ^(†) ψ</code></p></td></tr><tr><td><p><strong>: current</strong></p><p><strong>Schrödinger:</strong> <code>R e   [ψ^(*) 𝛑 ψ]</code></p><p><strong>Dirac:</strong> <code>c   ψ^(†) 𝛂 ψ</code></p></td></tr><tr><td><p><strong>: spectrum</strong></p><p><strong>Schrödinger:</strong> bounded below</p><p><strong>Dirac:</strong> two continua; no-pair model</p></td></tr><tr><td><p><strong>: point nucleus</strong></p><p><strong>Schrödinger:</strong> finite density, cusp</p><p><strong>Dirac:</strong> <code>Γ_(e) ∝ r^(2 γ − 2)</code> for the <code>| κ | = 1</code> states</p></td></tr><tr><td><p><strong>: orbital nodes</strong></p><p><strong>Schrödinger:</strong> generically surfaces for a real orbital; lines for a complex orbital</p><p><strong>Dirac:</strong> generically no common zeros</p></td></tr><tr><td><p><strong>: <code>ℒ</code> on a solution</strong></p><p><strong>Schrödinger:</strong> <code>− (1)/(4) ∇^(2) ρ</code></p><p><strong>Dirac:</strong> <code>0</code></p></td></tr><tr><td><p><strong>: amplitude surface term</strong></p><p><strong>Schrödinger:</strong> flux of <code>∇ ρ</code></p><p><strong>Dirac:</strong> none</p></td></tr><tr><td><p><strong>: atoms</strong></p><p><strong>Schrödinger:</strong> basins of <code>ρ</code>; <code>∇ ρ ⋅ 𝐧 = 0</code> on their boundary</p><p><strong>Dirac:</strong> basins of <code>Γ_(e)</code>, by the selector postulate</p></td></tr></tbody></table></div>
 </section>
 

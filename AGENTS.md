@@ -135,6 +135,7 @@ For the current Direction 1 Mori–Zwanzig/QTAIM calculation state and ordered r
   build refuses `passed` without it.
 - **Openings** are neutral questions. Pages quote no one and link to no chat or private pages; the build checks both.
 - **AIM terminology:** use *interatomic surface*, *zero-flux surface*, or *basin boundary* for the IAS and its motion.
+- **Section numbers** start at 1, never 0, on every page that numbers its sections.
 - **Numbers** come only from computations, with their provenance; no value is typed in. Each page's scene has passed
   its agreement test in the research code.
 - **Large data** is served from `data_host.base`. The build stages it in `upload/` (ignored). `tools/upload.py --go`

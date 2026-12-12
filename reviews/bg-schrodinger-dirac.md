@@ -148,3 +148,7 @@ records, not the primary texts), not the page’s other statements, numbers or c
   - Read 2: No findings. All flagged changes were found correct. Nothing to apply.
 - **Changes to the page made because of these reads:** none: neither read asked for a change.
 - **What it could not check:** the linked commentary page; figures; books and articles not in the package; running Lean or any command.
+
+**Change after review (2026-12-12, maintainer: sections are numbered from 1):** the fourteen section headings are
+renumbered from 0-13 to 1-14, and the one reference to "section 6" (the fine-structure terms, in the nonrelativistic
+limit) now reads "section 7". No other text changed.
