@@ -58,7 +58,7 @@ theorem surface_law_of_angle (hn : 2 ≤ n)
     (∀ s : ℝ, 0 < s → ∀ g m : EuclideanSpace ℝ (Fin n), g ≠ 0 → ‖m‖ = 1 → (F s g m ↔ ⟪g, m⟫_ℝ = 0)) ∧
     (∀ f : (Fin n → ℝ) → ℝ, TameDensity f → ∀ (a : Fin n → ℝ) (Ω : Set (Fin n → ℝ)), IsAtom F f a Ω →
       ∀ᵐ x : Fin n → ℝ, (x ∈ Ω ↔ x ∈ QtaimProofs.Basins.basin (QtaimProofs.Basins.gradient f) a)) :=
-  surface_law_of_rigid (by omega) hF (angle_eq_pi_div_two hn hF hG hdet)
+  surface_law_of_rigid (by omega) hF.angle (angle_eq_pi_div_two hn hF hG hdet)
 
 /-- **The surface law, parts 1 to 3.** Let a boundary condition `F` on a field value, a gradient vector and a normal be
 local and first order (a relation of those three), covariant under rotations and reflections, two-sided, and prescribe

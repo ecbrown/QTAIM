@@ -600,11 +600,14 @@ Let its frontier be regular off a set `S`: at each other frontier point `Ω` is 
 continuously differentiable function with a nonzero derivative. Let `V` have zero flux there: every such defining
 function has zero derivative along `V`. If the points whose orbits meet `S` form a null set, then no solution of
 `x' = V x` enters or leaves `Ω`. -/
-theorem invariant_of_zero_flux (h : Tame V) {Ω : Set (Fin n → ℝ)} (hΩ : IsOpen Ω)
+theorem invariant_of_zero_flux (h : Tame V) {Ω : Set (Fin n → ℝ)}
     (hreg : interior (closure Ω) = Ω) {S : Set (Fin n → ℝ)}
     (hS : ∀ x ∈ frontier Ω, x ∉ S → RegularAt Ω x)
     (flux : ∀ x ∈ frontier Ω, ∀ g, IsDefiningAt Ω g x → fderiv ℝ g x ≠ 0 → fderiv ℝ g x (V x) = 0)
     (hsat : volume {x | ∃ t, flow h t x ∈ S} = 0) : Invariant V Ω := by
+  have hΩ : IsOpen Ω := by
+    rw [← hreg]
+    exact isOpen_interior
   have hloc := local_of_zero_flux h hS flux
   have hcl : ∀ t x, flow h t x ∈ closure Ω ↔ x ∈ closure Ω := by
     intro t x
@@ -629,15 +632,18 @@ theorem invariant_of_zero_flux (h : Tame V) {Ω : Set (Fin n → ℝ)} (hΩ : Is
 `invariant_of_zero_flux`, a point `a` of `Ω`, and a set `P` of points (the peaks) such that every point of `P` in the
 closure of `Ω` is `a` and almost every point lies in the basin of some point of `P`, the region and the basin of `a`
 agree almost everywhere. -/
-theorem ae_eq_basin_of_zero_flux_of_cover (h : Tame V) {Ω : Set (Fin n → ℝ)} (hΩ : IsOpen Ω)
+theorem ae_eq_basin_of_zero_flux_of_cover (h : Tame V) {Ω : Set (Fin n → ℝ)}
     (hreg : interior (closure Ω) = Ω) {S : Set (Fin n → ℝ)}
     (hS : ∀ x ∈ frontier Ω, x ∉ S → RegularAt Ω x)
     (flux : ∀ x ∈ frontier Ω, ∀ g, IsDefiningAt Ω g x → fderiv ℝ g x ≠ 0 → fderiv ℝ g x (V x) = 0)
     (hsat : volume {x | ∃ t, flow h t x ∈ S} = 0) {P : Set (Fin n → ℝ)} {a : Fin n → ℝ} (ha : a ∈ Ω)
     (only : ∀ b ∈ P, b ∈ closure Ω → b = a)
     (cover : ∀ᵐ x : Fin n → ℝ, ∃ b ∈ P, x ∈ Basins.basin V b) :
-    ∀ᵐ x : Fin n → ℝ, (x ∈ Ω ↔ x ∈ Basins.basin V a) :=
-  Determination.ae_mem_iff_mem_basin h (invariant_of_zero_flux h hΩ hreg hS flux hsat) hΩ ha only cover
+    ∀ᵐ x : Fin n → ℝ, (x ∈ Ω ↔ x ∈ Basins.basin V a) := by
+  have hΩ : IsOpen Ω := by
+    rw [← hreg]
+    exact isOpen_interior
+  exact Determination.ae_mem_iff_mem_basin h (invariant_of_zero_flux h hreg hS flux hsat) hΩ ha only cover
 
 /-- **A region with zero flux on its regular frontier is the basin of its peak, up to volume zero.** Let `ρ` be a
 twice continuously differentiable density, positive almost everywhere, vanishing at infinity, with countably many
@@ -648,13 +654,13 @@ everywhere. -/
 theorem ae_eq_basin_of_zero_flux {ρ : (Fin n → ℝ) → ℝ} (hρ : ContDiff ℝ 2 ρ)
     (tame : Tame (Basins.gradient ρ)) (pos : ∀ᵐ x : Fin n → ℝ, 0 < ρ x)
     (dec : Tendsto ρ (cocompact (Fin n → ℝ)) (𝓝 0)) (count : (Basins.criticalSet ρ).Countable)
-    {Ω : Set (Fin n → ℝ)} (hΩ : IsOpen Ω) (hreg : interior (closure Ω) = Ω) {S : Set (Fin n → ℝ)}
+    {Ω : Set (Fin n → ℝ)} (hreg : interior (closure Ω) = Ω) {S : Set (Fin n → ℝ)}
     (hS : ∀ x ∈ frontier Ω, x ∉ S → RegularAt Ω x)
     (flux : ∀ x ∈ frontier Ω, ∀ g, IsDefiningAt Ω g x → fderiv ℝ g x ≠ 0 →
       fderiv ℝ g x (Basins.gradient ρ x) = 0)
     (hsat : volume {x | ∃ t, flow tame t x ∈ S} = 0) {a : Fin n → ℝ} (ha : a ∈ Ω)
     (only : ∀ b ∈ Basins.peaks ρ, b ∈ closure Ω → b = a) :
     ∀ᵐ x : Fin n → ℝ, (x ∈ Ω ↔ x ∈ Basins.basin (Basins.gradient ρ) a) :=
-  ae_eq_basin_of_zero_flux_of_cover tame hΩ hreg hS flux hsat ha only (Basins.ae_basin_peak hρ pos dec count)
+  ae_eq_basin_of_zero_flux_of_cover tame hreg hS flux hsat ha only (Basins.ae_basin_peak hρ pos dec count)
 
 end QtaimProofs.SurfaceLaw

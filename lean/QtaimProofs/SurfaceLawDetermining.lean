@@ -25,9 +25,11 @@ This module proves the two halves of the surface law.
 * **Existence, beside the law.** The whole space is an atom of a field with one peak (`isAtom_univ`); the regularized
   basin of a peak is an atom of the right angle when its frontier is regular off a set of zero area
   (`isAtom_regularizedBasin`). Whether the frontier of a basin has that regularity is not shown here.
-* **The combined statement for a constant angle** (`surface_law_constant`), under the hypotheses the proofs use
-  (`AngleCondition`: one prescribed angle, continuous, in `[0, π / 2]`). `SurfaceCondition` adds covariance and
-  two-sidedness, as the answer lists them; they follow from the prescription and are not used.
+* **The combined statement for a constant angle** (`surface_law_constant`): a prescription of a constant angle in
+  `[0, π / 2]`, and the Gaussian `exp (-‖x‖²)` in the class. For a continuous angle function, with the hypotheses the
+  proofs use (`AngleCondition`: one prescribed angle, continuous, in `[0, π / 2]`), see `SurfaceLawMain`.
+  `SurfaceCondition` adds covariance and two-sidedness, as the answer lists them; they follow from the prescription
+  and are not used.
 -/
 
 open MeasureTheory Filter Set
@@ -82,8 +84,8 @@ theorem Determining.false_of_volume_pos {F : ℝ → EuclideanSpace ℝ (Fin n) 
   have hsub : Ω' \ Ω ⊆ {x | ¬ (x ∈ Ω ↔ x ∈ Ω')} := fun x hx hiff => hx.2 (hiff.2 hx.1)
   exact absurd (measure_mono_null hsub hae) hvol.ne'
 
-/-- **Existence on a field with one peak.** If the only peak of `f` is `a`, then the whole space is an atom of `a`
-under every boundary condition: its frontier is empty. -/
+/-- **Existence on a field with one peak.** If every peak of `f` equals `a` (in particular, if `a` is its only peak),
+then the whole space is an atom of `a` under every boundary condition: its frontier is empty. -/
 theorem isAtom_univ {F : ℝ → EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n) → Prop}
     {f : (Fin n → ℝ) → ℝ} {a : Fin n → ℝ} (hpeaks : ∀ b ∈ QtaimProofs.Basins.peaks f, b = a) :
     IsAtom F f a Set.univ := by
@@ -185,7 +187,7 @@ theorem isAtom_ae_eq_basin_of_cover (hn : 1 ≤ n)
         · exact h
       rw [real_inner_comm] at this
       exact this
-  exact QtaimProofs.SurfaceLaw.ae_eq_basin_of_zero_flux_of_cover tame hΩ.isOpen hΩ.regularOpen
+  exact QtaimProofs.SurfaceLaw.ae_eq_basin_of_zero_flux_of_cover tame hΩ.regularOpen
     (S := SingularSet Ω) (fun x hx hxS => by
       by_contra hreg
       exact hxS ⟨hx, hreg⟩) flux (volume_saturation_eq_zero tame hn hΩ.singularNull) hΩ.mem hΩ.onlyPeak cover
@@ -250,39 +252,37 @@ theorem zeroFlux_determining (hn : 1 ≤ n) : Determining (zeroFlux n) {f | Tame
     isAtom_ae_eq_basin hn hF hf2 tame pos dec count hΩ'] with x h1 h2
   exact h1.trans h2.symm
 
-/-- **The surface law, given rigidity.** If a surface condition prescribes the right angle, then for a positive field
-value and a nonzero gradient it holds for a unit normal exactly when the normal is orthogonal to the gradient, and every
-atom of a peak of a tame density agrees with the basin of the peak up to a set of volume zero. -/
+/-- **The surface law, given rigidity.** If a boundary condition prescribes an angle function that is a right angle at
+every positive field value and gradient length, then for a positive field value and a nonzero gradient it holds for a
+unit normal exactly when the normal is orthogonal to the gradient, and every atom of a tame density agrees with the
+basin of its peak up to a set of volume zero. -/
 theorem surface_law_of_rigid (hn : 1 ≤ n) {F : ℝ → EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n) → Prop}
-    {α : ℝ → ℝ → ℝ} (hF : AngleCondition F α) (hα : ∀ s γ : ℝ, 0 < s → 0 < γ → α s γ = π / 2) :
+    {α : ℝ → ℝ → ℝ} (hF : PrescribesAngle F α) (hα : ∀ s γ : ℝ, 0 < s → 0 < γ → α s γ = π / 2) :
     (∀ s : ℝ, 0 < s → ∀ g m : EuclideanSpace ℝ (Fin n), g ≠ 0 → ‖m‖ = 1 → (F s g m ↔ ⟪g, m⟫_ℝ = 0)) ∧
     (∀ f : (Fin n → ℝ) → ℝ, TameDensity f → ∀ (a : Fin n → ℝ) (Ω : Set (Fin n → ℝ)), IsAtom F f a Ω →
       ∀ᵐ x : Fin n → ℝ, (x ∈ Ω ↔ x ∈ QtaimProofs.Basins.basin (QtaimProofs.Basins.gradient f) a)) := by
   have h1 : ∀ s : ℝ, 0 < s → ∀ g m : EuclideanSpace ℝ (Fin n), g ≠ 0 → ‖m‖ = 1 →
       (F s g m ↔ ⟪g, m⟫_ℝ = 0) := by
     intro s hs g m hg hm
-    rw [hF.angle s hs g m hg hm, hα s ‖g‖ hs (norm_pos_iff.2 hg), Real.cos_pi_div_two, zero_mul, abs_eq_zero,
+    rw [hF s hs g m hg hm, hα s ‖g‖ hs (norm_pos_iff.2 hg), Real.cos_pi_div_two, zero_mul, abs_eq_zero,
       real_inner_comm]
   refine ⟨h1, fun f hf a Ω hΩ => ?_⟩
   obtain ⟨hf2, pos, dec, count, tame⟩ := hf
   exact isAtom_ae_eq_basin hn h1 hf2 tame pos dec count hΩ
 
-/-- **The surface law for a constant angle.** Let a boundary condition be local and first order and prescribe an angle
-that does not depend on the field value or the gradient, in dimension at least two. Let it be determining on a class of
-fields that contains the one Gaussian `exp (-‖x‖²)`. Then it is the right angle: it holds for a positive field value, a
-nonzero gradient and a unit normal exactly when the normal is orthogonal to the gradient; and every atom of a peak of
-a tame density agrees with the basin of the peak up to a set of volume zero. -/
+/-- **The surface law for a constant angle.** Let a boundary condition prescribe a constant angle `α₀` in `[0, π / 2]`,
+in dimension at least two. Let it be determining on a class of fields that contains the one Gaussian `exp (-‖x‖²)`.
+Then `α₀ = π / 2`, and the condition is the right angle: it holds for a positive field value, a nonzero gradient and a
+unit normal exactly when the normal is orthogonal to the gradient; and every atom of a tame density agrees with the
+basin of its peak up to a set of volume zero. -/
 theorem surface_law_constant (hn : 2 ≤ n) {F : ℝ → EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n) → Prop}
-    {α : ℝ → ℝ → ℝ} (hF : AngleCondition F α) {α₀ : ℝ} (hconst : ∀ s γ : ℝ, 0 < s → 0 < γ → α s γ = α₀)
+    {α₀ : ℝ} (hF : PrescribesAngle F (fun _ _ => α₀)) (h0 : 0 ≤ α₀) (h1 : α₀ ≤ π / 2)
     {𝒜 : Set ((Fin n → ℝ) → ℝ)} (hG : gauss (1 : ℝ) 1 ∈ 𝒜) (hdet : Determining F 𝒜) :
     (∀ s : ℝ, 0 < s → ∀ g m : EuclideanSpace ℝ (Fin n), g ≠ 0 → ‖m‖ = 1 → (F s g m ↔ ⟪g, m⟫_ℝ = 0)) ∧
     (∀ f : (Fin n → ℝ) → ℝ, TameDensity f → ∀ (a : Fin n → ℝ) (Ω : Set (Fin n → ℝ)), IsAtom F f a Ω →
       ∀ᵐ x : Fin n → ℝ, (x ∈ Ω ↔ x ∈ QtaimProofs.Basins.basin (QtaimProofs.Basins.gradient f) a)) := by
-  have hrange := hF.range 1 1 one_pos one_pos
-  rw [hconst 1 1 one_pos one_pos] at hrange
-  have hα₀ : α₀ = π / 2 :=
-    angle_eq_pi_div_two_of_const hn (hF.angle.congr fun s γ hs hγ => (hconst s γ hs hγ)) hrange.1 hrange.2 hG hdet
-  exact surface_law_of_rigid (by omega) hF fun s γ hs hγ => by rw [hconst s γ hs hγ, hα₀]
+  have hα₀ : α₀ = π / 2 := angle_eq_pi_div_two_of_const hn hF h0 h1 hG hdet
+  exact surface_law_of_rigid (by omega) hF fun s γ _ _ => hα₀
 
 /-- The interior of the closure of a set that no solution enters or leaves is again such a set, for a tame field. -/
 theorem invariant_interior_closure {V : (Fin n → ℝ) → (Fin n → ℝ)} (h : QtaimProofs.BasinInt.Tame V)
