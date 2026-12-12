@@ -1,9 +1,9 @@
 # Independent Review: `qa-functional-group` ("What is a functional group, and why is it important to chemistry?")
 
-- **Reviewer:** the Wolfram AI (gpt-5-mini through Wolfram AI Access), a model of a different family from the page's author (Claude); not a human review. Codex and Gemini have not reviewed this version. This record was prepared by the agent that realigned the page.
-- **Status:** in-review. Wolfram AI full review (2026-12-11): 3 round(s), final verdict PASS. Second read (2026-12-11): Wolfram AI, gpt-5-mini, focused on citations and numbers: PASS. Codex, the first choice, was unavailable: its usage limit ends 2026-12-16 22:35 CST.
+- **Reviewer:** the Wolfram AI (gpt-5-mini through Wolfram AI Access: a full review, a second read of the numbers and citations and a follow-up read after the Codex review) and Codex (gpt-6-astra, ultra: a full review), models of different families from the page's author (Claude); not a human review. Gemini has not reviewed this version. This record was prepared by the agent that realigned the page.
+- **Status:** in-review. Wolfram AI full review (2026-12-11): 3 round(s), final verdict PASS. Second read (2026-12-11): Wolfram AI, gpt-5-mini, focused on citations and numbers: PASS. Full review (2026-12-11): Codex gpt-6-astra ultra: CHANGES REQUIRED (1 review); a second Codex review could not run (quota, until 2026-12-18 22:23 CST); follow-up read by the Wolfram AI after the Codex review: PASS.
 - **Date prepared:** 2026-12-11
-- **Page:** `site/articles/qa-functional-group.html`, sha256 `d93a73728715191eecfcead543a215afaa62b06910b7fc56ff97c96f421ed51c` (the bytes to be reviewed).
+- **Page:** `site/articles/qa-functional-group.html`, sha256 `20737269115914943c8b20062cb47414c0a7b9b5aa8f1c06e38701212132041b` (the bytes to be reviewed).
 - **Starting version:** the snapshot page at commit `56981f8`, sha256 `f0774c7b73aadd1dedc19b9f6fa617a3c3b257790083d65e0921e04e845caea5`.
 - **Section:** the examples section ("Benchmarks and worked examples") (`site.json` section `climb`).
 
@@ -97,6 +97,40 @@ This read had the page with the IUPAC sentence and the Riess and Münch sentence
 - 2 [minor] The IUPAC entry has no excerpt in data/sources/, so its wording cannot be checked. Disposition: Rejected. The sentence now follows the entry: an atom, or a group of atoms, that has similar chemical properties whenever it occurs in different compounds. I read the entry through search results, because the Gold Book site refused my fetch, so I have no verbatim excerpt to supply; the tag stays [record].
 - 3 [minor] The Riess and Münch sentence matches the title of the paper, but no excerpt supports it. Disposition: Rejected. The sentence says only what the title of the paper says (the theorem of Hohenberg and Kohn for subdomains of a quantum system), and the tag [record] says that nothing more is claimed.
 
+## Full review (2026-12-11): Codex gpt-6-astra ultra
+
+- **Why:** the maintainer asked on 2026-12-11 for a full Codex review of every new or changed page. Codex (gpt-6-astra, reasoning effort ultra, sandbox read-only) was given a scratch copy of the review package: the old and the new page, the difference, the record, the rules, the glossary, the earlier reviews, the data, the excerpts of the local primary texts and the text of the drawings. It could compute from the files and, as far as it could, look citations up.
+- **Reviews:** 1. **Final verdict:** CHANGES REQUIRED (review 1).
+- **Page read by the final review:** sha256 `d93a73728715191eecfcead543a215afaa62b06910b7fc56ff97c96f421ed51c`. The findings were applied or answered as listed, so the committed page differs from the bytes this review read. A second Codex review could not run (see below); the follow-up read by the Wolfram AI read the committed bytes.
+- **Second review:** A second Codex review could not run: Codex's quota ended on 2026-12-11, and its runs answer that it is available again on 2026-12-18 at 22:23 CST. The maintainer's rule is that no review waits for Codex, so the Wolfram AI made the follow-up read below in its place. Codex has not read the changed page, and no retry was made before that date.
+- **The reviewer could not check:** Fresh electronic-structure calculations and basin integrations, final-state stationarity, frequency stability and the original PySCF and geomeTRIC versions; rigorous error bounds for individual groups and the completeness of the critical-point searches; the underlying Lean determination proof and the library implementation; the complete original texts of Riess and Münch, Mezey, Wiberg (part 1) and the dipole paper, and the original scan of the Bader excerpts; the existence and contents of the linked pages.
+
+### Review 1: CHANGES REQUIRED (page sha256 `d93a73728715191eecfcead543a215afaa62b06910b7fc56ff97c96f421ed51c`)
+
+The displayed tables and numerical figures reproduce from the supplied data. Blocking issues remain in the interpretation of virial scaling, the scope of a cited theorem, and claims about numerical agreement and Hartree-Fock polarity.
+
+- 1 [blocking] Section 2: the virial scaling is a convention that 'distributes a small basis error'; it distributes the molecular virial discrepancy and says nothing about the size of the basis error. Disposition: applied. The clause is removed; the sentence says only that the scaling is a convention for the finite-basis states used here.
+- 2 [blocking] Section 5: Riess and Münch extended the Hohenberg-Kohn theorem to subdomains of a quantum system; the publisher's abstract restricts the result to bounded systems. Disposition: applied. Now 'subdomains of bounded quantum systems'. The Wolfram second read had removed 'bounded'; it is restored on the strength of the publisher abstract that Codex read.
+- 3 [blocking] Section 6: 'Restricted Hartree-Fock overstates bond polarity relative to correlated densities'; no correlated calculation was made, and the literature supports a tendency of dipole magnitudes, not a universal inequality. Disposition: applied. The clause now says that restricted Hartree-Fock omits electron correlation and that no correlated calculation was made.
+- 4 [blocking] Section 4: the propanol methyl 'matches the alkane methyl charge at the present precision'; the differences from propane, butane and pentane exceed the displayed resolution, and closure residuals do not bound individual group errors. Disposition: applied. Now: numerically close to the methyl charges in propane, butane and pentane, although the uncertainty of each group charge has not been bounded.
+- 5 [minor] Construction caption: 'No reference molecule, basis function or fitted radius enters after the density is known' mixes defining the region with computing its properties; the kinetic density needs the orbitals. Disposition: applied. The caption says that the region is defined from the density without reference molecules or fitted radii and that each property is integrated from its own computed density.
+- 6 [minor] Section 4: the methyl volumes range 'from 210.9 to 211.5 bohr^3' over the displayed representatives; the omitted equivalent propane methyl sums to 211.61 bohr^3 (propane.b32.json). Disposition: applied. The sentence now says that the tabulated methyl volumes range from 210.9 to 211.5 bohr^3. No number changed and the omitted equivalent group was not added.
+- 7 [minor] Section 1: the definition of a functional group reproduces the IUPAC wording almost verbatim, against the no-quotation rule. Disposition: applied. Reworded as: a functional group is defined by the similar chemical behavior of an atom or a group of atoms across different compounds (IUPAC Compendium of Chemical Terminology).
+- 8 [minor] Section 4: 'Chemical accuracy is 0.0016 hartree' gives neither a source nor the conventional status of the value. Disposition: applied in part. The sentence now calls it a conventional target for thermochemical accuracy of about 0.0016 hartree. The two suggested sources are not added: a realignment adds no reference, and neither is among the references the author checked.
+
+## Follow-up read after the Codex review (2026-12-11): Wolfram AI, gpt-5.4, focused on what changed since Codex read the page
+
+- **Why:** A second Codex review could not run: Codex's quota ended on 2026-12-11, and its runs answer that it is available again on 2026-12-18 at 22:23 CST. The maintainer's rule is that no review waits for Codex, so the Wolfram AI made the follow-up read below in its place. Codex has not read the changed page, and no retry was made before that date. The Wolfram AI was given the text of the page now, the difference from the version that Codex read, the text of Codex's review, this record, the rules and the data of the earlier second read, and was asked to check that each Codex finding was resolved correctly and to review the changed text as new text. It reads inlined text only and runs nothing. The model is gpt-5.4, as the coordinator directed on 2026-12-11; a first submission to gpt-5-mini was superseded when that instruction arrived and is not recorded. The package held no personal name, e-mail address or path under the home directory (placeholders replace them in the scripts and logs).
+- **Reads:** 1. **Final verdict:** PASS (read 1).
+- **Page read by the final read:** sha256 `20737269115914943c8b20062cb47414c0a7b9b5aa8f1c06e38701212132041b`. No edit of the page followed this read.
+- **The reviewer could not check:** Whether the IUPAC Gold Book entry and the publisher abstract of Riess and Münch say what the page now says (no web access); fresh electronic-structure calculations, basin integrations or a stationarity check; the contents of the linked pages.
+
+### Read 1: PASS (page sha256 `20737269115914943c8b20062cb47414c0a7b9b5aa8f1c06e38701212132041b`)
+
+Reviewer's summary: the changed passages match the stated fixes, and the changed numerical and mathematical claims are supported by the tables and the data or properly limited; no blocking issue remains in the changed text. The reviewer judged Codex findings 1 to 6 and 8 resolved and finding 7 not fully resolved (a minor writing point), and checked the propanol methyl charge against the alkane methyls and the methyl volume range against the tables.
+
+- 1 [minor] 'A functional group is defined by the similar chemical behavior of an atom or a group of atoms across different compounds' still tracks the IUPAC wording closely; the reviewer proposes 'In chemistry, a functional group is identified by the similar chemical behavior of an atom or set of atoms across different compounds.' Disposition: not applied. The sentence is an attributed paraphrase (the Compendium is named in the parentheses) and has no quotation marks; a definition cannot be restated much further without changing its meaning, and Codex asked only that the wording not be near-verbatim. The maintainer may prefer to cite the entry without restating it.
+
 ## Spelling pass (2026-12-11, after the full review)
 
 Spelling only, and no change. The page, its figure sources and its assets were scanned by script for British forms by pattern, not by word list: -ise, -isation, -isable and -isably, -yse, -our, -re, doubled l as in the past tense of label and model, -wards, ae and oe, and a list of other British words; the British and American aspell dictionaries were compared as well. The snapshot of this page had 10 distinct British forms, all converted by the realignment; the scan of the text of the committed page finds none (every hit is an American word such as the plural of coefficient). No quotation or title of a cited work was touched.
@@ -111,6 +145,8 @@ None added or removed. The value ρ = 0.001 a.u. of the density envelope, given 
 - The PySCF and geomeTRIC versions were not recorded; they cannot be inferred from another installation.
 - The basin results come from the ray integrator of libqtaim 1.5.0 and were not recomputed with the current default (natural flow).
 - Stationarity of the wavefunctions without density fitting was not checked.
+- Codex review, finding 8: two sources for the conventional thermochemical-accuracy target (an arXiv paper and the NIST unit table) were suggested and not added; a realignment adds no reference.
+- Codex review, finding 6: the equivalent propane methyl (211.61 bohr³ in `propane.b32.json`) lies outside the printed range of methyl volumes; the page now says that the range is that of the tabulated groups.
 
 ## Mechanical checks, on the committed bytes
 
@@ -128,4 +164,4 @@ The old page, the new page, their difference, the earlier records and outputs, t
 
 ## Not verified
 
-The Wolfram AI reviewer worked from the inlined text only (no web, no programs, no Lean, no PySCF), so statements about files not inlined, sources that were not supplied and the citation details that it could not confirm remain unverified, in the full review and in the second read. Gemini and Codex have not reviewed this version. The statements above about what was applied are the realigning agent's own, to be checked against the page and the diff.
+The Wolfram AI reviewer worked from the inlined text only (no web, no programs, no Lean, no PySCF), so statements about files not inlined, sources that were not supplied and the citation details that it could not confirm remain unverified, in the full review and in the second read. Codex read the package with its tools and could compute from the files; what it could not check is listed in its section. Gemini has not reviewed this version. The statements above about what was applied are the realigning agent's own, to be checked against the page and the diff.
