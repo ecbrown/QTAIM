@@ -912,6 +912,26 @@ If[testCase === "ckreader",
       "cannot read UTF-8 native DIRAC output "];
     (* the capture result, and the files that make the receipt *)
     refuseCk["unreadable capture result", <|"captureText" -> "{not json"|>, "FAIL", "capture_binding", "cannot read capture result "];
+    (* a capture result that holds text beyond ASCII, written as UTF-8, is read as Python reads it *)
+    f = makeFixture[];
+    Export[f["capture"], StringInsert[Import[f["capture"], "Text"], "\"note\":\"caf\[EAcute] \[HappySmiley]\",", 2], "Text", CharacterEncoding -> "UTF-8"];
+    expectPass["a capture result with non-ASCII text", runPlain[f]];
+    (* The density at the probes can differ where the 1-RDMs agree to 1e-12 of the norm of D. Two s shells on the atom, a tight one of
+       coefficient 500 (D = 5e5, which sets the norm) and a diffuse one of coefficient 1/2 in the native orbital and 1/2 + 2^-24 in the
+       WFX: the 1-RDMs differ by 1.2e-7, 2.4e-13 of the norm, and the density by 1.2e-7 exp(-r^2) at a probe at r bohr from the atom,
+       which is above the tolerance 2e-10 + 2e-11 rho between about 1 and 2.5 bohr, where the Kronecker probes lie. *)
+    Module[{twoShells, orbitals, r},
+      orbitals = Flatten[Table[Which[
+          a == 1, If[mo == 1, {500., 0., 0., 0.}[[q]], cLp[[q]]],
+          a == 2, If[mo == 1, {0., 0.5, 0., 0.}[[q]], 0.],
+          True, If[mo == 1, cS[[a - 2, q]], cSp[[a - 2, q]]]], {q, 4}, {mo, 2}, {a, 5}]];
+      twoShells[rules_List] := Fold[setRule[#1, #2[[1]], #2[[2]]] &, rules, {"/input/aobasis/1/n_ao" -> {2}, "/input/aobasis/1/n_shells" -> {2},
+        "/input/aobasis/1/orbmom" -> {1, 1}, "/input/aobasis/1/n_prim" -> {1, 1}, "/input/aobasis/1/n_cont" -> {1, 1},
+        "/input/aobasis/1/center" -> Join[atom, atom], "/input/aobasis/1/exponents" -> {3., 0.5}, "/input/aobasis/1/contractions" -> {1., 1.},
+        mobasis <> "orbitals_C1" -> orbitals}];
+      r = runPlain[makeFixture[<|"ckEdit" -> twoShells, "wfx" -> <|"large" -> {{500., 0., 0., 0.}, {0., 0.5 + 2.^-24, 0., 0.}}|>|>]];
+      expectRefusal["density differs at the probes, 1-RDMs agree", r, "FAIL", "density_probes", "native and WFX total density differ at deterministic probes"];
+      assertTrue[r["numbers"]["large_relative_frobenius"] < 1.*^-12 && r["numbers"]["density_max_scaled"] > 1., "the 1-RDMs agree to 1e-12 of the norm and the density differs: " <> ToString[r["numbers"]]]];
     f = makeFixture[];
     expectRefusal["verifier script that is not there", QTAIMDiracSCF`qtaimDiracSCFVerify[f["checkpoint"], f["wfx"], f["input"], f["molecule"], "C" -> useC,
       "VerifierScript" -> FileNameJoin[{fixtureDir, "absent.wls"}]], "NOT-RUN", "verifier_files_present", "cannot read the verifier files "]];
