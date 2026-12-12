@@ -5,15 +5,20 @@
  * verdict, and exits with 1 unless that verdict is pass and the report is whole.
  *
  * The page writes true and false for its flags and, for each entry of the table of the math library, a name and three
- * numbers. Its other numbers are numbers too, except that JSON has no infinity: a run in which a relative difference is
- * infinite (a scale of 0 and values that differ) writes null for it. A report with a null, or with a field of another
- * kind, is rejected with a message, as the Python that this program replaced rejected the null (with a traceback). That
- * Python let some other reports through by accident of its duck typing (a number taken as a verdict, an entry of the
- * table never looked at when its count was 0); this program does not.
+ * numbers. Its other numbers are numbers too, except that JSON has no infinity: a run in which a relative or an
+ * absolute difference is infinite (a scale of 0 and values that differ) writes null for it. This program reads that
+ * null as infinity, saves the report and prints "inf"; a report that passes with an infinite difference contradicts
+ * itself, and is rejected. So is a report with a field of another kind, with a message: the Python that this program
+ * replaced let some such reports through by accident of its duck typing (a number taken as a verdict, even the string
+ * "false" taken as one, an entry of the table never looked at when its count was 0). Where the Python took the last of
+ * two members of one name, so does this program. Nothing is made up: a field that cannot be read, an allocation or a
+ * write that fails, and a console log that cannot be read all end the check with 1.
  *
  * Usage: check_report <server log> <result JSON to write> <browser console log> <browser version text>
  * SPDX-License-Identifier: MIT
  */
+#include <math.h>
+#include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -32,7 +37,7 @@ typedef struct {
 } jnode;
 
 typedef struct {
-    const char *text;
+    const char *text; /* the JSON text, with a terminator after its n bytes (it may hold a NUL byte before) */
     size_t n, p;
     jnode *nodes; /* the pool; node 0 is unused */
     size_t count, cap;
@@ -52,6 +57,11 @@ static char *slurp(const char *path, size_t *len)
         char *grown;
         n += fread(buf + n, 1, cap - n, f);
         if (n < cap) break;
+        if (cap > (SIZE_MAX - 1) / 2) {
+            free(buf);
+            buf = NULL;
+            break;
+        }
         cap *= 2;
         grown = realloc(buf, cap + 1);
         if (!grown) {
@@ -86,8 +96,11 @@ static int bad(json *j, const char *what)
 static size_t add_node(json *j, jtype type, size_t start)
 {
     if (j->count == j->cap) {
-        size_t cap = j->cap ? 2 * j->cap : 256;
-        jnode *grown = realloc(j->nodes, cap * sizeof *grown);
+        size_t cap;
+        jnode *grown;
+        if (j->cap > SIZE_MAX / 2 / sizeof *grown) return (size_t)bad(j, "the report is too large");
+        cap = j->cap < 256 ? 256 : 2 * j->cap; /* the pool starts with one node, so 256 is the first growth */
+        grown = realloc(j->nodes, cap * sizeof *grown);
         if (!grown) return (size_t)bad(j, "out of memory");
         j->nodes = grown;
         j->cap = cap;
@@ -126,7 +139,7 @@ static int scan_string(json *j)
                     if (j->p + k >= j->n || !hex_digit(j->text[j->p + k]))
                         return bad(j, "a bad \\u escape in a string");
                 j->p += 4;
-            } else if (!strchr("\"\\/bfnrt", j->text[j->p])) {
+            } else if (j->text[j->p] == '\0' || !strchr("\"\\/bfnrt", j->text[j->p])) {
                 return bad(j, "a bad escape in a string");
             }
         }
@@ -235,8 +248,9 @@ static size_t parse_value(json *j, size_t depth)
     return node;
 }
 
-/* A string's text with its escapes resolved, as UTF-8, in memory from malloc. */
-static char *decode(const char *text, size_t start, size_t end)
+/* A string's text with its escapes resolved, as UTF-8, in memory from malloc (NULL if there is none); its length too.
+ */
+static char *decode(const char *text, size_t start, size_t end, size_t *length)
 {
     char *out = malloc(end - start + 1);
     size_t o = 0;
@@ -297,48 +311,83 @@ static char *decode(const char *text, size_t start, size_t end)
         }
     }
     out[o] = '\0';
+    if (length) *length = o;
     return out;
 }
 
 /* ---- the report's fields ---- */
 
-typedef enum { K_NUMBER, K_STRING, K_ARRAY, K_BOOL } kind;
+/* K_COUNT: a number that is finite and small enough to print as a count; K_METRIC: a finite number, or null, which is
+ * read as infinity; K_NUMBER: a finite number. */
+typedef enum { K_COUNT, K_METRIC, K_NUMBER, K_STRING, K_ARRAY, K_BOOL } kind;
 
+/* The value of a number, from all of its text (the text is terminated, and strtod stops where the JSON number does). */
 static double number_of(const json *j, size_t node)
 {
-    char buf[64];
-    size_t len = j->nodes[node].end - j->nodes[node].start;
-    if (len >= sizeof buf) len = sizeof buf - 1;
-    memcpy(buf, j->text + j->nodes[node].start, len);
-    buf[len] = '\0';
-    return strtod(buf, NULL);
+    if (j->nodes[node].type == J_NULL) return INFINITY;
+    return strtod(j->text + j->nodes[node].start, NULL);
 }
 
-/* A number that is finite and small enough to be printed as a count. */
-static int usable(const json *j, size_t node)
-{
-    double v = number_of(j, node);
-    return v - v == 0 && v > -9e18 && v < 9e18;
-}
-
+/* A key of the report, spelled out as it is in the text: equal to the key, without allocating (the keys asked for are
+ * ASCII, and a key with an escape such as \u0000 is not equal to a shorter key that it begins with). */
 static int is_key(const json *j, size_t node, const char *key)
 {
-    char *k = decode(j->text, j->nodes[node].key_start, j->nodes[node].key_end);
-    int hit = k && strcmp(k, key) == 0;
-    free(k);
-    return hit;
+    size_t pos = j->nodes[node].key_start + 1, end = j->nodes[node].key_end - 1, k = 0, expected = strlen(key);
+    while (pos < end) {
+        unsigned long c = (unsigned char)j->text[pos++];
+        if (c == '\\') {
+            c = (unsigned char)j->text[pos++];
+            switch (c) {
+            case 'b':
+                c = '\b';
+                break;
+            case 'f':
+                c = '\f';
+                break;
+            case 'n':
+                c = '\n';
+                break;
+            case 'r':
+                c = '\r';
+                break;
+            case 't':
+                c = '\t';
+                break;
+            case 'u':
+                c = hex4(j->text + pos);
+                pos += 4;
+                break;
+            default:
+                break;
+            }
+        }
+        if (k == expected || c != (unsigned char)key[k]) return 0;
+        ++k;
+    }
+    return k == expected;
+}
+
+/* The last member of an object with the given key, as Python's json.loads keeps the last of a repeated key; or 0. */
+static size_t member(const json *j, size_t object, const char *key)
+{
+    size_t found = 0;
+    for (size_t m = j->nodes[object].first; m; m = j->nodes[m].next)
+        if (is_key(j, m, key)) found = m;
+    return found;
 }
 
 /* The member of an object with the given key, of the given kind, or 0; the name of a field that fails is kept. */
 static size_t field(json *j, size_t object, const char *key, kind want)
 {
-    for (size_t m = j->nodes[object].first; m; m = j->nodes[m].next) {
+    size_t m = member(j, object, key);
+    if (m) {
         jtype t = j->nodes[m].type;
-        if (!is_key(j, m, key)) continue;
-        if ((want == K_NUMBER && t == J_NUMBER && usable(j, m)) || (want == K_STRING && t == J_STRING) ||
+        double v = t == J_NUMBER || t == J_NULL ? number_of(j, m) : 0;
+        if ((want == K_COUNT && t == J_NUMBER && isfinite(v) && v > -9e18 && v < 9e18) ||
+            (want == K_METRIC && ((t == J_NUMBER && isfinite(v)) || t == J_NULL)) ||
+            (want == K_NUMBER && t == J_NUMBER && isfinite(v)) || (want == K_STRING && t == J_STRING) ||
             (want == K_ARRAY && t == J_ARRAY) || (want == K_BOOL && (t == J_TRUE || t == J_FALSE)))
             return m;
-        break;
     }
     j->missing = key;
     return 0;
@@ -351,8 +400,14 @@ static int libm_entry_ok(const json *j, size_t x)
     size_t e = j->nodes[x].first;
     if (j->nodes[x].type != J_ARRAY) return 0;
     for (size_t k = 0; k < 4; ++k, e = j->nodes[e].next) {
+        double v;
         if (!e) return 0;
-        if (k == 0 ? j->nodes[e].type != J_STRING : (j->nodes[e].type != J_NUMBER || !usable(j, e))) return 0;
+        if (k == 0) {
+            if (j->nodes[e].type != J_STRING) return 0;
+        } else {
+            v = j->nodes[e].type == J_NUMBER ? number_of(j, e) : 0;
+            if (j->nodes[e].type != J_NUMBER || !isfinite(v) || v <= -9e18 || v >= 9e18) return 0;
+        }
     }
     return e == 0;
 }
@@ -412,9 +467,11 @@ static void put_json_string(FILE *out, const char *s, size_t len)
     fputc('"', out);
 }
 
-/* The root object, its members as they came, and then the browser (a member of that name that came is dropped). */
+/* The root object, its members as they came, and then the browser (a member of that name that came is dropped). A write
+ * that fails anywhere, in the middle or at the close, is a failure. */
 static int write_result(const json *j, size_t root, const char *path, const char *browser, size_t browser_len)
 {
+    int ok;
     FILE *out = fopen(path, "wb");
     if (!out) return 0;
     fputs("{\n", out);
@@ -430,7 +487,9 @@ static int write_result(const json *j, size_t root, const char *path, const char
     fputs("\"browser\": ", out);
     put_json_string(out, browser, browser_len);
     fputs("\n}", out);
-    return fclose(out) == 0;
+    ok = !ferror(out);
+    if (fclose(out) != 0) ok = 0;
+    return ok;
 }
 
 /* ---- the console log: its first lines, cut to a width in characters ---- */
@@ -462,8 +521,9 @@ static void print_console(const char *text, size_t len)
 
 /* ---- the log ---- */
 
-/* The text percent-decoded, as urllib.parse.unquote reads it: %XX becomes a byte, anything else is kept. */
-static char *unquote(const char *s, size_t len)
+/* The text percent-decoded, as urllib.parse.unquote reads it: %XX becomes a byte (a NUL byte too), anything else is
+ * kept; its length. */
+static char *unquote(const char *s, size_t len, size_t *length)
 {
     char *out = malloc(len + 1);
     size_t o = 0;
@@ -477,8 +537,13 @@ static char *unquote(const char *s, size_t len)
         }
     }
     out[o] = '\0';
+    *length = o;
     return out;
 }
+
+/* ASCII white space as Python's \s sees it (a NUL byte is not). The page writes its report with encodeURIComponent, so
+ * that the request holds no other white space. */
+static int is_space_char(char c) { return c == ' ' || c == '\t' || c == '\n' || c == '\r' || c == '\f' || c == '\v'; }
 
 /* The first text in the log that follows "selftest-report?", runs on without a space, and is followed by " HTTP". */
 static int find_report(const char *log, size_t n, size_t *start, size_t *len)
@@ -488,7 +553,7 @@ static int find_report(const char *log, size_t n, size_t *start, size_t *len)
     for (size_t i = 0; i + klen < n; ++i) {
         size_t e;
         if (memcmp(log + i, key, klen) != 0) continue;
-        for (e = i + klen; e < n && !strchr(" \t\n\r\f\v", log[e]); ++e) {
+        for (e = i + klen; e < n && !is_space_char(log[e]); ++e) {
         }
         if (e > i + klen && e + 5 <= n && memcmp(log + e, " HTTP", 5) == 0) {
             *start = i + klen;
@@ -508,38 +573,72 @@ static void trim(const char *s, const char **from, size_t *len)
     *len = n - a;
 }
 
+/* The fields of the report that are printed or tested. */
+typedef struct {
+    double values, cases, max_rel, max_abs, stack_size, stack_peak, milliseconds, smoked;
+    size_t failed, errors, libm, peak_case;
+    int data_above, overflow_trapped, pass;
+} fields;
+
+/* Reads the fields; 0, with the name of the one at fault in j->missing, if one is absent or of the wrong kind. */
+static int read_fields(json *j, size_t root, fields *f)
+{
+    size_t m;
+    memset(f, 0, sizeof *f);
+#define GET(var, key, how) ((m = field(j, root, key, how)) && ((var) = number_of(j, m), 1))
+    if (!GET(f->values, "values", K_COUNT) || !GET(f->cases, "cases", K_COUNT) ||
+        !GET(f->max_rel, "maxRel", K_METRIC) || !GET(f->max_abs, "maxAbs", K_METRIC) ||
+        !GET(f->stack_size, "stackSize", K_COUNT) || !GET(f->stack_peak, "stackPeak", K_COUNT) ||
+        !GET(f->milliseconds, "milliseconds", K_NUMBER))
+        return 0;
+#undef GET
+    if (!(f->failed = field(j, root, "failed", K_ARRAY)) || !(f->libm = field(j, root, "libm", K_ARRAY)) ||
+        !(f->errors = field(j, root, "errors", K_ARRAY)) || !(f->peak_case = field(j, root, "stackPeakCase", K_STRING)))
+        return 0;
+    if (!(m = field(j, root, "dataAbove", K_BOOL))) return 0;
+    f->data_above = j->nodes[m].type == J_TRUE;
+    if (!(m = field(j, root, "overflowTrapped", K_BOOL))) return 0;
+    f->overflow_trapped = j->nodes[m].type == J_TRUE;
+    if (!(m = field(j, root, "pass", K_BOOL))) return 0;
+    f->pass = j->nodes[m].type == J_TRUE;
+    if (member(j, root, "smoked")) { /* optional, but not to be mistaken for absent when it is there and wrong */
+        if (!(m = field(j, root, "smoked", K_COUNT))) return 0;
+        f->smoked = number_of(j, m);
+    }
+    return 1;
+}
+
 int main(int argc, char **argv)
 {
-    size_t log_len = 0, console_len = 0, start, len, root, f_failed, f_errors, f_libm, f_case, f_smoked, browser_len;
-    char *log, *report, *console, *peak_case;
+    int status = 1;
+    char *log = NULL, *report = NULL, *console = NULL, *peak_case = NULL;
+    size_t log_len = 0, report_len = 0, console_len = 0, start, len, root, browser_len;
     const char *browser;
     json j;
-    double values, cases, max_rel, max_abs, stack_size, stack_peak, milliseconds, smoked = 0;
-    int data_above, overflow_trapped, pass, first = 1;
-    size_t m;
+    fields f;
+    int first = 1;
 
     if (argc != 5) {
         fprintf(stderr, "usage: %s <server log> <result JSON> <console log> <browser version>\n", argv[0]);
         return 2;
     }
+    memset(&j, 0, sizeof j);
     log = slurp(argv[1], &log_len);
     if (!log || !find_report(log, log_len, &start, &len)) {
         fprintf(stderr, "   the page reported no result: see %s and %s\n", argv[1], argv[3]);
-        free(log);
-        return 1;
+        goto done;
     }
-    report = unquote(log + start, len);
-    free(log);
+    report = unquote(log + start, len, &report_len);
     if (!report) {
         fprintf(stderr, "   out of memory\n");
-        return 1;
+        goto done;
     }
-    memset(&j, 0, sizeof j);
     j.text = report;
-    j.n = strlen(report);
+    j.n = report_len;
     j.count = j.cap = 1; /* the pool starts with its unused node 0 */
     j.nodes = calloc(1, sizeof *j.nodes);
-    root = j.nodes ? parse_value(&j, 0) : 0;
+    if (!j.nodes) goto no_memory;
+    root = parse_value(&j, 0);
     if (root) {
         skip_space(&j);
         if (j.p < j.n) {
@@ -548,92 +647,87 @@ int main(int argc, char **argv)
         }
     }
     if (!root || j.nodes[root].type != J_OBJECT) {
-        fprintf(stderr, "   the page's report is not a JSON object: %s, at byte %zu\n",
+        fprintf(stderr, "   the page's report could not be read as a JSON object: %s, at byte %zu\n",
                 j.error ? j.error : "it is not an object", j.error_at);
-        free(report);
-        free(j.nodes);
-        return 1;
+        goto done;
     }
-#define NUM(var, key) ((m = field(&j, root, key, K_NUMBER)) && ((var) = number_of(&j, m), 1))
-    if (!NUM(values, "values") || !NUM(cases, "cases") || !NUM(max_rel, "maxRel") || !NUM(max_abs, "maxAbs") ||
-        !(f_failed = field(&j, root, "failed", K_ARRAY)) || !(f_libm = field(&j, root, "libm", K_ARRAY)) ||
-        !NUM(stack_size, "stackSize") || !(m = field(&j, root, "dataAbove", K_BOOL)) || !NUM(stack_peak, "stackPeak") ||
-        !(f_case = field(&j, root, "stackPeakCase", K_STRING)) || !(m = field(&j, root, "overflowTrapped", K_BOOL)) ||
-        !NUM(milliseconds, "milliseconds") || !(f_errors = field(&j, root, "errors", K_ARRAY)) ||
-        !(m = field(&j, root, "pass", K_BOOL))) {
-        fprintf(stderr, "   the page's report lacks the field %s, or it is of the wrong kind\n", j.missing);
-        free(report);
-        free(j.nodes);
-        return 1;
-    }
-#undef NUM
-    data_above = j.nodes[field(&j, root, "dataAbove", K_BOOL)].type == J_TRUE;
-    overflow_trapped = j.nodes[field(&j, root, "overflowTrapped", K_BOOL)].type == J_TRUE;
-    pass = j.nodes[field(&j, root, "pass", K_BOOL)].type == J_TRUE;
-    f_smoked = field(&j, root, "smoked", K_NUMBER);
-    if (f_smoked) smoked = number_of(&j, f_smoked);
-    for (size_t x = j.nodes[f_libm].first; x; x = j.nodes[x].next)
-        if (!libm_entry_ok(&j, x)) {
-            fprintf(stderr, "   the page's report has a malformed entry for the math library\n");
-            free(report);
-            free(j.nodes);
-            return 1;
-        }
-    for (size_t list = 0; list < 2; ++list)
-        for (size_t e = j.nodes[list ? f_errors : f_failed].first; e; e = j.nodes[e].next)
-            if (j.nodes[e].type != J_STRING) {
-                fprintf(stderr, "   the page's report has a message that is not text\n");
-                free(report);
-                free(j.nodes);
-                return 1;
-            }
-
+    /* as the Python did, the result is saved before any of its fields is looked at */
     trim(argv[4], &browser, &browser_len);
     if (!write_result(&j, root, argv[2], browser, browser_len)) {
-        fprintf(stderr, "   cannot write %s\n", argv[2]); /* the Python stopped here too, on the failed open */
-        free(report);
-        free(j.nodes);
-        return 1;
+        fprintf(stderr, "   cannot write %s\n", argv[2]);
+        goto done;
     }
-    peak_case = decode(j.text, j.nodes[f_case].start, j.nodes[f_case].end);
+    if (!read_fields(&j, root, &f)) {
+        fprintf(stderr, "   the page's report lacks the field %s, or it has it of the wrong kind\n", j.missing);
+        goto done;
+    }
+    for (size_t x = j.nodes[f.libm].first; x; x = j.nodes[x].next)
+        if (!libm_entry_ok(&j, x)) {
+            fprintf(stderr, "   the page's report has a malformed entry for the math library\n");
+            goto done;
+        }
+    for (size_t list = 0; list < 2; ++list)
+        for (size_t e = j.nodes[list ? f.errors : f.failed].first; e; e = j.nodes[e].next)
+            if (j.nodes[e].type != J_STRING) {
+                fprintf(stderr, "   the page's report has a message that is not text\n");
+                goto done;
+            }
+    if (f.pass && (!isfinite(f.max_rel) || !isfinite(f.max_abs))) { /* null is read as infinity */
+        fprintf(stderr, "   the page's report passes, and holds an infinite difference\n");
+        goto done;
+    }
+    peak_case = decode(j.text, j.nodes[f.peak_case].start, j.nodes[f.peak_case].end, NULL);
+    if (!peak_case) goto no_memory;
 
     printf("   %.*s: %lld values in %lld cases; largest relative difference %.3g, largest absolute %.3g; %zu cases "
            "outside their guard\n",
-           (int)browser_len, browser, (long long)values, (long long)cases, max_rel, max_abs,
-           count_children(&j, f_failed));
+           (int)browser_len, browser, (long long)f.values, (long long)f.cases, f.max_rel, f.max_abs,
+           count_children(&j, f.failed));
     printf("   math library, functions that differ: ");
-    for (size_t x = j.nodes[f_libm].first; x; x = j.nodes[x].next) {
+    for (size_t x = j.nodes[f.libm].first; x; x = j.nodes[x].next) {
         size_t name = j.nodes[x].first, differ = j.nodes[name].next, of = j.nodes[differ].next, ulp = j.nodes[of].next;
         char *label;
         if (number_of(&j, differ) == 0) continue;
-        label = decode(j.text, j.nodes[name].start, j.nodes[name].end);
-        printf("%s%s %lld/%lld (%lld ulp)", first ? "" : ", ", label ? label : "", (long long)number_of(&j, differ),
+        label = decode(j.text, j.nodes[name].start, j.nodes[name].end, NULL);
+        if (!label) goto no_memory;
+        printf("%s%s %lld/%lld (%lld ulp)", first ? "" : ", ", label, (long long)number_of(&j, differ),
                (long long)number_of(&j, of), (long long)number_of(&j, ulp));
         free(label);
         first = 0;
     }
     printf("\n");
     printf("   stack %lld bytes, placed first: %s; largest use %lld (%s); an overflow traps: %s\n",
-           (long long)stack_size, data_above ? "True" : "False", (long long)stack_peak, peak_case ? peak_case : "",
-           overflow_trapped ? "True" : "False");
-    printf("   the check's cases took %.1f s; controls moved: %lld; errors in the page: %zu\n", milliseconds / 1000,
-           (long long)smoked, count_children(&j, f_errors));
+           (long long)f.stack_size, f.data_above ? "True" : "False", (long long)f.stack_peak, peak_case,
+           f.overflow_trapped ? "True" : "False");
+    printf("   the check's cases took %.1f s; controls moved: %lld; errors in the page: %zu\n", f.milliseconds / 1000,
+           (long long)f.smoked, count_children(&j, f.errors));
     for (size_t list = 0; list < 2; ++list)
-        for (size_t e = j.nodes[list ? f_errors : f_failed].first; e; e = j.nodes[e].next) {
-            char *text = decode(j.text, j.nodes[e].start, j.nodes[e].end);
-            printf("     %s\n", text ? text : "");
+        for (size_t e = j.nodes[list ? f.errors : f.failed].first; e; e = j.nodes[e].next) {
+            char *text = decode(j.text, j.nodes[e].start, j.nodes[e].end, NULL);
+            if (!text) goto no_memory;
+            printf("     %s\n", text);
             free(text);
         }
     console = slurp(argv[3], &console_len);
-    if (console) print_console(console, console_len);
-    free(console);
-    free(peak_case);
-    free(report);
-    free(j.nodes);
-    if (!pass) {
+    if (!console) {
+        fprintf(stderr, "   cannot read %s\n", argv[3]);
+        goto done;
+    }
+    print_console(console, console_len);
+    if (!f.pass) {
         fprintf(stderr, "FAIL\n");
-        return 1;
+        goto done;
     }
     printf("PASS\n");
-    return 0;
+    status = 0;
+    goto done;
+no_memory:
+    fprintf(stderr, "   out of memory\n");
+done:
+    free(log);
+    free(report);
+    free(console);
+    free(peak_case);
+    free(j.nodes);
+    return status;
 }
