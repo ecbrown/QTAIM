@@ -43,6 +43,10 @@ The reviewer re-derived the Hellmann-Feynman step, the Berlin partition, the coo
 - 1 [minor] The computation sentence should point to the generators and outputs in build/handoff/bonds-fg-2026-12-04/ (bonds.json, maps.json) and to the exported wavefunction files in that folder. Disposition: Rejected. The folder is an untracked working directory that no reader of the site can open, and a page links to no private place. The sentence already gives what the rules ask of a page: the programs and their versions (PySCF 2.15, libqtaim 1.5.0) and the method. The location of the working files is stated in the record, under Open items and Material. Whether the data of this page are published with it is for the maintainer to decide.
 - 2 [minor] The reference to Hellmann's book (Deuticke, Leipzig, 1937) carries only the tag [record]; the package has no scan or bibliographic proof, so the page should add "(bibliographic details not supplied in the page bundle)". Disposition: Rejected. The tag [record] already says that the page rests on the bibliographic record of the book and not on a reading of it. What the reviewer's package lacked is a fact about the review, not about the page, and a page does not describe its review package. The bibliographic check of this reference is left to the Gemini recheck.
 
+## Spelling pass (2026-12-11, after the full review)
+
+Spelling only, and no change: the page, its figure sources and its assets were scanned for British spellings (the -our, -re, -ise and -yse, doubled-l and other British forms, and every word that the British aspell dictionaries accept and the American one does not). None was found, so this pass did not change the page. No quotation or title of a cited work was touched.
+
 ## Numbers
 
 None added or removed. Notation (the superscript of J⁰, subscripts, section numbers) is not counted as a number.
