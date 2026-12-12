@@ -32,7 +32,7 @@ qtaimDiracReals::usage = "qtaimDiracReals[string] reads the whitespace-separated
 qtaimDiracKRDMBlock::usage = "qtaimDiracKRDMBlock[text] reads the single <KRDM Block> of the <Kramers State Specific Spinor 1-RDMs> section of a WFX text: an Association with \"ok\" -> True, \"ordinal\", \"kind\", \"dimension\", \"re\" and \"im\" (n x n arrays), or \"ok\" -> False and a \"reason\".";
 qtaimDiracVerdict::usage = "qtaimDiracVerdict[clauses, strict] gives the verdict that the clauses imply under the rule in the header of QTAIMDirac.wl.";
 qtaimDiracWriteReceipt::usage = "qtaimDiracWriteReceipt[path, receipt] writes a receipt as JSON with sorted, stable content and returns the path.";
-qtaimDiracVerifyCOSCI::usage = "qtaimDiracVerifyCOSCI[checkpoint, wfx, symmetry, root, options] compares the COSCI state of the given symmetry and root in a DIRAC checkpoint with the spinor 1-RDM of a WFX file and gives a receipt. Options: \"Tolerance\" (1*^-12, the largest allowed absolute difference of an element), \"Controls\" (False; True also tests every other state of the checkpoint as a deliberately wrong source, which must be rejected), \"C\" (True; False omits the libqtaim check and uses the native Wolfram check alone), \"Loader\" (True; also reads the matrix through libqtaim's four-component loader when it accepts the file), \"VerifierScript\" (None; the path of the script to record).";
+qtaimDiracVerifyCOSCI::usage = "qtaimDiracVerifyCOSCI[checkpoint, wfx, symmetry, root, options] compares the COSCI state of the given symmetry and root in a DIRAC checkpoint with the spinor 1-RDM of a WFX file and gives a receipt. Options: \"Tolerance\" (1*^-12, the largest allowed absolute difference of an element), \"Controls\" (False; True also tests every other state of the checkpoint as a deliberately wrong source, which must be rejected), \"C\" (True; False omits the libqtaim check and uses the native Wolfram check alone), \"Loader\" (True; also reads the matrix through libqtaim's four-component loader when it accepts the file), \"Replay\" (None; the path of the density.json of an AIM replay of the state: its natural occupations and spinors are then tested with the spectral check, in the receipt's \"spectral\" record, with a verdict of its own), \"VerifierScript\" (None; the path of the script to record).";
 qtaimDiracVerifyMP2::usage = "qtaimDiracVerifyMP2[checkpoint, wfx, options] compares the unrelaxed MP2 density of a DIRAC checkpoint with the spinor 1-RDM of a WFX file and gives a receipt. Options: \"Tolerance\" (1*^-15; at most 1*^-12), \"C\", \"Loader\" and \"VerifierScript\" as for COSCI.";
 qtaimDiracVerifyCCSDG::usage = "qtaimDiracVerifyCCSDG[checkpoint, wfx, options] compares the unrelaxed CCSDG Lambda density of a DIRAC checkpoint with the spinor 1-RDM of a WFX file and gives a receipt. Options: \"Tolerance\" (1*^-12; at most 1*^-10), \"C\", \"Loader\" and \"VerifierScript\" as for COSCI.";
 
@@ -221,7 +221,7 @@ verifierRecord[script_] := <|
   "schema" -> "qtaim.state-verifier.v1",
   "package" -> <|"basename" -> FileNameTake[$packagePath], "sha256" -> qtaimDiracDigest[$packagePath]|>,
   "script" -> If[StringQ[script] && FileExistsQ[script],
-    <|"basename" -> FileNameTake[script], "sha256" -> qtaimDiracDigest[script]|>, Null|>|>;
+    <|"basename" -> FileNameTake[script], "sha256" -> qtaimDiracDigest[script]|>, Null]|>;
 
 assembleReceipt[route_String, claimed_, clauses_List, numbers_, extra_Association, files_Association, t0_, script_] :=
   Join[<|
@@ -348,8 +348,51 @@ cosciOtherStates[checkpoint_String, symmetry_Integer, root_Integer] := Module[{s
   DeleteCases[Transpose[{s, r}], {symmetry, root}]
 ];
 
+(* The spectral check on the evidence that an AIM replay of the state archived (a density.json with the blocks
+   cosci_trdm_density and cosci_signed_channel_evidence): the natural occupations and spinors must rebuild the source
+   1-RDM within the roundoff bound, and the counts of negative occupations and channel weights must be the recorded ones.
+   Whether the replay's source matrix is the WFX matrix is the first test. The result is its own record, with its own
+   verdict; it does not enter the clauses of the state comparison. *)
+spectralFromReplay[replay_, wRe_, wIm_, useC_] := Module[
+  {d, co, ev, dRe, dIm, vRe, vIm, occ, wts, bound, n, support, nat, cc, rep, ag, link, counts, recorded, parts},
+  If[!(StringQ[replay] && FileExistsQ[replay]), Return[<|"verdict" -> "NOT-RUN", "reason" -> "no replay file"|>, Module]];
+  d = Quiet[Check[Import[replay, "RawJSON"], $Failed]];
+  If[!AssociationQ[d] || !AssociationQ[Lookup[d, "cosci_trdm_density", Null]] ||
+      !AssociationQ[Lookup[d, "cosci_signed_channel_evidence", Null]],
+    Return[<|"verdict" -> "NOT-RUN", "reason" -> "the replay carries no cosci_signed_channel_evidence", "replay" -> sourceRecord[replay]|>, Module]];
+  co = d["cosci_trdm_density"]; ev = d["cosci_signed_channel_evidence"];
+  {dRe, dIm, vRe, vIm, occ, wts} = Lookup[ev, {"full_source_rdm_real", "full_source_rdm_imag", "natural_vectors_real",
+    "natural_vectors_imag", "natural_occupations_e", "effective_signed_channel_weights_e"}, Null];
+  bound = Lookup[co, "occupation_bound_tolerance", Null];
+  If[!(ArrayQ[dRe, 2, NumberQ] && ArrayQ[dIm, 2, NumberQ] && ArrayQ[vRe, 2, NumberQ] && ArrayQ[vIm, 2, NumberQ] &&
+      ArrayQ[occ, 1, NumberQ] && ArrayQ[wts, 1, NumberQ] && NumberQ[bound]),
+    Return[<|"verdict" -> "FAIL", "reason" -> "the replay evidence is not made of numeric arrays", "replay" -> sourceRecord[replay]|>, Module]];
+  n = Length[dRe]; support = Length[occ];
+  nat = QTAIM`qtaimStateCheckSpectral[n, support, dRe, dIm, vRe, vIm, occ, bound, Length[wts], wts];
+  cc = If[useC, QTAIMC`qtaimCStateCheckSpectral[n, support, dRe, dIm, vRe, vIm, occ, bound, Length[wts], wts], Missing["NotRun"]];
+  rep = If[useC && AssociationQ[cc], cc, nat];
+  If[!AssociationQ[rep], Return[<|"verdict" -> "FAIL", "reason" -> "the spectral check returned " <> ToString[rep, InputForm],
+    "replay" -> sourceRecord[replay]|>, Module]];
+  ag = If[useC, agreement[nat, cc], <|"ok" -> True, "compared" -> False|>];
+  link = If[Dimensions[N[dRe]] === Dimensions[wRe], Max[Abs[(N[dRe] + I N[dIm]) - (wRe + I wIm)]], Missing["DifferentSize"]];
+  counts = <|"negative_occupations" -> rep["n_negative_occupations"] === Lookup[co, "negative_occupation_count", Null],
+    "negative_channel_weights" -> rep["n_negative_weights"] === Lookup[ev, "negative_channel_count", Null]|>;
+  recorded = <|"natural_occupation_min" -> {Lookup[co, "natural_occupation_min", Null], rep["occupation_min"]},
+    "natural_occupation_max" -> {Lookup[co, "natural_occupation_max", Null], rep["occupation_max"]},
+    "negative_occupation_l1" -> {Lookup[co, "negative_occupation_l1", Null], rep["negative_occupation_l1"]},
+    "negative_channel_weight_sum" -> {Lookup[ev, "negative_channel_weight_sum_e", Null], rep["negative_weight_sum"]},
+    "reconstruction_max_abs" -> {Lookup[co, "rdm_spectral_reconstruction_max_abs", Null], rep["residual_max"]},
+    "reconstruction_frobenius" -> {Lookup[co, "rdm_spectral_reconstruction_frobenius", Null], rep["residual_frobenius"]}|>;
+  parts = <|"replay_source_equals_wfx" -> (NumberQ[link] && atMost[link, 1.*^-12]),
+    "occupations_admissible" -> (rep["occupations_admissible"] === 1), "rebuilds_source_rdm" -> (rep["within_bound"] === 1),
+    "recorded_counts_equal" -> And @@ Values[counts], "native_wolfram_agrees_with_c" -> TrueQ[ag["ok"]]|>;
+  <|"verdict" -> If[And @@ Values[parts], "PASS", "FAIL"], "parts" -> parts, "report" -> rep, "agreement" -> ag,
+    "replay_source_to_wfx_max_abs_difference" -> link, "recorded_and_recomputed" -> recorded, "counts_equal" -> counts,
+    "replay" -> sourceRecord[replay]|>
+];
+
 Options[qtaimDiracVerifyCOSCI] = {"Tolerance" -> 1.*^-12, "Controls" -> False, "C" -> True, "Loader" -> True,
-  "VerifierScript" -> None};
+  "Replay" -> None, "VerifierScript" -> None};
 
 qtaimDiracVerifyCOSCI[checkpoint_String, wfx_String, symmetry_Integer, root_Integer, OptionsPattern[]] := Module[
   {t0 = AbsoluteTime[], tol = N[OptionValue["Tolerance"]], useC = TrueQ[OptionValue["C"]],
@@ -402,6 +445,9 @@ qtaimDiracVerifyCOSCI[checkpoint_String, wfx_String, symmetry_Integer, root_Inte
   If[loader["status"] === "loaded",
     AppendTo[clauses, cl["loader_matrix_equals_parsed", If[TrueQ[loader["identical"]], "pass", "fail"], "identity",
       loader["max_abs_difference_to_parsed"], "fail", False]]];
+
+  If[StringQ[OptionValue["Replay"]],
+    AppendTo[extra, "spectral" -> spectralFromReplay[OptionValue["Replay"], wRe, wIm, useC]]];
 
   If[TrueQ[OptionValue["Controls"]],
     others = cosciOtherStates[checkpoint, symmetry, root];
@@ -681,7 +727,7 @@ ccsdgNative[checkpoint_String, wfxPairCount_Integer] := Module[
     Return[stop["native_c1_pair_types", "fail", "the native C1 pair type map has an invalid shape or type", "fail"], Module]];
   If[Count[shell, -2] =!= nPos,
     Return[stop["native_positronic_count", "fail", "the native positronic pair count disagrees with the C1 map", "fail"], Module]];
-  el = Flatten[Position[shell, s_ /; s =!= -2]];
+  el = Select[Range[Length[shell]], shell[[#]] =!= -2 &];
   If[Length[el] =!= wfxPairCount,
     Return[stop["native_electron_pairs_match_wfx", "fail", "the electron pair count does not match the WFX basis", "fail"], Module]];
   src = c1[[el]];

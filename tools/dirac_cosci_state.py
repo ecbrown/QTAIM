@@ -1,4 +1,9 @@
-"""Compare a selected DIRAC COSCI spinor density against its native checkpoint."""
+"""Compare a selected DIRAC COSCI spinor density against its native checkpoint.
+
+Superseded by wolfram/verifiers/VerifyDiracCOSCIState.wls (package wolfram/QTAIMDirac.wl), which reads the same
+checkpoint and WFX, makes the same acceptance test (its "verdict_strict" is this module's verdict), calls the state
+check of libqtaim and writes a receipt. This module stays because tools/pack_dirac_wfx_aim.py imports it.
+"""
 
 from pathlib import Path
 import re

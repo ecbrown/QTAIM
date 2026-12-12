@@ -1,5 +1,10 @@
 #!/usr/bin/env python3
-"""Independently verify a selected DIRAC CCSDG Lambda WFX 1-RDM against HDF5."""
+"""Independently verify a selected DIRAC CCSDG Lambda WFX 1-RDM against HDF5.
+
+Superseded by wolfram/verifiers/VerifyDiracCCSDGLambdaState.wls (package wolfram/QTAIMDirac.wl), which reads the same
+checkpoint and WFX, makes the same acceptance test (its "verdict_strict" is this script's verdict), also reads the
+newer WFX export and the older checkpoint layout, calls the state check of libqtaim and writes a receipt.
+"""
 
 from __future__ import annotations
 

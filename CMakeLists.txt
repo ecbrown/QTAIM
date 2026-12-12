@@ -331,6 +331,20 @@ if(QTAIM_ENABLE_WOLFRAM)
     )
     set_tests_properties(stack3_wolfram_state_checks PROPERTIES TIMEOUT 1800 RESOURCE_GROUPS "wolfram_seats:1" RESOURCE_LOCK "wolfram_ffi")
 
+    # The DIRAC state verifiers (wolfram/QTAIMDirac.wl), one test per route, each on fixtures that the script writes
+    foreach(qtaim_dirac_case cosci mp2 ccsdg)
+      add_test(
+        NAME stack3_wolfram_dirac_state_${qtaim_dirac_case}
+        COMMAND "${CMAKE_CURRENT_SOURCE_DIR}/wolfram/run_seat_guarded_wolfram.sh"
+                "${WOLFRAM_CLI}"
+                "${CMAKE_CURRENT_SOURCE_DIR}/wolfram/TestQTAIMDiracState.wls"
+                "${CMAKE_CURRENT_SOURCE_DIR}"
+                "$<TARGET_FILE:qtaim>"
+                "${qtaim_dirac_case}"
+      )
+      set_tests_properties(stack3_wolfram_dirac_state_${qtaim_dirac_case} PROPERTIES TIMEOUT 1800 RESOURCE_GROUPS "wolfram_seats:1" RESOURCE_LOCK "wolfram_ffi")
+    endforeach()
+
     add_test(
       NAME stack3_evaluated_notebook_replay
       COMMAND "${CMAKE_CURRENT_SOURCE_DIR}/wolfram/run_seat_guarded_wolfram.sh"

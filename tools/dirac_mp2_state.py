@@ -1,5 +1,10 @@
 #!/usr/bin/env python3
-"""Independently compare a selected DIRAC MP2 WFX 1-RDM with native HDF5."""
+"""Independently compare a selected DIRAC MP2 WFX 1-RDM with native HDF5.
+
+Superseded by wolfram/verifiers/VerifyDiracMP2State.wls (package wolfram/QTAIMDirac.wl), which reads the same
+checkpoint and WFX, makes the same acceptance test (its "verdict_strict" is this script's verdict), calls the state
+check of libqtaim and writes a receipt.
+"""
 
 from __future__ import annotations
 

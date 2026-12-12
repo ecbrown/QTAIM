@@ -54,7 +54,7 @@ receiptFor[c_Association] := Module[{path, r},
   r = Quiet[Check[
     Switch[c["route"],
       "COSCI", QTAIMDirac`qtaimDiracVerifyCOSCI[c["checkpoint"], c["wfx"], c["symmetry"], c["root"],
-        "Controls" -> True, "VerifierScript" -> script],
+        "Controls" -> True, "Replay" -> Lookup[c, "replay", None], "VerifierScript" -> script],
       "MP2", QTAIMDirac`qtaimDiracVerifyMP2[c["checkpoint"], c["wfx"], "VerifierScript" -> script],
       "CCSDG", QTAIMDirac`qtaimDiracVerifyCCSDG[c["checkpoint"], c["wfx"], "VerifierScript" -> script]],
     $Failed]];
@@ -79,12 +79,12 @@ caseRow[c_Association] := Module[{r = receipts[c["job"]], b = Lookup[c, "baselin
   {c["route"], c["case"], c["job"], Lookup[b, "verdict", ""], r["verdict_strict"], r["verdict"],
     fmt[theirs], fmt[mine],
     fmt[If[NumberQ[mine] && NumberQ[theirs], Abs[mine - theirs], Null]],
-    StringRiffle[failing, "; "]}];
+    StringRiffle[failing, "; "], fmt[Lookup[Lookup[r, "spectral", <||>], "verdict", ""]]}];
 Do[
   With[{cs = Select[cases, #["route"] === route &]},
     If[cs =!= {}, tsv[FileNameJoin[{outDir, "compare-" <> route <> ".tsv"}],
       {"route", "case", "job", "baseline_verdict", "strict_verdict", "verdict", "baseline_max_abs_difference",
-        "max_abs_difference", "abs_difference", "clauses_not_pass"}, caseRow /@ cs]]],
+        "max_abs_difference", "abs_difference", "clauses_not_pass", "spectral_verdict"}, caseRow /@ cs]]],
   {route, routes}];
 
 (* COSCI crossed-state controls, against the earlier list of states and statuses *)
