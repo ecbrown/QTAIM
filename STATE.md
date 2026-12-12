@@ -62,6 +62,9 @@ plan in [HANDOFF.md, Part 12](HANDOFF.md#part-12-the-1120-plan).
   four critical-point findings, basin findings 1/4/6, perf, batching, the native attractor check), G_chem U9-U13, the
   manual retold selector first with README and CONVENTIONS section 6, register 2.0 reconciliation and the nine
   glossary terms. Their partial work stays on their worktree branches.
+- Item 3 merged (`0e40930`). Deferred to 1.11.1 (maintainer): the verdict change of case d1a8a477 (B3LYP, now
+  UNSUPPORTED; stated in the release notes), the packer half of the KS-PBE staging patch (Python; until then the
+  packer cannot read v3 receipts), a captured DIRAC PBE case, and the DIRAC routes without a verifier.
 - The site table is accepted as proposed; the site merge agent applies it in site.json.
 - Release on green (the maintainer's go): once item 3 is merged, the table applied and the final validation green,
   rebuild docs/ and re-record the study bundle, scrub the review records, then tag v1.11.0 (annotated, signed, as
