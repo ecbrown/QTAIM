@@ -24,6 +24,9 @@
 #define CHECK(c, ...) \
     do { if (!(c)) { fprintf(stderr, "FAIL: " __VA_ARGS__); fputc('\n', stderr); return 1; } } while (0)
 
+/* the count of doubles whose byte size wraps size_t, used as n_scratch below, must be representable in qtaim_int */
+_Static_assert((uint64_t)(SIZE_MAX / sizeof(double)) < (uint64_t)INT64_MAX, "SIZE_MAX / sizeof(double) + 1 fits qtaim_int");
+
 typedef struct { double C, A, b, a, eps, k; } quartic;
 
 static int32_t quartic_eval(void *user, const double x[3], int32_t order, double *scratch, double *rho, double g[3],
