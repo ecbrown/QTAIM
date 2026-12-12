@@ -158,7 +158,9 @@ $ffiSigs = <|
       "OpaqueRawPointer", ptrStateSpectralReportType
     } -> "CInt"},
   "boysBatch"     -> {"qtaim_boys_batch", {"CInt", "Integer64", ptrDoubleType, ptrDoubleType} -> "CInt"},
-  "wfnLoadFile" -> {"qtaim_wfn_load_file", {"RawPointer"::["UnsignedInteger8"], ptrInt32Type, ptrDoubleType, ptrInt32Type, ptrInt32Type} -> "OpaqueRawPointer"},
+  (* A slot that the header allows to be NULL is "OpaqueRawPointer", as in the state-check bindings: it takes
+     OpaqueRawPointer[0] or any typed pointer. Here that is ref_mo_C of qtaim_wfn_set_active_2rdm. *)
+  "wfnLoadFile" -> {"qtaim_wfn_load_file", {ptrByteType, ptrInt32Type, ptrDoubleType, ptrInt32Type, ptrInt32Type} -> "OpaqueRawPointer"},
   "wfnNAtoms"    -> {"qtaim_wfn_natoms", {"OpaqueRawPointer"} -> "CInt"},
   "wfnNElec"     -> {"qtaim_wfn_nelec", {"OpaqueRawPointer"} -> "CDouble"},
   "wfnXCInfo"    -> {"qtaim_wfn_xc_info", {"OpaqueRawPointer", ptrInt32Type, ptrDoubleType, ptrDoubleType} -> "CInt"},
@@ -167,11 +169,11 @@ $ffiSigs = <|
   "wfnSet1e"     -> {"qtaim_wfn_set_1e_exact_cumulant", {"OpaqueRawPointer"} -> "CInt"},
   "wfnSetAct"    -> {"qtaim_wfn_set_active_2rdm", {"OpaqueRawPointer", "CInt", ptrInt32Type, "CInt", ptrInt32Type, "OpaqueRawPointer", ptrDoubleType, ptrDoubleType} -> "CInt"},
   "wfnSetActRef" -> {"qtaim_wfn_set_active_2rdm", {"OpaqueRawPointer", "CInt", ptrInt32Type, "CInt", ptrInt32Type, ptrDoubleType, ptrDoubleType, ptrDoubleType} -> "CInt"},
-  "wfnWriteWide" -> {"qtaim_wfn_write_wide_wfn", {"OpaqueRawPointer", "RawPointer"::["UnsignedInteger8"]} -> "CInt"},
-  "wfnWriteWFX3" -> {"qtaim_wfn_write_wfx3", {"OpaqueRawPointer", "RawPointer"::["UnsignedInteger8"]} -> "CInt"},
+  "wfnWriteWide" -> {"qtaim_wfn_write_wide_wfn", {"OpaqueRawPointer", ptrByteType} -> "CInt"},
+  "wfnWriteWFX3" -> {"qtaim_wfn_write_wfx3", {"OpaqueRawPointer", ptrByteType} -> "CInt"},
   "traceBondPath" -> {"qtaim_trace_bond_path", {"OpaqueRawPointer", ptrDoubleType, "CInt", "CDouble", "CInt", ptrDoubleType, ptrInt32Type} -> "CInt"},
   "basinsSym"    -> {"qtaim_integrate_basins_sym", {"OpaqueRawPointer", "OpaqueRawPointer", "CInt", "CInt", "CInt", "CInt", "CInt", "CInt",
-      ptrAtomResultType, ptrInt32Type, "OpaqueRawPointer", ptrDoubleType} -> "CInt"},
+      ptrAtomResultType, ptrInt32Type, ptrDoubleType, ptrDoubleType} -> "CInt"},
   "basinsTol"    -> {"qtaim_integrate_basins_tol", {"OpaqueRawPointer", "OpaqueRawPointer", "CInt", "CInt", "CDouble", "CDouble", "CInt",
       ptrAtomResultType, ptrBasinErrorType} -> "CInt"},
   "wfnCreate"     -> {"qtaim_wfn_create_gto", {
@@ -905,7 +907,7 @@ qtaimCIntegrateBasinsSym[source : _Association | _qtaimCWfnHandle, nTheta_Intege
   nThreads_Integer: $ProcessorCount] := withCWfn[
   source,
   Function[{wfnPtr},
-    Module[{ctx, n, pAt, pU, pSum, rc, s},
+    Module[{ctx, n, pAt, pU, pDelta, pSum, rc, s},
       If[!AllTrue[{nTheta, nPhi, nRad, computeIQA, symMode, unfold}, int32Q],
         Return[Failure["InvalidArgument", <|"Function" -> "qtaimCIntegrateBasinsSym"|>], Module]];
       ctx = newCtx[backend, nThreads];
@@ -913,8 +915,11 @@ qtaimCIntegrateBasinsSym[source : _Association | _qtaimCWfnHandle, nTheta_Intege
       n = ffi["wfnNAtoms"][wfnPtr];
       pAt = RawMemoryExport[ConstantArray[zeroFFIStruct[atomResultFFIType], n], atomResultFFIType];
       pU = allocZeroInt32[1];
+      (* delta_pair_out has no size and no NULL in the header; C 1.11.0 fills n_atoms^2 doubles with zeros (a placeholder),
+         and the bridge supplies that many and returns none of them *)
+      pDelta = allocZeroDouble[n n];
       pSum = allocZeroDouble[4];
-      rc = ffi["basinsSym"][ctx, wfnPtr, nTheta, nPhi, nRad, computeIQA, symMode, unfold, pAt, pU, OpaqueRawPointer[0], pSum];
+      rc = ffi["basinsSym"][ctx, wfnPtr, nTheta, nPhi, nRad, computeIQA, symMode, unfold, pAt, pU, pDelta, pSum];
       s = RawMemoryImport[pSum, {"List", 4}];
       ffi["ctxDestroy"][ctx];
       (* -6: some basin is not converged; every result is present *)
