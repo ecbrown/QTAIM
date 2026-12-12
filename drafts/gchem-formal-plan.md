@@ -3,7 +3,7 @@
 *Draft of 2026-12-11 for item 5 of [STATE.md](../STATE.md), release 1.11.0. The agent's proposal, unreviewed. Internal:
 nothing here is on the site, in the C ABI or in `CONVENTIONS.md` until it is derived and reviewed. The aim and the
 definitions of 𝒢_0 and 𝒢_AIM are the maintainer's ([HANDOFF.md, Part 11](../HANDOFF.md#part-11-unified-aim-in-the-chemical-geometric-algebra));
-where this plan departs from the proposals written there, the departure is marked "correction".*
+where this plan departs from the proposals written there, the departure is marked "clarification" or "finding".*
 
 Every claim carries a label: **Lean** (a theorem of `lean/QtaimProofs/Gchem.lean`, standard axioms only),
 **Wolfram** (a symbolic check in the library's reference algebra, `wolfram/checks/GchemCore.wls`), **classical** (a known
@@ -60,8 +60,9 @@ state is 𝒢_0, and the Fock generators acting on it belong to its AIM analysis
   grade 0 and grade 4 parts (`faraday_parts`). The duality rotation F ↦ cos t F + sin t I F leaves F v F unchanged for every
   spacetime vector v (`dualRot_stress`) and rotates the pair (E²−B², 2E·B) by twice the angle (`dualRot_sq`). A purely
   electric field and the purely magnetic field with the same vector have the same F v F and opposite F² (`electric_magnetic_stress`,
-  `electric_magnetic_square`, `maxwell_blind_example`). So no function of the Maxwell stress dyadic or tensor reaches the sign of
-  E²−B² or the Pontryagin part E·B: this is the precise form of "dyadics are blind to grade 4" for the Maxwell sector.
+  `electric_magnetic_square`, `maxwell_blind_example`), and the field E = (1,0,0) and its duality rotation by π/4 have the same F v F while the pseudoscalar
+  part of F² is 0 for one and 1 for the other (`pontryagin_blind_example`). So no function of the Maxwell stress, dyadic or tensor, determines the sign of E²−B² or the Pontryagin
+  part E·B: this is the precise form of "dyadics are blind to grade 4" for the Maxwell sector.
 - **Dirac.** For an even element ψ = (s + v·e) + I(w_0 + w·e): ψψ̃ = σ + ωI with σ = s²−|v|²−w_0²+|w|² and ω = 2(sw_0−v·w) (`spinor_mul_reverse`);
   ψg_0ψ̃ is the spacetime vector with time component J⁰ = s²+|v|²+w_0²+|w|² and space part 2(sv+w_0w+v×w) (`current_eq`);
   (J⁰)² − |J|² = σ² + ω² (`J0_sq_sub`, the Fierz identity); hence √(σ²+ω²) ≤ J⁰ (`rho_le_J0`) and |σ| ≤ √(σ²+ω²)
@@ -135,8 +136,8 @@ strength of hypothesis:
 
 `CONVENTIONS.md` section 6 writes 𝒢_chem ≅ 𝒢_{4,4,0} ⊗̂ 𝒢_{M_F,M_F,0} ⊗̂ W. **Lean:** for an orthogonal sum of generator blocks the
 Clifford algebra is the graded tensor product of the algebras of the blocks (`blockSplit`, an instance of Mathlib's
-`CliffordAlgebra.prodEquiv` for the blocks g_0 … g_3 and g_4 … g_7), so ⊞ on generators is ⊠ on algebras. **Correction to
-HANDOFF Part 11 and `CONVENTIONS.md` section 6.1:** the sectors listed there are not an orthogonal sum. The Witt bivector
+`CliffordAlgebra.prodEquiv` for the blocks g_0 … g_3 and g_4 … g_7), so ⊞ on generators is ⊠ on algebras. **Finding
+(already recorded in `lean/GAPS.md`, proved here), against the reading of `CONVENTIONS.md` section 6.1:** the sectors listed there are not an orthogonal sum. The Witt bivector
 w_1∧w^1 = g_1g_4 and the dilation D_vir = g_4g_5 share the generator g_4; they anticommute and their product is nonzero
 (`sector_overlap`; **Wolfram:** the same in the library's algebra). So no assignment of generators separates 𝒢_0 from 𝒢_AIM, and the
 role split of the maintainer is the right reading: a state lives in a module, an operator acts on it, and both are elements of one
@@ -182,8 +183,8 @@ statement for it is **open** and no use is claimed.
 The operator reading of section 2.3 is the many-body companion: Ψ is a blade in the Fock module, dΓ(S_A) acts on it as a derivation, and the population is
 ⟨Ψ, dΓ(S_A)Ψ⟩ = Tr(PS_A). The derivation property is proved; the expectation value needs the inner product of Λ^N (**provable now**, N3).
 
-**A caution on delocalization indices.** An idea of the plan's first draft was that the localization and delocalization indices are the grade 4 channel B_{S_A}∧B_{S_B} of
-the product of two regional bivectors. **The check does not support it as stated.** For two bivectors AB = A·B + ½[A,B] + A∧B, and **Wolfram** (three modes) gives the
+**A caution on delocalization indices.** A natural guess is that the localization and delocalization indices are the grade 4 channel B_{S_A}∧B_{S_B} of
+the product of two regional bivectors. **The test of this plan does not support it as stated.** For two bivectors AB = A·B + ½[A,B] + A∧B, and **Wolfram** (three modes) gives the
 grade 2 part of B_AB_C as ½B_{[A,C]} and the grade 0 part as ¼tr(AC), a trace over all orbitals, independent of the state. A delocalization index is an expectation in a
 state, Tr(P S_A P S_B) for a determinant, and the grade decomposition is state independent. What the grade 4 part carries is the two-body part of the operator
 product, whose expectation is a state quantity; the relation is to be derived (N5 and N3), not assumed. Listed as **open**.
@@ -216,7 +217,7 @@ C_•(𝒦) its chain complex with ∂ the boundary of cells, and C^•(𝒦;�
    F_{AB}(K) = 0 on every interatomic surface for every admitted K: the overdetermination of the boundary condition when several currents are admitted, and the zero-flux condition when only ∇ρ is. This
    is the statement the Lean results `exists_const_regional_value` and `pointwise_flux_zero_boundary_peak` already make for constants and for one dimension.
 
-**Answer** (the agent's position, unreviewed). *Not literally.* The cohomology of the AIM cochain complex is H³ = ℝ, given by the sum over atoms, and H^k = 0 otherwise, for every selector and every state: it is a constant of the topology of space.
+**Answer** (the agent's position, unreviewed, under the assumptions stated above). *Not literally.* The cohomology of the AIM cochain complex is H³ = ℝ, given by the sum over atoms, and H^k = 0 otherwise, for every selector and every state: it is a constant of the topology of space.
 All atomic information (populations, energies, fluxes, bond paths, the molecular graph) lives in the cochains and in the cell structure, that is, before cohomology is taken; the class of the population cochain in H³ is the total
 electron number and nothing more. What is cohomological about AIM is the structure that passes through the differential: the balance law (Stokes), additivity (the augmentation), the critical-point rule (the Euler characteristic) and the
 independence of regional integrals from added divergences (relative exactness). What is state dependent is the cell structure and the incidence numbers, a combinatorial datum that changes at bifurcations of the
@@ -247,9 +248,9 @@ grade part is `atomic_integral_natural`, for a norm on 𝒢 that Mathlib does no
 Candidates for headline statements, best first; the agent has not marked any. Each would need the maintainer's reading of the statement and of the definitions it rests on.
 
 1. **The Dirac positivity chain** (`J0_sq_sub`, `rho_le_J0`, `abs_sigma_le_rho`, `J0_eq_zero_iff`, with `sigma8` and `null_example`): J⁰ ≥ ρ ≥ |ψ̄ψ|, J⁰ positive definite, ψ̄ψ indefinite with signature (4,4), and a null
-   current with positive J⁰. It answers a request already on record, is a statement about the algebra alone, and bears on the choice of J⁰ as the selector field (E6, E9). Strength: algebraic and short, but it is exactly the content
-   that dyadic or ψ̄ψ-based AIM does not have. Spine: relativistic Dirac–Maxwell.
-2. **The Maxwell duality theorem** (`faraday_sq`, `faraday_parts`, `dualRot_stress`, `dualRot_sq`, `electric_magnetic_stress`, `maxwell_blind_example`): the Maxwell stress is invariant under the duality rotation while the Lagrangian and Pontryagin
+   current with positive J⁰. It answers a request already on record, is a statement about the algebra alone, and bears on the choice of J⁰ as the selector field (E6, E9). Strength: elementary algebra, short; it is content that a dyadic or
+   ψ̄ψ-based treatment does not state. Spine: relativistic Dirac–Maxwell.
+2. **The Maxwell duality theorem** (`faraday_sq`, `faraday_parts`, `dualRot_stress`, `dualRot_sq`, `electric_magnetic_stress`, `maxwell_blind_example`, `pontryagin_blind_example`): the Maxwell stress is invariant under the duality rotation while the Lagrangian and Pontryagin
    densities rotate; a purely electric and a purely magnetic field of the same vector have the same stress and opposite Lagrangian. The precise form of "dyadics are blind to grade 4". Spine: multivector.
 3. **The library's algebra is Mathlib's Clifford algebra** (`blade_mul`, `blade_reverse`, `bladeBasis`, `coord_mul`): a statement about the specification that every other result rests on. A foundation more than a result; it would be supporting or a
    single headline for the multivector spine.
@@ -260,7 +261,7 @@ Candidates for headline statements, best first; the agent has not marked any. Ea
 
 ## 8. Order of work
 
-1. The maintainer reads this plan and `Gchem.lean`; the Wolfram check is run when a seat is free (it was queued behind other jobs during this session; see section 9).
+1. The maintainer reads this plan and `lean/QtaimProofs/Gchem.lean` (its docstring and the annotation of each declaration say what is and is not claimed).
 2. N4, N2, N3 (population of a determinant from its blade), N1 (geometric calculus on a box), in this order; N5 alongside.
 3. The surface law's remaining parts (angle reduction, rigidity, divergence-free flows) are unchanged by this plan; 𝒢 adds the grade statement N1: the scalar part ⟨n∇ρ⟩₀ is the pointwise zero-flux condition and the bivector part n∧∇ρ integrates to zero on every
    closed surface.
@@ -270,9 +271,14 @@ Candidates for headline statements, best first; the agent has not marked any. Ea
 
 ## 9. What was checked
 
-- **Lean:** `lake build QtaimProofs.Gchem` succeeds; `leanchecker` accepts the module; `#print axioms` of all 128 theorems gives exactly `propext`, `Classical.choice`, `Quot.sound`; the forbidden-word scan of the checker is clean; the report generator of
-  `lean/Check.lean`, run on this module with `DyadicClifford` and `Selector` in a scratch copy, found an annotation, all required fields and valid register entries for each of the 161 declarations
-  it had then (seven declarations were added afterwards and are covered by a script that compares the annotation file with the source). The full `lake env lean --run Check.lean` was not run: it
-  rewrites the generated files, which are left for the coordinator.
-- **Wolfram:** `wolfram/checks/GchemCore.wls` is written; its status is given at the end of this section.
+- **Lean:** `lake build QtaimProofs.Gchem` succeeds; `leanchecker` accepts the module; `#print axioms` of all 131 theorems gives exactly `propext`, `Classical.choice`, `Quot.sound`; the forbidden-word scan of the checker is clean; the report generator of
+  `lean/Check.lean`, run on this module with `DyadicClifford` and `Selector` in a scratch copy, finds an annotation, all required fields and valid register entries for each of the 173 declarations of the module (a script that compares the
+  annotation file with the source agrees). The full `lake env lean --run Check.lean` was not run: it rewrites the generated files, which are left for the coordinator, and it fetches Mathlib's cache.
+- **Wolfram:** `wolfram/checks/GchemCore.wls`, run on 2026-12-11 through `wolfram/run_seat_guarded_wolfram.sh` with Wolfram Language 15.0.1 (the job waited 27 minutes for a free seat; 93 s of computation), printed 43 groups "PASS", no "FAIL", and "ALL PASS".
+  They cover: the sign table against independent real 16 × 16 matrices for all 65536 pairs, the generators' signature, reversion for all 256 blades, the Pauli relations and product, the Faraday bivector of `qtaimMaxwellFaradayStress44` and its
+  square, the duality rotation (stress invariant, square rotated), the even spinor of `qtaimDiracPolarMTH` (σ, ω, J and the Fierz identity, and the library's own function at 20 random rational spinors), the spin plane, the sector overlap,
+  spatial vectors (scalar part, anticommutator, unit invertibility, ∇∇ρ for a symmetric Hessian), and, for three modes, the regional-bivector commutator, the noncommutation of the tight-frame example and the grade structure of B_AB_C
+  (grades 0, 2, 4 only; grade 2 is ½B_{[A,C]}; grade 0 is ¼tr(AC); the grade 4 part has 15 nonzero blades). Not covered by Wolfram: `pontryagin_blind_example` (the duality formulas it uses are covered), `blockSplit`, the Fock-representation
+  theorems, the partition and naturality theorems, and the calculus of `gradGrad_eq` beyond its algebraic core.
+- **Also run, scratch only:** a Python re-implementation of the sign formula of `qtaim_ga44_blade_sign` reproduced σ, ω, J⁰, J, F², the duality identities, the Pauli product, `Is` and the sector overlap at random rational points.
 - **Not checked:** anything about the C code or about floating-point arithmetic; the classical statements of sections 4 and 5; the physical reading of any statement.

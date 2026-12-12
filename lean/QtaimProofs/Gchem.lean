@@ -971,7 +971,8 @@ theorem electric_magnetic_square (E : Fin 3 → ℝ) :
   · rw [faraday_sq]; simp
   · rw [faraday_sq]; simp [neg_smul]
 
-/-- The duality angle leaves the Maxwell stress unchanged and rotates the pair (Lagrangian, pseudoscalar). -/
+/-- For `E = (1,0,0)` the squares of the Faraday bivectors of the purely electric and of the purely magnetic field
+differ, while their stresses agree (`electric_magnetic_stress`). -/
 theorem maxwell_blind_example :
     faraday ![1, 0, 0] 0 * faraday ![1, 0, 0] 0 ≠ faraday 0 ![1, 0, 0] * faraday 0 ![1, 0, 0] := by
   intro h
@@ -984,6 +985,27 @@ theorem maxwell_blind_example :
     have h' : (1 : ℝ) • (1 : Cl) - (-1 : ℝ) • (1 : Cl) = 0 := sub_eq_zero.2 h
     rw [← h']; module
   exact one_ne_zero_Cl (by simp at this)
+
+/-- The stress does not see the pseudoscalar part of `F^2` either: the Faraday bivector of `E = (1,0,0)` and its
+duality rotation by `pi/4` have the same `F v F` for every `v` anticommuting with `I`, while the pseudoscalar part
+of the square is 0 for the first and 1 for the second. -/
+theorem pontryagin_blind_example :
+    (∀ v : Cl, I4 * v = -(v * I4) →
+      dualRot (Real.pi / 4) (faraday ![1, 0, 0] 0) * v * dualRot (Real.pi / 4) (faraday ![1, 0, 0] 0)
+        = faraday ![1, 0, 0] 0 * v * faraday ![1, 0, 0] 0)
+      ∧ pseudoPart (faraday ![1, 0, 0] 0 * faraday ![1, 0, 0] 0) = 0
+      ∧ pseudoPart (dualRot (Real.pi / 4) (faraday ![1, 0, 0] 0) * dualRot (Real.pi / 4) (faraday ![1, 0, 0] 0))
+        = 1 := by
+  have hd : dotProduct (![1, 0, 0] : Fin 3 → ℝ) ![1, 0, 0] = 1 := by
+    simp [dotProduct, Fin.sum_univ_three]
+  refine ⟨fun v hv => dualRot_stress _ v (I4_comm_faraday _ _) hv _, ?_, ?_⟩
+  · rw [(faraday_parts _ _).2]
+    simp
+  · rw [dualRot_sq _ (I4_comm_faraday _ _), (electric_magnetic_square ![1, 0, 0]).1, hd]
+    have h2 : 2 * (Real.pi / 4) = Real.pi / 2 := by ring
+    rw [h2, Real.cos_pi_div_two, Real.sin_pi_div_two]
+    have := (scalarPart_pseudoPart 0 1).2
+    simpa using this
 
 /-- The spin plane `gamma_2 gamma_1`: right multiplication by it is the imaginary unit of the Dirac equation. -/
 def Is : Cl := gen 2 * gen 1

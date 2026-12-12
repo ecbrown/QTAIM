@@ -10167,3 +10167,7 @@ plain: The geometric derivative of the gradient at x: the sum over i and j of (d
 plain: At a point where rho is twice continuously differentiable, grad grad rho is minus the Laplacian of rho times 1: it has no bivector part, because the mixed second derivatives agree.
 assumes: rho twice continuously differentiable at the point; the spatial generators square to -1 (West Coast signature).
 not: Anything at a nuclear cusp. The integral statement, that the flux of the bivector part through a closed surface vanishes, needs the fundamental theorem of geometric calculus, which is not proved here.
+
+## QtaimProofs.Gchem.pontryagin_blind_example
+plain: The Faraday bivector of E = (1,0,0) and its duality rotation by pi/4 have the same F v F for every v that anticommutes with the pseudoscalar, while the pseudoscalar part of F^2 is 0 for the first and 1 for the second: the stress does not determine the pseudoscalar (Pontryagin) part.
+not: That the rotated element is the Faraday bivector of fields in any state; the normalization of the stress.
