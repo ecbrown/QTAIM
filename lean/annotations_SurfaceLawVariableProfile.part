@@ -1,0 +1,89 @@
+@module QtaimProofs.SurfaceLawVariableProfile
+register: none
+assumes: A continuous function kappa bounded between two positive numbers where a statement says so; a real inner product space (complete where a gradient is used) with a unit vector e and a unit vector orthogonal to it where a statement says so; the hypotheses written in each statement.
+not: That any angle function exists or has the properties assumed; anything about Gaussians, volumes or Hausdorff measure (see SurfaceLawVariable); that the profile regions are atoms, which also needs their singular frontier to have zero area.
+upstream: Text search of Mathlib v4.36.0 for triangle or sawtooth waves found nothing. The files of Mathlib's ODE directory (Gronwall, Picard-Lindelof, existence and uniqueness, transformations) were listed, not read again: this repository's flow of a tame field uses the Lipschitz form of the existence theorem, which does not cover a merely continuous right-hand side, so the increasing solution is built here as the inverse of an integral. Used from Mathlib: the derivative of the inverse of a function (HasDerivAt.of_local_left_inverse), order isomorphisms of the real line, the derivative and smoothness of arccos, the derivative of an integral with respect to its upper limit and the continuity of the inner product.
+claim: For a continuous profile that is smooth off its creases and has squared logarithmic slope tan squared of a prescribed angle there, the gradient of every local defining function of the region inside the profile makes the prescribed angle with the radial direction at every frontier point, the creases and the poles included.
+page: none
+origin: ours (written for this repository by an AI agent from Mathlib's API, following a scratch outline of the surface-law rigidity answer; the limit argument at the creases and the poles replaces the outline's curves; nothing copied from outside the repository)
+
+## QtaimProofs.SurfaceLaw.exists_flow
+plain: Supporting: for a continuous function kappa with m <= kappa <= M for some positive m and any M, and any starting value u0, there is a strictly increasing function psi with psi(0) = u0 and a derivative kappa(psi(tau)) at every tau.
+
+## QtaimProofs.SurfaceLaw.contDiff_flow
+plain: Supporting: a function psi with derivative kappa(psi(tau)) at every tau, for a continuous kappa, is continuously differentiable.
+
+## QtaimProofs.SurfaceLaw.triWave
+plain: Supporting: the triangle wave T_N(theta) = arccos(cos(N theta)) / N.
+
+## QtaimProofs.SurfaceLaw.continuous_triWave
+plain: Supporting: the triangle wave is continuous.
+
+## QtaimProofs.SurfaceLaw.triWave_nonneg
+plain: Supporting: the triangle wave is never negative.
+
+## QtaimProofs.SurfaceLaw.triWave_le
+plain: Supporting: the triangle wave is at most pi / N.
+
+## QtaimProofs.SurfaceLaw.cos_ne_one_of_sin_ne_zero
+plain: Supporting: where the sine of x is not zero, the cosine of x is not 1.
+
+## QtaimProofs.SurfaceLaw.cos_ne_neg_one_of_sin_ne_zero
+plain: Supporting: where the sine of x is not zero, the cosine of x is not -1.
+
+## QtaimProofs.SurfaceLaw.hasDerivAt_triWave
+plain: Supporting: where sin(N theta) is not zero, the triangle wave has derivative sin(N theta) / |sin(N theta)|, which is 1 or -1.
+
+## QtaimProofs.SurfaceLaw.sq_div_abs_sin
+plain: Supporting: where sin x is not zero, (sin x / |sin x|)^2 = 1.
+
+## QtaimProofs.SurfaceLaw.contDiffAt_triWave
+plain: Supporting: where sin(N theta) is not zero, the triangle wave is smooth of every order at theta.
+
+## QtaimProofs.SurfaceLaw.IsDefiningAt.eventually_isDefiningAt
+plain: Supporting: a local defining function of a region at a point is, at every frontier point of the region near that point, a local defining function there.
+
+## QtaimProofs.SurfaceLaw.inner_eq_cos_of_tendsto
+plain: Supporting: if a vector field G is continuous at x, a function a is continuous at the norm of x, and <G z, z> = cos(a |z|) |G z| |z| holds eventually along points z that tend to x (along a filter that is not trivial), then it holds at x.
+
+## QtaimProofs.SurfaceLaw.exists_unit_repr
+plain: Supporting: given a unit vector e and a unit vector orthogonal to it, every vector x equals |x| (cos(theta) e + sin(theta) w) for some unit vector w orthogonal to e, where theta is the angle between e and x.
+
+## QtaimProofs.SurfaceLaw.IsDefiningAt.continuousAt_gradient
+plain: Supporting: the gradient of a local defining function is continuous at the point.
+
+## QtaimProofs.SurfaceLaw.sin_nat_mul_eq_zero
+plain: Supporting: if sin(theta) = 0 then sin(N theta) = 0 for every natural number N.
+
+## QtaimProofs.SurfaceLaw.radialIdentity_regular
+plain: At a frontier point x of the region inside a profile R where sin(N theta) is not zero, R is continuously differentiable with (R'/R)^2 = tan^2(a(R)) and 0 <= a(R) < pi/2, every local defining function g of the region satisfies <grad g(x), x> = cos(a(|x|)) |grad g(x)| |x|.
+assumes: A unit vector e; a continuous positive profile R; a natural number N; smoothness and the slope identity where sin(N theta) is not zero; the angle function a with values in [0, pi/2) on the values of R.
+register: none
+not: Anything at the creases and the poles, where sin(N theta) is zero (see radialAngle_varProfile); that a local defining function exists.
+
+## QtaimProofs.SurfaceLaw.radialAngle_varProfile
+plain: Let R be a continuous positive profile with a natural number N positive, smooth where sin(N theta) is not zero, with (R'/R)^2 = tan^2(a(R)) there and 0 <= a(R) < pi/2 for every angle, and let a be continuous at every positive radius. In a real Hilbert space with a unit vector e and a unit vector orthogonal to it, at every frontier point x of the region where |y| < R(angle(e, y)), the creases and the poles included, the gradient of every local defining function g satisfies <grad g(x), x> = cos(a(|x|)) |grad g(x)| |x|.
+assumes: A unit vector e and a unit vector orthogonal to it; a continuous positive profile; a positive natural number N; smoothness and the slope identity where sin(N theta) is not zero; the angle function a continuous at positive radii with values in [0, pi/2) on the values of R.
+register: none
+not: That any local defining function with a nonzero gradient exists at a crease or a pole (the identity may hold there only because the gradient is zero); anything about the field whose gradient is paired with the normal; that the region is an atom.
+
+## QtaimProofs.SurfaceLaw.varRadius
+plain: Supporting: the profile R(theta) = psi(tau + T_N(theta)), a function psi run along the triangle wave T_N.
+
+## QtaimProofs.SurfaceLaw.continuous_varRadius
+plain: Supporting: for a continuous psi the profile psi(tau + T_N(theta)) is continuous in theta.
+
+## QtaimProofs.SurfaceLaw.varRadius_mem
+plain: Supporting: for a strictly increasing psi, tau >= 0 and tau + pi/N <= eps, every value of the profile psi(tau + T_N(theta)) lies between psi(0) and psi(eps).
+
+## QtaimProofs.SurfaceLaw.varRadius_lt
+plain: Supporting: for a strictly increasing psi, tau < tau' gives psi(tau + T_N(theta)) < psi(tau' + T_N(theta)) at every theta.
+
+## QtaimProofs.SurfaceLaw.hasDerivAt_varRadius
+plain: Supporting: where sin(N theta) is not zero, the profile psi(tau + T_N(theta)) has derivative kappa(R) times 1 or -1, when psi has derivative kappa(psi) everywhere.
+
+## QtaimProofs.SurfaceLaw.contDiffAt_varRadius
+plain: Supporting: where sin(N theta) is not zero, the profile psi(tau + T_N(theta)) is continuously differentiable, when psi has the continuous derivative kappa(psi).
+
+## QtaimProofs.SurfaceLaw.varRadius_slope_sq
+plain: Supporting: where sin(N theta) is not zero, the squared logarithmic slope (R'/R)^2 of the profile psi(tau + T_N(theta)) is (kappa(R)/R)^2, when psi has derivative kappa(psi) everywhere.
