@@ -1178,7 +1178,8 @@ typedef struct qtaim_basin_report {
  * listed saddle or minimum. The checks are sampled, not a proof.
  *
  * An ascent that the unit-speed rule cannot finish (beside a nearly degenerate pair of critical points, where the
- * density is almost flat along one axis) is carried on by exponential steps of the linearized gradient field.
+ * density is almost flat along one axis) is carried on by exponential steps of the linearized gradient field, whose
+ * lateral tolerance is 3e-7 bohr at the finest.
  *
  * Where two nuclei of positive charge, or two listed attractors, are closer than 1 bohr, the lengths built into the
  * integrator (capture radii, probe steps, ascent steps) are taken in units of that distance.

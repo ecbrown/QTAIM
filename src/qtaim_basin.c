@@ -148,6 +148,7 @@ static double qtaim_exponential_time(const double c[3], const double lam[3], dou
 #define QTAIM_RESUME_GRADIENT  0.02 /* |grad ln rho| from which a stiff path goes back to the unit-speed rule */
 #define QTAIM_ASCENT_LEGS      4
 #define QTAIM_SURFACE_GRADIENT 1e-9 /* |grad ln rho| below which a stalled stiff path is taken to lie on a surface */
+#define QTAIM_STIFF_TOL        3e-7 /* bohr: the finest lateral tolerance of a step of qtaim_ascent_stiff */
 
 /* Finishes an ascent that the unit-speed rule cannot: beside a nearly degenerate pair of critical points the density
  * is flat along one axis by many orders of magnitude, ln rho no longer rises by more than its rounding in a step that
@@ -161,13 +162,17 @@ static double qtaim_exponential_time(const double c[3], const double lam[3], dou
  * gradient is below QTAIM_SURFACE_GRADIENT and the Hessian is not negative definite, as when the start lies on the
  * stable manifold of a saddle closer than the gradient resolves. With may_resume the path is handed back (-1) once it
  * has left the flat region, where the unit-speed rule is much cheaper. captured_out, when given, is set where the path
- * enters a capture ball. */
+ * enters a capture ball. The lateral tolerance of a step is lat_tol, but not below QTAIM_STIFF_TOL, the value at which
+ * the routine was written and tested: where the density is flat for a bohr or more (|grad ln rho| below 1e-3 on the
+ * path of pitchfork_3e-6_x10 in tests/test_basin_exact.c) its steps are limited by the tolerance, and at 3e-9 the path
+ * needs more than QTAIM_STIFF_STEPS of them and is reported unresolved. */
 static int32_t qtaim_ascent_stiff(const qtaim_basin_field *fd, const double pt_in[3], double cur[3], double lat_tol,
                                   int may_resume, double *scratch, double *gmin_out, int *unresolved_out,
                                   int *captured_out)
 {
     double ln = 0.0, g[3], len = 1e-3, g0 = -1.0;
     int on_surface = 0;
+    if (lat_tol < QTAIM_STIFF_TOL) lat_tol = QTAIM_STIFF_TOL;
     fd->log_density(fd->user, cur, scratch, &ln, g);
     for (int step = 0; step < QTAIM_STIFF_STEPS; ++step) {
         double d1;
@@ -741,7 +746,7 @@ typedef struct qtaim_probe {
     double  r;
     double  g;     /* smallest |grad ln rho| on the ascent from r */
     int32_t owner;
-    int32_t fine;  /* the ascent ran at QTAIM_BOUNDARY_TOL */
+    int32_t fine;  /* the ascent ran at QTAIM_BOUNDARY_TOL (qtaim_ascent_stiff, where used, at QTAIM_STIFF_TOL) */
     int     captured; /* terminal capture, rather than the fallback owner */
 } qtaim_probe;
 
