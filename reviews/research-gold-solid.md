@@ -40,7 +40,7 @@ None added or removed. Notation (the superscript of J⁰, subscripts, section nu
 
 - No earlier review record existed for this page.
 - The Elk 10.6.11 and critic2 runs live outside the repository; `data.json` (public, linked from the page) carries the numbers and the provenance of the programs, the rest of the working files are in `build/handoff/gold/`.
-- The [read] tags (NBS Circular 539, arXiv:1012.0803, the Elk and critic2 sources) rest on a reading the reviewer cannot repeat.
+- The [read] tags on NBS Circular 539 and on arXiv:1012.0803 were checked by the reviewer against excerpts in the package. The Elk and critic2 source claims (the density includes the Dirac core, core leakage is not added to it, critic2's last checked Elk version is 10.6.11, and Elk 11.2.3 writes a further record before the density) were not in the package of round 1: the author checked them against the local source copies, and the excerpt is kept for the Gemini recheck.
 - No independent solid-state code was run (stated on the page, section 9).
 
 ## Mechanical checks, on the committed bytes
@@ -56,6 +56,7 @@ None added or removed. Notation (the superscript of J⁰, subscripts, section nu
 The old page, the new page, their difference, the earlier records and outputs, the rules, the glossary, the prompt and the sources below, in one folder per page (kept by the realigning agent; the data are not in the repository).
 
 - `site/assets/research-gold-solid/data.json` (in the repository); `build/handoff/gold/` (not tracked by Git): `NOTES.txt`, `runs.json`, `campaign.json`, `plane.json`, `analyze.py`, `collect.py`, `figures.py`, `page.py` and the logs.
+- Excerpts for the [read] tags: NBS Circular 539 section 2.15 and arXiv:1012.0803 (in the package of round 1), and the Elk 10.6.11, Elk 11.2.3 and critic2 source lines (added after round 1).
 
 ## Not verified
 
