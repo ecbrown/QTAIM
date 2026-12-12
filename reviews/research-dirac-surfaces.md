@@ -261,3 +261,9 @@ atoms by maxima, and the determination theorem assumes isolated critical points.
 - **Changed in `research-dirac-transport` (three places):** the summary item 3 and the sentence in section 3 that gives the gauge-covariant polarization as M(½∇|φ|² + s_π[φ]) now say that ψ is one stationary spinor, of energy E.
 - **Read and unchanged:** `research-heavy-hydride-surfaces` and `research-oneelec-surfaces` (corrected by their owners on 2026-12-11; the latter's two mentions of the multi-orbital weights already name the exchange); `selector` and the glossary (no statement of the relation).
 - **Review:** these edits are read by a focused pass (a section below, when it exists). The status in `site.json` is not changed.
+
+## Cross-page sweep (2026-12-12), item 10: American spelling and the terms for the interatomic surface
+
+- **Scan and items left as they are:** see the entry of the same date in the record of `commentary-anderson-ayers-divergence`.
+- **Changed here:** the aria-label of the pinned figure of section 6 read "polarisation" and now reads "polarization" ("the polarization surface through its axial saddle"). The manifest entry (the hash of the edited SVG element, the original aria text and the label) and the aria-label of the committed replacement SVG changed with it; the TeX source and its hash are unchanged. The visible text of the page is unchanged.
+- **Review:** these edits are read by a focused pass (a section below, when it exists). The status in `site.json` is not changed.
