@@ -4669,6 +4669,25 @@ branch).
    says how charge, momentum and energy cross a boundary, not which boundary is the atom's; that is the selector's
    part.
 
+7. **The term itself.** The term of ℒ_chem that ℒ_BO lacks, and on which both failures turn, is the field's own
+   Lagrangian density (Gaussian units):
+
+   ℒ_field = −F_μνF^μν/16π = (E² − B²)/8π
+
+   In full, ℒ_chem = ψ̄(iħcγ^μD_μ − mc²)ψ − F_μνF^μν/16π + (nuclear terms), with D_μ = ∂_μ − (ie/ħc)A_μ for electrons
+   of charge −e; the nuclear terms are their kinetic terms and their coupling to A_μ. The Lagrangian of chapter 8 in a
+   field, (8.209)–(8.210) with (8.226), is (iħ/2)(Ψ*Ψ̇ − ΨΨ̇*) − Σ_i (1/2m)|π̂_iΨ|² − (V̂ − eφ)|Ψ|², with π̂ = p̂ +
+   (e/c)A, A and φ given functions, the nuclei fixed at X_α, and no field term.
+
+   On shell the Dirac matter density vanishes, so the regional action of ℒ_chem is S(Ω) = ∫dt ∫_Ω (E² − B²)/8π d³r,
+   and a displacement δn of the boundary changes it by δS = ∫dt ∮_∂Ω (E² − B²)/8π δn dS: nonzero where E² > B², so no
+   surface is stationary. ℒ_BO has no such term; its on-shell density is the nonrelativistic remainder −(ħ²/4m)∇²ρ,
+   whose integral is by Gauss's theorem the net flux ∮∇ρ·n dS, the source of the zero-flux condition. That remainder is
+   absent in the Dirac theory. The zero-flux condition therefore rests on a feature of ℒ_BO, and the term ℒ_chem adds
+   overrules it. The same term carries the field's stress and energy flux, T_ij = (1/4π)[E_iE_j + B_iB_j − ½δ_ij(E² +
+   B²)] and S = (c/4π)E×B; without them the force on the atom in a field is balanced by nothing on the field side and
+   its energy has no share of the field energy, which is why E(Ω) = −T(Ω) fails at (8.250).
+
 This is the thread the site's action and selector pages and the manual's selector-first retelling carry.
 
 ## Part 12: The 1.12.0 plan
