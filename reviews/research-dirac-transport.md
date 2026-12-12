@@ -33,7 +33,7 @@ Date: 2026-12-06. Reviewed: standalone article build (`page.py`, `svg_fig.py`, `
 - **Classification:** content and framing (a definitions paragraph before the summary, a remark after the three-level hierarchy, and a sentence that the first three sections use no action).
 - **Baseline:** `sha256: 909acedf1dcdaf281c6c6ba010fbfcf80107576ba6ddc7d9926a06bb6cd93a07` (the page at commit 56981f8).
 - **New page:** `site/articles/research-dirac-transport.html`, `sha256: 058df758de8b292dfe5b3649c087a0113c6d9552eeec76d2cf2a5b84017c0367`.
-- **Review:** full review pending: Gemini, after 2026-12-12 20:48 CST. Reviewer: none yet (Codex is unavailable until 2026-12-16). The status in `site.json` is for the coordinator to set at merge.
+- **Review:** the full reviews of this realignment are recorded in the sections "Full review (2026-12-11)" that follow it, when there are any. The status in `site.json` is for the coordinator to set at merge.
 - **Author's checks (not independent):** the page parses under `xml.etree.ElementTree`; `python3 tools/build_site.py --preview` reports 0 problems; the numeric tokens of the visible text, with code-like names masked, are identical before and after (1116 each, once the check reads the numerals inside MathML as well; a second check on the text nodes with all tags removed gives the same result); the join check found 0 joins; every permuted table was compared with the old table by label and data (the multisets of label-and-data rows agree after renaming); no `Surface [A-Z]` (other than "Relativistic Surface Transport" and "Curved-Surface Normal Tilt"), `QTAIM` or "centre" remains. The page has no Pauli surface, so the coordinator's note on the Pauli and Gordon surfaces needs no change here.
 
 ### Codes and their names

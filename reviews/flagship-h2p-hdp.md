@@ -69,7 +69,7 @@ action are assigned to flagship-followup.
 - **Classification:** content and framing (one added paragraph, two changed sentences, three changed section headings).
 - **Baseline:** `sha256: 538c2516dbccc574e456445d0a62a8b02ed7b1ac29ce9fce178b46ab48a73572` (the page at commit 56981f8).
 - **New page:** `site/articles/flagship-h2p-hdp.html`, `sha256: 9f81cba4843cd1475cfba4928795ea357f4bc3b5611a6a8fd45f0377209d7162`.
-- **Review:** full review pending: Gemini, after 2026-12-12 20:48 CST. Reviewer: none yet (Codex is unavailable until 2026-12-16). The status in `site.json` is for the coordinator to set at merge.
+- **Review:** the full reviews of this realignment are recorded in the sections "Full review (2026-12-11)" that follow it, when there are any. The status in `site.json` is for the coordinator to set at merge.
 - **Author's checks (not independent):** the page parses under `xml.etree.ElementTree`; `python3 tools/build_site.py --preview` reports 0 problems; the numeric tokens of the visible text are identical before and after (123 each); the join check found 0 joins. The page has no Pauli surface, so the coordinator's note on the Pauli and Gordon surfaces needs no change here. A second comparison, on the text nodes with all tags removed (so that numerals inside MathML are included), gives the same result.
 
 ### Codes and their names
