@@ -57,6 +57,9 @@ COSCI_KIND = "COSCI_GOSCIP_UNRELAXED"
 COSCI_SOURCE_PROGRAMS = {"PAMGOS", "SY_PAMGOS"}
 STATE_IDENTITY_SCHEMA = "qtaim.state_identity.v1"
 SCF_STATE_IDENTITY_SCHEMA = "qtaim.state_identity.v2"
+KS_PBE_STATE_IDENTITY_SCHEMA = "qtaim.state_identity.v3"
+SCF_VERIFIER_SCHEMA = "qtaim.dirac-scf-native-wfx-verifier.v1"
+KS_PBE_VERIFIER_SCHEMA = "qtaim.dirac-scf-native-wfx-verifier.v2"
 SHA256_RE = re.compile(r"^[0-9a-f]{64}$")
 
 
@@ -444,6 +447,97 @@ def _receipt_file_hash(record: Any, where: str) -> tuple[Path, str]:
     return path, expected
 
 
+def _strict_input_functional(path: Path) -> str | None:
+    """Recognize only the exact DIRAC `.DFT PBE` input form in this gate."""
+    try:
+        lines = path.read_text(encoding="utf-8").splitlines()
+    except (OSError, UnicodeError) as exc:
+        raise ValueError("cannot read the source input for functional identity") from exc
+    directives = [index for index, line in enumerate(lines)
+                  if re.match(r"^\s*\.DFT(?:\s|$)", line, flags=re.I)]
+    if not directives:
+        return None
+    if len(directives) != 1:
+        raise ValueError("multiple .DFT directives are unsupported by the SCF identity gate")
+    index = directives[0]
+    value = re.sub(r"^\s*\.DFT\s*", "", lines[index], flags=re.I).strip()
+    if not value:
+        for following in lines[index + 1:]:
+            candidate = following.strip()
+            if not candidate or candidate.startswith(("!", "#")):
+                continue
+            value = candidate
+            break
+    tokens = value.split()
+    if len(tokens) != 1:
+        raise ValueError("only an exact .DFT PBE input is supported by the typed KS identity")
+    if tokens[0].upper() != "PBE":
+        raise ValueError(f"unsupported explicit DIRAC DFT functional {tokens[0]!r}")
+    return "PBE"
+
+
+def _strict_ks_pbe_output(path: Path) -> dict[str, float]:
+    """Recheck PBE method, unit component weights and total energy in native output."""
+    try:
+        text = path.read_text(encoding="utf-8")
+    except (OSError, UnicodeError) as exc:
+        raise ValueError("cannot read captured native DIRAC output") from exc
+    functionals = re.findall(r"^\s*\*\s*Kohn-Sham calculation using the xc functional:\s*(\S+)\s*$",
+                            text, flags=re.M | re.I)
+    if len(functionals) != 1 or functionals[0].upper() != "PBE":
+        raise ValueError("native output does not identify exactly one Kohn-Sham PBE calculation")
+    weights: dict[str, float] = {}
+    for component in ("PBEx", "PBEC"):
+        values = re.findall(rf"^\s*{component}\s*:\s*([+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[EeDd][+-]?\d+)?)\s*$",
+                            text, flags=re.M | re.I)
+        if len(values) != 1:
+            raise ValueError(f"native output must report exactly one {component} component weight")
+        try:
+            weights[component] = float(values[0].replace("D", "E").replace("d", "e"))
+        except ValueError as exc:
+            raise ValueError(f"native output has invalid {component} component weight") from exc
+        if not math.isfinite(weights[component]) or abs(weights[component] - 1.0) > 5.0e-6:
+            raise ValueError(f"native output {component} component weight is not unit PBE")
+    values = re.findall(r"^\s*Total energy\s*:\s*([+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[EeDd][+-]?\d+)?)\s*$",
+                        text, flags=re.M | re.I)
+    if len(values) != 1:
+        raise ValueError("native output must contain exactly one total energy")
+    try:
+        energy = float(values[0].replace("D", "E").replace("d", "e"))
+    except ValueError as exc:
+        raise ValueError("native output total energy is invalid") from exc
+    if not math.isfinite(energy):
+        raise ValueError("native output total energy is non-finite")
+    return {"PBEx": weights["PBEx"], "PBEC": weights["PBEC"], "energy_hartree": energy}
+
+
+def _capture_native_output(capture_path: Path, output_path: Path, output_sha: str) -> str:
+    """Require the capture to name/hash the sole fresh native output file."""
+    try:
+        data = json.loads(capture_path.read_text(encoding="utf-8"))
+    except (OSError, UnicodeError, json.JSONDecodeError) as exc:
+        raise ValueError("cannot read native SCF capture result") from exc
+    if not isinstance(data, dict):
+        raise ValueError("native SCF capture result must be a JSON object")
+    basename = output_path.name
+    outputs = data.get("output_artifacts_sha256")
+    output_entries = ({name: value for name, value in outputs.items()
+                       if isinstance(name, str) and name.lower().endswith(".out")}
+                      if isinstance(outputs, dict) else {})
+    provenance = data.get("native_output_provenance")
+    files = data.get("files")
+    if (data.get("native_output_path") != basename or len(output_entries) != 1
+            or output_entries.get(basename) != output_sha
+            or not isinstance(files, list) or basename not in files
+            or not isinstance(provenance, dict)
+            or set(provenance) != {"status", "path", "sha256"}
+            or provenance.get("status") != "captured"
+            or provenance.get("path") != basename
+            or provenance.get("sha256") != output_sha):
+        raise ValueError("native output is not the sole digest-bound captured output")
+    return basename
+
+
 def _capture_digests(capture_path: Path) -> tuple[set[str], set[str]]:
     try:
         data = json.loads(capture_path.read_text(encoding="utf-8"))
@@ -520,25 +614,31 @@ def _strict_scf_reference_identity(receipt_path: Path, metadata: dict[str, Any],
     except (OSError, UnicodeError, json.JSONDecodeError) as exc:
         raise ValueError(f"cannot read native SCF verification receipt: {receipt_path}") from exc
     receipt_schema = receipt.get("schema") if isinstance(receipt, dict) else None
+    is_ks_pbe = receipt_schema == "dirac.scf-native-wfx-verification.v3"
     if (not isinstance(receipt, dict)
             or not isinstance(receipt_schema, str)
             or receipt_schema not in {
                 "dirac.scf-native-wfx-verification.v1",
                 "dirac.scf-native-wfx-verification.v2",
+                "dirac.scf-native-wfx-verification.v3",
             }
             or receipt.get("verified") is not True
             or receipt.get("claim_scope") !=
-            "ordinary DIRAC SCF reference; no resolved COSCI root is asserted"):
+            ("ordinary DIRAC Kohn-Sham PBE reference; no resolved COSCI root is asserted"
+             if is_ks_pbe else
+             "ordinary DIRAC SCF reference; no resolved COSCI root is asserted")):
         raise ValueError("SCF verification receipt has an unsupported schema or claim scope")
     verifier_record = receipt.get("verifier")
     if verifier_record is None:
-        if receipt_schema == "dirac.scf-native-wfx-verification.v2":
+        if receipt_schema in {"dirac.scf-native-wfx-verification.v2",
+                              "dirac.scf-native-wfx-verification.v3"}:
             raise ValueError("SCF verification receipt has an invalid verifier identity")
         verifier_sha = None
     else:
         if (not isinstance(verifier_record, dict)
                 or set(verifier_record) != {"schema", "basename", "sha256"}
-                or verifier_record.get("schema") != "qtaim.dirac-scf-native-wfx-verifier.v1"
+                or verifier_record.get("schema") != (
+                    KS_PBE_VERIFIER_SCHEMA if is_ks_pbe else SCF_VERIFIER_SCHEMA)
                 or not isinstance(verifier_record.get("basename"), str)
                 or not verifier_record["basename"]
                 or Path(verifier_record["basename"]).name != verifier_record["basename"]):
@@ -553,10 +653,30 @@ def _strict_scf_reference_identity(receipt_path: Path, metadata: dict[str, Any],
         raise ValueError("SCF reference identity must not invent native root or symmetry fields")
 
     reference_kind = verified.get("reference_kind")
-    if not isinstance(reference_kind, str) or reference_kind not in {"SCF_REFERENCE", "SCF_AOC_REFERENCE"}:
+    allowed_kinds = ({"KS_PBE_REFERENCE", "KS_PBE_AOC_REFERENCE"} if is_ks_pbe else
+                     {"SCF_REFERENCE", "SCF_AOC_REFERENCE"})
+    if not isinstance(reference_kind, str) or reference_kind not in allowed_kinds:
         raise ValueError("SCF verification receipt has an unsupported reference kind")
-    if verified.get("source_program") != "DIRAC_SCF":
+    if verified.get("source_program") != ("DIRAC_KS_DFT" if is_ks_pbe else "DIRAC_SCF"):
         raise ValueError("SCF verification receipt names a different native source program")
+    method = verified.get("method")
+    expected_method = {
+        "source_program": "DIRAC_KS_DFT", "family": "KOHN_SHAM_DFT",
+        "functional": "PBE", "exchange_component": "PBEx", "exchange_weight": 1.0,
+        "correlation_component": "PBEC", "correlation_weight": 1.0,
+    }
+    if is_ks_pbe:
+        if not isinstance(method, dict) or set(method) != set(expected_method):
+            raise ValueError("KS-PBE verification receipt lacks its typed method identity")
+        for key, expected in expected_method.items():
+            value = method.get(key)
+            if key.endswith("weight"):
+                if isinstance(value, bool) or not isinstance(value, (int, float)) or value != expected:
+                    raise ValueError("KS-PBE verification receipt has unsupported functional component weights")
+            elif value != expected:
+                raise ValueError("KS-PBE verification receipt names an unsupported method or functional")
+    elif method is not None or reference_kind.startswith("KS_PBE_"):
+        raise ValueError("generic SCF verification receipt cannot identify a DFT reference")
     if verified.get("hamiltonian") != "4C-DC" or verified.get("kramers_mode") != "KR":
         raise ValueError("SCF verification receipt has an unsupported Hamiltonian or Kramers mode")
     if metadata.get("hamiltonian") != "4C-DC":
@@ -619,6 +739,41 @@ def _strict_scf_reference_identity(receipt_path: Path, metadata: dict[str, Any],
     captured_h5, captured_wfx = _capture_digests(capture_path)
     if checkpoint_sha not in captured_h5 or actual_wfx_sha not in captured_wfx:
         raise ValueError("SCF capture result artifacts differ from the selected native checkpoint/WFX")
+    functional = _strict_input_functional(input_path)
+    if is_ks_pbe:
+        if functional != "PBE":
+            raise ValueError("KS-PBE receipt input does not contain the exact .DFT PBE declaration")
+    elif functional is not None:
+        raise ValueError("generic v1/v2 SCF identity cannot be issued for an explicit DFT input")
+    native_output_identity = None
+    if is_ks_pbe:
+        output_path, output_sha = _receipt_file_hash(sources.get("native_output"), "native DIRAC output")
+        output_record = sources.get("native_output")
+        if (not isinstance(output_record, dict)
+                or output_record.get("basename") != output_path.name
+                or output_record.get("capture_status") != "captured"):
+            raise ValueError("KS-PBE receipt has invalid native-output provenance")
+        output_basename = _capture_native_output(capture_path, output_path, output_sha)
+        if output_basename != output_path.name:
+            raise ValueError("KS-PBE output basename differs from its capture record")
+        capture_output = capture.get("native_output")
+        if (not isinstance(capture_output, dict)
+                or set(capture_output) != {"path", "basename", "sha256", "capture_status"}
+                or capture_output.get("basename") != output_basename
+                or capture_output.get("sha256") != output_sha
+                or capture_output.get("capture_status") != "captured"
+                or capture_output.get("path") != str(output_path)):
+            raise ValueError("KS-PBE verification receipt does not bind the captured native output")
+        output_info = _strict_ks_pbe_output(output_path)
+        if (checks.get("native_output_method_and_weights_match") is not True
+                or abs(finite(checks.get("native_output_energy_abs_difference_hartree"),
+                             "native output/checkpoint energy difference") -
+                       abs(output_info["energy_hartree"] - finite(
+                           native.get("energy_hartree"), "native SCF energy"))) > 1.0e-12
+                or abs(output_info["energy_hartree"] - finite(
+                    native.get("energy_hartree"), "native SCF energy")) > 1.0e-8):
+            raise ValueError("native PBE output energy does not match the checkpoint or verification check")
+        native_output_identity = {"basename": output_path.name, "sha256": output_sha}
     basis_helper = sources.get("basis_helper")
     if (not isinstance(basis_helper, dict) or not isinstance(basis_helper.get("path"), str)
             or not basis_helper["path"]):
@@ -638,7 +793,7 @@ def _strict_scf_reference_identity(receipt_path: Path, metadata: dict[str, Any],
     fractional = native.get("fractional_pair_occupations")
     if not isinstance(fractional, list):
         raise ValueError("SCF verification receipt has malformed fractional occupations")
-    if reference_kind == "SCF_AOC_REFERENCE":
+    if reference_kind in {"SCF_AOC_REFERENCE", "KS_PBE_AOC_REFERENCE"}:
         if occupation_mode != "average_of_configuration" or not fractional:
             raise ValueError("AOC reference lacks its fractional native occupations")
         try:
@@ -693,7 +848,7 @@ def _strict_scf_reference_identity(receipt_path: Path, metadata: dict[str, Any],
         raise ValueError("SCF verification receipt lacks native dataset digests")
 
     identity = {
-        "schema": SCF_STATE_IDENTITY_SCHEMA,
+        "schema": KS_PBE_STATE_IDENTITY_SCHEMA if is_ks_pbe else SCF_STATE_IDENTITY_SCHEMA,
         "reference_kind": reference_kind,
         "wfx": {
             "sha256": actual_wfx_sha, "ordinal": 1,
@@ -711,8 +866,13 @@ def _strict_scf_reference_identity(receipt_path: Path, metadata: dict[str, Any],
             "verification_receipt_sha256": hashlib.sha256(receipt_bytes).hexdigest(),
             "basis_helper_basename": basis_helper_basename, "basis_helper_sha256": basis_helper_sha,
             "native_scf": native_identity, "comparison": comparison,
+            **({"native_output_basename": native_output_identity["basename"],
+                "native_output_sha256": native_output_identity["sha256"]}
+               if native_output_identity is not None else {}),
         },
     }
+    if is_ks_pbe:
+        identity["method"] = expected_method
     if verifier_record is not None:
         identity["source"].update({
             "verifier_schema": verifier_record["schema"],
@@ -1220,9 +1380,14 @@ def make_result(replay_path: Path, wfx_override: Path | None = None, *,
                         f"{state['root']} in symmetry sector {state['symmetry']}.")
         else:
             selector = f"Density-gradient critical points and basins from root {state['root']} ({state['kind']})."
-    elif state_identity is not None and state_identity["schema"] == SCF_STATE_IDENTITY_SCHEMA:
+    elif state_identity is not None and state_identity["schema"] in {
+            SCF_STATE_IDENTITY_SCHEMA, KS_PBE_STATE_IDENTITY_SCHEMA}:
         if state_identity["reference_kind"] == "SCF_AOC_REFERENCE":
             selector = "Density-gradient critical points and basins from the native DIRAC average-of-configuration SCF reference."
+        elif state_identity["reference_kind"] == "KS_PBE_AOC_REFERENCE":
+            selector = "Density-gradient critical points and basins from the native DIRAC Kohn-Sham PBE average-of-configuration reference."
+        elif state_identity["reference_kind"] == "KS_PBE_REFERENCE":
+            selector = "Density-gradient critical points and basins from the native DIRAC Kohn-Sham PBE reference."
         else:
             selector = "Density-gradient critical points and basins from the native DIRAC SCF reference."
     topology = metadata["topology"]

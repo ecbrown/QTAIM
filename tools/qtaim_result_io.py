@@ -33,7 +33,9 @@ from typing import Any, Iterable, Sequence
 SCHEMA_ID = "qtaim.result.v1"
 STATE_IDENTITY_SCHEMA = "qtaim.state_identity.v1"
 SCF_STATE_IDENTITY_SCHEMA = "qtaim.state_identity.v2"
+KS_PBE_STATE_IDENTITY_SCHEMA = "qtaim.state_identity.v3"
 SCF_VERIFIER_SCHEMA = "qtaim.dirac-scf-native-wfx-verifier.v1"
+KS_PBE_VERIFIER_SCHEMA = "qtaim.dirac-scf-native-wfx-verifier.v2"
 NAME_RE = re.compile(r"^[A-Za-z][A-Za-z0-9_.-]*$")
 SHA256_RE = re.compile(r"^[a-f0-9]{64}$")
 HDF5_FILE_RE = re.compile(r"^[A-Za-z0-9_.-]+\.h5$")
@@ -112,7 +114,7 @@ def _validate_state_identity(doc: dict[str, Any]) -> None:
     if not isinstance(metadata, dict) or "state_identity" not in metadata:
         return
     identity = _require_object(metadata["state_identity"], "metadata.state_identity")
-    if identity.get("schema") == SCF_STATE_IDENTITY_SCHEMA:
+    if identity.get("schema") in {SCF_STATE_IDENTITY_SCHEMA, KS_PBE_STATE_IDENTITY_SCHEMA}:
         _validate_scf_state_identity(doc, identity)
         return
     _require_keys(identity, {"schema", "native_state", "wfx", "source"},
@@ -275,14 +277,35 @@ def _validate_state_identity(doc: dict[str, Any]) -> None:
 def _validate_scf_state_identity(doc: dict[str, Any], identity: dict[str, Any]) -> None:
     """Validate the root-free identity of an ordinary native SCF reference."""
     where = "metadata.state_identity"
-    _require_keys(identity, {"schema", "reference_kind", "wfx", "source"},
-                  {"schema", "reference_kind", "wfx", "source"}, where)
-    if identity["schema"] != SCF_STATE_IDENTITY_SCHEMA:
+    is_ks_pbe = identity.get("schema") == KS_PBE_STATE_IDENTITY_SCHEMA
+    identity_keys = {"schema", "reference_kind", "wfx", "source"}
+    if is_ks_pbe:
+        identity_keys.add("method")
+    _require_keys(identity, identity_keys, identity_keys, where)
+    if identity["schema"] not in {SCF_STATE_IDENTITY_SCHEMA, KS_PBE_STATE_IDENTITY_SCHEMA}:
         raise ResultFormatError(f"{where}.schema is unsupported")
     reference_kind = identity["reference_kind"]
+    allowed_reference_kinds = ({"KS_PBE_REFERENCE", "KS_PBE_AOC_REFERENCE"} if is_ks_pbe else
+                               {"SCF_REFERENCE", "SCF_AOC_REFERENCE"})
     if (not isinstance(reference_kind, str)
-            or reference_kind not in {"SCF_REFERENCE", "SCF_AOC_REFERENCE"}):
+            or reference_kind not in allowed_reference_kinds):
         raise ResultFormatError(f"{where}.reference_kind is unsupported")
+
+    expected_method = {
+        "source_program": "DIRAC_KS_DFT", "family": "KOHN_SHAM_DFT", "functional": "PBE",
+        "exchange_component": "PBEx", "exchange_weight": 1.0,
+        "correlation_component": "PBEC", "correlation_weight": 1.0,
+    }
+    if is_ks_pbe:
+        method = _require_object(identity["method"], f"{where}.method")
+        _require_keys(method, set(expected_method), set(expected_method), f"{where}.method")
+        for key, expected in expected_method.items():
+            value = method[key]
+            if key.endswith("weight"):
+                if isinstance(value, bool) or not isinstance(value, (int, float)) or value != expected:
+                    raise ResultFormatError(f"{where}.method.{key} is unsupported")
+            elif value != expected:
+                raise ResultFormatError(f"{where}.method.{key} is unsupported")
 
     metadata = doc.get("metadata")
     if not isinstance(metadata, dict):
@@ -313,6 +336,8 @@ def _validate_scf_state_identity(doc: dict[str, Any], identity: dict[str, Any]) 
         "basis_helper_basename", "basis_helper_sha256",
         "native_scf", "comparison",
     }
+    if is_ks_pbe:
+        source_keys |= {"native_output_basename", "native_output_sha256"}
     verifier_keys = {"verifier_schema", "verifier_basename", "verifier_sha256"}
     _require_keys(source, source_keys, source_keys | verifier_keys, f"{where}.source")
     if source["program"] != "DIRAC" or source["artifact_kind"] != "DIRAC_SCF_CHECKPOINT":
@@ -326,24 +351,33 @@ def _validate_scf_state_identity(doc: dict[str, Any], identity: dict[str, Any]) 
                 "capture_result_sha256", "verification_receipt_sha256", "basis_helper_sha256"):
         _check_sha256(source[key], f"{where}.source.{key}")
     receipt_schema = source["verification_receipt_schema"]
-    if not isinstance(receipt_schema, str) or receipt_schema not in {
-            "dirac.scf-native-wfx-verification.v1",
-            "dirac.scf-native-wfx-verification.v2"}:
+    allowed_receipt_schemas = ({"dirac.scf-native-wfx-verification.v3"} if is_ks_pbe else {
+        "dirac.scf-native-wfx-verification.v1", "dirac.scf-native-wfx-verification.v2"})
+    if not isinstance(receipt_schema, str) or receipt_schema not in allowed_receipt_schemas:
         raise ResultFormatError(f"{where}.source.verification_receipt_schema is unsupported")
     present_verifier_keys = verifier_keys & source.keys()
     if present_verifier_keys and present_verifier_keys != verifier_keys:
         raise ResultFormatError(f"{where}.source verifier identity must be complete")
-    if (receipt_schema == "dirac.scf-native-wfx-verification.v2"
+    if (receipt_schema in {"dirac.scf-native-wfx-verification.v2",
+                           "dirac.scf-native-wfx-verification.v3"}
             and present_verifier_keys != verifier_keys):
         raise ResultFormatError(f"{where}.source must identify the verifier used for a v2 receipt")
     if present_verifier_keys:
-        if source["verifier_schema"] != SCF_VERIFIER_SCHEMA:
+        expected_verifier_schema = KS_PBE_VERIFIER_SCHEMA if is_ks_pbe else SCF_VERIFIER_SCHEMA
+        if source["verifier_schema"] != expected_verifier_schema:
             raise ResultFormatError(f"{where}.source.verifier_schema is unsupported")
         verifier_basename = source["verifier_basename"]
         if (not isinstance(verifier_basename, str) or not verifier_basename
                 or Path(verifier_basename).name != verifier_basename):
             raise ResultFormatError(f"{where}.source.verifier_basename must be a basename")
         _check_sha256(source["verifier_sha256"], f"{where}.source.verifier_sha256")
+    if is_ks_pbe:
+        native_output_basename = source["native_output_basename"]
+        if (not isinstance(native_output_basename, str) or not native_output_basename
+                or Path(native_output_basename).name != native_output_basename
+                or not native_output_basename.lower().endswith(".out")):
+            raise ResultFormatError(f"{where}.source.native_output_basename must be a .out basename")
+        _check_sha256(source["native_output_sha256"], f"{where}.source.native_output_sha256")
     helper_basename = source["basis_helper_basename"]
     if (not isinstance(helper_basename, str) or not helper_basename
             or Path(helper_basename).name != helper_basename):
@@ -375,7 +409,8 @@ def _validate_scf_state_identity(doc: dict[str, Any], identity: dict[str, Any]) 
         number = _finite_float(value, f"{where}.source.native_scf.fractional_pair_occupations[{index}]")
         if not 0.0 < number < 2.0:
             raise ResultFormatError(f"{where}.source.native_scf fractional pair occupations must lie in (0, 2)")
-    if reference_kind == "SCF_AOC_REFERENCE":
+    is_aoc = reference_kind in {"SCF_AOC_REFERENCE", "KS_PBE_AOC_REFERENCE"}
+    if is_aoc:
         if native["occupation_mode"] != "average_of_configuration" or not fractional:
             raise ResultFormatError(f"{where} AOC identity lacks fractional average-of-configuration occupations")
     elif native["occupation_mode"] != "closed_or_integer_occupation" or fractional:

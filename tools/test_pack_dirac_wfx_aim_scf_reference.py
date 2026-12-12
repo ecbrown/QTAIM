@@ -31,6 +31,7 @@ class ScfReferenceIdentityTests(unittest.TestCase):
         self.capture = self.root / "capture.json"
         self.receipt = self.root / "scf-verification.json"
         self.replay = self.root / "replay.json"
+        self.native_output = self.root / "aim_fixture.out"
         self.wfx.write_text(
             """<Relativistic Hamiltonian>
  4C-DC  1.37035999177E+02
@@ -138,6 +139,56 @@ class ScfReferenceIdentityTests(unittest.TestCase):
     def pack(self) -> dict:
         return packer.make_result(self.replay, scf_reference_receipt=self.receipt)
 
+    def write_ks_pbe_receipt(self) -> None:
+        self.input.write_text("**HAMILTONIAN\n.DFT\n PBE\n**WAVE FUNCTIONS\n.OPEN SHELL\n",
+                              encoding="utf-8")
+        self.native_output.write_text(
+            " * Kohn-Sham calculation using the xc functional: PBE\n"
+            "                        PBEx:    1.00000\n"
+            "                        PBEC:    1.00000\n"
+            "   Total energy                             :    -2.800000000000000\n",
+            encoding="utf-8")
+        self.write_receipt("SCF_AOC_REFERENCE")
+        native_output_sha = digest(self.native_output)
+        capture = json.loads(self.capture.read_text(encoding="utf-8"))
+        capture.update({
+            "files": ["CHECKPOINT.h5", "selected.wfx", self.native_output.name],
+            "native_output_path": self.native_output.name,
+            "native_output_provenance": {"status": "captured", "path": self.native_output.name,
+                                         "sha256": native_output_sha},
+            "output_artifacts_sha256": {
+                "CHECKPOINT.h5": digest(self.checkpoint), "selected.wfx": digest(self.wfx),
+                self.native_output.name: native_output_sha,
+            },
+        })
+        self.capture.write_text(json.dumps(capture), encoding="utf-8")
+        receipt = json.loads(self.receipt.read_text(encoding="utf-8"))
+        receipt["schema"] = "dirac.scf-native-wfx-verification.v3"
+        receipt["claim_scope"] = "ordinary DIRAC Kohn-Sham PBE reference; no resolved COSCI root is asserted"
+        receipt["verifier"] = {
+            "schema": "qtaim.dirac-scf-native-wfx-verifier.v2",
+            "basename": "verify_dirac_scf_reference.py", "sha256": "f" * 64,
+        }
+        receipt["identity"]["reference_kind"] = "KS_PBE_AOC_REFERENCE"
+        receipt["identity"]["source_program"] = "DIRAC_KS_DFT"
+        receipt["identity"]["method"] = {
+            "source_program": "DIRAC_KS_DFT", "family": "KOHN_SHAM_DFT", "functional": "PBE",
+            "exchange_component": "PBEx", "exchange_weight": 1.0,
+            "correlation_component": "PBEC", "correlation_weight": 1.0,
+        }
+        receipt["sources"]["capture_result"]["sha256"] = digest(self.capture)
+        receipt["sources"]["capture_result"]["native_output"] = {
+            "path": str(self.native_output.resolve()), "basename": self.native_output.name,
+            "sha256": native_output_sha, "capture_status": "captured",
+        }
+        receipt["sources"]["native_output"] = {
+            "path": str(self.native_output), "basename": self.native_output.name,
+            "sha256": native_output_sha, "capture_status": "captured",
+        }
+        receipt["checks"]["native_output_method_and_weights_match"] = True
+        receipt["checks"]["native_output_energy_abs_difference_hartree"] = 0.0
+        self.receipt.write_text(json.dumps(receipt), encoding="utf-8")
+
     def test_scf_aoc_identity_has_no_native_root_and_round_trips_in_hdf5(self) -> None:
         try:
             import h5py  # noqa: F401
@@ -227,6 +278,70 @@ class ScfReferenceIdentityTests(unittest.TestCase):
         self.receipt.write_text(json.dumps(receipt), encoding="utf-8")
         with self.assertRaisesRegex(ValueError, "invalid verifier identity"):
             self.pack()
+
+    def test_typed_ks_pbe_v3_identity_binds_native_output_and_round_trips(self) -> None:
+        try:
+            import h5py  # noqa: F401
+        except ImportError:
+            self.skipTest("optional h5py dependency is not installed")
+        self.write_ks_pbe_receipt()
+        document = self.pack()
+        identity = document["metadata"]["state_identity"]
+        self.assertEqual(identity["schema"], "qtaim.state_identity.v3")
+        self.assertEqual(identity["reference_kind"], "KS_PBE_AOC_REFERENCE")
+        self.assertEqual(identity["method"]["functional"], "PBE")
+        self.assertNotIn("root", identity)
+        self.assertEqual(identity["source"]["native_output_basename"], self.native_output.name)
+        self.assertEqual(identity["source"]["native_output_sha256"], digest(self.native_output))
+        rio.validate_document(document)
+
+        with tempfile.TemporaryDirectory(prefix="qtaim-ks-pbe-hdf5-") as tmp:
+            manifest = Path(tmp) / "pbe.json"
+            packed = rio.pack_hdf5(document, manifest, "pbe.h5")
+            rio.validate_hdf5(packed, manifest)
+
+    def test_generic_v2_identity_fails_closed_for_explicit_dft_input(self) -> None:
+        self.input.write_text("**HAMILTONIAN\n.DFT\n PBE\n**WAVE FUNCTIONS\n.OPEN SHELL\n",
+                              encoding="utf-8")
+        self.write_receipt("SCF_AOC_REFERENCE")
+        with self.assertRaisesRegex(ValueError, "generic v1/v2 SCF identity cannot be issued"):
+            self.pack()
+
+    def test_v3_rejects_unbound_or_ambiguous_native_output(self) -> None:
+        self.write_ks_pbe_receipt()
+        capture = json.loads(self.capture.read_text(encoding="utf-8"))
+        capture["native_output_provenance"]["status"] = "ambiguous"
+        self.capture.write_text(json.dumps(capture), encoding="utf-8")
+        receipt = json.loads(self.receipt.read_text(encoding="utf-8"))
+        receipt["sources"]["capture_result"]["sha256"] = digest(self.capture)
+        self.receipt.write_text(json.dumps(receipt), encoding="utf-8")
+        with self.assertRaisesRegex(ValueError, "sole digest-bound captured output"):
+            self.pack()
+
+    def test_v3_rejects_captured_pbe_output_with_checkpoint_energy_mismatch(self) -> None:
+        self.write_ks_pbe_receipt()
+        self.native_output.write_text(
+            self.native_output.read_text(encoding="utf-8").replace("-2.800000000000000", "-2.700000000000000"),
+            encoding="utf-8")
+        output_sha = digest(self.native_output)
+        capture = json.loads(self.capture.read_text(encoding="utf-8"))
+        capture["output_artifacts_sha256"][self.native_output.name] = output_sha
+        capture["native_output_provenance"]["sha256"] = output_sha
+        self.capture.write_text(json.dumps(capture), encoding="utf-8")
+        receipt = json.loads(self.receipt.read_text(encoding="utf-8"))
+        receipt["sources"]["capture_result"]["sha256"] = digest(self.capture)
+        receipt["sources"]["capture_result"]["native_output"]["sha256"] = output_sha
+        receipt["sources"]["native_output"]["sha256"] = output_sha
+        self.receipt.write_text(json.dumps(receipt), encoding="utf-8")
+        with self.assertRaisesRegex(ValueError, "native PBE output energy"):
+            self.pack()
+
+    def test_result_validator_rejects_unsupported_typed_ks_functional(self) -> None:
+        self.write_ks_pbe_receipt()
+        document = self.pack()
+        document["metadata"]["state_identity"]["method"]["functional"] = "PBE0"
+        with self.assertRaisesRegex(rio.ResultFormatError, "method.functional"):
+            rio.validate_document(document)
 
     def test_legacy_receipt_can_carry_optional_verifier_identity(self) -> None:
         receipt = json.loads(self.receipt.read_text(encoding="utf-8"))
