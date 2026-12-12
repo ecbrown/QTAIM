@@ -20,7 +20,7 @@ Markup (one block per paragraph; blocks are separated by blank lines):
   !claim FP-01 | status | Title ... !end    a registered claim; its body ends with a line  evidence: ...
   !dual left label | right label            two columns follow:  "L:" and "R:" lines (dyadic against GA)
   !toc                                      the table of contents
-Status of a claim: lean, exact, arg, open, rec.   Evidence: Lean:Name@path, WL:path, Num:text, Ref:text (separated by ;).
+Status of a claim: leancheck, exact, arg, open, rec.   Evidence: Lean:Name@path, WL:path, Num:text, Ref:text (separated by ;).
 """
 import html
 import json
@@ -289,6 +289,17 @@ def inline(s):
 _lean_cache = {}
 
 
+def approved_suffixes():
+    """Lean statements the maintainer approved (lean/approvals.json): only these may be called proved in Lean."""
+    d = json.load(open(os.path.join(ROOT, "lean", "approvals.json"), encoding="utf-8"))["approvals"]
+    return {v["theorem"] for v in d.values() if v["state"] == "approved"}
+
+
+def is_approved(name):
+    short = name.split(".")[-1]
+    return any(a.split(".")[-1] == short and a.endswith(name) for a in approved_suffixes())
+
+
 def lean_source(path, name):
     full = os.path.join(ROOT, path)
     if full not in _lean_cache:
@@ -313,7 +324,7 @@ def lean_source(path, name):
 
 # ------------------------------------------------------------------ blocks
 
-STATUS = {"lean": ("ok", "proved in Lean"), "exact": ("ok", "checked exactly"), "arg": ("pt", "argued"),
+STATUS = {"leancheck": ("ok", "Lean checks the proof"), "exact": ("ok", "checked exactly"), "arg": ("pt", "argued"),
           "open": ("no", "not established"), "rec": ("rec", "recalled from the literature")}
 
 
@@ -410,8 +421,11 @@ class Builder:
             else:
                 ev_html.append(f'<span class="ev">{html.escape(k)} {inline(v.strip())}</span>')
         cls, label = STATUS[status]
+        approved = status == "leancheck" and bool(leans) and all(is_approved(l["name"]) for l in leans)
+        if approved:
+            label = "proved in Lean (approved statements)"
         self.claims.append({"id": cid, "status": status, "title": re.sub(r"\$[^$]*\$", "", title), "lean": leans,
-                            "evidence": evidence, "statement": " ".join(text)})
+                            "evidence": evidence, "statement": " ".join(text), "proved_in_lean_approved": approved})
         return (f'<div class="claim" id="{cid}"><div class="claim-head"><span class="mk {cls}">{MARKS_CHAR[cls]}</span> '
                 f'<b>{cid}</b> · {inline(title)} <span class="claim-status">{label}</span></div>'
                 f'<div class="claim-body">{"".join(self.para(t) for t in self.split_paras(text))}</div>'
@@ -629,6 +643,8 @@ def main():
     rows = []
     for c in b.claims:
         cls, label = STATUS[c["status"]]
+        if c.get("proved_in_lean_approved"):
+            label = "proved in Lean (approved statements)"
         ev = "; ".join(f"Lean {html.escape(l['name'])}" for l in c["lean"]) or "; ".join(html.escape(e) for e in c["evidence"])
         rows.append(f'<tr><td><a href="#{c["id"]}">{c["id"]}</a></td><td><span class="mk {cls}">{MARKS_CHAR[cls]}</span> {label}</td>'
                     f'<td>{inline(c["title"])}</td><td>{ev}</td></tr>')

@@ -30,25 +30,29 @@ inc = -Map[lap, Phi, {2}] + 2 symm[gradDiv] - Table[D[trPhi, vars[[i]], vars[[j]
 hess = Table[D[ph, vars[[i]], vars[[j]]], {i, 3}, {j, 3}];
 Print["inc(phi I) = lap(phi) I - Hessian(phi): ", Simplify[inc - (lap[ph] IdentityMatrix[3] - hess)] === ConstantArray[0, {3, 3}]];
 
-(* 3. Lemma 8.2 in four dimensions, Lorentzian eta = diag(-1,1,1,1), lowered components:
-      inc(phi eta)_{mn} = -(d-2) (d_m d_n phi - (box phi) eta_{mn}) with d = 4, and its divergence vanishes. *)
+(* 3. The Beltrami identity in four Lorentzian dimensions, for both signature conventions: the project's (+,-,-,-) and the
+      opposite (-,+,+,+), in lowered components:
+      inc(phi eta)_{mn} = -(d-2) (d_m d_n phi - (box phi) eta_{mn}) with d = 4, its divergence vanishes, and the trace of
+      (dd s - box s eta) is -3 box s. *)
 Clear[f];
-X = {t, x, y, z}; eta = DiagonalMatrix[{-1, 1, 1, 1}]; etaInv = Inverse[eta];
-phi4 = f[t, x, y, z];
-box[u_] := Sum[etaInv[[a, b]] D[u, X[[a]], X[[b]]], {a, 4}, {b, 4}];
-Phi4 = phi4 eta;                                   (* Phi_{mn} = phi eta_{mn} *)
-w4 = Table[Sum[etaInv[[a, b]] D[Phi4[[b, n]], X[[a]]], {a, 4}, {b, 4}], {n, 4}];   (* w_n = d^a Phi_{an} *)
-trPhi4 = Sum[etaInv[[a, b]] Phi4[[a, b]], {a, 4}, {b, 4}];
-divw4 = Sum[etaInv[[a, b]] D[w4[[b]], X[[a]]], {a, 4}, {b, 4}];
-inc4 = Table[-box[Phi4[[m, n]]] + D[w4[[n]], X[[m]]] + D[w4[[m]], X[[n]]] - D[trPhi4, X[[m]], X[[n]]] +
-     (box[trPhi4] - divw4) eta[[m, n]], {m, 4}, {n, 4}];
-claim4 = Table[-2 (D[phi4, X[[m]], X[[n]]] - box[phi4] eta[[m, n]]), {m, 4}, {n, 4}];
-Print["d=4 Lorentzian inc(phi eta) = -2(dd phi - box phi eta): ", Simplify[inc4 - claim4] === ConstantArray[0, {4, 4}]];
-divInc = Table[Sum[etaInv[[a, b]] D[inc4[[b, n]], X[[a]]], {a, 4}, {b, 4}], {n, 4}];
-Print["d=4 divergence of inc(phi eta) vanishes identically: ", Simplify[divInc] === ConstantArray[0, 4]];
-(* trace of the CCJ shift: I:Delta T = 3 xi (hbar^2/m) box s, from Delta T = -xi (hbar^2/m)(dd s - box s eta) *)
-trShift = Sum[etaInv[[a, b]] (D[phi4, X[[a]], X[[b]]] - box[phi4] eta[[a, b]]), {a, 4}, {b, 4}];
-Print["trace of (dd s - box s eta) equals -3 box s: ", Simplify[trShift + 3 box[phi4]] === 0];
+X = {t, x, y, z};
+Do[
+  eta = DiagonalMatrix[sig]; etaInv = Inverse[eta];
+  phi4 = f[t, x, y, z];
+  box[u_] := Sum[etaInv[[a, b]] D[u, X[[a]], X[[b]]], {a, 4}, {b, 4}];
+  Phi4 = phi4 eta;
+  w4 = Table[Sum[etaInv[[a, b]] D[Phi4[[b, n]], X[[a]]], {a, 4}, {b, 4}], {n, 4}];
+  trPhi4 = Sum[etaInv[[a, b]] Phi4[[a, b]], {a, 4}, {b, 4}];
+  divw4 = Sum[etaInv[[a, b]] D[w4[[b]], X[[a]]], {a, 4}, {b, 4}];
+  inc4 = Table[-box[Phi4[[m, n]]] + D[w4[[n]], X[[m]]] + D[w4[[m]], X[[n]]] - D[trPhi4, X[[m]], X[[n]]] +
+       (box[trPhi4] - divw4) eta[[m, n]], {m, 4}, {n, 4}];
+  claim4 = Table[-2 (D[phi4, X[[m]], X[[n]]] - box[phi4] eta[[m, n]]), {m, 4}, {n, 4}];
+  Print["signature ", sig, ": inc(phi eta) = -2(dd phi - box phi eta): ", Simplify[inc4 - claim4] === ConstantArray[0, {4, 4}]];
+  divInc = Table[Sum[etaInv[[a, b]] D[inc4[[b, n]], X[[a]]], {a, 4}, {b, 4}], {n, 4}];
+  Print["signature ", sig, ": divergence of inc(phi eta) vanishes identically: ", Simplify[divInc] === ConstantArray[0, 4]];
+  trShift = Sum[etaInv[[a, b]] (D[phi4, X[[a]], X[[b]]] - box[phi4] eta[[a, b]]), {a, 4}, {b, 4}];
+  Print["signature ", sig, ": trace of (dd s - box s eta) equals -3 box s: ", Simplify[trShift + 3 box[phi4]] === 0],
+  {sig, {{1, -1, -1, -1}, {-1, 1, 1, 1}}}];
 
 (* 4. Hydrogen 1s (hbar = m = 1): regional kinetic energies of {r > R} in the gradient and the Laplacian forms.
       psi = Exp[-r]/Sqrt[Pi], G = |grad psi|^2/2, K = -psi lap(psi)/2 = -(psi^2/2)(1 - 2/r). *)

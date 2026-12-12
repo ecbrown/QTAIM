@@ -3,7 +3,7 @@
  "claims": [
   {
    "id": "FP-01",
-   "status": "lean",
+   "status": "leancheck",
    "title": "The two kinetic densities differ by a Laplacian",
    "lean": [
     {
@@ -19,7 +19,8 @@
     "Lean:kineticK_sub_kineticG@lean/QtaimProofs/KineticIdentity.lean",
     "Lean:kinetic_identity_one_orbital@lean/QtaimProofs/KineticIdentity.lean"
    ],
-   "statement": "For real orbitals $\\psi_i$ with occupations $n_i$, $G=\\tfrac12\\sum n_i|\\nabla\\psi_i|^2$, $K=-\\tfrac12\\sum n_i\\psi_i\\Delta\\psi_i$ and $\\rho=\\sum n_i\\psi_i^2$ satisfy $K-G=-\\tfrac14\\Delta\\rho$ (with $\\hbar=m=1$) at every point where the orbitals are twice differentiable."
+   "statement": "For real orbitals $\\psi_i$ with occupations $n_i$, $G=\\tfrac12\\sum n_i|\\nabla\\psi_i|^2$, $K=-\\tfrac12\\sum n_i\\psi_i\\Delta\\psi_i$ and $\\rho=\\sum n_i\\psi_i^2$ satisfy $K-G=-\\tfrac14\\Delta\\rho$ (with $\\hbar=m=1$) at every point where the orbitals are twice differentiable.",
+   "proved_in_lean_approved": true
   },
   {
    "id": "FP-02",
@@ -29,11 +30,12 @@
    "evidence": [
     "Ref:one-line computation on this page"
    ],
-   "statement": "Under $\\psi\\to e^{i\\chi}\\psi$, $\\mathbf{A}\\to\\mathbf{A}+(\\hbar c/q)\\nabla\\chi$ the fields $\\rho$, $G$ and $\\mathbf{j}$ are unchanged, and $D\\psi\\to e^{i\\chi}D\\psi$. The computation is the displayed line above."
+   "statement": "Under $\\psi\\to e^{i\\chi}\\psi$, $\\mathbf{A}\\to\\mathbf{A}+(\\hbar c/q)\\nabla\\chi$ the fields $\\rho$, $G$ and $\\mathbf{j}$ are unchanged, and $D\\psi\\to e^{i\\chi}D\\psi$. The computation is the displayed line above.",
+   "proved_in_lean_approved": false
   },
   {
    "id": "FP-03",
-   "status": "lean",
+   "status": "leancheck",
    "title": "The Dirac current is conserved and satisfies Gordon's identity",
    "lean": [
     {
@@ -49,11 +51,12 @@
     "Lean:dirac_current_conserved@lean/QtaimProofs/DiracCurrent.lean",
     "Lean:gordon_pointwise@lean/QtaimProofs/DiracGordon.lean"
    ],
-   "statement": "On every solution of the Dirac equation in a given potential, $\\sum_\\mu\\partial_\\mu J^\\mu=0$ pointwise, and Gordon's identity holds pointwise."
+   "statement": "On every solution of the Dirac equation in a given potential, $\\sum_\\mu\\partial_\\mu J^\\mu=0$ pointwise, and Gordon's identity holds pointwise.",
+   "proved_in_lean_approved": false
   },
   {
    "id": "FP-04",
-   "status": "lean",
+   "status": "leancheck",
    "title": "Local Ehrenfest force and virial laws, and their regional forms",
    "lean": [
     {
@@ -79,7 +82,8 @@
     "Lean:box_ehrenfest@lean/QtaimProofs/CoreLocalForce.lean",
     "Lean:point_box_virial@lean/QtaimProofs/CuspsClass.lean"
    ],
-   "statement": "The local Ehrenfest and virial identities of the nonrelativistic theory hold at every point of a twice-differentiable solution, and integrate over a box (and, with cusps, a point-nucleus box) to the regional laws."
+   "statement": "The local Ehrenfest and virial identities of the nonrelativistic theory hold at every point of a $C^3$ solution, and integrate over a box (and, with cusps, a point-nucleus box) to the corresponding box laws; for a region of any shape, the same identities with the surface terms of the divergence theorem are argued from the local laws.",
+   "proved_in_lean_approved": false
   },
   {
    "id": "FP-32",
@@ -100,7 +104,8 @@
     "Lean:regional_action_derivative_of_vanishing@lean/QtaimProofs/DiracRegionalAction.lean",
     "Ref:concordance/bader-1990-ch08.md section 5.4"
    ],
-   "statement": "In $\\mathcal{L}_{\\mathrm{chem}}$ the symmetrised first-order Dirac density vanishes on every solution and the on-shell Maxwell density is $(E^2-B^2)/8\\pi$. The regional action of a region therefore gains the volume integral of $(E^2-B^2)/8\\pi$. In the given-field setting of chapter 8 there is no such term. The vanishing of the Dirac density is proved in Lean; the value of the Maxwell density and the conclusion for regions are argued (the project's shape-derivative analysis, unreviewed)."
+   "statement": "In $\\mathcal{L}_{\\mathrm{chem}}$ the symmetrised first-order Dirac density vanishes on every solution and the on-shell Maxwell density is $(E^2-B^2)/8\\pi$. The regional action of a region therefore gains the volume integral of $(E^2-B^2)/8\\pi$. In the given-field setting of chapter 8 there is no such term. The vanishing of the Dirac density is proved in Lean; the value of the Maxwell density and the conclusion for regions are argued (the project's shape-derivative analysis, unreviewed).",
+   "proved_in_lean_approved": false
   },
   {
    "id": "FP-33",
@@ -126,11 +131,12 @@
     "Lean:total_force_box@lean/QtaimProofs/DiracStressCoupled.lean",
     "Ref:concordance/bader-1990-ch08.md section 5.4"
    ],
-   "statement": "If the surface is varied with the fields, the natural condition is $T^\\mu{}_\\nu n_\\mu=0$ for the canonical energy–momentum tensor of the coordinate variation. For the Maxwell field the symmetric stress is invertible wherever the field is not null, so the condition has no solution there. The balance laws themselves (force, Poynting, total force) are proved in Lean."
+   "statement": "If the surface is varied with the fields, a natural candidate condition is $T^\\mu{}_\\nu n_\\mu=0$ for the tensor of the coordinate variation. For the Maxwell field the symmetric stress is invertible wherever the field is not null, so the analogous symmetric condition has no nonzero normal solution there. Whether the free-boundary conditions of the full coupled action imply exactly that symmetric condition depends on the admissible boundary variations and is not shown here. The balance laws themselves (force, Poynting, total force) are proved in Lean.",
+   "proved_in_lean_approved": false
   },
   {
    "id": "FP-34",
-   "status": "lean",
+   "status": "leancheck",
    "title": "Zero flux passes to the nonrelativistic limit at moving points, if the gradients converge",
    "lean": [
     {
@@ -146,7 +152,8 @@
     "Lean:zero_flux_limit_moving@lean/QtaimProofs/Bridges.lean",
     "Lean:decayingState_locally_uniform@lean/QtaimProofs/Bridges.lean"
    ],
-   "statement": "If $\\nabla J^0$ converges locally uniformly to the gradient of the limiting density, then zero flux passes to the limit at moving points. The convergence is a hypothesis, not a result."
+   "statement": "If $\\nabla J^0$ converges locally uniformly to the gradient of the limiting density, then zero flux passes to the limit at moving points. The convergence is a hypothesis, not a result.",
+   "proved_in_lean_approved": false
   },
   {
    "id": "FP-35",
@@ -156,7 +163,8 @@
    "evidence": [
     "Ref:section 4.4"
    ],
-   "statement": "(a) The variation of the gauge field inside the regional action, with its boundary term (a Maxwell-stress traction), is not analysed on this page: K3 varies the matter field at fixed field. Whether it adds a condition on the field sector, and whether it ever bears on the selector, is open. (b) That the basins of $J^0$ converge to those of the nonrelativistic density as $c\\to\\infty$ is not proved (FP-34 assumes the convergence of the gradients)."
+   "statement": "(a) The variation of the gauge field inside the regional action, with its boundary term (a Maxwell-stress traction), is not analysed on this page: K3 varies the matter field at fixed field. Whether it adds a condition on the field sector, and whether it ever bears on the selector, is open. (b) That the basins of $J^0$ converge to those of the nonrelativistic density as $c\\to\\infty$ is not proved (FP-34 assumes the convergence of the gradients).",
+   "proved_in_lean_approved": false
   },
   {
    "id": "FP-05",
@@ -166,11 +174,12 @@
    "evidence": [
     "WL:wolfram/checks/lovelock_dyadic_identities.wls"
    ],
-   "statement": "$T_G(R)=\\tfrac12e^{-2R}(2R^2+2R+1)>0$ for all $R\\ge0$; $T_K(R)=-e^{-2R}(R^2-R-\\tfrac12)<0$ exactly for $R>(1+\\sqrt3)/2$; $T_K-T_G=-2R^2e^{-2R}$."
+   "statement": "$T_G(R)=\\tfrac12e^{-2R}(2R^2+2R+1)>0$ for all $R\\ge0$; $T_K(R)=-e^{-2R}(R^2-R-\\tfrac12)<0$ exactly for $R>(1+\\sqrt3)/2$; $T_K-T_G=-2R^2e^{-2R}$.",
+   "proved_in_lean_approved": false
   },
   {
    "id": "FP-06",
-   "status": "lean",
+   "status": "leancheck",
    "title": "Nonnegativity of the regional kinetic energy forces the gradient form (any dimension)",
    "lean": [
     {
@@ -196,7 +205,8 @@
     "Lean:family_values@lean/QtaimProofs/FirstPrinciples.lean",
     "Lean:testState_lap@lean/QtaimProofs/FirstPrinciplesND.lean"
    ],
-   "statement": "For the family $T_\\alpha=G+\\alpha\\Delta\\rho$ with $G=\\tfrac12\\lVert\\nabla\\psi\\rVert^2$ and $\\rho=\\psi^2$, if $T_\\alpha\\ge0$ at every point of every $C^2$ state on a finite-dimensional real inner-product space containing a nonzero vector, then $\\alpha=0$. The one-variable form is `positivity_forces_gradient_representative`, with the values `family_values`."
+   "statement": "For the family $T_\\alpha=G+\\alpha\\Delta\\rho$ with $G=\\tfrac12\\lVert\\nabla\\psi\\rVert^2$ and $\\rho=\\psi^2$, if $T_\\alpha\\ge0$ at every point of every $C^2$ state on a finite-dimensional real inner-product space containing a nonzero vector, then $\\alpha=0$. The one-variable form is `positivity_forces_gradient_representative`, with the values `family_values`.",
+   "proved_in_lean_approved": false
   },
   {
    "id": "FP-07",
@@ -207,11 +217,12 @@
     "Ref:argument of section 5.4",
     "the parity step is Lean:isotropic_vector_eq_zero@lean/QtaimProofs/SelectorUniqueness.lean"
    ],
-   "statement": "For a single scalar amplitude (one real orbital), any local, isotropic, real divergence shift of the kinetic density, of second order in the amplitude, is $\\alpha\\Delta\\rho$ in a stationary state. For spinors and external fields the classification is not given here."
+   "statement": "For a single scalar amplitude (one real orbital), any local, isotropic, real divergence shift of the kinetic density, of second order in the amplitude, is $\\alpha\\Delta\\rho$ in a stationary state. For spinors and external fields the classification is not given here.",
+   "proved_in_lean_approved": false
   },
   {
    "id": "FP-08",
-   "status": "lean",
+   "status": "leancheck",
    "title": "The two boundary terms are the density gradient and the current",
    "lean": [
     {
@@ -232,7 +243,8 @@
     "Lean:phase_channel@lean/QtaimProofs/FirstPrinciples.lean",
     "Lean:hasDerivAt_normSq@lean/QtaimProofs/FirstPrinciples.lean"
    ],
-   "statement": "For complex numbers $z,w$ and real $\\varepsilon,a$: $\\overline{\\varepsilon z}\\,w+\\bar w\\,\\varepsilon z=2\\varepsilon\\,\\mathrm{Re}(\\bar zw)$ and $\\overline{(-ia)z}\\,w+\\bar w\\,(-ia)z=-2a\\,\\mathrm{Im}(\\bar zw)$; and $\\tfrac{d}{dx}|f|^2=2\\,\\mathrm{Re}(\\bar f f')$ for a differentiable $f:\\mathbb{R}\\to\\mathbb{C}$. Hence the amplitude boundary integrand is $\\varepsilon\\,\\nabla\\rho$ and the phase integrand is proportional to $\\mathbf{j}$."
+   "statement": "For complex numbers $z,w$ and real $\\varepsilon,a$: $\\overline{\\varepsilon z}\\,w+\\bar w\\,\\varepsilon z=2\\varepsilon\\,\\mathrm{Re}(\\bar zw)$ and $\\overline{(-ia)z}\\,w+\\bar w\\,(-ia)z=-2a\\,\\mathrm{Im}(\\bar zw)$; and $\\tfrac{d}{dx}|f|^2=2\\,\\mathrm{Re}(\\bar f f')$ for a differentiable $f:\\mathbb{R}\\to\\mathbb{C}$. Hence the amplitude boundary integrand is $\\varepsilon\\,\\nabla\\rho$ and the phase integrand is proportional to $\\mathbf{j}$.",
+   "proved_in_lean_approved": false
   },
   {
    "id": "FP-09",
@@ -249,11 +261,12 @@
     "Lean:variation_eq_current_add_net_flux@lean/QtaimProofs/OpenAtomAction.lean",
     "Ref:Wolfram AI blind pass C3"
    ],
-   "statement": "The displayed first variation follows from the integration by parts above, with the identification of FP-08 and the on-shell vanishing of the bulk terms. The integration by parts is shown; the vanishing of the bulk is the Schrödinger equation. Extension to $N$ electrons: the deformation acts on one coordinate, the Hamiltonian of the other $N-1$ electrons and the pair interaction commute with it, and the boundary term has the same form with $\\rho$ the one-electron density (the Wolfram AI blind pass, claim C3, confirms the structure and names the hypothesis: regularity for the integrations by parts)."
+   "statement": "The displayed first variation follows from the integration by parts above, with the identification of FP-08 and the on-shell vanishing of the bulk terms. The integration by parts is shown; the vanishing of the bulk is the Schrödinger equation. Extension to $N$ electrons: the deformation acts on one coordinate, the Hamiltonian of the other $N-1$ electrons and the pair interaction commute with it, and the boundary term has the same form with $\\rho$ the one-electron density (the Wolfram AI blind pass, claim C3, confirms the structure and names the hypothesis: regularity for the integrations by parts).",
+   "proved_in_lean_approved": false
   },
   {
    "id": "FP-10",
-   "status": "lean",
+   "status": "leancheck",
    "title": "The pointwise step of closure:  for every  exactly when ",
    "lean": [
     {
@@ -264,11 +277,12 @@
    "evidence": [
     "Lean:scaling_flux_vanishes_iff@lean/QtaimProofs/FirstPrinciples.lean"
    ],
-   "statement": "For a real number $d$ (the value of $\\nabla\\rho\\cdot\\mathbf{n}$ at a boundary point): $\\varepsilon d=0$ for every real $\\varepsilon$ if and only if $d=0$. This is the pointwise step of the fundamental lemma; the integration step is the standard lemma."
+   "statement": "For a real number $d$ (the value of $\\nabla\\rho\\cdot\\mathbf{n}$ at a boundary point): $\\varepsilon d=0$ for every real $\\varepsilon$ if and only if $d=0$. This is the pointwise step of the fundamental lemma; the integration step is the standard lemma.",
+   "proved_in_lean_approved": false
   },
   {
    "id": "FP-11",
-   "status": "lean",
+   "status": "leancheck",
    "title": "A nodal surface is allowed by the zero-flux condition and excluded by the stronger one",
    "lean": [
     {
@@ -279,11 +293,12 @@
    "evidence": [
     "Lean:nodal_example@lean/QtaimProofs/FirstPrinciples.lean"
    ],
-   "statement": "For $\\psi(x)=x$ the density $\\rho=\\psi^2$ has zero derivative at the origin while $\\psi$ has derivative $1$."
+   "statement": "For $\\psi(x)=x$ the density $\\rho=\\psi^2$ has zero derivative at the origin while $\\psi$ has derivative $1$.",
+   "proved_in_lean_approved": false
   },
   {
    "id": "FP-12",
-   "status": "lean",
+   "status": "leancheck",
    "title": "A covariant boundary rule built from one scalar and its gradient is a multiple of the gradient",
    "lean": [
     {
@@ -309,11 +324,12 @@
     "Lean:flux_iff_of_parallel@lean/QtaimProofs/SurfaceLaw.lean",
     "Lean:zeroFlux_iff_J0@lean/QtaimProofs/SelectorUniqueness.lean"
    ],
-   "statement": "If $V(s,\\cdot)$ commutes with every linear isometry then $V(s,\\mathbf{g})=h\\,\\mathbf{g}$ for some real $h$; at $\\mathbf{g}=\\mathbf{0}$ it is zero; and when $h\\ne0$ the flux condition $\\langle V,\\mathbf{n}\\rangle=0$ is the same condition as $\\langle\\mathbf{g},\\mathbf{n}\\rangle=0$."
+   "statement": "If $V(s,\\cdot)$ commutes with every linear isometry then for each $s$ and $\\mathbf{g}$ there is a real $h$ with $V(s,\\mathbf{g})=h\\,\\mathbf{g}$; at $\\mathbf{g}=\\mathbf{0}$ it is zero; and when $h\\ne0$ the flux condition $\\langle V,\\mathbf{n}\\rangle=0$ is the same condition as $\\langle\\mathbf{g},\\mathbf{n}\\rangle=0$.",
+   "proved_in_lean_approved": false
   },
   {
    "id": "FP-13",
-   "status": "lean",
+   "status": "leancheck",
    "title": "An isotropic vector built from a scalar and a dyadic vanishes",
    "lean": [
     {
@@ -324,11 +340,12 @@
    "evidence": [
     "Lean:isotropic_vector_eq_zero@lean/QtaimProofs/SelectorUniqueness.lean"
    ],
-   "statement": "If a vector-valued function $V(q,F)$ of a real $q$ and a linear map $F$ is equivariant under every linear isometry ($V(q,RFR^{-1})=R\\,V(q,F)$) then $V=0$: the point reflection fixes $F$ and reverses $V$."
+   "statement": "If a vector-valued function $V(q,F)$ of a real $q$ and a linear map $F$ is equivariant under every linear isometry ($V(q,RFR^{-1})=R\\,V(q,F)$) then $V=0$: the point reflection fixes $F$ and reverses $V$.",
+   "proved_in_lean_approved": false
   },
   {
    "id": "FP-14",
-   "status": "lean",
+   "status": "leancheck",
    "title": "A covariant condition reduces to an angle, and no continuous angle other than a right angle is determining",
    "lean": [
     {
@@ -344,11 +361,12 @@
     "Lean:CovariantCondition.exists_factor_angle@lean/QtaimProofs/SurfaceLawAngle.lean",
     "Lean:exists_two_regions_of_angle@lean/QtaimProofs/SurfaceLawVariable.lean"
    ],
-   "statement": "(a) Any covariant condition on $(s,\\mathbf{g},\\mathbf{n})$ depends on $\\mathbf{n}$ only through its angle to $\\mathbf{g}$. (b) If a continuous angle $\\alpha(s,\\lvert\\mathbf{g}\\rvert)\\in[0,\\pi/2]$ is below a right angle at one point, then for some Gaussian density there are two admissible regions about its peak that differ in positive volume, each satisfying the angle condition. So such a condition does not determine the atom."
+   "statement": "(a) Any covariant condition on $(s,\\mathbf{g},\\mathbf{n})$ depends on $\\mathbf{n}$ only through its angle to $\\mathbf{g}$. (b) If a continuous angle $\\alpha(s,\\lvert\\mathbf{g}\\rvert)\\in[0,\\pi/2]$ is below a right angle at one point, then for some Gaussian density there are two admissible regions about its peak that differ in positive volume, each satisfying the angle condition. So such a condition does not determine the atom.",
+   "proved_in_lean_approved": false
   },
   {
    "id": "FP-15",
-   "status": "lean",
+   "status": "leancheck",
    "title": "A conserved current has no basins of positive volume",
    "lean": [
     {
@@ -364,11 +382,12 @@
     "Lean:volume_basin_eq_zero@lean/QtaimProofs/SurfaceLawConserved.lean",
     "Lean:not_partition_of_stationary_current@lean/QtaimProofs/SurfaceLawConserved.lean"
    ],
-   "statement": "A basin of attraction of a divergence-free tame flow has zero volume, so the basins of such a flow do not partition space."
+   "statement": "A basin of attraction of a divergence-free tame flow has zero volume, so the basins of such a flow do not partition space.",
+   "proved_in_lean_approved": false
   },
   {
    "id": "FP-16",
-   "status": "lean",
+   "status": "leancheck",
    "title": "The boundary of a basin is a zero-flux surface",
    "lean": [
     {
@@ -389,7 +408,8 @@
     "Lean:basin_boundary_gradient_flux_zero@lean/QtaimProofs/BasinBoundaryFlux.lean",
     "Lean:j0_basin_boundary_flux_zero@lean/QtaimProofs/BasinBoundaryFlux.lean"
    ],
-   "statement": "At a regular patch of the boundary of a basin of the gradient flow of a tame field, $\\nabla\\rho\\cdot\\mathbf{n}=0$, because the gradient is tangent to an invariant surface."
+   "statement": "At a regular patch of the boundary of a basin of the gradient flow of a tame field, $\\nabla\\rho\\cdot\\mathbf{n}=0$, because the gradient is tangent to an invariant surface.",
+   "proved_in_lean_approved": false
   },
   {
    "id": "FP-17",
@@ -399,11 +419,12 @@
    "evidence": [
     "Ref:uniqueness for ordinary differential equations"
    ],
-   "statement": "If $\\nabla\\rho\\cdot\\mathbf{n}=0$ on a smooth boundary then the gradient flow is tangent to the boundary, so by uniqueness of solutions the region is invariant under the flow. The converse is FP-16. The step is standard and is not yet a Lean theorem."
+   "statement": "If $\\nabla\\rho\\cdot\\mathbf{n}=0$ on a smooth boundary then the gradient flow is tangent to the boundary, so by uniqueness of solutions the region is invariant under the flow. The converse is FP-16. The step is standard and is not yet a Lean theorem.",
+   "proved_in_lean_approved": false
   },
   {
    "id": "FP-18",
-   "status": "lean",
+   "status": "leancheck",
    "title": "A region no solution crosses, with one peak in its closure, is the basin of that peak",
    "lean": [
     {
@@ -439,11 +460,12 @@
     "Lean:j0_partition@lean/QtaimProofs/BasinsPartition.lean",
     "Lean:atom_partition@lean/QtaimProofs/CuspsFlow.lean"
    ],
-   "statement": "For a tame field, an open region that no solution enters or leaves, containing a point $a$ and no other peak in its closure, contains a point that ascends to a peak exactly when that point lies in the basin of $a$. With coverage almost everywhere, the region and the basin agree almost everywhere, and two such regions agree with each other. The basin itself meets the hypotheses when the peaks are attracting, so they are not vacuous. For $J^0$ in the project's Dirac setting see `j0_atom_determined`."
+   "statement": "For a tame field, an open region that no solution enters or leaves, containing a point $a$ and no other peak in its closure, contains a point that ascends to a peak exactly when that point lies in the basin of $a$. With coverage almost everywhere, the region and the basin agree almost everywhere, and two such regions agree with each other. The basin itself meets the hypotheses when the peaks are attracting, so they are not vacuous. For $J^0$ in the project's Dirac setting, `j0_atom_determined` proves determination almost everywhere under its stated hypotheses; the partition theorem `j0_partition` is for the case where the peaks lie at distinct labelled nuclei, and the wider case is argued.",
+   "proved_in_lean_approved": false
   },
   {
    "id": "FP-19",
-   "status": "lean",
+   "status": "leancheck",
    "title": "The regional action of the gradient form is the flux of the density gradient, and zero on a zero-flux region",
    "lean": [
     {
@@ -459,7 +481,8 @@
     "Lean:regional_action@lean/QtaimProofs/OpenAtomRegionalAction.lean",
     "Lean:regional_action_zero_of_zero_flux@lean/QtaimProofs/OpenAtomRegionalAction.lean"
    ],
-   "statement": "On a solution of the Schrödinger equation, the regional action of a region (the image of a box, moving and deforming in time) equals $-\\tfrac14\\int dt\\oint\\nabla\\rho\\cdot\\mathbf{n}\\,dS$; with zero pulled-back flux on every face at every time it is zero."
+   "statement": "On a solution of the Schrödinger equation, the regional action of a region (the image of a box, moving and deforming in time) equals $-\\tfrac14\\int dt\\oint\\nabla\\rho\\cdot\\mathbf{n}\\,dS$; with zero pulled-back flux on every face at every time it is zero.",
+   "proved_in_lean_approved": false
   },
   {
    "id": "FP-20",
@@ -469,7 +492,8 @@
    "evidence": [
     "WL:wolfram/checks/lovelock_dyadic_identities.wls"
    ],
-   "statement": "$\\mathrm{inc}(\\varphi\\mathbf{I})=\\Delta\\varphi\\,\\mathbf{I}-\\nabla\\nabla\\varphi$ for $d=3$, and $\\mathrm{inc}(\\varphi\\eta)=-2(\\nabla\\nabla\\varphi-\\Box\\varphi\\,\\eta)$ for $d=4$ with $\\eta=\\mathrm{diag}(-1,1,1,1)$; in both the divergence of $\\mathrm{inc}\\,\\boldsymbol\\Phi$ vanishes identically and the trace of $\\nabla\\nabla s-\\Box s\\,\\eta$ is $-3\\Box s$. The general-$d$ form was confirmed by hand by the Wolfram AI blind pass (claim C4)."
+   "statement": "$\\mathrm{inc}(\\varphi\\mathbf{I})=\\Delta\\varphi\\,\\mathbf{I}-\\nabla\\nabla\\varphi$ for $d=3$, and $\\mathrm{inc}(\\varphi\\eta)=-2(\\nabla\\nabla\\varphi-\\Box\\varphi\\,\\eta)$ for $d=4$ with $\\eta=\\mathrm{diag}(+1,-1,-1,-1)$, the page's signature, and also with $\\eta=\\mathrm{diag}(-1,1,1,1)$ (the identity is algebraic and holds in both); in both the divergence of $\\mathrm{inc}\\,\\boldsymbol\\Phi$ vanishes identically and the trace of $\\nabla\\nabla s-\\Box s\\,\\eta$ is $-3\\Box s$. The general-$d$ form was confirmed by hand by the Wolfram AI blind pass (claim C4).",
+   "proved_in_lean_approved": false
   },
   {
    "id": "FP-21",
@@ -485,11 +509,12 @@
     "Lean:yamabe_virial_agree@lean/QtaimProofs/FirstPrinciples.lean",
     "Ref:Wolfram AI blind pass C5"
    ],
-   "statement": "In three dimensions the value of $\\alpha$ for which the pointwise virial trace is the nonnegative kinetic density $G$ is $\\tfrac12$, and it equals $4\\xi_3$ where $\\xi_3=\\tfrac18$ is the three-dimensional conformal coupling. The arithmetic is a Lean theorem (`yamabe_virial_agree`) and the trace identity was confirmed by hand by the Wolfram AI blind pass (claim C5). Why the two criteria agree is not explained."
+   "statement": "In three dimensions the value of $\\alpha$ for which the pointwise virial trace is the nonnegative kinetic density $G$ is $\\tfrac12$, and it equals $4\\xi_3$ where $\\xi_3=\\tfrac18$ is the three-dimensional conformal coupling. The arithmetic is a Lean theorem (`yamabe_virial_agree`) and the trace identity was confirmed by hand by the Wolfram AI blind pass (claim C5). Why the two criteria agree is not explained.",
+   "proved_in_lean_approved": false
   },
   {
    "id": "FP-22",
-   "status": "lean",
+   "status": "leancheck",
    "title": "The attractor and cage types are read from the invariants",
    "lean": [
     {
@@ -505,11 +530,12 @@
     "Lean:critical_point_attractor_iff@lean/QtaimProofs/SelectorUniqueness.lean",
     "Lean:critical_point_cage_iff@lean/QtaimProofs/SelectorUniqueness.lean"
    ],
-   "statement": "The three real eigenvalues of a symmetric Hessian are all negative exactly when $I_1<0$, $I_2>0$, $I_3<0$, and all positive exactly when $I_1>0$, $I_2>0$, $I_3>0$."
+   "statement": "The three real eigenvalues of a symmetric Hessian are all negative exactly when $I_1<0$, $I_2>0$, $I_3<0$, and all positive exactly when $I_1>0$, $I_2>0$, $I_3>0$.",
+   "proved_in_lean_approved": false
   },
   {
    "id": "FP-23",
-   "status": "lean",
+   "status": "leancheck",
    "title": "The index rule: attractors minus bonds plus rings minus cages equals one for a molecule and zero for a crystal",
    "lean": [
     {
@@ -535,7 +561,8 @@
     "Lean:sum_sign_det_of_periodic@lean/QtaimProofs/TopologyPoincareHopf.lean",
     "Lean:sign_det_eq_neg_one_pow@lean/QtaimProofs/TopologyPoincareHopf.lean"
    ],
-   "statement": "For a $C^3$ density whose gradient points inward at infinity and with nondegenerate critical points, $n_{(3,-3)}-n_{(3,-1)}+n_{(3,+1)}-n_{(3,+3)}=1$; for a periodic density on the three-torus the alternating sum is $0$. The Wolfram AI blind pass (claim C6) confirms the degrees and adds the hypothesis that point nuclei contribute the index $+1$ through Kato's cusp."
+   "statement": "For a $C^3$ density whose gradient points inward at infinity and with nondegenerate critical points, $n_{(3,-3)}-n_{(3,-1)}+n_{(3,+1)}-n_{(3,+3)}=1$; for a periodic density on the three-torus the alternating sum is $0$. The Wolfram AI blind pass (claim C6) confirms the degrees and adds the hypothesis that point nuclei contribute the index $+1$ through Kato's cusp.",
+   "proved_in_lean_approved": false
   },
   {
    "id": "FP-24",
@@ -546,7 +573,8 @@
     "WL:wolfram/checks/lovelock_dyadic_identities.wls",
     "Ref:Wolfram AI blind pass C9"
    ],
-   "statement": "The displayed expression solves the Sylvester equation exactly for symmetric $2\\times2$ matrices (symbolic check). A different form that circulated in the sources (denominator $(\\lambda_3-2\\tau)(\\cdots)$ and coefficient $\\lambda_3(\\lambda_3-2\\tau)+2\\delta$) is wrong; the check fails it. The Wolfram AI blind pass (claim C9) verified the displayed form on a diagonal test case."
+   "statement": "The displayed expression solves the Sylvester equation exactly for symmetric $2\\times2$ matrices (symbolic check). A different form that circulated in the sources (denominator $(\\lambda_3-2\\tau)(\\cdots)$ and coefficient $\\lambda_3(\\lambda_3-2\\tau)+2\\delta$) is wrong; the check fails it. The Wolfram AI blind pass (claim C9) verified the displayed form on a diagonal test case.",
+   "proved_in_lean_approved": false
   },
   {
    "id": "FP-36",
@@ -562,7 +590,8 @@
     "Lean:flux_iff_of_parallel@lean/QtaimProofs/SurfaceLaw.lean",
     "Ref:chain rule on this page"
    ],
-   "statement": "$f(\\rho)$ with $f'\\ne0$ has the same gradient lines as $\\rho$ and therefore the same basins and the same atomic integrals; the density, Hessian and Laplacian at critical points depend on $f$. The identification of gradient lines is the argument of FP-12 (the gradient of $f(\\rho)$ is a nonzero multiple of that of $\\rho$); the dependence of the Laplacian is the chain rule shown above."
+   "statement": "$f(\\rho)$ with $f'\\ne0$ has the same gradient lines as $\\rho$ and therefore the same basins and the same atomic integrals; the density, Hessian and Laplacian at critical points depend on $f$. The identification of gradient lines is the argument of FP-12 (the gradient of $f(\\rho)$ is a nonzero multiple of that of $\\rho$); the dependence of the Laplacian is the chain rule shown above.",
+   "proved_in_lean_approved": false
   },
   {
    "id": "FP-37",
@@ -572,7 +601,8 @@
    "evidence": [
     "Ref:site page research-heavy-hydride-surfaces"
    ],
-   "statement": "Computed in the project (the page on heavy hydrides, in review at the time of writing): the heavy-atom population changes by at most $1.3\\times10^{-5}$ ($J^0$ to large-component) and $2.5\\times10^{-5}$ ($J^0$ to scalar-density, the runs that pass the single-ray check) electrons in LiH, AuH, TlH, TlH$^+$ and PbH, and by $0.016$ to $0.028$ electrons to the spin-corrected Gordon surface. This page repeats these numbers from that page; it does not recompute them."
+   "statement": "Computed in the project (the page on heavy hydrides, in review at the time of writing): the heavy-atom population changes by at most $1.3\\times10^{-5}$ electrons from the $J^0$ surface to the large-component surface across LiH, AuH, TlH, TlH$^+$ and PbH, by at most $2.5\\times10^{-5}$ electrons to the scalar-density surface in the four runs that pass the single-ray check, and by $0.0163$, $0.0170$, $0.0013$ and $0.0282$ electrons (magnitudes, TlH, AuH, TlH$^+$, PbH) to the spin-corrected Gordon surface. This page repeats these numbers from that page; it does not recompute them.",
+   "proved_in_lean_approved": false
   },
   {
    "id": "FP-38",
@@ -582,7 +612,8 @@
    "evidence": [
     "Ref:section 9.1"
    ],
-   "statement": "Whether atoms and groups defined by the green selectors transfer between molecules is an empirical question, tested on the site (qa-functional-group, qa-alkane-methyls). The axioms define the atoms; they do not predict how similar they are. A comparison of the transferability of atoms from different candidate selectors, on the same set of molecules, has not been run."
+   "statement": "Whether atoms and groups defined by the green selectors transfer between molecules is an empirical question, tested on the site (qa-functional-group, qa-alkane-methyls). The axioms define the atoms; they do not predict how similar they are. A comparison of the transferability of atoms from different candidate selectors, on the same set of molecules, has not been run.",
+   "proved_in_lean_approved": false
   },
   {
    "id": "FP-25",
@@ -592,7 +623,8 @@
    "evidence": [
     "Ref:section 9"
    ],
-   "statement": "Among the fields that a deformation class produces, the density is the one that is also positive; the proof that no other scalar field of any construction meets all five marks is not given. The open competitor is $\\rho_{\\mathrm{prop}}$."
+   "statement": "Among the fields that a deformation class produces, the density is the one that is also positive; the proof that no other scalar field of any construction meets all five marks is not given. The open competitor is $\\rho_{\\mathrm{prop}}$.",
+   "proved_in_lean_approved": false
   },
   {
    "id": "FP-26",
@@ -608,7 +640,8 @@
     "Lean:dirac_amplitude_boundary_term_vanishes@lean/QtaimProofs/SelectorUniqueness.lean",
     "Ref:Wolfram AI blind pass C2"
    ],
-   "statement": "The $\\varepsilon$-term of the boundary flux of the symmetrised first-order Dirac action cancels (the displayed line). The cancellation is argued on the page for the full spinor expression; the algebraic core, $\\tfrac{i}{2}(r-\\bar r)=0$ for real $r$, is a Lean theorem."
+   "statement": "The $\\varepsilon$-term of the boundary flux of the symmetrised first-order Dirac action cancels (the displayed line). The cancellation is argued on the page for the full spinor expression; the algebraic core, $\\tfrac{i}{2}(r-\\bar r)=0$ for real $r$, is a Lean theorem.",
+   "proved_in_lean_approved": false
   },
   {
    "id": "FP-27",
@@ -619,7 +652,8 @@
     "Ref:Gauss with continuity",
     "Ref:Wolfram AI blind pass C2"
    ],
-   "statement": "If $J\\cdot n=0$ on the timelike boundary of a worldtube, Gauss with $\\partial_\\mu J^\\mu=0$ gives equal electron counts on the two caps, for every pair of caps. In a stationary real state $\\mathbf{J}=\\mathbf{0}$ and the condition is empty. Hence it is not the condition that selects the atom (the Wolfram AI blind pass, claim C2, checks the algebra of the boundary flux)."
+   "statement": "If $J\\cdot n=0$ on the timelike boundary of a worldtube, Gauss with $\\partial_\\mu J^\\mu=0$ gives equal electron counts on the two caps, for every pair of caps. In a stationary real state $\\mathbf{J}=\\mathbf{0}$ and the condition is empty. Hence it is not the condition that selects the atom (the Wolfram AI blind pass, claim C2, checks the algebra of the boundary flux).",
+   "proved_in_lean_approved": false
   },
   {
    "id": "FP-28",
@@ -630,7 +664,8 @@
     "Ref:Fierz identities, Takabayasi, Eckart",
     "Ref:Wolfram AI blind pass C12"
    ],
-   "statement": "$J\\cdot J=c^2(\\rho_S^2+\\rho_P^2)$, $J\\cdot J_5=0$ (Fierz–Pauli–Kofink); $\\rho_{\\mathrm{prop}}\\ge0$; $J=\\rho_{\\mathrm{prop}}c\\,v$ with $v\\cdot v=1$; and $\\rho_u=\\Lambda\\rho_{\\mathrm{prop}}$ with $\\Lambda=u\\cdot v\\ge1$ (reverse Cauchy–Schwarz). The Wolfram AI blind pass (claim C12) confirms the first three in the $(+,-,-,-)$ signature; the last is the standard property of timelike vectors."
+   "statement": "$J\\cdot J=c^2(\\rho_S^2+\\rho_P^2)$, $J\\cdot J_5=0$ (Fierz–Pauli–Kofink); $\\rho_{\\mathrm{prop}}\\ge0$; $J=\\rho_{\\mathrm{prop}}c\\,v$ with $v\\cdot v=1$; and $\\rho_u=\\Lambda\\rho_{\\mathrm{prop}}$ with $\\Lambda=u\\cdot v\\ge1$ (reverse Cauchy–Schwarz). The Wolfram AI blind pass (claim C12) confirms the first three in the $(+,-,-,-)$ signature; the last is the standard property of timelike vectors.",
+   "proved_in_lean_approved": false
   },
   {
    "id": "FP-29",
@@ -640,7 +675,8 @@
    "evidence": [
     "Ref:FP-28 and the definition of v"
    ],
-   "statement": "If the spatial part of the current vanishes in the frame $u$ (a real, time-reversal-even state, with no magnetic field and no current), then $v=u$, $\\Lambda=1$ and $\\rho_{\\mathrm{prop}}=\\rho_u$ at every point. The competitor differs from the slice density only where currents flow, and the quantity $\\Lambda(\\mathbf{r})=u\\cdot v$ measures by how much."
+   "statement": "If the spatial part of the current vanishes in the frame $u$ (a real, time-reversal-even state, with no magnetic field and no current), then $v=u$, $\\Lambda=1$ and $\\rho_{\\mathrm{prop}}=\\rho_u$ at every point. The competitor differs from the slice density only where currents flow, and the quantity $\\Lambda(\\mathbf{r})=u\\cdot v$ measures by how much.",
+   "proved_in_lean_approved": false
   },
   {
    "id": "FP-30",
@@ -651,7 +687,8 @@
     "Ref:Frobenius theorem",
     "Ref:Wolfram AI blind pass C10"
    ],
-   "statement": "Hypersurfaces orthogonal to a unit timelike $v$ exist locally iff $v^\\flat\\wedge dv^\\flat=0$. For $v^\\flat=dt+y\\,dx-x\\,dy$ this fails. In a molecule with a current of nonzero curl in the nuclear frame, the Eckart frame of the state is therefore not hypersurface orthogonal in general."
+   "statement": "Hypersurfaces orthogonal to a unit timelike $v$ exist locally iff $v^\\flat\\wedge dv^\\flat=0$. For $v^\\flat=dt+y\\,dx-x\\,dy$ this fails. In a molecule with a current of nonzero curl in the nuclear frame, the Eckart frame of the state is therefore not hypersurface orthogonal in general.",
+   "proved_in_lean_approved": false
   },
   {
    "id": "FP-31",
@@ -662,7 +699,8 @@
     "Ref:Stokes' theorem",
     "Ref:Wolfram AI blind pass C11"
    ],
-   "statement": "For $J^\\mu_{\\mathrm{mag}}=\\partial_\\nu M^{\\mu\\nu}$ with $M$ antisymmetric: $\\oint_S J_{\\mathrm{mag}}\\cdot\\mathbf{n}\\,dS=0$ for every closed spatial two-surface $S$; and the flux through the lateral boundary of a tube equals the difference of $\\oint M^{\\mu\\nu}d\\Sigma_{\\mu\\nu}$ over the two caps' boundaries, which vanishes in general only if $M$ does. (The Wolfram AI blind pass, claim C11, derives both statements and names the hypothesis: Stokes holds for oriented, smooth boundaries.)"
+   "statement": "For $J^\\mu_{\\mathrm{mag}}=\\partial_\\nu M^{\\mu\\nu}$ with $M$ antisymmetric: $\\oint_S J_{\\mathrm{mag}}\\cdot\\mathbf{n}\\,dS=0$ for every closed spatial two-surface $S$; and the flux through the lateral boundary of a tube equals the difference of $\\oint M^{\\mu\\nu}d\\Sigma_{\\mu\\nu}$ over the two caps' boundaries, which vanishes in general only if $M$ does. (The Wolfram AI blind pass, claim C11, derives both statements and names the hypothesis: Stokes holds for oriented, smooth boundaries.)",
+   "proved_in_lean_approved": false
   },
   {
    "id": "FP-39",
@@ -687,7 +725,8 @@
     "Lean:j0_partition@lean/QtaimProofs/BasinsPartition.lean",
     "Lean:j0_basin_boundary_flux_zero@lean/QtaimProofs/BasinBoundaryFlux.lean"
    ],
-   "statement": "On a named slice $\\Omega$ is an atom of $J^0$ when it is closed under local amplitude rescalings on the slice and its closure contains exactly one attractor of $J^0$; closure is $\\mathbf{n}\\cdot(\\mathbf{h}_u\\cdot\\nabla J^0)=0$ at every boundary point, and the basin results of section 7 apply to the field $J^0$ on the slice. The step from the second-order Dirac action to the slice functional (the Pauli reduction of section 10.7) is argued, and the slice results of section 7 are proved in Lean for any tame field."
+   "statement": "On a named slice $\\Omega$ is an atom of $J^0$ when it is closed under local amplitude rescalings on the slice and its closure contains exactly one attractor of $J^0$; closure is $\\mathbf{n}\\cdot(\\mathbf{h}_u\\cdot\\nabla J^0)=0$ at every boundary point, and the basin results of section 7 apply to the field $J^0$ on the slice. The step from the second-order Dirac action to the slice functional (the Pauli reduction of section 10.7) is argued, and the slice results of section 7 are proved in Lean for any tame field.",
+   "proved_in_lean_approved": false
   },
   {
    "id": "FP-40",
@@ -703,11 +742,12 @@
     "Lean:hasDerivAt_integral_image_flow@lean/QtaimProofs/BasinIntReynolds.lean",
     "Ref:site page qa-q071-q088-moving-zero-flux"
    ],
-   "statement": "The lateral boundary of $\\mathcal{W}_A$ satisfies $\\mathbf{n}\\cdot(\\mathbf{h}_u\\cdot\\nabla J^0)=0$ at every time; the population obeys $dN/dt=-\\oint(\\mathbf{j}\\cdot\\mathbf{n}-J^0v_n)dS$. Both follow from K3 on each slice and the Reynolds transport theorem; the transport theorem for a region carried by a time-independent flow is proved in Lean, and its use for a boundary moving with the flow of $J^0$ is not."
+   "statement": "The lateral boundary of $\\mathcal{W}_A$ satisfies $\\mathbf{n}\\cdot(\\mathbf{h}_u\\cdot\\nabla J^0)=0$ at every time; the population obeys $dN/dt=-\\oint(\\mathbf{j}\\cdot\\mathbf{n}-J^0v_n)dS$. Both follow from K3 on each slice and the Reynolds transport theorem; the transport theorem for a region carried by a time-independent flow is proved in Lean, and its use for a boundary moving with the flow of $J^0$ is not.",
+   "proved_in_lean_approved": false
   },
   {
    "id": "FP-41",
-   "status": "lean",
+   "status": "leancheck",
    "title": "The matter action of a moving region has no boundary-motion term",
    "lean": [
     {
@@ -723,11 +763,12 @@
     "Lean:lagrangian_zero_of_diracAt@lean/QtaimProofs/Bridges.lean",
     "Lean:regional_action_derivative_of_vanishing@lean/QtaimProofs/DiracRegionalAction.lean"
    ],
-   "statement": "For the first-order Dirac field on a solution, the symmetrised density is zero, and the derivative of the regional action under a one-parameter family of regions and a variation of the field is the regional integral of the linearised density: the motion of the boundary adds nothing. This is for the matter action with the fields held at their solution."
+   "statement": "For the first-order Dirac field on a solution, the symmetrised density is zero, and the derivative of the regional action under a one-parameter family of regions and a variation of the field is the regional integral of the linearised density: the motion of the boundary adds nothing. This is for the matter action with the fields held at their solution.",
+   "proved_in_lean_approved": true
   },
   {
    "id": "FP-42",
-   "status": "lean",
+   "status": "leancheck",
    "title": "The inertia types of the spacetime Hessian are a finite count",
    "lean": [
     {
@@ -749,7 +790,8 @@
     "Lean:matrixInertia_rankSignature@lean/QtaimProofs/SpacetimeSignatureCount.lean",
     "Ref:site page research-spacetime-cp-tests"
    ],
-   "statement": "A real symmetric $4\\times4$ matrix has one of finitely many inertia types, each a pair (rank, signature): there are $15$ such pairs, of which $14$ are proper, and the inertia of a Hermitian matrix is the rank and signature pair that the count lists. That slice critical points are born and die in pairs at fold events, with the alternating sum unchanged on each slice, is argued from the fold theorem of the research notes and from the index rule of section 8.3; it is not a Lean theorem for time-dependent fields."
+   "statement": "A real symmetric $4\\times4$ matrix has one of finitely many inertia types, each a pair (rank, signature): there are $15$ such pairs, of which $14$ are proper, and the inertia of a Hermitian matrix is the rank and signature pair that the count lists. That slice critical points are born and die in pairs at fold events, with the alternating sum unchanged on each slice, is argued from the fold theorem of the research notes and from the index rule of section 8.3; it is not a Lean theorem for time-dependent fields.",
+   "proved_in_lean_approved": false
   },
   {
    "id": "FP-43",
@@ -760,7 +802,8 @@
     "Ref:FP-32",
     "Ref:section 4.4"
    ],
-   "statement": "With a dynamical Maxwell field the regional action of a moving region gains the field density $(E^2-B^2)/8\\pi$ times the normal velocity of the boundary (FP-32). That this term vanishes on the atoms of $J^0$, or is compensated, is not shown: the regional kinetic and virial identities of a moving atom are therefore not established for the Dirac field with its Maxwell field, and the entry $J^0$ in spacetime is yellow, not green. In the given-field setting, and for the matter action alone, the boundary motion adds no term (FP-41)."
+   "statement": "With a dynamical Maxwell field the regional action of a moving region gains the field density $(E^2-B^2)/8\\pi$ times the normal velocity of the boundary (FP-32). That this term vanishes on the atoms of $J^0$, or is compensated, is not shown: the regional kinetic and virial identities of a moving atom are therefore not established for the Dirac field with its Maxwell field, and the entry $J^0$ in spacetime is yellow, not green. In the given-field setting, and for the matter action alone, the boundary motion adds no term (FP-41).",
+   "proved_in_lean_approved": false
   }
  ]
 }
