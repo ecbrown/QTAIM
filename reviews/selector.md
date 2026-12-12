@@ -1,9 +1,9 @@
 # Review record: `selector` ("The selector and the atoms")
 
-- **Status:** full review pending: Gemini, after 2026-12-12 20:48 CST. No independent review has run. The author's own
-  checks below are not a review.
+- **Status:** Wolfram AI full review done on 2026-12-11 (2 rounds, final verdict PASS with no blocking finding; see "Full
+  review" below). Gemini recheck: after 2026-12-12 20:48 CST. The author's own checks are not a review.
 - **Page:** `site/articles/selector.html` (`slug: selector`)
-- **Page SHA-256:** `f7f24011ddf4382cd2f51ac4e019f50f2703350bdd427c3dc54a6cef5fb6e31c`
+- **Page SHA-256:** `890ff0ea760a7718d56e8f0a5c813ab66e417bebf1e151aa2be921e534d87def`
 - **Author:** an AI agent (Claude), 2026-12-11, branch `worktree-agent-a867caa2c346111bc`, from `dev-1.11.0` at `d21cc82`.
 - **Registration:** the page is not in `site.json` yet. The entry (section `atoms`, status `in-review`) is in
   `drafts/site-structure.md`, part 6. The status is set at merge.
@@ -201,10 +201,59 @@ up on the network. For part 4: none of Hestenes (1966, 1967, 1973), Doran and La
 estimate (claim 46) has no check; the symbolic script checks algebra and the library's reference implementation, not the
 physics of the Dirac equation; no Lean statement covers part 4.
 
+## Full review (2026-12-11): Wolfram AI, gpt-5-mini through Wolfram AI Access
+
+- **Reviewer and tool:** the Wolfram AI: `LLMSynthesize` through Wolfram AI Access with model gpt-5-mini, under Wolfram Language
+  15.0.1 (for Linux x86 (64-bit), July 2, 2026). Round 1 ran `build/review-packages/wlai/pagereview.wl` under the seat guard;
+  round 2 went through the review server of the same directory. It reads the inlined text of one package and nothing else: it
+  cannot run commands, open links, build the site, run Lean or read the cited works.
+- **What it was given:** the prompt; the page as HTML (inline figure collapsed to its label) and as text with formulas written out in plain text; this record; and the sources the prompt names, cut to fit the limit of 420000 bytes: Lean files with the proofs removed and with only the theorems the page names, an excerpt of `lean/annotations.txt` (the blocks of the declarations the page names and the module blocks), `lean/approvals.json`, the register of postulates, the proof standard, the note of the maintainer's decisions of 2026-12-11, `AGENTS.md`, `STATE.md`, an excerpt of `HANDOFF.md` Part 11 and the text of the pages the prompt names. The maintainer's name, user name, e-mail address, host names and home directories were replaced by generic words in every file sent. The reviewer also had this record; the prompt told it to write its own findings first and its comparison with the record second. The Lean records it saw are the copies of this branch; they predate the approvals of 2026-12-11, which the prompt and the note state.
+- **Rounds:** 2. Round 1 changed one sentence of the page (finding F1), so round 2 read the changed page. A first submission of
+  round 2 failed with a service error (HTTP 504) and was submitted again; the second request produced the review.
+- **Final verdict:** PASS, with no blocking finding, in round 2, on the page with SHA-256
+  `890ff0ea760a7718d56e8f0a5c813ab66e417bebf1e151aa2be921e534d87def` (the page of this record). Round 1 also gave PASS with no blocking finding.
+
+SHA-256 of the files the reviewer read. The page was read as the HTML with the inline figure collapsed to a label (the figure is
+byte-identical to the glossary's; `FIGURE_CHECK.txt`) and as the text of the preview's text edition; the committed page is
+the file whose SHA-256 is in the column "Committed page".
+
+| Round | Route | Run (elapsed) | Committed page | Page, HTML as read | Page, text as read | Record as read |
+|---|---|---|---|---|---|---|
+| 1 | seat-guarded `pagereview.wl` | 2026-12-11T19:47:15 (55 s) | `f7f24011ddf4382cd2f51ac4e019f50f2703350bdd427c3dc54a6cef5fb6e31c` | `2ba031010061089c469af995f4a12634708319663a00d0ba24e93c858b7673ec` | `0f9ac476d1b32d7aa107a0c0bd5c84b49dfa75c0d268d8ae7bdf08f13b0d8490` | `28b6423d05f0961e0df8e337236e8f715f455f1732250050a2d35691e0c38e79` |
+| 2 | review server | 2026-12-11T20:52:25 (76 s) | `890ff0ea760a7718d56e8f0a5c813ab66e417bebf1e151aa2be921e534d87def` | `a5091d9c9828f7b67da40d9cfa16cdfc42050f113d5705d7c6c4f23ce9711d26` | `8359b85c0405ad82b4bc64ed88494ea2f6891bece351a563dfd27e128b97a34a` | `4222df3be450e4fa562040fac8380cac1be6ec7add60343e7c2c3fa43e8d1cfc` |
+
+Findings and what was done with each. The reviewer classified every finding as non-blocking.
+
+| # | Round | Finding (the reviewer's words, shortened) | Disposition | Reason |
+|---|---|---|---|---|
+| R1-F1 | 1 | The sentence on the pseudoscalar bilinear refers back only to "the correspondence of the conventions above"; restate the mapping that fixes the sign | Applied, in the author's wording | The page now says "for the correspondence stated under Conventions, in which gamma_mu is represented by gamma^mu and the column is the first column of the matrix of psi". The reviewer's sentence was not used; the opposite correspondence was already stated in the next sentence. |
+| R1-F2 | 1 | "It is never negative ..." should read "nonnegative" | Rejected | A matter of taste. The sentence is accurate and says that the density can vanish; part 5 states the positivity-almost-everywhere hypotheses where the theorems need them. `AGENTS.md` asks for plain words. The register's "positive" was replaced on purpose (claim 10). |
+| R1-F3 | 1 | Label the three surface-law rows of the table "Candidate (proof checked by Lean; awaits maintainer approval)" | Rejected | The wording "Lean checks the proof; the statement awaits the maintainer's approval" is the one the coordinator gave for the surface law. In the annotations only `covariant_parallel` and `covariant_factor_radial` carry `candidate: yes`; `flux_iff_of_parallel` does not, so "Candidate" would be wrong for it. |
+| R2-F1 | 2 | The register says "positive", the page "never negative": the page could confuse readers about strict positivity | Rejected | As R1-F2. The page never claims strict positivity; part 5 says "positive almost everywhere" where the Lean statements assume it. |
+| R2-F2 | 2 | Add a cross-reference stating that other pages adopt the alternative correspondence | Rejected | The page states its own convention and the effect of the opposite one, and cites the script in the last subsection. `research-oneelec-surfaces` does not state its correspondence; a sentence about another page's convention would be unsupported. The sign difference has been raised with the owner of that page. |
+| R2-F3 | 2 | Label the symbolic checks "tested" in the sense of the proof standard | Rejected | In the standard "proved" means checked by Lean and "tested" means code behavior against independent references. The identities are exact symbolic identities, and the page says plainly that Lean checks none of part 4 and that they were checked symbolically in the library's Wolfram reference. |
+| R2-F4 | 2 | Use the label "Candidate" for the surface-law rows | Rejected | As R1-F3 (a repeat). |
+| R2-F5 | 2 | Add a sentence that the lithium-dimer figure is the glossary's, with its provenance | Rejected | The caption names the page the figure comes from and gives its computation; the identity with the glossary's figure is a record detail (`FIGURE_CHECK.txt`), not information the reader needs. |
+
+**What it could not check:**
+
+- Lean: it read statements with the proofs removed and an excerpt of the annotations; it did not run Lean, did not see the live
+  approvals, and did not see the whole of `annotations.txt` (the copy is older than the approvals of 2026-12-11).
+- The Wolfram script: it read `wolfram/checks/ga_selector_checks.wls` and its output, and did not run it.
+- The cited works (Hestenes, Takabayasi, Fierz, Doran and Lasenby, Bader): the attributions were compared only with the
+  research pages that cite the same works.
+- The research pages `research-oneelec-surfaces` and `research-ga-multivector-stress`: it read excerpts of the paragraphs
+  that mention the Fierz identities, the polar factorization and the sources, not the whole pages.
+- The figure and its numbers, and how the page renders (MathML, the table): it saw the figure collapsed to a label and the HTML
+  and text as strings.
+
+**Gemini recheck:** after 2026-12-12 20:48 CST. The page is new, and the Wolfram AI is a weaker reviewer than the one planned
+for this page; its verdict does not replace the Gemini review.
+
 ## Findings and resolution
 
-None yet.
+The Wolfram AI review of 2026-12-11 and what was done with each finding are in the section above. The Gemini recheck may add findings.
 
 ## Verdict
 
-Pending: full review pending: Gemini, after 2026-12-12 20:48 CST.
+Wolfram AI, 2026-12-11: PASS, no blocking finding, on the page with the SHA-256 above. Gemini recheck pending: after 2026-12-12 20:48 CST.

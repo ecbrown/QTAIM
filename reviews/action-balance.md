@@ -1,9 +1,9 @@
 # Review record: `action-balance` ("The action and its balance laws")
 
-- **Status:** full review pending: Gemini, after 2026-12-12 20:48 CST. No independent review has run. The author's own
-  checks below are not a review.
+- **Status:** Wolfram AI full review done on 2026-12-11 (3 rounds, final verdict PASS with no blocking finding; see "Full
+  review" below). Gemini recheck: after 2026-12-12 20:48 CST. The author's own checks are not a review.
 - **Page:** `site/articles/action-balance.html` (`slug: action-balance`)
-- **Page SHA-256:** `41d7bf556813140374758d567b9e1ea249ae19167228a016af82ca9b67b42cd8`
+- **Page SHA-256:** `490632f27ae962f24c993e78b2b29c82f186e1013c0a7c54e160b4941ae3758c`
 - **Author:** an AI agent (Claude), 2026-12-11, branch `worktree-agent-a867caa2c346111bc`, from `dev-1.11.0` at `d21cc82`.
 - **Registration:** the page is not in `site.json` yet. The entry (section `action`, status `in-review`) is in
   `drafts/site-structure.md`, part 6. The status is set at merge.
@@ -43,7 +43,7 @@ beyond the lithium hydride geometry of the source caption.
 | 2 | Noether: phase gives number conservation; translations give momentum and energy balance | standard; HO "The AIM story retold" item 2 | The Lean balances are derived from the Dirac equation, not through Noether; the page does not say otherwise. |
 | 3 | Balance law with moving boundary; Reynolds transport theorem | glossary, balance law on a moving boundary | |
 | 4 | Charge: continuity, compact region, box at rest, translating box; J0 and j defined | ann. `Open.dirac_continuity`, `dirac_charge_balance_region`, `dirac_charge_balance_box`, `dirac_charge_balance_translating_box`, `Open.density`, `Open.current` | Continuity needs differentiability; the region and box statements need once continuous differentiability. The page says each. The box statement is headline 1, approved. |
-| 5 | Momentum, energy, spin, angular momentum balances; coupled to Maxwell; conserved where external sources vanish | ann. modules `DiracStressMatter`, `DiracStressCoupled`, `DiracStressSpin`; `DiracStress.closed_conservation`, `momentum_balance_*`, `energy_balance`, `spin_balance`, `angular_balance_*` | Boxes at rest, flat space, classical Maxwell fields. Supporting statements, named only as a namespace. |
+| 5 | Momentum, energy, spin, angular momentum balances; coupled to Maxwell; integrated forms for boxes at rest; conserved where external sources vanish | ann. blocks of `DiracStress.momentum_balance_canonical`, `energy_balance`, `spin_balance` (candidate), `angular_balance_canonical`, `total_force_box`, `closed_conservation`, and the module blocks of `DiracStressMatter`, `DiracStressCoupled`, `DiracStressSpin` | Boxes at rest, flat space, classical Maxwell fields. Supporting statements, named so that they can be found (`spin_balance` is a candidate). |
 | 6 | Flux form on curved or deforming regions not checked | ann. modules `OpenRegion` (not) and `BasinIntReynolds` (not) | |
 | 7 | Transport for regions carried by a flow; rigidly translating basin | ann. `BasinInt.hasDerivAt_integral_image_flow`, `hasDerivAt_translating_basin` | |
 | 8 | The library reports L(Ω), the closure residual, an equilibrium virial estimate | `include/QTAIM.h` (`L`, `closure_residual`, `E_virial`); glossary, closure and atomic Lagrangian; `AGENTS.md` "Honest output" | |
@@ -102,13 +102,70 @@ the claims Lean does not check.
 ## Not checked
 
 The Lean build was not re-run. Bader (1990), Srebrenik and Bader (1975), Bader, Nguyen-Dang and Tal (1981),
-Cioslowski and Karwowski (2001) and Schwinger (1951) were not read; the reference lines copy those of `bo-spine`, the
-commentary page and the glossary. No reference was looked up on the network.
+Cioslowski and Karwowski (2001) and Schwinger (1951) were not read; the reference lines copy those of `bo-spine`, the commentary page and the glossary; the page range (pp. 101-112) and the "secondhand" tag of the Cioslowski and Karwowski chapter come from the commentary page and from research pages that cite the chapter. No reference was looked up on the network.
+
+## Full review (2026-12-11): Wolfram AI, gpt-5-mini through Wolfram AI Access
+
+- **Reviewer and tool:** the Wolfram AI: `LLMSynthesize` through Wolfram AI Access with model gpt-5-mini, under Wolfram Language
+  15.0.1 (for Linux x86 (64-bit), July 2, 2026). Rounds 1 and 2 ran `build/review-packages/wlai/pagereview.wl` under the
+  seat guard; round 3 went through the review server of the same directory. It reads the inlined text of one package and nothing
+  else: it cannot run commands, open links, build the site, run Lean or read the cited works.
+- **What it was given:** the prompt; the page as HTML (inline figure collapsed to its label) and as text with formulas written out in plain text; this record; and the sources the prompt names, cut to fit the limit of 420000 bytes: Lean files with the proofs removed and with only the theorems the page names, an excerpt of `lean/annotations.txt` (the blocks of the declarations the page names and the module blocks), `lean/approvals.json`, the register of postulates, the proof standard, the note of the maintainer's decisions of 2026-12-11, `AGENTS.md`, `STATE.md`, an excerpt of `HANDOFF.md` Part 11 and the text of the pages the prompt names. The maintainer's name, user name, e-mail address, host names and home directories were replaced by generic words in every file sent. The reviewer also had this record; the prompt told it to write its own findings first and its comparison with the record second. The Lean records it saw are the copies of this branch; they predate the approvals of 2026-12-11, which the prompt and the note state.
+- **Rounds:** 3. Round 1 gave three blocking findings, all judged wrong or partly right (below); the page was changed for two of
+  them, and round 2 gave PASS. Round 2 gave six non-blocking findings; the page was changed for two of them, and round 3, on the
+  changed page, gave PASS again. A first submission of round 3 failed with a service error (HTTP 500) and was submitted
+  again. The prompt of rounds 2 and 3 gained a note on how to read the Lean flags (a "candidate: yes" flag does not contradict an
+  approval; the copies of the Lean records lag the maintainer's decisions), after round 1 misread them.
+- **Final verdict:** PASS, with no blocking finding, in round 3, on the page with SHA-256
+  `490632f27ae962f24c993e78b2b29c82f186e1013c0a7c54e160b4941ae3758c` (the page of this record).
+
+SHA-256 of the files the reviewer read. The page was read as the HTML with the inline figure collapsed to a label and as the text
+of the preview's text edition; the committed page is the file whose SHA-256 is in the column "Committed page".
+
+| Round | Route | Run (elapsed) | Committed page | Page, HTML as read | Page, text as read | Record as read |
+|---|---|---|---|---|---|---|
+| 1 | new seat guard, `pagereview.wl` | 2026-12-11T20:25:08 (76 s) | `41d7bf556813140374758d567b9e1ea249ae19167228a016af82ca9b67b42cd8` | `f2bfe5d2443479a0cd6b0f72e672b74ca300ae1a69a285550dd653394bc52fde` | `66dd08c77f7bd0e3bdb018a8af0ee3c7e039c052058bf12ee8ac5802b7cfd24d` | `158a6756fe46dc8e53e6ee206260ba4dada3acaa4d5e5917df535bdaf5b80db0` |
+| 2 | new seat guard, `pagereview.wl` | 2026-12-11T20:38:40 (79 s) | `c3dc98f15ef1ea83c458100e317ff0df9efaaecd7321fba551b389a98c5bddf6` | `a6a8c2a079095c90dfb8915b609f42fc9956492852f42b785491053b622f8c88` | `4e9ec19b62bc3d112d72a03cb6bbaebafa9837699465180bc57124be8de1457b` | `203740b4e1d7736de694d33db686697e47894539caef128540d6ab1af7eac9c6` |
+| 3 | review server | 2026-12-11T20:53:46 (80 s) | `490632f27ae962f24c993e78b2b29c82f186e1013c0a7c54e160b4941ae3758c` | `e057856d97d226bd8523b70883d594a3f96791e47dc4471edd28fc3af4359df7` | `9481f93e4c253d25cf22810b42bf2d5d30a217b7327d0326a099833446a8f3bf` | `eb039f5c54987dda3bc6bb64c7cebed0386917b1079f6d2a07b57731bdc3a48c` |
+
+Findings and what was done with each.
+
+| # | Round | Severity (reviewer) | Finding (the reviewer's words, shortened) | Disposition | Reason |
+|---|---|---|---|---|---|
+| R1-F1 | 1 | Blocking | `Action.regional_action_derivative_of_vanishing` is called proved in Lean although the annotations say "candidate: yes" and the package copies disagree | Rejected | "candidate: yes" marks a statement put forward for approval; the approval is in `approvals.json` (approved 2026-12-05). Nothing in the page contradicts a source. |
+| R1-F2 | 1 | Blocking | The same for `Determination.exists_const_regional_value` | Rejected | Approved by the maintainer on 2026-12-11 (the note in the package, which the prompt told the reviewer to apply). The copy of `approvals.json` predates that day, and contrary to the reviewer's statement it does not contain the entry. The lag is known and stated in this record. |
+| R1-F3 | 1 | Blocking | The table lists the namespace `DiracStress` with no annotation block | Applied in part | The premise is wrong: each module has a module block and each declaration has its own block. The concern is right that a namespace is a loose citation. The page now names six statements, each with an annotation block (`momentum_balance_canonical`, `energy_balance`, `spin_balance` (a candidate), `angular_balance_canonical`, `total_force_box`, `closed_conservation`), and the table has a row for each. |
+| R1-F4 | 1 | Non-blocking | "The matter action is stationary when any surface is varied" is stated without its hypotheses | Applied in part | The sentence now begins "With the fields held at a solution". It is the pointwise argument, not the Lean statement, whose hypotheses follow in the paragraph; the reviewer's replacement would have narrowed it to the Lean statement. |
+| R1-F5 | 1 | Non-blocking | Annotate each cited Lean item with the `not:` caveats of its annotation | Rejected | Each bullet states its hypotheses; the next paragraph states the main exclusion; the second table of part 7 lists what Lean does not check. Copying the annotation lines beside every citation would duplicate part 7. |
+| R2-F1 | 2 | Non-blocking | The matter-action sentence still lacks the compact-set hypothesis | Rejected | The reviewer's quotation leaves out the opening words "With the fields held at a solution", which the page has had since the edit after round 1. The sentence is the pointwise argument; the Lean hypotheses and the unbounded-region caveat follow in the same paragraph. |
+| R2-F2 | 2 | Non-blocking | The Maxwell density is in Gaussian units while the page uses atomic units | Rejected | The sentence names its units. The Gaussian form of the field equations is the one atomic units use (no 4 pi epsilon_0), so the density (E^2 - B^2)/8 pi holds in both. The units question stays in the points for the Gemini recheck (point 7). |
+| R2-F3 | 2 | Non-blocking | The count "three or four equations" is terse | Rejected | It is the count of `HANDOFF.md` Part 11, and the page says the argument is argued and not proved in Lean. The reviewer found no error. |
+| R2-F4 | 2 | Non-blocking | The Cioslowski and Karwowski attribution should state its second-hand provenance | Applied in part | The reference now carries the tag "secondhand", as on the commentary page. The sentence "pointed out" is unchanged: it is how the commentary page and the glossary state it. |
+| R2-F5 | 2 | Non-blocking | The compact-set qualifier appears after the unqualified claim | Rejected | A repeat of R2-F1. |
+| R2-F6 | 2 | Non-blocking | The Cioslowski and Karwowski reference has no page numbers | Applied | "pp. 101-112" added, as the research pages that cite the chapter give it ("secondhand" or "record" there). Not verified by the author. |
+| R3-F1 | 3 | Non-blocking | "The Dirac matter density vanishes at every point of a solution, so the shape derivative is zero" omits the Lean hypotheses | Rejected | A repeat of R2-F1: the sentence is the pointwise argument. |
+| R3-F2 | 3 | Non-blocking | Gaussian units | Rejected | A repeat of R2-F2. |
+| R3-F3 | 3 | Non-blocking | "A surface can then be stationary only where E^2 - B^2 vanishes ..." omits that it is derived here and not proved in Lean | Rejected | The next sentences of the page already say it is derived here and is not proved in Lean, as the reviewer notes. |
+| R3-F4 | 3 | Non-blocking | "... so it selects none" should repeat the compact-set hypothesis | Rejected | The next two sentences give it. Moving the caveat before the conclusion was considered and not done, so that the final page is the page read in round 3. |
+| R3-F5 | 3 | Non-blocking | The sentence on Cioslowski and Karwowski should say that it follows a secondary report | Rejected | The reference list now carries the tag; see R2-F4. |
+
+**What it could not check:**
+
+- Lean: it read statements with the proofs removed and an excerpt of the annotations; it did not run Lean, did not see the live
+  approvals, and did not see the whole of `annotations.txt`.
+- The lithium hydride figure and the numbers of the pages it cites: it saw the figure collapsed to a label, and could not
+  recompute the curve.
+- The cited works (Bader 1990, Srebrenik and Bader 1975, Bader, Nguyen-Dang and Tal 1981, Schwinger 1951, Cioslowski and
+  Karwowski 2001): it compared the page only with the pages in the package.
+- How the page renders (the table, the figure) and the page's HTML as a document.
+
+**Gemini recheck:** after 2026-12-12 20:48 CST. The page is new, and the Wolfram AI is a weaker reviewer than the one planned
+for this page; its verdict does not replace the Gemini review.
 
 ## Findings and resolution
 
-None yet.
+The Wolfram AI review of 2026-12-11 and what was done with each finding are in the section above. The Gemini recheck may add findings.
 
 ## Verdict
 
-Pending: full review pending: Gemini, after 2026-12-12 20:48 CST.
+Wolfram AI, 2026-12-11: PASS, no blocking finding, on the page with the SHA-256 above. Gemini recheck pending: after 2026-12-12 20:48 CST.

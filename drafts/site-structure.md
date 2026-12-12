@@ -1,6 +1,6 @@
 # Site structure for 1.11.0: a draft
 
-*Draft of 2026-12-11 for item 6 of [STATE.md](../STATE.md). Written by the agent that wrote the selector and action pages. Updated the same day for the maintainer's decisions on the sections, the nine pages and the naming (parts 2, 5, 6 and 9). Full review pending: Gemini, after 2026-12-12 20:48 CST. Nothing here has been applied: `site.json`, `tools/`, `site/` and `docs/` are unchanged.*
+*Draft of 2026-12-11 for item 6 of [STATE.md](../STATE.md). Written by the agent that wrote the selector and action pages. Updated the same day for the maintainer's decisions on the sections, the nine pages and the naming (parts 2, 5, 6 and 9). Full review (2026-12-11): Wolfram AI, gpt-5-mini through Wolfram AI Access; see part 11. Nothing here has been applied: `site.json`, `tools/`, `site/` and `docs/` are unchanged.*
 
 This draft proposes the section order, the section and front-page texts, and a home for every page, so that the site tells the one message of `AGENTS.md` in the order the maintainer gave: the calculation gives the fields; the action gives balance laws for every region; the selector determines the atoms; AIM is what is computed on them; then spacetime. It was checked by building the preview from a candidate `site.json` in a scratch copy of the tree (12 sections, 109 pages, 0 problems). The candidate is not committed.
 
@@ -16,9 +16,9 @@ This draft proposes the section order, the section and front-page texts, and a h
 | Section grid on the front page | `site.json` `navigation`, with each section's `nav` and `card` | Order of `navigation` is the order shown. |
 | Section page | `site.json` `sections`: `eyebrow`, `title`, `lede`, `card`, `related`, `reading` groups (`id`, `title`, `text`, `pages`) | Plain text, HTML-escaped: no markup. A group may list any page; the page need not belong to the section. |
 | Group headings "Articles", "More reviewed articles", "Related reading", "Working papers in review" | `tools/build_site.py`, `build_sections()` | Hard-coded. |
-| Order of the text edition | `tools/build_text_site.py`, `_reading_paths()` | Puts the section id `research` first and orders its groups by the ids `critical-points`, `moving-basins`, `dirac-selector`, `chemical-lagrangian`. The "What's New" anchor is the first group of the section id `new`. |
+| Order of the text edition | `tools/build_text_site.py`, `_reading_paths()` | Today it puts the section id `research` first and orders its groups by the ids `critical-points`, `moving-basins`, `dirac-selector`, `chemical-lagrangian`; part 8, item 3 proposes to drop that rule, so that the text edition follows the section order. The "What's New" anchor is the first group of the section id `new`. |
 | Library fragment | `site/library.fragment.html` | Included when the section id is `library`. |
-| Redirect stubs and fallback link | `tools/build_site.py`, `main()` and `rebare()` | Writes `commentary/` and `climb/` stubs when no section has that slug; a link to a page that is not live falls back to `../ladder/#in-review`. |
+| Redirect stubs and fallback links | `tools/build_site.py`, `main()`, `rebare()` and `check_rel_page()` | `main()` writes `commentary/` and `climb/` stubs when no section has that slug. An artifact link (`https://claude.ai/artifact/...`) to a page that is not live falls back to `../ladder/#in-review` (`rebare()`). A relative link `../slug/` to a page that is neither live nor a section is replaced by an "in review" span (`check_rel_page()`). |
 
 ## 2. Sections, in navigation order
 
@@ -57,7 +57,7 @@ Replace the static text of `site/index.template.html` as follows. The page openi
 - h1: What defines an atom in a molecule?
 - lede: A calculation supplies the fields. The action gives balance laws that hold for every region. A selector field, the electron number density in the rest frame of the nuclei, determines the atoms as the basins of its gradient flow. Atomic properties are integrals over those atoms, and the same construction follows them into spacetime.
 
-**Start path.** Heading in `landing()`: "Start here". `start` in `site.json`, in the order of the argument, each with a `label` and a `card` (a page that is not yet passed is left out of the public build):
+**Start path.** The heading proposed for the start path, set in `landing()` (part 8, item 2; today the code has "From density to a regional action"): "Start here". `start` in `site.json`, in the order of the argument, each with a `label` and a `card` (a page that is not yet passed is left out of the public build):
 
 1. `bg-schrodinger-dirac`, label "Schrödinger and Dirac", card "The two equations that give the state, the density and current each supplies, and what changes for the atom." (needs a `label`)
 2. `action-balance`, label "The action and its balance laws".
@@ -743,7 +743,7 @@ The two new pages and the nine unregistered articles, in the form of the existin
 ]
 ```
 
-Spelling. The nine articles contain British spellings (for example `centred` six times in `research-gold-solid`, `neighbourhood` three times and `colour` in `qa-functional-group`, `localised` and `minimising` in `qa-why-bonds-form`, `analysed` in four pages). The titles above are American. Sweeping the pages is outside this draft; the standing note asks for the maintainer's word before a sweep.
+Spelling. The nine articles contain British spellings (for example `centred` six times in `research-gold-solid`, `neighbourhood` three times and `colour` in `qa-functional-group`, `localised` and `minimising` in `qa-why-bonds-form`, `analysed` in four pages). This is a finding about those pages, not a proposal. The titles above and the text of this draft are American, and no page is changed here. Sweeping the pages is outside this draft; the standing note asks for the maintainer's word before a sweep.
 
 ## 7. Proposed titles and cards
 
@@ -768,7 +768,7 @@ For pages whose `title` or `card` in `site.json` no longer fits the message. Whe
 1. `site/index.template.html`: the text of part 3.
 2. `tools/build_site.py`, `landing()`: the start heading.
 3. `tools/build_text_site.py`, `_reading_paths()`: drop the rule that puts `research` first and the priority of its group ids, so that the text edition follows the section order; keep the `whats-new` anchor on the section id `new`.
-4. Retired sections. Add redirect stubs in `main()` for `introduction/` (to `calculation/`) and `iqa/` (to `properties/`), as for `commentary/` and `climb/`. Eleven local articles link `../introduction/`; a link to a section that no longer exists is turned into an "in review" span by `check_rel_page()`. Retarget them: `bg-punctured-greens`, `bg-rdm-cumulant`, `bo-spine`, `essay-outside-lchem`, `qa-alkane-methyls`, `qa-functional-group`, `qa-rhf-dissociation`, `qa-virial`, `qa-where-is-potential`, `qa-why-bonds-form`, `qa-zero-flux`. No article links `../iqa/`. The 22 pages carried verbatim from `site/reviewed-web.zip` get their navigation replaced at build time and have no section links in their bodies (checked by script), so they need no change.
+4. Retired sections (proposed; neither stub exists today). Add redirect stubs in `main()` for `introduction/` (to `calculation/`) and `iqa/` (to `properties/`), on the model of the stubs for `commentary/` and `climb/` that `main()` writes now. Eleven local articles link `../introduction/`; a link to a section that no longer exists is turned into an "in review" span by `check_rel_page()`. Retarget them: `bg-punctured-greens`, `bg-rdm-cumulant`, `bo-spine`, `essay-outside-lchem`, `qa-alkane-methyls`, `qa-functional-group`, `qa-rhf-dissociation`, `qa-virial`, `qa-where-is-potential`, `qa-why-bonds-form`, `qa-zero-flux`. No article links `../iqa/`. The 22 pages carried verbatim from `site/reviewed-web.zip` get their navigation replaced at build time and have no section links in their bodies (checked by script), so they need no change.
 5. `site.json`: `navigation`, `start`, `sections`, the `section` field of 27 pages (the table of part 5 shows each change), the eleven entries of part 6, and the `label` of `bg-schrodinger-dirac` and `atlas-tetrahedrane`.
 6. The manual, README and `CONVENTIONS.md` §6 name the old sections in places; the realignment of those documents is separate.
 
@@ -791,3 +791,58 @@ For pages whose `title` or `card` in `site.json` no longer fits the message. Whe
 - Every one of the 109 slugs has exactly one home; every `related`, `reading` page, `navigation` and `start` entry exists; no section slug equals a page slug.
 - A scratch copy of the tree with the candidate `site.json` builds with `python3 tools/build_site.py --preview`: 12 sections, 109 pages, 0 problems. The baseline build of `dev-1.11.0` gives 10 sections, 98 pages, 0 problems.
 - Not checked: the text edition ordering (it follows the code of item 3 of part 8), and the public build, in which only passed pages appear.
+
+## 11. Full review (2026-12-11): Wolfram AI, gpt-5-mini through Wolfram AI Access
+
+- **Reviewer and tool:** the Wolfram AI: `LLMSynthesize` through Wolfram AI Access with model gpt-5-mini, under Wolfram Language
+  15.0.1 (for Linux x86 (64-bit), July 2, 2026), run by `build/review-packages/wlai/pagereview.wl` under the seat guard (round 1)
+  and through the review server of the same directory (rounds 2 and 3). It reads the inlined text of one package and nothing
+  else: it cannot run commands, open links or build the site.
+- **What it was given:** the prompt; the draft (this file as it stood); the author's checks (part 10); the candidate
+  `site.json` in compact form (navigation, start, the sections with their reading groups, one line per page); the index of
+  the present titles and cards; the lists of the files of `site/articles` and `reviews/`; the two build outputs; the
+  functions of `tools/build_site.py` and `tools/build_text_site.py` that parts 1 and 8 name; the two templates; `AGENTS.md`; and
+  `STATE.md`. The maintainer's name, user name, e-mail address, host names and home directories were replaced by generic words
+  in every file sent. It did not have the bodies of the articles, so it could not compare a proposed title or card with its
+  page, or count spellings.
+- **Rounds:** 3. In round 1 the first attempt failed, and the driver fell back to a reduced package (prompt, draft and checks
+  only): round 1 is therefore not a full review, and its output lists the files of the full package although the reviewer
+  received three. The first attempt of round 2 failed with a rate-limit error (HTTP 429) and returned no text; it was submitted again to the
+  review server. Round 2 and round 3 read the full package. After round 2 the draft was clarified (the sources of findings F1 to F4 are named below); after round 3
+  the sentence on the start path was clarified and this part was added, and the draft was not reviewed again, because three
+  rounds are the limit.
+- **Final verdict:** round 3, CHANGES REQUIRED, with one blocking finding (R3-F1) that the author judged a misreading of a
+  proposal as a statement about the code; the sentence was clarified. No round gave PASS.
+
+SHA-256 of the files the reviewer read:
+
+| Round | Route | Run (elapsed) | Draft as read | Checks as read | Prompt as read |
+|---|---|---|---|---|---|
+| 1 | seat-guarded `pagereview.wl`; reduced package after a failed first attempt | 2026-12-11T20:30:44 (143 s) | `6fa7f3f3ddfd224b3296ad7547cc1d44f03c701f9042a654debd9a6617fda2ab` | `3413ff07b20ed1187cbf43ae972afb7e7fdf21254fb074f98cca71073d5d8520` | `ace8c294281cea94c891f75d22bedea12e74a25a0db05577f2c7012a10cf7018` |
+| 2 | review server; full package | 2026-12-11T20:52:25 (76 s) | `6fa7f3f3ddfd224b3296ad7547cc1d44f03c701f9042a654debd9a6617fda2ab` | `3413ff07b20ed1187cbf43ae972afb7e7fdf21254fb074f98cca71073d5d8520` | `c5448e4050ae2f53b35bf56f4f634304eda5910a6217c131fa4762fb2c9ea830` |
+| 3 | review server; full package | 2026-12-11T20:59:01 (85 s) | `6afc39402d3cb73cc42cda742e858f97cb4fca1a5692eeacca39370a86eba7d7` | `3413ff07b20ed1187cbf43ae972afb7e7fdf21254fb074f98cca71073d5d8520` | `0854cf5b5e199000cb3201ed883bbd0b97e77a8dbefff82d8e2f975fd1fd0d58` |
+
+The draft as read in rounds 1 and 2 is the committed draft of the commit `334bee5`; the draft as read in round 3 is the file
+after the clarifications that followed round 2. The file of this part has a later SHA-256 again.
+
+| # | Round | Severity (reviewer) | Finding (the reviewer's words, shortened) | Disposition | Reason |
+|---|---|---|---|---|---|
+| R1-F1 | 1 | Blocking | The eyebrow "AIM 1.10.0" uses the bare abbreviation | Rejected | It is the present text of the existing "What's New" section, which the draft says is to be rewritten at the release; the site's own title for that section uses "AIM". |
+| R1-F2 | 1 | Non-blocking | Duplicate "the" in the title "Gradient, divergence, curl and the theorems of Gauss, Green and Stokes" | Rejected | The word occurs once. |
+| R1-F3 | 1 | Non-blocking | The parenthesis after "surviving sections" lists only some sections | Rejected | It lists all eight: the sections that remain of the ten of `site.json` (`introduction` and `iqa` retire). |
+| R2-F1 | 2 | Blocking | The row on the fallback link conflates two mechanisms | Applied | The row now names `rebare()` (artifact links fall back to `../ladder/#in-review`) and `check_rel_page()` (a relative link to a page that is neither live nor a section becomes an "in review" span). Part 8, item 4 had already described `check_rel_page()` correctly, so the proposal does not change. |
+| R2-F2 | 2 | Blocking | The text edition orders `research` groups by the code's priority, which contradicts the order listed in part 5 | Rejected | Part 8, item 3 proposes dropping that rule so that the text edition follows the section order; the row now says so. |
+| R2-F3 | 2 | Blocking | The draft claims that `main()` already writes stubs for `introduction/` and `iqa/` | Rejected | Part 8, item 4 says "Add redirect stubs": a proposal. `main()` writes the stubs for `commentary/` and `climb/` (lines 1201 to 1215 of `build_site.py`). The text now says "proposed; neither stub exists today". |
+| R2-F4 | 2 | Blocking | The British spellings of nine articles breach the writing rules and the draft postpones a sweep | Rejected | The draft's own text is American. The finding concerns pages outside this draft, which the draft does not change; the standing note asks for the maintainer's word before a sweep. The paragraph now says "a finding about those pages, not a proposal". |
+| R2-F5 | 2 | Non-blocking | `landing()` also requires the page to be in the `live` set | Rejected | "Only passed pages appear" says what matters in the public build. |
+| R3-F1 | 3 | Blocking | Part 3 says the heading in `landing()` is "Start here", but the code has "From density to a regional action" | Rejected, text clarified | "Start here" is the proposed heading (part 8, item 2); the table of part 1 gives the present one. The sentence now says "proposed ... today the code has ...". Not reviewed again. |
+| R3-F2 | 3 | Non-blocking | The ids-and-slugs parenthesis is ambiguous | Rejected | It names each surviving section and gives the slug where it differs (`climb` with slug `ladder`). The reviewer's quotation also omits `new`. |
+| R3-F3 | 3 | Non-blocking | The card of the selector page promises a comparison the reviewer cannot confirm in the page | Rejected | A limit of the package, which lacked the page. Part 4 of the selector page is "The selector in dyadic and geometric-algebra form", and the card was written to say so. |
+| R3-F4 | 3 | Non-blocking | The card of the action page says "two results checked in Lean", which the reviewer cannot confirm | Rejected | A limit of the package. The page's part 3 is "Two Results About the Value of the Action on a Region" and says "Two statements, both checked in Lean". |
+| R3-F5 | 3 | Non-blocking | The counts of British spellings cannot be confirmed | Rejected | They are the author's counts. The author counted again by script after round 3: `centred` six times in `research-gold-solid` (and once each in two other articles); `neighbourhood` three times and `colour` once in `qa-functional-group`; `localised` twice and `minimising` once in `qa-why-bonds-form`; `analysed` once in each of four articles. They agree with the draft. |
+
+**What it could not check:** the bodies of the articles (so the fit of each proposed title and card to its page, and the
+spelling counts); the full `site.json` (it read the compact form); and the build itself (it read the code of the functions the
+draft names and the two build outputs). The author's own check of the page table, the sections and every reference by script
+(part 10) was not repeated by the reviewer, and the reviewer did not find a counterexample to it.
+
