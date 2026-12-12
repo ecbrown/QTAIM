@@ -196,3 +196,9 @@ The reviewer's own account of what it checked in the final read (reported as giv
 - Message fit: The changed text stays within the site message that the action gives balance laws for every region and does not choose the regions, and that the selector postulate determines the atoms.
 
 Run of the final read: Run 2026-12-11T23:31:45 from Wolfram Language 15.0.1 for Linux x86 (64-bit) (July 2, 2026); elapsed 12 s.
+
+## Cross-page sweep (2026-12-12), item 7: the link text to the variations essay
+
+- **Changed in the page:** the last bullet of section 12 ("Nearby work") labeled its link to `essay-variations-first` "one move, many equations", the subtitle of the essay's former title. The label is now the essay's title in `site.json`, "The Calculus of Variations, from Euler–Lagrange to Open Atoms", and the three entries of the bullet are separated by semicolons because the title contains a comma. No sentence, number or reference changed.
+- **Whole-site search:** the former title "In Praise of the Calculus of Variations" no longer occurs in any page, script, figure or data file. The other two links to the essay (`bg-calc-fundamental`, `essay-table-method`) already carry the new title (commit cf37ced and the essays merge f0424ec).
+- **Review:** these edits are read by a focused pass (a section below, when it exists). The status in `site.json` is not changed.
