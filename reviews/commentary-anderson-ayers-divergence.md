@@ -66,14 +66,14 @@ Changes: The opening is a neutral question followed by the message: the action g
 
 One Codex round on this page ended at the usage limit before a verdict. Its log holds interim notes, not findings: the stress balance of section 1 assumes no vector potential; the population statement of section 4 for correlated states needs the many-electron state and not only the domain overlap matrices; the determination theorem needs its field and coverage hypotheses. The third note is met by the words "under its stated hypotheses" added to section 2, which follow the glossary; the first two were not applied, because no verdict came with them and the rule of the maintainer is that the text of a reviewer is applied only after its verdict; the full review below did not raise them, but the second read below, which was asked to judge them, found that both need a change and raised each as a blocking finding, and both were then applied (a real potential and no vector potential for the first; the populations depend on the state as well as on the domain overlap matrices for the second). One run through the Antigravity CLI with a Claude model had been started before the hold on reviews; it finished, and its output was set aside unread and unapplied. Neither is a review of this text.
 
-- **Author's self-checks (not a review):** the page parses as XML; the preview build reports 0 problems; a word diff against the page at 56981f8; a scan for British spellings and forbidden strings. Comparison with the page at 56981f8: numeric tokens removed: {'3': 1, '2': 1, '1': 1, '4': 1}; numeric tokens added:   none; <svg> spans: identical (1); <script> spans: identical (0); <style> spans: identical (0); <code> spans: identical (3); <math> spans: 139 -> 142; removed 0, added 3; XML parse: ok; forbidden strings: none.
-- **sha256 of the realigned page:** `b7740f7ebd021faac7963c60658c73598269e07df4c32be54c62e3cac03a00e1`.
+- **Author's self-checks (not a review):** the page parses as XML; the preview build reports 0 problems; a word diff against the page at 56981f8; a scan for British spellings and forbidden strings. Comparison with the page at 56981f8: numeric tokens removed: {'3': 2, '0': 3, '2': 4, '1': 2, '4': 1}; numeric tokens added:   none; <svg> spans: identical (1); <script> spans: identical (0); <style> spans: identical (0); <code> spans: identical (3); <math> spans: 139 -> 132; removed 16, added 9; XML parse: ok; forbidden strings: none.
+- **sha256 of the realigned page:** `ac995926a597bff3760a2924d3b709ffe6d30714e799ff3b87e5b12ed7641c83`.
 - **Review package (page, diff, sources, prompt, runner), ready to run; session scratch, not durable:** `/tmp/claude-1000/s/320624983926/scratchpad/a94f0d57bf5cb4bcf/package/commentary-anderson-ayers-divergence/`.
 - **For site.json (the coordinator owns it):** Title: "The Anderson–Ayers ∇·Q ambiguity and what it leaves open for atoms in molecules". Card: replace "the least-flux form 𝒥[S] = 0 of the chosen surface condition" by "the least-flux form 𝒥[S] = 0 of the local zero-flux condition, which the selector postulate supplies".
 
 ## Full review (2026-12-11): Wolfram AI, gpt-5-mini through Wolfram AI Access (LLMSynthesize)
 
-**Rounds: 2. Final verdict: PASS.** Round 2 reported no blocking finding. The page changed after this round, by the edit of the second read below; the final page has sha256 `b7740f7ebd021faac7963c60658c73598269e07df4c32be54c62e3cac03a00e1`. The status is left for the coordinator to set at merge.
+**Rounds: 2. Final verdict: PASS.** Round 2 reported no blocking finding. The page changed after this round, by the edits that followed the second read and the Codex review below; the final page has sha256 `ac995926a597bff3760a2924d3b709ffe6d30714e799ff3b87e5b12ed7641c83`. The status is left for the coordinator to set at merge.
 
 The final round read the page with sha256 `257941f2f959112c191a16d0ed4027249756c777efb975abf5e417e110d04fe6`: its text with the large SVG blocks replaced by markers (as `new-page.html`, sha256 `d5191246ab9b520614f4a648d127b2d8d4a69f0bc205b6c225264bebcf91de35`), the word diff against the page at 56981f8, the site rules, the glossary, the register of postulates, the determination theorem, the standards table, the page's earlier review record and the text of the pages it links to. The review outputs are in session scratch, not durable: `/tmp/claude-1000/s/320624983926/scratchpad/a94f0d57bf5cb4bcf/wlai-out/`. The final round used prompt version 1 (the first prompt; item 7, that what the package lacks is a limit of the review and not a finding against the page, was added for later runs). Both rounds ran under the first prompt.
 
@@ -106,7 +106,7 @@ Run of the final round: Run 2026-12-11T20:24:42 from Wolfram Language 15.0.1 for
 
 **Second read (2026-12-11): Wolfram AI, gpt-5-mini, focused on the flagged items.** The maintainer decided on 2026-12-11 that no review waits for Gemini or Codex; this read replaces the recheck that the record had set for after 2026-12-12 20:48 CST. The read had the full scope of the original review and the original prompt (version 1, without the item that lists what the package lacks under "not checked"), with a block of flagged items that the reviewer was asked to judge first.
 
-**Reads: 2. Final verdict: PASS.** The status is left for the coordinator to set at merge.
+**Reads: 2. Final verdict: PASS.** The page changed after this read, by the edits that followed the Codex review below; the final page has sha256 `ac995926a597bff3760a2924d3b709ffe6d30714e799ff3b87e5b12ed7641c83`. The status is left for the coordinator to set at merge.
 
 The final read had the page with sha256 `b7740f7ebd021faac7963c60658c73598269e07df4c32be54c62e3cac03a00e1` (as `new-page.html`, with the large SVG blocks replaced by markers, sha256 `1fd92a501ed9046d120876648aed389486e0986f380378698536e0cb0c4f9c74`) and the same package as the full review (the linked pages with their MathML as plain text). The output is in session scratch, not durable: `/tmp/claude-1000/s/320624983926/scratchpad/a94f0d57bf5cb4bcf/wlai-out/`.
 
@@ -138,3 +138,54 @@ What the reviewer could not check (its own list, shortened): it cannot open link
 - I could not check the contents of external cited primary literature beyond the provenance tags in the page; verification of assertions that rely on detailed proofs or numerical data in those external works would require consulting the cited publications themselves.
 
 Run of the final read: Run 2026-12-11T22:17:32 from Wolfram Language 15.0.1 for Linux x86 (64-bit) (July 2, 2026); elapsed 77 s.
+
+## Full review (2026-12-11): Codex gpt-6-astra ultra
+
+**Rounds: 3. Final verdict: PASS.** The page changed after the last round, by the edits made in response to its findings; the final page has sha256 `ac995926a597bff3760a2924d3b709ffe6d30714e799ff3b87e5b12ed7641c83`. The status is left for the coordinator to set at merge.
+
+The maintainer decided on 2026-12-11 that every page whose mathematics changed gets a Codex review. Codex (model gpt-6-astra, reasoning effort ultra, read-only sandbox) read a snapshot of the full package of the page (the page and the page before the realignment, the word diff, the glossary, the register, the determination theorem, the standards, the linked pages and the assets, if any), with the original full-review prompt of the realignment (the prompt of the Gemini review) and a block that asks for an independent re-derivation of the mathematics, of the numbers against the data and of the citations. The outputs, the prompts and the snapshots are in session scratch, not durable: `/tmp/claude-1000/s/320624983926/scratchpad/a94f0d57bf5cb4bcf/codex-out/`.
+
+- Round 1 read the page with sha256 `b7740f7ebd021faac7963c60658c73598269e07df4c32be54c62e3cac03a00e1` (finished 2026-12-11 22:33; prompt sha256 `39894d560e2bbecdbc827df3084dbbc30d5a1feedec608ed6107c463d22a337a`).
+- Round 2 read the page with sha256 `1986ed6f5bd7e841f252f2351a680af4c0c9fb981ac32f79d45ee8fa38e37713` (finished 2026-12-11 22:51; prompt sha256 `fc22ce06eb06805cd1ce09c048e0703f41d72226801e5bbf29cb20ae72dba1cd`).
+- Round 3 read the page with sha256 `da85c77d5cfeb751328f55781e3b74dd12a0e7374d04ef16295f0f82610029bc` (finished 2026-12-11 23:02; prompt sha256 `5068c32c6d26a685969feb286662144cadc81e0ca3c60b19f44e31ec1807a903`).
+
+Findings and dispositions:
+
+- **Round 1: CHANGES REQUIRED.**
+  1. BLOCKING. Decay at infinity does not make the whole-space integral of a divergence vanish (the field Q = r/(1+|r|^2)^(3/2) decays and has total flux 4 pi); the bulk equations are unchanged under compactly supported variations regardless. *Disposition:* Applied: the sentence of the opening and the label "assuming zero total outward flux at infinity".
+  2. BLOCKING. Restrictions on the divergence family are presented as necessary consequences (four conditions; "in a local second-order theory"; "must be strictly gauge-invariant"; and a figure text). *Disposition:* Applied in the three places of the HTML: they are now assumptions of this classification. The figure text "breaks universality / gauge" is inside a registered figure and is left.
+  3. BLOCKING. The multicomponent stress continuation assumes a common improvement coefficient for all species. *Disposition:* Applied, in the words of the reviewer.
+  4. BLOCKING. Zero normal gradient does not make the local Laplacian term vanish; its regional integral vanishes. *Disposition:* Applied: the label of the underbrace and the label of the equation box.
+  5. BLOCKING. The bare classical field expression is identified with the complete molecular IQA energy; the linked page includes nuclear self-field subtraction and exchange-correlation contributions. *Disposition:* Applied: the underbrace, the sentence that introduces the display (it now says what the displayed family assumes and what the molecular construction adds) and the parenthesis "(the classical Maxwell field-energy representative)".
+  6. BLOCKING. The claimed selection of lambda = 0 as soon as external fields and radiation enter contradicts the linked IQA page, which says those extensions require separate derivations. *Disposition:* Applied, in the words of the reviewer, which agree with the text of the linked page.
+  7. BLOCKING. A reduced-state von Neumann entropy is an entanglement entropy only for a pure global state. *Disposition:* Applied.
+  8. BLOCKING. The divergence of kinetic fluctuations as the basis nears completeness is stated unconditionally. *Disposition:* Applied: the parenthesis now says that the existence and the limit depend on the operator domain, the boundary state and any regularization.
+  9. ADVISORY. State the scope of the Fock factorization (the full nonrelativistic Hilbert space). *Disposition:* Applied: a paragraph after the heading of section 4.
+  10. ADVISORY. The logarithmic-gradient velocity is undefined where the density vanishes. *Disposition:* Applied: "on whose positive-density patches the velocity defined here as".
+  11. BLOCKING. A rhetorical question as a list heading and a figurative label remain. *Disposition:* Applied to the list heading and the label of the equation box. The accessibility text of the registered figure ("cancelling") is left with the figure.
+  12. ADVISORY. The SVG uses CSS variables where the guardrail asks for hexadecimal colors; a palette is proposed. *Disposition:* Not applied. The figure is registered by hash, the palette proposed is not verified against the stylesheet, and the built page carries the registered figure.
+- **Round 2: CHANGES REQUIRED.**
+  1. BLOCKING. The shifts of the Lagrangian and of the kinetic density have the same sign; the Schroedinger Lagrangian contains minus the kinetic density, so they must have opposite signs. *Disposition:* Applied: G minus the divergence of Q.
+  2. BLOCKING. The derivative restriction of round 1 (on the matter Lagrangian density) excludes the divergence family being kept; the classification restricts the boundary vector. *Disposition:* Applied: the boundary vector Q is assumed to be a universal real bilinear expression with one covariant derivative in each term. This replaces the wording that round 1 had asked for.
+  3. BLOCKING. A fixed external potential generally breaks translation invariance; the balance law follows from the local translation identity with an external-force term. *Disposition:* Applied.
+  4. BLOCKING. The diagram text "breaks universality / gauge" associates boundary tailoring with broken gauge invariance. *Disposition:* Not applied: the text is inside a registered figure; the surrounding text no longer says it.
+  5. BLOCKING. Local electrostatic flux is confused with net flux: a nonzero local flux does not make the regional energies differ; the difference is the net surface flux. *Disposition:* Applied: the sentence now says that zero flux of the density does not require zero net electrostatic flux, and that the regional energies of the charge-potential and the classical Maxwell representatives differ by the surface integral, nonzero only when the net surface flux is. The example of HeH+ and its link to the HeH+ page went with the sentence it illustrated, because the page does not establish that the net flux is nonzero there; the IQA page stays linked in three other places.
+  6. ADVISORY. "Together, these four symmetry conditions rule out every artificial Q" exceeds the classification. *Disposition:* Applied: "The conclusion is restricted to the stated class:".
+  7. ADVISORY. The electrostatic potential needs its reference. *Disposition:* Applied: fixed to vanish at spatial infinity for the isolated source.
+  8. ADVISORY. A reduced atomic state need not be mixed. *Disposition:* Applied: "reduced density operator".
+  9. ADVISORY. The registered figure keeps "cancelling". *Disposition:* Not applied: inside a registered figure.
+- **Round 3: PASS.**
+  1. ADVISORY. The diagram text "breaks universality / gauge" and the caption sentence "universality and gauge covariance rule out state-tailored Q" imply that a tailored boundary vector necessarily violates gauge invariance; its exclusion follows from the assumed universality. *Disposition:* Applied to the caption: "the stated universality assumption excludes state-tailored". The text inside the registered figure is not changed.
+  2. ADVISORY. The mass-weighted density follows when the common coefficient multiplies each species' inverse-mass kinetic prefactor; equal coefficients on the density improvements would give the unweighted sum. *Disposition:* Applied, in the words of the reviewer.
+  3. ADVISORY. The overlap matrices of the domains support electron-number moments, not spatial multipole moments. *Disposition:* Applied: "electron-number moments".
+  4. ADVISORY. The accessible text of the registered figure keeps "cancelling". *Disposition:* Not applied: inside a registered figure.
+
+What the reviewer could not check in the last round (its own list, shortened):
+- Bibliographic numbers against independent sources: primary publications, abstracts and DOI records are absent. The following volume:page/article identifiers and years remain independently unchecked, although they match the original page:
+- Cohen and Anderson references: 70:788 (1979); 80:4277 (1984); 114:8884 (2010); 39:1051 (2018).
+- Bader and Cassam-Chenaï–Jayatilaka references: 73:2871 (1980); book publication year 1990 and chapters 5 and 8; 49:13348 (1994); 105:213 (2001); 105:276 (2001).
+- Nasertayoob, Shahbazian and collaborators: 108:1477 (2008); 110:1188 (2010); 111:2788 (2011); 132:1365 (2013); 24:5401 (2018); 118:e25637 (2018).
+- Stress references: 32:3780 (1985); 37:10176 (1988); 65:224117 (2002).
+- Subsystem references: 111:373 (2004); 126:094102 (2007); 15:1079 (2019).
+- Historical attribution of the individual claims and the asserted [read] provenance cannot be independently established from this package.
+- The water example’s two bond saddles cannot be checked against a calculated density: its page and data are absent. The symmetry argument establishing zero normal density gradient on a reflection plane is valid.
