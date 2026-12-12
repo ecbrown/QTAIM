@@ -82,7 +82,7 @@
     "Lean:box_ehrenfest@lean/QtaimProofs/CoreLocalForce.lean",
     "Lean:point_box_virial@lean/QtaimProofs/CuspsClass.lean"
    ],
-   "statement": "The local Ehrenfest and virial identities of the nonrelativistic theory hold at every point of a $C^3$ solution, and integrate over a box (and, with cusps, a point-nucleus box) to the corresponding box laws; for a region of any shape, the same identities with the surface terms of the divergence theorem are argued from the local laws.",
+   "statement": "The local Ehrenfest and virial identities of the nonrelativistic theory hold at every point of a $C^3$ solution, and integrate over a box (and, with cusps, a point-nucleus box) to the corresponding box laws.",
    "proved_in_lean_approved": false
   },
   {
@@ -131,7 +131,7 @@
     "Lean:total_force_box@lean/QtaimProofs/DiracStressCoupled.lean",
     "Ref:concordance/bader-1990-ch08.md section 5.4"
    ],
-   "statement": "If the surface is varied with the fields, a natural candidate condition is $T^\\mu{}_\\nu n_\\mu=0$ for the tensor of the coordinate variation. For the Maxwell field the symmetric stress is invertible wherever the field is not null, so the analogous symmetric condition has no nonzero normal solution there. Whether the free-boundary conditions of the full coupled action imply exactly that symmetric condition depends on the admissible boundary variations and is not shown here. The balance laws themselves (force, Poynting, total force) are proved in Lean.",
+   "statement": "If the surface is varied with the fields, a natural candidate condition is $T^\\mu{}_\\nu n_\\mu=0$ for the tensor of the coordinate variation. For the Maxwell field the symmetric stress is invertible wherever the field is not null, so the analogous symmetric condition has no nonzero normal solution there (its eigenvalues are $\\pm\\sqrt{(E^2-B^2)^2+4(\\mathbf{E}\\cdot\\mathbf{B})^2}/8\\pi$, each twice, in Gaussian units, which vanish only when both field invariants vanish; a pure electric field is therefore not an exception). Whether the free-boundary conditions of the full coupled action imply exactly that symmetric condition depends on the admissible boundary variations and is not shown here. The balance laws themselves (force, Poynting, total force) are proved in Lean.",
    "proved_in_lean_approved": false
   },
   {
@@ -596,12 +596,12 @@
   {
    "id": "FP-37",
    "status": "arg",
-   "title": "For charges the Dirac selector  agrees with the large-component and scalar-density surfaces to about  electrons in five heavy hydrides",
+   "title": "For charges the Dirac selector  agrees with the large-component and scalar-density surfaces to about  electrons in five hydrides (LiH, AuH, TlH, TlH, PbH)",
    "lean": [],
    "evidence": [
     "Ref:site page research-heavy-hydride-surfaces"
    ],
-   "statement": "Computed in the project (the page on heavy hydrides, in review at the time of writing): the heavy-atom population changes by at most $1.3\\times10^{-5}$ electrons from the $J^0$ surface to the large-component surface across LiH, AuH, TlH, TlH$^+$ and PbH, by at most $2.5\\times10^{-5}$ electrons to the scalar-density surface in the four runs that pass the single-ray check, and by $0.0163$, $0.0170$, $0.0013$ and $0.0282$ electrons (magnitudes, TlH, AuH, TlH$^+$, PbH) to the spin-corrected Gordon surface. This page repeats these numbers from that page; it does not recompute them.",
+   "statement": "Computed in the project (the page on heavy hydrides, in review at the time of writing): the heavy-atom population changes by at most $1.3\\times10^{-5}$ electrons from the $J^0$ surface to the large-component surface across LiH, AuH, TlH, TlH$^+$ and PbH, by at most $2.5\\times10^{-5}$ electrons to the scalar-density surface in the four runs that pass the single-ray check (AuH v2z and v3z, TlH v2z, TlH$^+$ v2z; the other scalar-density runs are excluded by that protocol), and by $0.0163$, $0.0170$, $0.0013$ and $0.0282$ electrons (magnitudes, TlH, AuH, TlH$^+$, PbH) to the spin-corrected Gordon surface. This page repeats these numbers from that page; it does not recompute them.",
    "proved_in_lean_approved": false
   },
   {
@@ -742,7 +742,7 @@
     "Lean:hasDerivAt_integral_image_flow@lean/QtaimProofs/BasinIntReynolds.lean",
     "Ref:site page qa-q071-q088-moving-zero-flux"
    ],
-   "statement": "The lateral boundary of $\\mathcal{W}_A$ satisfies $\\mathbf{n}\\cdot(\\mathbf{h}_u\\cdot\\nabla J^0)=0$ at every time; the population obeys $dN/dt=-\\oint(\\mathbf{j}\\cdot\\mathbf{n}-J^0v_n)dS$. Both follow from K3 on each slice and the Reynolds transport theorem; the transport theorem for a region carried by a time-independent flow is proved in Lean, and its use for a boundary moving with the flow of $J^0$ is not.",
+   "statement": "The lateral boundary of $\\mathcal{W}_A$ satisfies $\\mathbf{n}\\cdot(\\mathbf{h}_u\\cdot\\nabla J^0)=0$ at every time; the population obeys $dN/dt=-\\oint(\\mathbf{j}\\cdot\\mathbf{n}-J^0v_n)dS$. Both are argued from K3 on each slice and the Reynolds transport theorem; the transport theorem for a region carried by a time-independent flow is proved in Lean, and its use for a boundary moving with the flow of $J^0$ is not.",
    "proved_in_lean_approved": false
   },
   {

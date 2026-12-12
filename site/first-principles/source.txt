@@ -43,7 +43,7 @@ A subsystem is a region $\Omega$ of a named slice. Its action and its observable
 $\Omega$ is **closed** when the first variation of its regional action under every local real rescaling of the amplitude, $\delta\psi=\varepsilon\psi$ with $\varepsilon$ an arbitrary real function of position and zero at the end times, has no boundary term other than one that is identically zero. A local rotation of the phase of $\psi$ alone is not asked to close: its boundary term is the current crossing the boundary, which is allowed, and for a fixed region on a named slice in a stationary state the boundary term of a constant phase is proportional to the net current flux, which vanishes by continuity. $\Omega$ is an **atom** when it is closed, open, and its closure contains exactly one attractor of the positive density $\rho=\psi^\dagger\psi$.
 !end
 
-The chain, in five sentences. K1 gives balance laws for every region, with every surface term kept. K2 says which density the kinetic energy of a region is built from: of all the kinetic densities that differ by a divergence, only the gradient form $G$ is nonnegative on every region. With $G$, K3 asks what the deformations leave at the boundary: the amplitude rescaling leaves $\varepsilon\,\nabla\rho\cdot\mathbf{n}$, the phase rotation leaves the probability current $\mathbf{j}\cdot\mathbf{n}$, which measures charge transfer and is allowed. Closure under the amplitude rescaling is $\nabla\rho\cdot\mathbf{n}=0$ at every boundary point, and a covariant boundary rule built from one scalar and its gradient is a multiple of that gradient (where the multiple vanishes the rule says nothing). A region closed in this sense and with one attractor is the basin of that attractor, so under the basin hypotheses the atoms partition space up to measure zero; and, separately, under the standing hypotheses of section 3.3 (inward gradient at infinity, nondegenerate critical points), the critical points of the density field obey $n-b+r-c=1$. These conclusions hold under the standing hypotheses of section 3.3 (tame, nondegenerate, inward at infinity), and the competitor $\rho_{\mathrm{prop}}$ of section 9 is not excluded.
+The chain, in five sentences. K1 gives balance laws for every region, with every surface term kept. K2 says which density the kinetic energy of a region is built from: of all the kinetic densities that differ by a divergence, only the gradient form $G$ is nonnegative on every region. With $G$, K3 asks what the deformations leave at the boundary: the amplitude rescaling leaves $\varepsilon\,\nabla\rho\cdot\mathbf{n}$, the phase rotation leaves the probability current $\mathbf{j}\cdot\mathbf{n}$, which measures charge transfer and is allowed. Closure under the amplitude rescaling is $\nabla\rho\cdot\mathbf{n}=0$ at every boundary point, and a covariant boundary rule built from one scalar and its gradient is a multiple of that gradient (where the multiple vanishes the rule says nothing). A region closed in this sense and with one attractor is the basin of that attractor, so, under the hypotheses of FP-17 and FP-18 (region open, invariant under the gradient flow, one attractor in its closure, basins covering almost everywhere), the region agrees almost everywhere with the basin of that attractor and the atoms partition space up to measure zero; and, separately, under the standing hypotheses of section 3.3 (inward gradient at infinity, nondegenerate critical points), the critical points of the density field obey $n-b+r-c=1$. These conclusions hold under the standing hypotheses of section 3.3 (tame, nondegenerate, inward at infinity), and the competitor $\rho_{\mathrm{prop}}$ of section 9 is not excluded.
 
 ### 2.1 Relation to Bader (1990), chapter 8 {#bader}
 
@@ -138,7 +138,7 @@ $$[Matter and field] \mathcal{L}=\bar\psi\bigl(i\hbar c\,\gamma^\mu D_\mu-mc^2\b
 
 $$D_\mu(e^{i\chi}\psi)=e^{i\chi}\bigl(\partial_\mu\psi+i\,\partial_\mu\chi\,\psi-\tfrac{iq}{\hbar c}A_\mu\psi-i\,\partial_\mu\chi\,\psi\bigr)=e^{i\chi}D_\mu\psi,$$
 
-so $D\psi$ transforms like $\psi$. Consequently $\rho=\psi^\dagger\psi$, $G\propto(D\psi)^\dagger\!\cdot D\psi$ and $\mathbf{j}\propto\mathrm{Im}(\psi^\dagger D\psi)$ are gauge invariant; the phase factors cancel pairwise. The vector potential enters $\rho$ and $G$ only through $D$, and it enters $\mathbf{j}$ explicitly.
+so $D\psi$ transforms like $\psi$. Consequently $\rho=\psi^\dagger\psi$, $G\propto(D\psi)^\dagger\!\cdot D\psi$ and $\mathbf{j}\propto\mathrm{Im}(\psi^\dagger D\psi)$ are gauge invariant; the phase factors cancel pairwise. The vector potential does not enter $\rho$; it enters $G$ through $D$, and it enters $\mathbf{j}$ explicitly.
 
 !claim FP-02 | arg | Gauge invariance of the three fields
 Under $\psi\to e^{i\chi}\psi$, $\mathbf{A}\to\mathbf{A}+(\hbar c/q)\nabla\chi$ the fields $\rho$, $G$ and $\mathbf{j}$ are unchanged, and $D\psi\to e^{i\chi}D\psi$. The computation is the displayed line above.
@@ -159,9 +159,11 @@ evidence: Lean:dirac_current_conserved@lean/QtaimProofs/DiracCurrent.lean; Lean:
 !end
 
 !claim FP-04 | leancheck | Local Ehrenfest force and virial laws, and their regional forms
-The local Ehrenfest and virial identities of the nonrelativistic theory hold at every point of a $C^3$ solution, and integrate over a box (and, with cusps, a point-nucleus box) to the corresponding box laws; for a region of any shape, the same identities with the surface terms of the divergence theorem are argued from the local laws.
+The local Ehrenfest and virial identities of the nonrelativistic theory hold at every point of a $C^3$ solution, and integrate over a box (and, with cusps, a point-nucleus box) to the corresponding box laws.
 evidence: Lean:local_ehrenfest@lean/QtaimProofs/CoreLocalForce.lean; Lean:local_virial@lean/QtaimProofs/CoreLocalForce.lean; Lean:box_ehrenfest@lean/QtaimProofs/CoreLocalForce.lean; Lean:point_box_virial@lean/QtaimProofs/CuspsClass.lean
 !end
+
+For a region of any shape, the same identities with the surface terms of the divergence theorem are argued from the local laws; that step is not checked in Lean.
 
 K1 does not define an atom. What it fixes is the stage: the fields, their gauge covariance, and the exact balance laws on which everything below stands.
 
@@ -205,7 +207,7 @@ evidence: Lean:lagrangian_zero_of_diracAt@lean/QtaimProofs/Bridges.lean; Lean:re
 !end
 
 !claim FP-33 | arg | A free-boundary variation of the field sector selects no atom
-If the surface is varied with the fields, a natural candidate condition is $T^\mu{}_\nu n_\mu=0$ for the tensor of the coordinate variation. For the Maxwell field the symmetric stress is invertible wherever the field is not null, so the analogous symmetric condition has no nonzero normal solution there. Whether the free-boundary conditions of the full coupled action imply exactly that symmetric condition depends on the admissible boundary variations and is not shown here. The balance laws themselves (force, Poynting, total force) are proved in Lean.
+If the surface is varied with the fields, a natural candidate condition is $T^\mu{}_\nu n_\mu=0$ for the tensor of the coordinate variation. For the Maxwell field the symmetric stress is invertible wherever the field is not null, so the analogous symmetric condition has no nonzero normal solution there (its eigenvalues are $\pm\sqrt{(E^2-B^2)^2+4(\mathbf{E}\cdot\mathbf{B})^2}/8\pi$, each twice, in Gaussian units, which vanish only when both field invariants vanish; a pure electric field is therefore not an exception). Whether the free-boundary conditions of the full coupled action imply exactly that symmetric condition depends on the admissible boundary variations and is not shown here. The balance laws themselves (force, Poynting, total force) are proved in Lean.
 evidence: Lean:force_balance_box@lean/QtaimProofs/DiracMaxwell.lean; Lean:poynting_box@lean/QtaimProofs/DiracMaxwell.lean; Lean:total_force_box@lean/QtaimProofs/DiracStressCoupled.lean; Ref:concordance/bader-1990-ch08.md section 5.4
 !end
 
@@ -592,8 +594,8 @@ $f(\rho)$ with $f'\ne0$ has the same gradient lines as $\rho$ and therefore the 
 evidence: Lean:flux_iff_of_parallel@lean/QtaimProofs/SurfaceLaw.lean; Ref:chain rule on this page
 !end
 
-!claim FP-37 | arg | For charges the Dirac selector $J^0$ agrees with the large-component and scalar-density surfaces to about $10^{-5}$ electrons in five heavy hydrides
-Computed in the project (the page on heavy hydrides, in review at the time of writing): the heavy-atom population changes by at most $1.3\times10^{-5}$ electrons from the $J^0$ surface to the large-component surface across LiH, AuH, TlH, TlH$^+$ and PbH, by at most $2.5\times10^{-5}$ electrons to the scalar-density surface in the four runs that pass the single-ray check, and by $0.0163$, $0.0170$, $0.0013$ and $0.0282$ electrons (magnitudes, TlH, AuH, TlH$^+$, PbH) to the spin-corrected Gordon surface. This page repeats these numbers from that page; it does not recompute them.
+!claim FP-37 | arg | For charges the Dirac selector $J^0$ agrees with the large-component and scalar-density surfaces to about $10^{-5}$ electrons in five hydrides (LiH, AuH, TlH, TlH$^+$, PbH)
+Computed in the project (the page on heavy hydrides, in review at the time of writing): the heavy-atom population changes by at most $1.3\times10^{-5}$ electrons from the $J^0$ surface to the large-component surface across LiH, AuH, TlH, TlH$^+$ and PbH, by at most $2.5\times10^{-5}$ electrons to the scalar-density surface in the four runs that pass the single-ray check (AuH v2z and v3z, TlH v2z, TlH$^+$ v2z; the other scalar-density runs are excluded by that protocol), and by $0.0163$, $0.0170$, $0.0013$ and $0.0282$ electrons (magnitudes, TlH, AuH, TlH$^+$, PbH) to the spin-corrected Gordon surface. This page repeats these numbers from that page; it does not recompute them.
 evidence: Ref:site page research-heavy-hydride-surfaces
 !end
 
@@ -754,7 +756,7 @@ evidence: Lean:j0_atom_determined@lean/QtaimProofs/SelectorDetermination.lean; L
 4. **Events.** The critical points of $J^0(t,\cdot)$ on the slice are worldlines in spacetime. They are born and destroyed in pairs at times when the slice Hessian is singular (the fold catastrophe of the research notes); the alternating sum $n-b+r-c$ on each slice is unchanged by such an event and equals $1$ for a molecule at every $t$. The mixed time-space Hessian, a symmetric $4\times4$ matrix, is classified by its inertia; the number of inertia types is a finite count, proved in Lean.
 
 !claim FP-40 | arg | $J^0$ in spacetime: the atoms are the worldtubes of the slice basins, with the slice condition on the timelike boundary
-The lateral boundary of $\mathcal{W}_A$ satisfies $\mathbf{n}\cdot(\mathbf{h}_u\cdot\nabla J^0)=0$ at every time; the population obeys $dN/dt=-\oint(\mathbf{j}\cdot\mathbf{n}-J^0v_n)dS$. Both follow from K3 on each slice and the Reynolds transport theorem; the transport theorem for a region carried by a time-independent flow is proved in Lean, and its use for a boundary moving with the flow of $J^0$ is not.
+The lateral boundary of $\mathcal{W}_A$ satisfies $\mathbf{n}\cdot(\mathbf{h}_u\cdot\nabla J^0)=0$ at every time; the population obeys $dN/dt=-\oint(\mathbf{j}\cdot\mathbf{n}-J^0v_n)dS$. Both are argued from K3 on each slice and the Reynolds transport theorem; the transport theorem for a region carried by a time-independent flow is proved in Lean, and its use for a boundary moving with the flow of $J^0$ is not.
 evidence: Lean:hasDerivAt_integral_image_flow@lean/QtaimProofs/BasinIntReynolds.lean; Ref:site page qa-q071-q088-moving-zero-flux
 !end
 
