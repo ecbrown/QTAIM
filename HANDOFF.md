@@ -4765,6 +4765,8 @@ candidate plan by the Wolfram AI (LLMSynthesize through Wolfram AI Access; the r
 
 2. **Speed of the Wolfram reference.** Compile the hot loops with parallelization inside one kernel; parallel
    subkernels would use license seats. Settle it with a benchmark that shows the speedup and unchanged results.
+   Add native Wolfram mirrors of the two critical-point search drivers, the exact search and the cartoon-seeded
+   search; 1.11.0 reaches both only through the bridge (maintainer, 2026-12-12).
 
 3. **Atom-centered densities beyond the seeded search.** Surface brackets for basin integration in the bit-identical
    form (the cartoon predicts the bisection path, the full density checks the interval's ends, exact bisection

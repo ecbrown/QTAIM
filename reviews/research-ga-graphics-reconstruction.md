@@ -200,3 +200,6 @@ The lede now calls the Bär-Strohmaier use a "proposed application", while the c
   - E1 to E11: CONFIRMED, including E10 (the Tier 3 cell) and E11 (the heading and the contents entry of section 1 now say "Euclidean spatial metric" after the label G(4,1,0); the first paragraph of the section states e_i^2 = +1 and e_o . e_inf = -1 where the label is first used in the text).
   - B1 ("canonical equilibrium density"): It could be read as the one-electron density rather than the equilibrium state. **Disposition:** Applied after this pass: "canonical equilibrium state" (one word; the page was not read again).
 - Changed after the Codex rounds, at the coordinator's request of 2026-12-11: the heading of section 1 and its contents entry state the Euclidean spatial metric where the label G(4,1,0) is used (the maintainer accepted G(1,4,0) for the conformal multipole bundle under the West-Coast metric, which the beyond-dyadics page has; this page embeds Euclidean space with e_i^2 = +1, so G(4,1,0) is right and stays).
+
+Maintainer, 2026-12-12: the parenthetical "pedagogical synthesis not found in prior literature searched" is removed,
+because no record of a literature search exists. No other text changed.
