@@ -374,6 +374,8 @@ typedef struct qtaim_basin_field {
     int32_t        n_mirror;      /* symmetry planes (r - mirror_point) . n = 0 that no ascent crosses */
     const double  *mirror_normals; /* [3 * n_mirror] */
     const double  *mirror_point;   /* [3] */
+    double         unit;           /* the unit of length of all of the above, in bohr; 0 is 1. qtaim_basin_view_create
+                                    * sets it below 1 where centers come closer than ordinary bond lengths */
 } qtaim_basin_field;
 
 typedef struct qtaim_ray_tol {
@@ -407,16 +409,29 @@ typedef struct qtaim_crossing {
  * |grad ln rho| met on the way, which vanishes on an interatomic surface. An ascent that ends on a maximum of
  * density 1e-8 or more further than 0.5 bohr from every listed attractor gives pt to the listed attractor nearest to
  * pt, whether or not unlisted_out is given; unlisted_out (may be NULL) is then set to 1, and left alone otherwise.
- * captured_out (may be NULL) distinguishes terminal capture from the fallback owner at an early stop. */
+ * captured_out (may be NULL) distinguishes terminal capture from the fallback owner at an early stop. An ascent that
+ * the unit-speed rule cannot finish (beside a nearly degenerate pair of critical points) is carried on by exponential
+ * steps of the linearized gradient field; unlisted_out is then also set where it ends on a maximum no listed attractor
+ * holds, or runs out of steps. */
 QTAIM_INTERNAL int32_t qtaim_basin_owner(const qtaim_basin_field *fd, const double pt[3], double lat_tol,
                                          double *scratch, double *gmin_out, int *unlisted_out, int *captured_out);
 /* An ascent that comes within its capture radius of an attractor is taken to be in that basin. This checks the balls:
- * from sample points on each sphere (26 fixed directions and towards and away from the attractors within 6 bohr) the
- * ascent, run with that ball shrunk eightfold, must still end on the attractor. A ball that fails is reduced until it
- * passes and then by four more; cap is updated in place (fd->attr_cap must be cap). Balls that pass keep their
- * radius, so results change only where a ball held part of another basin. A sampled test, not a proof. Returns the
- * number of balls that still fail at 1e-5 bohr, or a negative status. */
+ * from sample points on each sphere (26 fixed directions, the principal axes of the Hessian of ln rho at the maximum,
+ * and towards and away from the attractors within 6 bohr) the ascent, run with that ball shrunk eightfold, must still
+ * end on the attractor. A ball that fails is reduced until it passes and then by four more; cap is updated in place
+ * (fd->attr_cap must be cap). Balls that pass keep their radius, so results change only where a ball held part of
+ * another basin. A listed attractor must also be a maximum (Newton iteration from it reaches a point of negative
+ * definite Hessian of ln rho within half the radius) and no two may reach the same one; a failure is counted like a
+ * ball that cannot be verified. A sampled test, not a proof. Returns the number of balls and entries that still fail at
+ * 1e-5 bohr, or a negative status. */
 QTAIM_INTERNAL int32_t qtaim_basin_fit_capture(const qtaim_basin_field *fd, double *cap);
+/* The same field measured in another unit of length (bohr): densities times unit^3, so that N, int G, int K and the
+ * IQA energy are the same numbers, and dipoles and volumes come back as unit and unit^3 times those of the view.
+ * Returns NULL when out of memory; free with qtaim_basin_view_destroy. */
+typedef struct qtaim_basin_view qtaim_basin_view;
+QTAIM_INTERNAL qtaim_basin_view *qtaim_basin_view_create(const qtaim_basin_field *fd, double unit);
+QTAIM_INTERNAL void    qtaim_basin_view_destroy(qtaim_basin_view *v);
+QTAIM_INTERNAL const qtaim_basin_field *qtaim_basin_view_field(const qtaim_basin_view *v);
 /* one direction (unit vector) from the origin, over all of its in-basin segments, per steradian */
 QTAIM_INTERNAL int32_t qtaim_basin_ray(const qtaim_basin_field *fd, const qtaim_ray_tol *tol, const double dir[3],
                                        qtaim_ray_accum *out);

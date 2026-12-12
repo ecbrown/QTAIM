@@ -1128,16 +1128,13 @@ typedef struct qtaim_basin_error {
  * list of 2048 probes fills, some crossings can retain coarser owners and the ray is counted in
  * n_unconverged_panels with converged 0. A segment or gap between probes can still be missed, and so can a
  * change of surfaces narrower than the meridian scan and the quadrature nodes. Further limits:
- *  - converged does not cover radial panels accepted at the bisection limit; they are counted in
- *    n_unconverged_panels only. Changes of surfaces beyond 24 on one meridian are dropped without a flag.
- *  - L = K - G and the volume have no angular error estimate. On H2O the angular error of L(O) at tol_N 5e-5 was
- *    fifteen times the radial estimate, and volumes converge more slowly than populations.
+ *  - Radial panels accepted at the bisection limit are counted in n_unconverged_panels; converged = 1 then still says
+ *    that the summed radial estimates meet tol_N (with compute_iqa tol_E) and, for int (K - G), 20 times
+ *    min(tol_N, 1e-5) hartree (20 tol_L in qtaim_integrate_basins_tol). The angular rule holds its own estimate for
+ *    L = K - G to the same bound. The volume has no error control and converges more slowly than the population.
  *  - A single ray near tangency to an interatomic surface has been seen wrong by up to 4e-4 electron per steradian.
  *  - A missing attractor is detected only where a sampled ascent ends on it, on a maximum of density 1e-8 or more
- *    over 0.5 bohr from every listed one. A listed point that is no maximum is not reliably detected. Where ascents
- *    from its capture ball go to another listed point, every basin of the call gets converged = 0; a point that only
- *    misses its maximum (0.3 bohr in a test) is accepted with converged = 1. Listed beside the maxima, a point in the
- *    vacuum gets no electrons.
+ *    that is no listed attractor. A listed point is checked to be a maximum (below).
  *  - An incomplete attractor list can cost about ten times the complete one before it reports converged = 0, and a
  *    very extended system (a chain of 290 bohr) can run out of ray probes and report converged = 0. */
 typedef struct qtaim_basin_report {
@@ -1149,33 +1146,29 @@ typedef struct qtaim_basin_report {
     int64_t n_rays;
     int64_t n_points;
     int32_t n_unconverged_panels; /* includes rays with more than 16 segments and rays left unresolved */
-    int32_t converged;            /* 1: angular estimates met tol_N (and tol_E) within max_rays, no ray was left
-                                   * unresolved (an ascent ending on a maximum of density 1e-8 or more that is not a
-                                   * listed attractor, more than 16 segments, or probes exhausted), and every capture
-                                   * ball was verified (below) */
+    int32_t converged;            /* 1: the angular and radial estimates met tol_N, the bound on int (K - G) above (and
+                                   * tol_E) within max_rays, no ray was left unresolved (an ascent that could not be
+                                   * followed to a listed attractor or that ended on a maximum of density 1e-8 or more
+                                   * that is not listed, more than 16 segments, more than 24 changes of surfaces on a
+                                   * meridian, or probes exhausted), and every listed attractor and capture ball was
+                                   * verified (below) */
 } qtaim_basin_report;
 
 /* An ascent that comes within a capture radius of a maximum, 0.12 of the distance to the nearest other one within
- * 0.008 to 0.04 bohr, is taken to be in its basin. Each such ball is checked by ascents from sample points on its
- * sphere and reduced where one of them belongs elsewhere (a saddle inside the ball, as just after a pitchfork);
- * report.converged is 0 for every basin of the call when any ball cannot be verified, as happens at a counterpoise
- * ghost atom or a proton inside the density of a heavy neighbour; the check does not establish that every listed point
- * is a maximum. qtaim_integrate_density_basins_ray also keeps each radius below a tenth of the distance to the nearest
- * listed saddle or minimum.
+ * 0.008 to 0.04 bohr, is taken to be in its basin. Each listed attractor must be a maximum: Newton iteration from it
+ * has to reach a point of negative definite Hessian of ln rho within half the radius, and two entries must not reach
+ * the same one. Each ball is checked by ascents from sample points on its sphere (among them along the principal axes
+ * of the maximum, where critical points born from it lie) and reduced where one of them belongs elsewhere (a saddle
+ * inside the ball, as just after a pitchfork). report.converged is 0 for every basin of the call when any entry or
+ * ball cannot be verified, as happens at a counterpoise ghost atom or a proton inside the density of a heavy
+ * neighbor. qtaim_integrate_density_basins_ray also keeps each radius below a tenth of the distance to the nearest
+ * listed saddle or minimum. The checks are sampled, not a proof.
  *
- * This much reduces, and does not remove, a basin reported converged while too large. Measured on variants of a
- * three-Gaussian model with a small central basin:
- *  - the check is sampled and can miss a saddle where it knows none: saddles 0.036 bohr from the maximum, off every
- *    sample direction and with the other maxima beyond 6 bohr: qtaim_integrate_atom_adaptive and the explicit ray
- *    entry points gave 0.010067 against 0.009175 electron, converged, estimate 5.6e-6; the ray all-basin call gave
- *    0.009188;
- *  - very near a bifurcation, saddles 0.0036 bohr from the maximum: the ray single-basin entry gave 0.003389
- *    against 0.003178 (7 percent), converged;
- *  - saddles 0.0011 bohr from the maximum: the ray single- and all-basin entries gave
- *    0.002296 against 0.001005 (2.3 times), converged, and the same at ten times the length scale (saddles 0.011 bohr,
- *    0.002323, attractor basin). The cause of the last two is not established; the capture radius is inside the saddle
- *    distance there.
- * Maxima that are not in the list, and nuclei closer than 0.3 bohr, are not helped by the check.
+ * An ascent that the unit-speed rule cannot finish (beside a nearly degenerate pair of critical points, where the
+ * density is almost flat along one axis) is carried on by exponential steps of the linearized gradient field.
+ *
+ * Where two nuclei of positive charge, or two listed attractors, are closer than 1 bohr, the lengths built into the
+ * integrator (capture radii, probe steps, ascent steps) are taken in units of that distance.
  *
  * Legacy ray cubature: every segment of every ray from the nucleus that ascends to it. With compute_iqa ownership is followed
  * to 1e4 bohr and a ray still inside there runs to infinity; without it a ray still inside ends once it has left
@@ -1224,7 +1217,16 @@ QTAIM_API int32_t qtaim_integrate_attractor_basin(
     qtaim_atom_result *atom_out,
     qtaim_basin_report *report_out /* may be NULL */);
 
-/* Compatibility entry point for the previous steepest-ascent ray cubature on one listed maximum. */
+/* The previous steepest-ascent ray cubature on one listed maximum, as qtaim_integrate_atom_adaptive without IQA, for
+ * the basin of attractor target in a list of the maxima of the density given by the caller (from a critical-point
+ * search): attractor_xyz[3 n_attractors]. The maxima need not belong to nuclei. The list must hold them all: an
+ * ascent that reaches none is assigned to the nearest one; when it ends on a maximum of density 1e-8 or more that is
+ * not listed, the report has converged = 0. This includes maxima in the tail of a Gaussian basis, which the
+ * one-attractor-per-nucleus entry points give to the nearest atom. Maxima of lower density are not reported. A listed
+ * point that is no maximum gives converged = 0 for every basin. The attractors must be finite, within 1e6 bohr of the
+ * origin and 1e-4 bohr apart. An attractor within 0.3 bohr of a nucleus whose basin holds that nucleus counts as that
+ * atom's (its rays start on the nucleus and atom_out carries its charge); otherwise atom_out->nuclear_charge is 0 and
+ * the rays start on the attractor. atom_out->atom_index is target. */
 QTAIM_API int32_t qtaim_integrate_attractor_basin_ray(
     qtaim_ctx *ctx,
     const qtaim_wfn *wfn,

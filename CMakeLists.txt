@@ -535,6 +535,13 @@ else()
   message(STATUS "No C++ front end found: the C++17 header tests are not registered")
 endif()
 
+# 21. Basin integrals of the explicit ray entries against exact and independently computed references, and listed
+#     points that are no maximum: models that reported converged while wrong. One test per case.
+qtaim_add_c_test_pair(stack1_basin_exact basin_exact CASES
+  no_maximum planar_pair_1 planar_pair_0.015625 planar_pair_8 planar_pitchfork_0.001
+  unequal_pair_2 unequal_pair_0.12 unequal_pair_0.044 unequal_pair_0.012
+  pitchfork_2.5e-4_x3.5_tilted pitchfork_3e-5 pitchfork_3e-6 pitchfork_3e-6_x10)
+
 # 9. Optional external integral provider (never linked into libqtaim; see cmake/qtaim_libcint_provider.cmake)
 option(QTAIM_ENABLE_LIBCINT_PROVIDER "Build the libcint integral provider plugin" OFF)
 if(QTAIM_ENABLE_LIBCINT_PROVIDER)
@@ -562,7 +569,9 @@ set(QTAIM_SLOW_TESTS stack1_basins_h2o stack1_basins_lih stack1_basins_li2 stack
     stack1_zero_ode_h2co_critic2 stack1_density_basins_li2 stack1_density_basins_h2o
     stack1_density_basins_pitchfork_0.0003 stack1_density_basins_pitchfork_0.002 stack1_density_basins_pitchfork_near
     stack1_density_basins_tail_lif_631gd
-    stack1_density_basins_tail_lih_631gs stack1_density_basins_tail_lih_def2tzvp)
+    stack1_density_basins_tail_lih_631gs stack1_density_basins_tail_lih_def2tzvp
+    stack1_basin_exact_planar_pitchfork_0.001 stack1_basin_exact_pitchfork_2.5e-4_x3.5_tilted
+    stack1_basin_exact_pitchfork_3e-5 stack1_basin_exact_pitchfork_3e-6 stack1_basin_exact_pitchfork_3e-6_x10)
 get_property(QTAIM_ALL_TESTS DIRECTORY PROPERTY TESTS)
 foreach(t IN LISTS QTAIM_ALL_TESTS)
   string(REGEX REPLACE "_amalgamated$" "" t_pair "${t}")
