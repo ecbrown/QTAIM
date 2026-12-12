@@ -48,9 +48,7 @@ struct qtaim_cartoon {
     int32_t   *ptr;       /* [10 nlm + 1] CSR rows: S, Sx, Sy, Sz, Sxx, Sxy, Sxz, Syy, Syz, Szz of each lm */
     int32_t   *mi;        /* [nterm] */
     double    *cf;        /* [nterm] */
-    double     radial_ratio;
-    int32_t    n_angular;
-    int64_t    n_eval_build;   /* values of the density the build used */
+    int32_t    n_angular; /* points of the angular rule of the build */
 };
 
 /* ------------------------------------------------------------------------------------------------------------ *
@@ -794,7 +792,6 @@ static qtaim_cartoon *qtaim_cart_build(qtaim_ctx *ctx, const qtaim_density_sourc
     rc = qtaim_cart_tables(c, lmax);
     if (rc != QTAIM_OK) goto fail;
     c->n_atoms = n_atoms;
-    c->radial_ratio = sp->ratio;
     c->xyz = (double *)malloc((size_t)(3 * n_atoms) * sizeof(double));
     c->n_node = (int32_t *)calloc((size_t)n_atoms, sizeof(int32_t));
     c->t_off = (qtaim_int *)calloc((size_t)n_atoms + 1, sizeof(qtaim_int));
@@ -972,7 +969,6 @@ static qtaim_cartoon *qtaim_cart_build(qtaim_ctx *ctx, const qtaim_density_sourc
         free(y);
         free(g00);
     }
-    c->n_eval_build = *n_eval;
     qtaim_cart_partition_free(&part);
     free(dir); free(wang); free(Y); free(r); free(f); free(rho0); free(scratch0);
     free(nr); free(item_atom); free(item_node); free(istat); free(n_max_a); free(done);
