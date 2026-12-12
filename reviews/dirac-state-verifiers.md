@@ -59,6 +59,14 @@ it. Each case passed in a fresh kernel through the license-seat guard on the fin
   first two C1 pairs), a checkpoint without the export flags, the newer export with a JSON provenance (also two-component),
   another map, the model X2C-SCF, an element off by 1e-11, the SCF reference offered as the WFX, an unknown basis order.
 
+Mutation checks, to show that the tests can fail: seven copies of the sources, each with one change, were run against the test
+of their route, one kernel at a time. Each mutant failed the test that should catch it: the Kramers-pair expansion of the
+native Wolfram check without the factor one half, and with the two spinors of a pair in two blocks (both caught by the
+disagreement with libqtaim, in `mp2 match`); the electron pairs taken as the first C1 pairs (`ccsdg a positronic pair between the
+electron pairs`); the limit rule without its guard (the guard assertion of the readers); the imaginary part of the COSCI active
+block transposed (`cosci match`, difference 0.5); the barred spinor before the unbarred one in the CCSDG electron sector
+(`ccsdg match`, difference 0.5); and the MP2 C1 map not applied (`mp2 permuted map`, difference 0.5).
+
 The three scripts were also run as separate processes through the guard: COSCI on one state with its 14 crossed controls (PASS,
 exit 0, 14 of 14 rejected), MP2 on the case whose older export lists no map (PASS-LIMITED, exit 3), CCSDG on the newer export
 (PASS-LIMITED, strict UNSUPPORTED, exit 3), `--tolerance=1;Quit[]` (refused, exit 1) and a missing checkpoint (NOT-RUN, exit 2).
