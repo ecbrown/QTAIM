@@ -3,31 +3,39 @@
 - **Status:** full review pending: Gemini, after 2026-12-12 20:48 CST. No independent review has run. The author's own
   checks below are not a review.
 - **Page:** `site/articles/selector.html` (`slug: selector`)
-- **Page SHA-256:** `a93fc99e1d866601d2b4b0f30759808efda3d319ffe6094ab3a9fb426d4e24e0`
+- **Page SHA-256:** `81193ee1229b97179d106d370681ab748ecdb836c1213029618720c2e995f205`
 - **Author:** an AI agent (Claude), 2026-12-11, branch `worktree-agent-a867caa2c346111bc`, from `dev-1.11.0` at `d21cc82`.
 - **Registration:** the page is not in `site.json` yet. The entry (section `atoms`, status `in-review`) is in
   `drafts/site-structure.md`, part 6. The status is set at merge.
-- **Review package:** prepared, with the prompt (the coordinator holds its path).
+- **Review package:** prepared, with the prompt and the symbolic check of part 4 (the coordinator holds its path).
 
 ## What the page claims
 
 The page states the rule that atoms are the basins of a selector field's gradient flow; Bader's atoms as the
 nonrelativistic case, with the lithium dimer; the selector postulate (the electron number density J0 in the rest frame
-of the nuclei) as a postulate motivated by J0's role as the Maxwell source; what is proved in Lean (the determination
-theorem, its non-vacuity, the chain for J0, and the first part of the surface law); and what is not proved (the rest of
-the surface law, the limit of large c, molecular states, the frame, the postulate itself). It adds no number beyond those
-of the glossary's caption of the same figure.
+of the nuclei) as a postulate motivated by J0's role as the Maxwell source; how the first three candidate fields (J0, the
+modulus of the four-current, the scalar density) are three readings of one spinor in the spacetime algebra, with what the
+algebra clarifies and what it leaves unchanged (part 4, added at the maintainer's request of 2026-12-11); what is proved
+in Lean (the determination theorem, its non-vacuity, the chain for J0, and the first part of the surface law); and what
+is not proved (the rest of the surface law, the limit of large c, molecular states, the frame, the postulate itself). It
+adds no number beyond those of the glossary's caption of the same figure.
 
 ## Author's checks (not independent)
 
 ### Build and markup
 
 - `python3 tools/build_site.py --preview` with the page and `action-balance` registered in an uncommitted copy of
-  `site.json`: 0 problems. The baseline build of `dev-1.11.0` also gives 0 problems.
+  `site.json`: 0 problems (re-run after part 4 was added: 100 pages, 0 problems). The baseline build of `dev-1.11.0`
+  also gives 0 problems.
 - The fragment parses with `xml.etree.ElementTree` when wrapped in a root element; ids are unique; no `!`, no raw
   backtick, no `mathvariant="bold"`.
 - Question marks: one, in the lede (a neutral opening). No quotations. No "wall". A scan for British spellings found
-  none outside HTML attribute names. "QTAIM" occurs only in a file path.
+  none outside HTML attribute names. "QTAIM" occurs only in a file path. The join check (a word run into a following
+  `<math>`, `<a>`, `<i>`, `<b>` or `<code>`) found none in part 4; the other candidates are Lean identifiers with dots
+  and four `d<b>r</b>/d<i>t</i>` forms that were already in the page.
+- Part 4 uses MathML (82 `<math>` elements in the page) for formulas with accents, sub- and superscripts or operators and
+  plain italics for single symbols, as the rest of the page does. The text edition of the preview lists the new
+  headings in its contents.
 - The inline lithium-dimer figure is byte-identical to the glossary's figure (American spelling in its label).
   `lean/` file names in the text are paths of the repository.
 
@@ -68,7 +76,57 @@ Source files are in the repository at `d21cc82`. `ann.` is `lean/annotations.txt
 | 28 | Planned parts: statement, angle reduction, rigidity, conserved currents, Maxwell source | HO "The surface law: statement and plan"; `STATE.md` item 5 | Wording follows HO. The arguments of angle reduction and rigidity are HO's, not re-derived. |
 | 29 | Limit of large c: pointwise statement only | ann. `Select.zero_flux_limit`, `zero_flux_limit_moving` | |
 | 30 | Molecular states, frame, Morse genericity, cusp | ann. `j0_atom_determined`, not; HO "Can the determination be unique?" (to prove before adopting it) | |
-| 31 | Standing of each named statement | the maintainer's decisions of 2026-12-11 as relayed by the coordinator (below); ann. flags and `lean/approvals.json` for the rest | The table of part 6 follows the list below. |
+| 31 | Standing of each named statement | the maintainer's decisions of 2026-12-11 as relayed by the coordinator (below); ann. flags and `lean/approvals.json` for the rest | The table of part 7 follows the list below. |
+| 32 | Part 4, opening: three fields from one spinor; "dyadic form" for the conventional column-and-matrix form; Lean checks none of it | the maintainer's request as relayed by the coordinator, 2026-12-11 | The project's `{dyadic, G}` notation uses "dyadic" for the 3x3 Cartesian tensor form (`research-beyond-dyadics-ga44`). The page defines the term locally ("called the dyadic form here"). |
+| 33 | Conventions: signature (+,-,-,-); four anticommuting vectors with squares +1,-1,-1,-1; the subalgebra of G(4,4,0) generated by the first four vectors; scalar part; product of vectors = dot + wedge; reverse; I = g0 g1 g2 g3, I^2 = -1, reverse of I is I; I commutes with even products and anticommutes with vectors | check script A1-A8, B8; `src/qtaim_ga44_plugin.c` (`k_ga44_sig`, `qtaim_ga44_blade_sign`, `I4` = mask 0x0F); `wolfram/QTAIM.wl` | Exact symbolic checks on the library's basis. "On the even multivectors ... it behaves as an imaginary unit" is the page's phrase for B1 and B8. |
+| 34 | A Dirac spinor is an even multivector: eight real numbers, as many as the four complex components of the column | Hestenes 1966, 1967; Doran and Lasenby 2003, chs. 8-9, as cited on `research-ga-multivector-stress` (line 39) and `research-oneelec-surfaces` | Attribution copied, not read. The library uses eight even blades (`k_sta_even_mask`). |
+| 35 | Correspondence: the column is the first column of the matrix of psi when the vector g_mu is represented by the Dirac matrix gamma^mu (Dirac representation); upper two components large, lower two small; the bilinears of the column are psi^dagger psi = \|psi_L\|^2 + \|psi_S\|^2 and psibar psi = \|psi_L\|^2 - \|psi_S\|^2 | check script D0a, D0b, D1, D2, D6 | `research-ga-multivector-stress` states the same first-column dictionary (complex i as right multiplication by gamma_2 gamma_1); not re-derived here. |
+| 36 | J = psi g0 psi~; J0 = J.g0 = psi^dagger psi; the spatial part has length \|j\|/c | B3, B3b, B4, B5, D1, D4a, D4d | The sign of the spatial components depends on the correspondence (psibar gamma^k psi = -J^k when g_mu maps to gamma^mu); the page states only the length. |
+| 37 | The canonical form psi = rho_0^(1/2) e^(I beta/2) R exists where psi psi~ != 0: psi psi~ has grades 0 and 4 only, so it is a complex number with I as the unit; R = rho_0^(-1/2) e^(-I beta/2) psi satisfies R R~ = 1; beta is defined mod 2 pi; the Yvon-Takabayasi angle | B1, F1; Takabayasi 1957; Hestenes 1966, 1973, as attributed on `research-ga-multivector-stress` (line 208) | F1 is a 60-digit check for 20 integer spinors; the argument on the page is algebraic. The page says a rotor "represents a proper Lorentz transformation"; that R R~ = 1 even elements form the connected group is standard and not needed by the page. Attribution copied, not read. |
+| 38 | psi psi~ = rho_0 e^(I beta) = rho_0 cos beta + I rho_0 sin beta; J = rho_0 v, v = R g0 R~, v^2 = 1; the phase factors cancel because I anticommutes with v | C1-C5 (R = boost times rotation; every identity is membership in the ideal of cos^2+sin^2 = 1, cosh^2-sinh^2 = 1 and unit axes, whose generators have pairwise coprime leading terms) | A general boost and rotation are used for the proofs. |
+| 39 | Where psi psi~ = 0 and psi != 0 the canonical form does not exist, J is null and J0 is positive | B4, B6, B9 (example: the column (1,0,1,0)) | Consistent with part 3 ("vanishes where the current is null"). |
+| 40 | v.g0 >= 1, written cosh eta; cosh eta = (1 - u^2)^(-1/2) with u = \|j\|/(c J0) | C7, B11, F1 | |
+| 41 | The table: J0 = J.g0 = rho_0 cosh eta (frame, not angle); \|J\| = (J.J)^(1/2) = \|psi psi~\| = rho_0 (neither); psibar psi = <psi psi~>_0 = rho_0 cos beta (angle, not frame) | B3b, B6, C3, C6-C8 | |
+| 42 | The coefficient of I in psi psi~ is psibar i gamma_5 psi (gamma_5 = i gamma^0 gamma^1 gamma^2 gamma^3) for this correspondence; the opposite correspondence (g_k to -gamma^k) changes the sign of this bilinear and nothing else used | D3, D3b | `research-oneelec-surfaces` writes psi psi~ = Omega_S - I_4 Omega_P with Omega_P = i psibar gamma_5 psi, the opposite sign to D3. The library (`qtaim_dirac_polar_mth`) and `reviews/h2p-sta.md` give omega = psibar i gamma^5 psi with psi psi~ = sigma + I_4 omega, as D3. The difference is the choice of correspondence (D3b). The page states the choice it checked and does not comment on the other page. |
+| 43 | The Fierz identity \|J\|^2 = (psibar psi)^2 + (psibar i gamma_5 psi)^2; in the algebra it is psi psi~ = rho_0 e^(I beta) with rho_0 = \|J\| | B6, D5; Fierz 1937, Takabayasi 1957, as cited on `research-oneelec-surfaces` | Attribution copied, not read. |
+| 44 | J0 >= \|J\| >= \|psibar psi\| for every spinor, from (J0)^2 - \|J\|^2 = \|j\|^2/c^2 and \|J\|^2 - (psibar psi)^2 = (psibar i gamma_5 psi)^2; equalities where rho_0 > 0 only at cosh eta = 1 and at beta = 0 or pi | B5-B7, B10 (500 random spinors, 246 with psibar psi < 0), C7, C8 | |
+| 45 | J0 - \|psibar psi\| is twice the smaller of \|psi_L\|^2 and \|psi_S\|^2; each of J0 - \|J\| and \|J\| - \|psibar psi\| is no larger | D6, D7, D9 | |
+| 46 | For a slow positive-energy electron the small component is smaller than the large by a factor of order v/c; away from nodes of the large component the three fields agree with \|psi_L\|^2 and each other to relative order v^2/c^2; the large component and the surfaces are expected to approach the nonrelativistic wave function and Bader's | standard Pauli-reduction estimate; `research-dirac-surfaces` part 5 ("expected, not shown"); reg. S5 | Not checked by Lean or by the script. The page labels it an expectation and cross-refers to part 6 (the limit of large c is not proved). |
+| 47 | The postulate takes the reading that carries the frame: the density in Maxwell's equations in the rest frame of the nuclei is J.g0 = rho_0 cosh eta, taken with the electron charge | reg. E9, E6, D1; part 3 of the page | The algebra "shows what each field keeps" and does not choose. |
+| 48 | The large-component, Gordon and Pauli fields use the large/small split or a further bilinear | `research-oneelec-surfaces` (surfaces C, Cp: the Clifford tensor component P and the Pauli spin term); `research-dirac-surfaces` | The page says only that part 4 does not treat them. |
+| 49 | In the dyadic form the same relations are Fierz identities and the frame is hidden in coordinates; in the algebra the frame is an explicit vector and only J.g0 shows it | the maintainer's request as relayed | |
+| 50 | The zero-flux condition for relative vectors g_k g0: <n grad f>_0 = n . grad f; the rest of the product is the bivector of the cross product; the spinor does not enter | E1-E4 | The page's conclusion, "the algebra clarifies which field to take, and it adds nothing to the surface", is the maintainer's. |
+| 51 | Checks and sources paragraph; links to `research-oneelec-surfaces` and `research-beyond-dyadics-ga44` | check script; both pages exist and are registered | |
+
+### Part 4: symbolic checks of the identities
+
+The script `ga_selector_checks.wls` (in the review package, `sources/ga_check/`, with its output and the copy of
+`wolfram/QTAIM.wl` that it loads) uses the library's own Wolfram Language reference for the geometric product, the
+reverse and the blades of G(4,4,0) (`qtaimMV44GP`, `qtaimMV44Reverse`, `qtaimMV44Blade`), the spacetime algebra being the
+subalgebra of the first four generators, and an even spinor with the library's eight symbolic real components. It ran
+under the seat-guarded Wolfram script (`wolfram/run_seat_guarded_wolfram.sh`) and passed 51 of 51 checks. Its parts:
+
+- A: the conventions (squares, anticommutation, I, the reverse, the commutation of I), including `reverse(AB) =
+  reverse(B) reverse(A)` and associativity on random multivectors.
+- B: for a general even spinor, `psi psi~` has grades 0 and 4 only; `J = psi g0 psi~` is a vector; `J0` is the sum of the
+  eight squares; `J.J = (J0)^2 - |j|^2/c^2`; the Fierz identity `J.J = s^2 + p^2`; `(J0)^2 - (s^2 + p^2) = |j|^2/c^2`; a
+  500-spinor sample of `J0 >= |J| >= |psibar psi|` with 246 cases of negative `psibar psi`; the null-current example.
+- C: the canonical form with a general boost and a general rotation, each identity as membership in the ideal of the
+  constraints (a Groebner basis, since the leading terms are pairwise coprime), so each is an exact proof.
+- D: the dictionary to column spinors and 4x4 Dirac matrices in the Dirac representation (the matrices multiply as the
+  library does; the library's reverse is `gamma^0 M^dagger gamma^0`); `psi^dagger psi`, `psibar psi`,
+  `psibar i gamma_5 psi`, `psibar gamma^mu psi`, the matrix Fierz identity, `|psi_L|^2 +- |psi_S|^2`, and the exact
+  identity `J0 - |psibar psi| = 2 min(|psi_L|^2, |psi_S|^2)`.
+- E: `<n grad f>_0 = n . grad f` for relative vectors, and the cross-product remainder.
+- F: for 20 random integer spinors at 60 digits, `R = rho_0^(-1/2) e^(-I beta/2) psi` satisfies `R R~ = 1` and
+  reproduces `psi`, `v^2 = 1`, `v.g0 >= 1`, `J = rho_0 v`.
+- G: the library routine `qtaimDiracPolarMTH` returns the same `sigma`, `omega`, `rho_0`, `beta`, `J0`, four-current and
+  rotor (an implementation check of the library against the formulas, not independent validation).
+
+Negative controls (`psi psi~ = s - I p`, `J.J = s^2 - p^2`, a wrong `J`) fail, as they must. The sign of
+`psibar i gamma_5 psi` is `+p` for the correspondence `g_mu -> gamma^mu`, first column, and `-p` for `g_k -> -gamma^k`;
+the page states the first. The checks cover the algebra. They do not cover the order estimate of part 4 (claim 46), the
+attributions, or the statement that a rotor of the identity component is a boost times a rotation (not used).
 
 ### Standing of the named Lean statements
 
@@ -91,9 +149,9 @@ Lean records copied into the review package predate it; check the table against 
 
 ## Points for the reviewer to press
 
-1. Wording of proof status: part 4 calls only approved headline statements "proved in Lean", names supporting statements
+1. Wording of proof status: part 5 calls only approved headline statements "proved in Lean", names supporting statements
    so that they can be found without citing them as proved on their own, and says of the first part of the surface law
-   that Lean checks the proof and the statement awaits approval. Does every sentence of parts 1 to 5 keep within
+   that Lean checks the proof and the statement awaits approval. Does every sentence of parts 1 to 3, 5 and 6 keep within
    `lean/STANDARD.md` (only approved headline statements may be cited as proved)? In particular the sentences that
    state a supporting statement's content: `Basins.ae_basin_peak` (named as the supporting statement the next two chain
    items rest on), `Bridge.j0_eq_density`, `Select.contDiff_j0`, `Open.dirac_continuity` and
@@ -107,12 +165,35 @@ Lean records copied into the review package predate it; check the table against 
 8. Part 2 says "Every colored path ends at one of the three maxima." The figure also draws the two interatomic
    surfaces (whose paths end at bond points) and the bond paths of the molecular graph; the sentence is about the
    colored paths only. Does the sentence match the figure?
+9. Part 4 (added later; not reviewed with the rest). Re-derive, from the conventions the part states, the canonical form,
+   the products `psi psi~ = rho_0 e^(I beta)` and `J = rho_0 v`, the table, the identity `J0 - |psibar psi| = 2 min(...)` and
+   the ordering `J0 >= |J| >= |psibar psi|`, and compare with the output of `sources/ga_check/ga_selector_checks.wls`
+   (the script can be run with the copy of `QTAIM.wl` beside it). Report any statement that holds only under a
+   convention the part does not state.
+10. The sign of the pseudoscalar bilinear (claim 42): the page says `psibar i gamma_5 psi` is the coefficient of I in
+    `psi psi~` for the stated correspondence. `research-oneelec-surfaces` writes the opposite sign. Is the page's
+    statement of its convention enough, and does anything else in part 4 depend on it? (The Fierz identity does not.)
+11. The use of "dyadic form" for the conventional column-and-matrix form (claim 32): does it agree with the project's
+    `{dyadic, G}` usage in `CONVENTIONS.md` and HANDOFF Part 10, or should the part use another word?
+12. The order estimate (claim 46) and the sentence "The surfaces are expected, but not shown, to approach Bader's": does
+    the part keep within what is known (`research-dirac-surfaces` part 5, the register entry S5)? The exact statement
+    `J0 - |psibar psi| = 2 min(...)` is proved by the script; the "relative order v^2/c^2" is not.
+13. The attributions in part 4 and the reference list (Hestenes 1966, 1967, 1973; Doran and Lasenby 2003, chs. 8-9;
+    Fierz 1937; Takabayasi 1957) are those of `research-ga-multivector-stress` and `research-oneelec-surfaces`, which tag
+    Hestenes, Fierz and Takabayasi `[record]` and Doran and Lasenby `[read]`. The author read none of them. Does each
+    attribution (the canonical form to Takabayasi and Hestenes; the Fierz identity to Fierz and Takabayasi; the spinor as
+    an even multivector to Hestenes and Doran and Lasenby) match what the sources say?
+14. The claim that the large-component, Gordon and Pauli fields "use the split of the spinor into a large and a small
+    part, or a further bilinear of the spinor" (claim 48).
 
 ## Not checked
 
 The Lean build was not re-run (`lean/axioms.txt` does not list the `Determination` or `SurfaceLaw` statements; `STATE.md`
 and commit `1261814` record that they use the standard axioms only). Bader (1990) was not read. No reference was looked
-up on the network.
+up on the network. For part 4: none of Hestenes (1966, 1967, 1973), Doran and Lasenby (2003), Takabayasi (1957) or Fierz
+(1937) was read, and their attributions are copied from the research pages named in claims 34, 37 and 43; the order
+estimate (claim 46) has no check; the symbolic script checks algebra and the library's reference implementation, not the
+physics of the Dirac equation; no Lean statement covers part 4.
 
 ## Findings and resolution
 
