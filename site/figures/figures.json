@@ -333,13 +333,13 @@
   {
    "name": "research-bader-keith-0",
    "page": "research-bader-keith",
-   "sha256": "c4a1113d90f439908f1bf35da316604ac50d5dba0ee0577109e81b60209b86a6",
+   "sha256": "f1b596bd27dd2b5af0799fa3e94574f96b0bba3deec7697eb0bd40574cba7449",
    "original_aria": "Operator bridge between Keith and Bader's nonrelativistic CSGT continuous gauge transformation and four-component Dirac Restricted Magnetic Balance negative-energy coupling",
    "label": "Operator bridge between Keith and Bader's nonrelativistic CSGT continuous gauge transformation and four-component Dirac Restricted Magnetic Balance negative-energy coupling",
    "style": "",
    "tex": "site/figures/research-bader-keith/research-bader-keith-0.tex",
    "svg": "site/figures/research-bader-keith/research-bader-keith-0.svg",
-   "tex_sha256": "734471b489c318f8c5963cf09c65ff3111d36f15be4e8eaeac3a6c5a18f6ff85"
+   "tex_sha256": "456a879fe3446dbf6d2efd9e722b58f4bf66653de0186f282c5438ecd9553b15"
   },
   {
    "name": "research-horizon-elf-orbital-fock-0",
@@ -355,35 +355,35 @@
   {
    "name": "research-jensen-gto-vs-eto-0",
    "page": "research-jensen-gto-vs-eto",
-   "sha256": "0841f7fb00644cec7b967feb54099e6e6f736460d80e3492bc6433e05949561c",
+   "sha256": "16b65570f52b2eec16cc3abe1d100c681f89e171a451dc21a51ce19612fd604a",
    "original_aria": "Radial logarithmic derivative of electron density near H nucleus in H2 across log10 r from 10^-4 to 0.12 bohr",
    "label": "Radial logarithmic derivative of the electron density near a hydrogen nucleus in the hydrogen molecule, against distance on a logarithmic axis from one ten-thousandth to 0.12 bohr",
    "style": "",
    "tex": "site/figures/research-jensen-gto-vs-eto/research-jensen-gto-vs-eto-0.tex",
    "svg": "site/figures/research-jensen-gto-vs-eto/research-jensen-gto-vs-eto-0.svg",
-   "tex_sha256": "a68dad4785f5867eb423b89cdf421d5b4052242dc29f840807ef1302d5e21f2b"
+   "tex_sha256": "2345e13fea092d442e01f5f859a8a2ca1d9bc27fa7dee8998822f622682ae617"
   },
   {
    "name": "research-jensen-gto-vs-eto-1",
    "page": "research-jensen-gto-vs-eto",
-   "sha256": "b118d76bd60da6339c3b7da1baf4867613fe05cf1b368a8a3d06cc91795445d6",
+   "sha256": "0cb9cf9eaa73e672b8ecd40fa85c98d41bd690e6723890732214d048a9c1d189",
    "original_aria": "Log-log Pareto trade-off between wall-clock speedup vs ETO and absolute IQA energy error on Full-CI H2",
    "label": "Log-log Pareto trade-off between wall-clock speedup vs ETO and absolute IQA energy error on Full-CI H2",
    "style": "",
    "tex": "site/figures/research-jensen-gto-vs-eto/research-jensen-gto-vs-eto-1.tex",
    "svg": "site/figures/research-jensen-gto-vs-eto/research-jensen-gto-vs-eto-1.svg",
-   "tex_sha256": "6626ea4fa299b923b55fb296ce955a6bdd910070d71b504b847d7671320bbf61"
+   "tex_sha256": "005d4776eaeedcaec181f0e6c628e4f22c07205cf812457e788bc1c17457bdf7"
   },
   {
    "name": "research-neumann-poisson-0",
    "page": "research-neumann-poisson",
-   "sha256": "158afd0a65e5d3be01856c7aa89ab6b353bef3c6e9bbcc6d3a0933f452f500d3",
+   "sha256": "ffc8ba68abb2a3fc078555bd315f0384548927476fd408233d1e836db747e7ea",
    "original_aria": "Comparison of 6D pairwise toroidal integration and separable 3D/2D/1D Neumann-Poisson field pipeline",
    "label": "Comparison of 6D pairwise toroidal integration and separable 3D/2D/1D Neumann-Poisson field pipeline",
    "style": "",
    "tex": "site/figures/research-neumann-poisson/research-neumann-poisson-0.tex",
    "svg": "site/figures/research-neumann-poisson/research-neumann-poisson-0.svg",
-   "tex_sha256": "231c63c8a1f199f5298e2abe11eab483647cb50127cef57cfade3d6baa167929"
+   "tex_sha256": "3a20da3361d28638c667313aa3837f89e07c71c35e191c1f0dfc2a0e80734052"
   },
   {
    "name": "research-dirac-surfaces-pi",
