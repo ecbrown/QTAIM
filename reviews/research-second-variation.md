@@ -36,12 +36,45 @@ The Wolfram code line by line; the cited works beyond what is named above; Bader
 
 ## Realignment (2026-12-11)
 
-**Full review pending: Gemini, after 2026-12-12 20:48 CST.** The maintainer chose Codex as the reviewer; Codex is unavailable until 2026-12-16, and the content and framing pages go to Gemini from Saturday night. No independent review has run on the realigned text, so the verdict and the status recorded above refer to the page before this realignment. The status is left for the coordinator to set at merge.
+**Full review: Wolfram AI, in the section "Full review (2026-12-11)" below.** The maintainer approved it on 2026-12-11 in place of the earlier plan to wait for Gemini; Codex is unavailable until 2026-12-16. The verdict and the status recorded above this section refer to the page before this realignment. The status is left for the coordinator to set at merge.
 
 Changes: The opening is a neutral question; it states that the action does not choose the regions, that the selector postulate chooses the atoms, and that zero flux is a property of the basins. The summary and the Decision box add the page's own result of section 7, that the gradient form and the Laplacian form differ by a divergence, so whether a surface is stationary depends on the representative of the Lagrangian and the action does not choose the surface. "gate A" is described as the model-density test (gate A). The note on the Dirac second variation points to the Dirac surface derivation. British spellings corrected; "In QTAIM" became "In the theory of atoms in molecules"; the footer says that the realignment awaits independent review. Unchanged: every number, equation, table and citation, and the four registered figures.
 
-- **Author's self-checks (not a review):** the page parses as XML; the preview build reports 0 problems; a word diff against the page at 56981f8; a scan for British spellings and forbidden strings. Comparison with the page at 56981f8: numeric tokens removed: none; numeric tokens added:   {'2026': 1, '-12': 1, '-11': 1}; <svg> spans: identical (4); <script> spans: identical (0); <style> spans: identical (0); <code> spans: identical (3); <math> spans: identical (313); XML parse: ok; forbidden strings: none.
-- **sha256 of the realigned page:** `fa6657ca304cd1b7b963cc3a47ebea62933841bf48696e53c320be04aa614c29`.
+- **Author's self-checks (not a review):** the page parses as XML; the preview build reports 0 problems; a word diff against the page at 56981f8; a scan for British spellings and forbidden strings. Comparison with the page at 56981f8: numeric tokens removed: none; numeric tokens added:   {'4': 1, '5': 1, '2026': 1, '-12': 1, '-11': 1}; <svg> spans: identical (4); <script> spans: identical (0); <style> spans: identical (0); <code> spans: identical (3); <math> spans: identical (313); XML parse: ok; forbidden strings: none.
+- **sha256 of the realigned page:** `e67c8d58db4c3998aedff0c2cbcdf6631553a2025ad4c5230bd68257bc4de3c7`.
 - **Review package (page, diff, sources, prompt, runner), ready to run; session scratch, not durable:** `/tmp/claude-1000/s/320624983926/scratchpad/a94f0d57bf5cb4bcf/package/research-second-variation/`.
 - **For site.json (the coordinator owns it):** None: the title and the card agree with the realigned text.
 - **Generator:** The page comes from the research code (rfwb, study tools/research/second_variation). The page now differs from the study output; the next regeneration would undo these edits unless they are made there too.
+
+## Full review (2026-12-11): Wolfram AI, gpt-5-mini through Wolfram AI Access (LLMSynthesize)
+
+**Rounds: 2. Final verdict: PASS.** Round 2 reported no blocking finding. The status is left for the coordinator to set at merge.
+
+The final round read the page with sha256 `e67c8d58db4c3998aedff0c2cbcdf6631553a2025ad4c5230bd68257bc4de3c7`: its text with the large SVG blocks replaced by markers (as `new-page.html`, sha256 `c01fe2d17f65c9721620c8a8b3daf93d52a435d010eb8d2738e09faaa63f78a3`), the word diff against the page at 56981f8, the site rules, the glossary, the register of postulates, the determination theorem, the standards table, the page's earlier review record and the text of the pages it links to. The review outputs are in session scratch, not durable: `/tmp/claude-1000/s/320624983926/scratchpad/a94f0d57bf5cb4bcf/wlai-out/`. The final round used prompt version 2 (the first prompt plus item 7: what the package lacks is a limit of the review, listed under what could not be checked, and not a finding against the page; the linked pages are given with their MathML flattened to text).
+
+Findings and dispositions:
+
+- **Round 1: PASS.**
+  1. ADVISORY. The sentence naming the surface-transport and moving-surface pages should say that they are not linked. *Disposition:* Rejected. The text is unchanged by the realignment and "(page currently in review)" already says that the pages are not linked on the site.
+  2. ADVISORY. Say where the numerical outputs of the model-density test are stored and that the numbers derive from the named commits. *Disposition:* Rejected. The proposed text states that the commit records reference totals and that outputs are stored with the Wolfram runs; the package supports neither. The page already names the commit.
+  3. ADVISORY. Cite the place in the background page where the held-surface natural condition and the open-region constraint are derived. *Disposition:* Applied, after checking the text of the background page in the package: "(sections 4 and 5)". Section 4 gives the natural condition on a held region and section 5 the open-region variation; the proposed "section 5" alone was incomplete.
+- **Round 2: PASS.**
+  1. ADVISORY. Say, where the page names the surface-transport and moving-surface pages, that they are in review and not included in the review package. *Disposition:* Rejected. The page already marks both "(page currently in review)", which tells the reader that they are not yet linked on the site; a public page does not mention a review package. The sentence is unchanged by the realignment.
+  2. ADVISORY. Say that the C code of the model-density test (gate A) is cited but not included in the review package. *Disposition:* Rejected, for the same reason. The page names the development branch and the commit of the code in its provenance paragraph; what the package lacks is a limit of the review, and the reviewer lists it below.
+  3. ADVISORY. Say that the Wolfram notebooks and research-code commits of the runs are not included in the review package. *Disposition:* Rejected, for the same reason. The page names the Wolfram version, the thread count, the commit and the study path, and marks what was not checked numerically.
+
+What the reviewer could not check: it cannot open links or run commands, and it checks numbers only against the data in the package. Its own list for the final round:
+- Any numerical recomputation or code inspection that would require running the research code, Wolfram notebooks or the C reference program: Reason: the package contains only the page texts and linked article HTML files, not the referenced runtime artifacts or data-producing code;
+- External cited works and their full texts beyond what is present in the package: Reason: the review package provides only the page text and local linked pages; it does not include the external articles.
+- The pages that the reviewed page explicitly marks "(page currently in review)": Reason: those pages are referenced but their texts are not included in the supplied files, so I could not check the cited material there.
+
+The reviewer's own account of what it checked in the final round (reported as given; the author did not verify it):
+- Mathematics: The derivations and displayed operators are consistent with the background material in bg-calculus-of-variations.html and with the SelectorDetermination.lean statements present in the package;
+- Numbers: Internal arithmetic checks in the page’s own tables (sums of table rows, totals derived from component pieces) are consistent within the page;
+- Citations and links: All internal glossary anchors used in the page are present in glossary-text.html (for example ../glossary/#selector exists and matches the use).
+- Writing rules: The page follows the site's prose rules in the package: the opening is a neutral question; American English spelling is used; "atoms in molecules" terminology and "zero-flux surface", "interatomic surface" and "basin boundary" are used appropriately;
+- Fit to the message: The page adheres to the site message set in standards.md: it reports that the action supplies balance laws for every region and does not choose the regions, it cites the selector postulate and the determination theorem for J0 = ψ†ψ, and it marks proposals and expectations clea...
+
+Run of the final round: Run 2026-12-11T20:39:58 from Wolfram Language 15.0.1 for Linux x86 (64-bit) (July 2, 2026); elapsed 74 s.
+
+**Gemini recheck: after 2026-12-12 20:48 CST.** The realignment added mathematics: the statement, taken from the page's own section 7, that the gradient form and the Laplacian form differ by a divergence, so that stationarity of a surface depends on the representative of the Lagrangian.
