@@ -20,7 +20,93 @@
 
 <section class="prose-sec" id="sec1">
   <h2>1. Azimuthal ring Green's kernels <math><mrow><msub><mi>G</mi><mi>m</mi></msub><mo stretchy="false">(</mo><msub><mi>s</mi><mn>1</mn></msub><mo>,</mo><msub><mi>z</mi><mn>1</mn></msub><mo>;</mo><msub><mi>s</mi><mn>2</mn></msub><mo>,</mo><msub><mi>z</mi><mn>2</mn></msub><mo stretchy="false">)</mo></mrow></math> and toroidal Legendre recurrences</h2>
-  <p>Integrating <math><mrow><mo>cos</mo><mo stretchy="false">(</mo><mi>m</mi><mo stretchy="false">(</mo><msub><mi>ϕ</mi><mn>1</mn></msub><mo>−</mo><msub><mi>ϕ</mi><mn>2</mn></msub><mo stretchy="false">)</mo><mo stretchy="false">)</mo><mo>/</mo><mrow><mo stretchy="false">|</mo><msub><mi>𝐫</mi><mn>1</mn></msub><mo>−</mo><msub><mi>𝐫</mi><mn>2</mn></msub><mo stretchy="false">|</mo></mrow></mrow></math> over both azimuthal angles reduces six-dimensional Coulomb and <math><mrow><mi>m</mi><mo>≥</mo><mn>0</mn></mrow></math> cumulant integrals on axisymmetric domains to four-dimensional meridian integrals weighted by toroidal ring kernels. Arithmetic–geometric mean iteration evaluates <math><mrow><mi>K</mi><mo stretchy="false">(</mo><msup><mi>k</mi><mn>2</mn></msup><mo stretchy="false">)</mo></mrow></math> and <math><mrow><mi>E</mi><mo stretchy="false">(</mo><msup><mi>k</mi><mn>2</mn></msup><mo stretchy="false">)</mo></mrow></math> with quadratic convergence; the number of iterations grows as the rings coalesce. Here <math><mrow><msup><mi>k</mi><mn>2</mn></msup><mo>=</mo><mn>4</mn><msub><mi>s</mi><mn>1</mn></msub><msub><mi>s</mi><mn>2</mn></msub><mo>/</mo><mo stretchy="false">[</mo><msup><mrow><mo stretchy="false">(</mo><msub><mi>s</mi><mn>1</mn></msub><mo>+</mo><msub><mi>s</mi><mn>2</mn></msub><mo stretchy="false">)</mo></mrow><mn>2</mn></msup><mo>+</mo><msup><mrow><mo stretchy="false">(</mo><msub><mi>z</mi><mn>1</mn></msub><mo>−</mo><msub><mi>z</mi><mn>2</mn></msub><mo stretchy="false">)</mo></mrow><mn>2</mn></msup><mo stretchy="false">]</mo></mrow></math>. In <code>_bo_eto_iqa_fast.c</code>, higher azimuthal channels <math><mrow><mi>m</mi><mo>&gt;</mo><mn>0</mn></mrow></math> are evaluated in batch via exact half-integer toroidal Legendre functions <math><mrow><msub><mi>Q</mi><mrow><mi>m</mi><mo>−</mo><mn>1</mn><mo>/</mo><mn>2</mn></mrow></msub><mo stretchy="false">(</mo><mi>χ</mi><mo stretchy="false">)</mo></mrow></math> using forward recurrence near coalescence (<math><mrow><mi>χ</mi><mo>&lt;</mo><mn>1.5</mn></mrow></math>) and Miller's backward recurrence away from the ring (<math><mrow><mi>χ</mi><mo>≥</mo><mn>1.5</mn></mrow></math>), compared with the Lipschitz-regularized subtracted-kernel evaluation in <code>rfwb_iqa.c</code>, a 24-node rule on the kernel <math><mrow><mo stretchy="false">(</mo><mo>cos</mo><mo stretchy="false">(</mo><mn>2</mn><mi>m</mi><mi>t</mi><mo stretchy="false">)</mo><mo>−</mo><mn>1</mn><mo stretchy="false">)</mo><mo>/</mo><msqrt><mrow><mn>1</mn><mo>−</mo><msup><mi>k</mi><mn>2</mn></msup><msup><mo>cos</mo><mn>2</mn></msup><mi>t</mi></mrow></msqrt></mrow></math>. The node table of that rule does not reproduce the Gauss–Legendre nodes, so the comparison is limited by the accuracy of that rule and is not an independent validation.</p>
+  <p>Integrating <math><mrow><mo>cos</mo><mo stretchy="false">(</mo><mi>m</mi><mo stretchy="false">(</mo><msub><mi>ϕ</mi><mn>1</mn></msub><mo>−</mo><msub><mi>ϕ</mi><mn>2</mn></msub><mo stretchy="false">)</mo><mo stretchy="false">)</mo><mo>/</mo><mrow><mo stretchy="false">|</mo><msub><mi>𝐫</mi><mn>1</mn></msub><mo>−</mo><msub><mi>𝐫</mi><mn>2</mn></msub><mo stretchy="false">|</mo></mrow></mrow></math> over both azimuthal angles reduces six-dimensional Coulomb and <math><mrow><mi>m</mi><mo>≥</mo><mn>0</mn></mrow></math> cumulant integrals on axisymmetric domains to four-dimensional meridian integrals weighted by toroidal ring kernels. Arithmetic–geometric mean iteration evaluates <math><mrow><mi>K</mi><mo stretchy="false">(</mo><msup><mi>k</mi><mn>2</mn></msup><mo stretchy="false">)</mo></mrow></math> and <math><mrow><mi>E</mi><mo stretchy="false">(</mo><msup><mi>k</mi><mn>2</mn></msup><mo stretchy="false">)</mo></mrow></math> with quadratic convergence; the number of iterations grows as the rings coalesce. Here <math><mrow><msup><mi>k</mi><mn>2</mn></msup><mo>=</mo><mn>4</mn><msub><mi>s</mi><mn>1</mn></msub><msub><mi>s</mi><mn>2</mn></msub><mo>/</mo><mo stretchy="false">[</mo><msup><mrow><mo stretchy="false">(</mo><msub><mi>s</mi><mn>1</mn></msub><mo>+</mo><msub><mi>s</mi><mn>2</mn></msub><mo stretchy="false">)</mo></mrow><mn>2</mn></msup><mo>+</mo><msup><mrow><mo stretchy="false">(</mo><msub><mi>z</mi><mn>1</mn></msub><mo>−</mo><msub><mi>z</mi><mn>2</mn></msub><mo stretchy="false">)</mo></mrow><mn>2</mn></msup><mo stretchy="false">]</mo></mrow></math>. In <code>_bo_eto_iqa_fast.c</code>, higher azimuthal channels <math><mrow><mi>m</mi><mo>&gt;</mo><mn>0</mn></mrow></math> are evaluated in batch via exact half-integer toroidal Legendre functions <math><mrow><msub><mi>Q</mi><mrow><mi>m</mi><mo>−</mo><mn>1</mn><mo>/</mo><mn>2</mn></mrow></msub><mo stretchy="false">(</mo><mi>χ</mi><mo stretchy="false">)</mo></mrow></math> using forward recurrence near coalescence (<math><mrow><mi>χ</mi><mo>&lt;</mo><mn>1.5</mn></mrow></math>) and Miller's backward recurrence away from the ring (<math><mrow><mi>χ</mi><mo>≥</mo><mn>1.5</mn></mrow></math>). The Lipschitz-regularized subtracted-kernel evaluation in <code>rfwb_iqa.c</code>, a 24-node Gauss–Legendre rule on the kernel <math><mrow><mo stretchy="false">(</mo><mo>cos</mo><mo stretchy="false">(</mo><mn>2</mn><mi>m</mi><mi>t</mi><mo stretchy="false">)</mo><mo>−</mo><mn>1</mn><mo stretchy="false">)</mo><mo>/</mo><msqrt><mrow><mn>1</mn><mo>−</mo><msup><mi>k</mi><mn>2</mn></msup><msup><mo>cos</mo><mn>2</mn></msup><mi>t</mi></mrow></msqrt></mrow></math>, is a second algorithm for the same kernel. Its node table was wrong: the nodes differed from the Gauss–Legendre nodes by up to 1.4 × 10<sup>−3</sup>, and the second moment of the rule was off by 6.7 × 10<sup>−5</sup> (the weights were right; source: <code>gl24_table_check.txt</code> of the study named below). The nodes are now the roots of the Legendre polynomial <math><msub><mi>P</mi><mn>24</mn></msub></math>, computed with 150-digit arithmetic, and a test checks that the rule integrates polynomials up to degree 47 to rounding (largest relative error 1.0 × 10<sup>−15</sup>).</p>
+
+  <p>The two kernels were compared with a reference that neither shares. Both codes return the ring kernel per unit azimuthal angle, <math><mrow><msub><mi>K</mi><mi>m</mi></msub><mo>=</mo><mfrac><mn>1</mn><mrow><mn>2</mn><mi>π</mi></mrow></mfrac><msubsup><mo>∫</mo><mn>0</mn><mrow><mn>2</mn><mi>π</mi></mrow></msubsup><mfrac><mrow><mo>cos</mo><mo stretchy="false">(</mo><mi>m</mi><mi>ϕ</mi><mo stretchy="false">)</mo></mrow><mrow><mi>R</mi><mo stretchy="false">(</mo><mi>ϕ</mi><mo stretchy="false">)</mo></mrow></mfrac><mi>d</mi><mi>ϕ</mi></mrow></math> with <math><mrow><msup><mi>R</mi><mn>2</mn></msup><mo>=</mo><msup><mrow><mo stretchy="false">(</mo><msub><mi>s</mi><mn>1</mn></msub><mo>−</mo><msub><mi>s</mi><mn>2</mn></msub><mo stretchy="false">)</mo></mrow><mn>2</mn></msup><mo>+</mo><msup><mrow><mo stretchy="false">(</mo><msub><mi>z</mi><mn>1</mn></msub><mo>−</mo><msub><mi>z</mi><mn>2</mn></msub><mo stretchy="false">)</mo></mrow><mn>2</mn></msup><mo>+</mo><mn>4</mn><msub><mi>s</mi><mn>1</mn></msub><msub><mi>s</mi><mn>2</mn></msub><msup><mo>sin</mo><mn>2</mn></msup><mo stretchy="false">(</mo><mi>ϕ</mi><mo>/</mo><mn>2</mn><mo stretchy="false">)</mo></mrow></math> (in the notation of the codes, <math><mrow><msub><mi>G</mi><mi>m</mi></msub><mo>/</mo><mo stretchy="false">(</mo><mn>2</mn><mi>π</mi><mo stretchy="false">)</mo></mrow></math>). The reference is its closed form <math><mrow><msub><mi>K</mi><mi>m</mi></msub><mo>=</mo><msub><mi>Q</mi><mrow><mi>m</mi><mo>−</mo><mn>1</mn><mo>/</mo><mn>2</mn></mrow></msub><mo stretchy="false">(</mo><mi>χ</mi><mo stretchy="false">)</mo><mo>/</mo><mo stretchy="false">(</mo><mi>π</mi><msqrt><mrow><msub><mi>s</mi><mn>1</mn></msub><msub><mi>s</mi><mn>2</mn></msub></mrow></msqrt><mo stretchy="false">)</mo></mrow></math>, with <math><mi>Q</mi></math> the Legendre function of the second kind and <math><mrow><mi>χ</mi><mo>=</mo><mn>1</mn><mo>+</mo><mo stretchy="false">[</mo><msup><mrow><mo stretchy="false">(</mo><msub><mi>s</mi><mn>1</mn></msub><mo>−</mo><msub><mi>s</mi><mn>2</mn></msub><mo stretchy="false">)</mo></mrow><mn>2</mn></msup><mo>+</mo><msup><mrow><mo stretchy="false">(</mo><msub><mi>z</mi><mn>1</mn></msub><mo>−</mo><msub><mi>z</mi><mn>2</mn></msub><mo stretchy="false">)</mo></mrow><mn>2</mn></msup><mo stretchy="false">]</mo><mo>/</mo><mo stretchy="false">(</mo><mn>2</mn><msub><mi>s</mi><mn>1</mn></msub><msub><mi>s</mi><mn>2</mn></msub><mo stretchy="false">)</mo></mrow></math> (a form of Heine's integral). An evaluation of this closed form in Wolfram Language 15.0.1 (<code>LegendreQ</code>, 45 digits) agrees with direct integration of the defining integral at 40-digit working precision to 1.7 × 10<sup>−35</sup> in 44 cases. Both codes take their <math><mrow><mi>m</mi><mo>=</mo><mn>0</mn></mrow></math> term from the same arithmetic–geometric-mean evaluation of <math><mrow><mi>K</mi><mo stretchy="false">(</mo><msup><mi>k</mi><mn>2</mn></msup><mo stretchy="false">)</mo></mrow></math>, and the <math><mrow><mi>m</mi><mo>&gt;</mo><mn>0</mn></mrow></math> terms of both depend on it, so only the reference is independent of that evaluation. The 47 ring pairs have <math><mrow><mi>χ</mi><mo>−</mo><mn>1</mn></mrow></math> from 2.8 × 10<sup>−17</sup> to 5.2 × 10<sup>5</sup>, and every coordinate is an exact binary fraction. The table gives, for <math><mrow><mi>m</mi><mo>=</mo><mn>1</mn></mrow></math> to <math><mn>6</mn></math>, the largest error relative to the <math><mrow><mi>m</mi><mo>=</mo><mn>0</mn></mrow></math> kernel of the same pair.</p>
+
+  <div class="tablewrap">
+      <table>
+        <caption>Largest error of the ring kernel <math><msub><mi>K</mi><mi>m</mi></msub></math> for <math><mrow><mi>m</mi><mo>=</mo><mn>1</mn></mrow></math> to <math><mn>6</mn></math>, relative to <math><msub><mi>K</mi><mn>0</mn></msub></math> of the same ring pair, by distance of the rings. The first three columns after the band compare each kernel with the reference; the last column compares the two codes with each other. Source: <code>tools/research/ring_kernel_study/results/report.txt</code> of the research tree (47 pairs, 45-digit reference).</caption>
+        <thead>
+          <tr>
+            <th>Band of <math><mi>χ</mi></math></th>
+            <th class="num">Recurrence (<code>_bo_eto_iqa_fast.c</code>)</th>
+            <th class="num">24-node rule, corrected table</th>
+            <th class="num">24-node rule, previous table</th>
+            <th class="num">Recurrence against corrected 24-node rule</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><math><mrow><mi>χ</mi><mo>−</mo><mn>1</mn><mo>&lt;</mo><mn>2</mn><mo>×</mo><msup><mn>10</mn><mrow><mo>−</mo><mn>15</mn></mrow></msup></mrow></math> (<math><mrow><mn>1</mn><mo>−</mo><msup><mi>k</mi><mn>2</mn></msup><mo>&lt;</mo><msup><mn>10</mn><mrow><mo>−</mo><mn>15</mn></mrow></msup></mrow></math>)</td>
+            <td class="num">1.02 × 10<sup>−1</sup></td>
+            <td class="num">1.02 × 10<sup>−1</sup></td>
+            <td class="num">1.03 × 10<sup>−1</sup></td>
+            <td class="num">1.68 × 10<sup>−14</sup></td>
+          </tr>
+          <tr>
+            <td><math><mrow><mn>2</mn><mo>×</mo><msup><mn>10</mn><mrow><mo>−</mo><mn>15</mn></mrow></msup><mo>≤</mo><mi>χ</mi><mo>−</mo><mn>1</mn><mo>&lt;</mo><msup><mn>10</mn><mrow><mo>−</mo><mn>12</mn></mrow></msup></mrow></math></td>
+            <td class="num">2.99 × 10<sup>−8</sup></td>
+            <td class="num">2.99 × 10<sup>−8</sup></td>
+            <td class="num">4.72 × 10<sup>−4</sup></td>
+            <td class="num">3.92 × 10<sup>−12</sup></td>
+          </tr>
+          <tr>
+            <td><math><mrow><msup><mn>10</mn><mrow><mo>−</mo><mn>12</mn></mrow></msup><mo>≤</mo><mi>χ</mi><mo>−</mo><mn>1</mn><mo>&lt;</mo><msup><mn>10</mn><mrow><mo>−</mo><mn>8</mn></mrow></msup></mrow></math></td>
+            <td class="num">1.18 × 10<sup>−10</sup></td>
+            <td class="num">9.97 × 10<sup>−9</sup></td>
+            <td class="num">6.39 × 10<sup>−4</sup></td>
+            <td class="num">9.93 × 10<sup>−9</sup></td>
+          </tr>
+          <tr>
+            <td><math><mrow><msup><mn>10</mn><mrow><mo>−</mo><mn>8</mn></mrow></msup><mo>≤</mo><mi>χ</mi><mo>−</mo><mn>1</mn><mo>&lt;</mo><msup><mn>10</mn><mrow><mo>−</mo><mn>4</mn></mrow></msup></mrow></math></td>
+            <td class="num">9.54 × 10<sup>−13</sup></td>
+            <td class="num">1.77 × 10<sup>−5</sup></td>
+            <td class="num">1.07 × 10<sup>−3</sup></td>
+            <td class="num">1.77 × 10<sup>−5</sup></td>
+          </tr>
+          <tr>
+            <td><math><mrow><msup><mn>10</mn><mrow><mo>−</mo><mn>4</mn></mrow></msup><mo>≤</mo><mi>χ</mi><mo>−</mo><mn>1</mn><mo>&lt;</mo><msup><mn>10</mn><mrow><mo>−</mo><mn>2</mn></mrow></msup></mrow></math></td>
+            <td class="num">1.98 × 10<sup>−14</sup></td>
+            <td class="num">1.22 × 10<sup>−5</sup></td>
+            <td class="num">1.80 × 10<sup>−3</sup></td>
+            <td class="num">1.22 × 10<sup>−5</sup></td>
+          </tr>
+          <tr>
+            <td><math><mrow><msup><mn>10</mn><mrow><mo>−</mo><mn>2</mn></mrow></msup><mo>≤</mo><mi>χ</mi><mo>−</mo><mn>1</mn><mo>&lt;</mo><mn>1</mn><mo>/</mo><mn>2</mn></mrow></math></td>
+            <td class="num">1.28 × 10<sup>−14</sup></td>
+            <td class="num">1.05 × 10<sup>−9</sup></td>
+            <td class="num">3.15 × 10<sup>−3</sup></td>
+            <td class="num">1.05 × 10<sup>−9</sup></td>
+          </tr>
+          <tr>
+            <td><math><mrow><mn>1.5</mn><mo>≤</mo><mi>χ</mi><mo>&lt;</mo><mn>64</mn></mrow></math></td>
+            <td class="num">2.75 × 10<sup>−17</sup></td>
+            <td class="num">4.16 × 10<sup>−16</sup></td>
+            <td class="num">3.60 × 10<sup>−3</sup></td>
+            <td class="num">4.15 × 10<sup>−16</sup></td>
+          </tr>
+          <tr>
+            <td><math><mrow><mn>64</mn><mo>≤</mo><mi>χ</mi><mo>&lt;</mo><msup><mn>10</mn><mn>3</mn></msup></mrow></math></td>
+            <td class="num">8.61 × 10<sup>−19</sup></td>
+            <td class="num">3.67 × 10<sup>−16</sup></td>
+            <td class="num">3.60 × 10<sup>−3</sup></td>
+            <td class="num">3.67 × 10<sup>−16</sup></td>
+          </tr>
+          <tr>
+            <td><math><mrow><mi>χ</mi><mo>≥</mo><msup><mn>10</mn><mn>3</mn></msup></mrow></math></td>
+            <td class="num">4.26 × 10<sup>−21</sup></td>
+            <td class="num">4.57 × 10<sup>−16</sup></td>
+            <td class="num">3.60 × 10<sup>−3</sup></td>
+            <td class="num">4.57 × 10<sup>−16</sup></td>
+          </tr>
+        </tbody>
+      </table>
+  </div>
+
+  <p>For <math><mrow><mi>χ</mi><mo>≥</mo><mn>1.5</mn></mrow></math> the recurrence and the corrected 24-node rule both agree with the reference to rounding, and with each other to 4.6 × 10<sup>−16</sup> of the <math><mrow><mi>m</mi><mo>=</mo><mn>0</mn></mrow></math> kernel. Close to coalescence, for <math><mrow><msup><mn>10</mn><mrow><mo>−</mo><mn>8</mn></mrow></msup><mo>≤</mo><mi>χ</mi><mo>−</mo><mn>1</mn><mo>&lt;</mo><msup><mn>10</mn><mrow><mo>−</mo><mn>2</mn></mrow></msup></mrow></math>, the 24-node rule is limited by its own accuracy on the subtracted integrand, which for close rings changes from quadratic to linear in the integration angle over a short interval around zero angle. Its error reaches 1.8 × 10<sup>−5</sup> of the <math><mrow><mi>m</mi><mo>=</mo><mn>0</mn></mrow></math> kernel there (3.87 × 10<sup>−5</sup> of the kernel itself, at <math><mrow><mi>m</mi><mo>=</mo><mn>6</mn></mrow></math>), while the recurrence stays below 9.5 × 10<sup>−13</sup>, so the two codes differ there by the error of the rule. Beyond the clamp described next, the previous table gave errors from 4.72 × 10<sup>−4</sup> to 3.60 × 10<sup>−3</sup> of the <math><mrow><mi>m</mi><mo>=</mo><mn>0</mn></mrow></math> kernel, and relative errors up to 1.09 × 10<sup>3</sup> in the channels with <math><mrow><msub><mi>K</mi><mi>m</mi></msub><mo>/</mo><msub><mi>K</mi><mn>0</mn></msub><mo>≥</mo><msup><mn>10</mn><mrow><mo>−</mo><mn>6</mn></mrow></msup></mrow></math>. Below <math><mrow><mn>1</mn><mo>−</mo><msup><mi>k</mi><mn>2</mn></msup><mo>=</mo><msup><mn>10</mn><mrow><mo>−</mo><mn>15</mn></mrow></msup></mrow></math> the elliptic-integral routine that both codes use clamps <math><msup><mi>k</mi><mn>2</mn></msup></math>, and the three errors against the reference in the first row reach about 0.1 of the <math><mrow><mi>m</mi><mo>=</mo><mn>0</mn></mrow></math> kernel; this is a limit of the shared routine, not of either method.</p>
+
+  <p>These are tests of kernel values. They do not test the diagonal cell operator of section 2 or the product upsampling of section 3. The bridge residuals of section 4 come from scans that call the recurrence kernel of <code>_bo_eto_iqa_fast.c</code> (<code>h2p_bo_eto.py</code>, <code>hehp_bo_eto.py</code> and <code>h2_bo_eto.py</code> in the research tree), and the 24-node rule of <code>rfwb_iqa.c</code> was not part of those runs. The study, its reference and its outputs are in <code>tools/research/ring_kernel_study/</code> of the research tree. The table generator is in <code>gen/generate_gl24.wls</code>, and the test is in <code>c/tests/test_gl24.c</code>. The Wolfram Language parts ran on macOS (ARM) and the C17 parts on Linux (x86-64, GCC 16.2.1).</p>
 </section>
 
 <section class="prose-sec" id="sec2">
