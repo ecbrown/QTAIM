@@ -1,21 +1,22 @@
-<title>When Does Bader's Virial Theorem Hold, and How Does IQA Extend It? · QTAIM</title>
-<meta name="description" content="How Bader and Beddall's regional virial theorem yields E(Ω_A) = −T(Ω_A) at equilibrium geometries, and how local 3D IQA carries atomic energies across every geometry and regime of ℒ_chem." />
+<title>When Does Bader's Virial Theorem Hold, and How Does IQA Extend It? · AIM</title>
+<meta name="description" content="How the regional virial theorem of Bader and Beddall gives E(Ω_A) = −T(Ω_A) for an atom of an exact stationary state at an equilibrium geometry, and what the local 3D IQA energy adds at other bond lengths in the stated nonrelativistic Born–Oppenheimer model." />
 <main class="article">
 <header class="art-head">
   <div class="eyebrow">Questions &amp; Answers · Atomic Potential &amp; Total Energy</div>
   <h1>When does Bader's virial theorem <math><mrow><mi>E</mi><mo>(</mo><msub><mi>Ω</mi><mi>A</mi></msub><mo>)</mo><mo>=</mo><mo>−</mo><mi>T</mi><mo>(</mo><msub><mi>Ω</mi><mi>A</mi></msub><mo>)</mo></mrow></math> hold, and how does IQA extend it?</h1>
-  <p class="lede">Every atom in a molecule needs both a kinetic energy <math><mrow><msup><mi>T</mi><mi>A</mi></msup></mrow></math>
-    and a potential energy <math><mrow><msup><mi>V</mi><mi>A</mi></msup></mrow></math> summing to the molecular energy
-    <math><mrow><mi>E</mi><mo>=</mo><mi>T</mi><mo>+</mo><mi>V</mi></mrow></math>. Bader and Beddall discovered a jewel at equilibrium geometries;
-    Interacting Quantum Atoms (<a href="../iqa-model/">IQA</a>) extends that exact additivity to every bond length and regime of <math><msub><mi>ℒ</mi><mtext>chem</mtext></msub></math>.</p>
+  <p class="lede">A partition of the molecular energy <math><mrow><mi>E</mi><mo>=</mo><mi>T</mi><mo>+</mo><mi>V</mi></mrow></math> assigns each atom a kinetic energy <math><mrow><msup><mi>T</mi><mi>A</mi></msup></mrow></math>
+    and a potential energy <math><mrow><msup><mi>V</mi><mi>A</mi></msup></mrow></math>, and the atomic energies must add up to <math><mi>E</mi></math>. The balance of forces holds for every region of a molecule, with a surface term,
+    and the <a href="../glossary/#selector">selector</a> determines the atoms (the selector postulate): in this nonrelativistic setting the selector field is the electron density <math><mi>ρ</mi></math>, the nonrelativistic limit of <math><mrow><msup><mi>J</mi><mn>0</mn></msup><mo>=</mo><msup><mi>ψ</mi><mo>†</mo></msup><mi>ψ</mi></mrow></math>, and an atom is the basin of one of its maxima, bounded by a zero-flux surface.
+    For such an atom Bader and Beddall showed that, at an equilibrium geometry of an exact stationary state, the atomic energy is minus the kinetic energy.
+    Interacting Quantum Atoms (<a href="../iqa-model/">IQA</a>) gives each atom a potential energy at other bond lengths as well, within the stated nonrelativistic Born–Oppenheimer model.</p>
 </header>
 
 <section class="prose-sec">
-  <h2>1. Bader and Beddall's regional virial jewel (1972 / Bader 1990 ch. 6)</h2>
-  <p>On any proper zero-flux atom <math><msub><mi>Ω</mi><mi>A</mi></msub></math> (<math><mrow><mo>∇</mo><mi>ρ</mi><mo>⋅</mo><msub><mi>𝐧</mi><mi>A</mi></msub><mo>=</mo><mn>0</mn></mrow></math>),
+  <h2>1. The regional virial theorem of Bader and Beddall (1972; Bader 1990, ch. 6)</h2>
+  <p>For an atom <math><msub><mi>Ω</mi><mi>A</mi></msub></math> the boundary is a zero-flux surface (<math><mrow><mo>∇</mo><mi>ρ</mi><mo>⋅</mo><msub><mi>𝐧</mi><mi>A</mi></msub><mo>=</mo><mn>0</mn></mrow></math>), so <math><mrow><mi>L</mi><mo>(</mo><msub><mi>Ω</mi><mi>A</mi></msub><mo>)</mo><mo>=</mo><mn>0</mn></mrow></math> and
     the kinetic energy <math><mrow><msup><mi>T</mi><mi>A</mi></msup><mo>=</mo><mi>G</mi><mo>(</mo><msub><mi>Ω</mi><mi>A</mi></msub><mo>)</mo><mo>=</mo><mi>K</mi><mo>(</mo><msub><mi>Ω</mi><mi>A</mi></msub><mo>)</mo></mrow></math> is a single 3D basin integral.
-    What about the potential energy? Bader and Beddall showed from the quantum mechanical force balance inside <math><msub><mi>Ω</mi><mi>A</mi></msub></math>
-    that every zero-flux basin obeys an exact regional virial theorem:</p>
+    Bader and Beddall showed from the quantum mechanical force balance inside <math><msub><mi>Ω</mi><mi>A</mi></msub></math>
+    that such an atom of an exact stationary state obeys the <a href="../glossary/#atomic-virial">regional virial theorem</a>:</p>
 
   <div class="eq-box">
     <span class="eq-label">Regional virial theorem on a zero-flux atom Ω_A</span>
@@ -31,21 +32,22 @@
     </math>
   </div>
 
-  <p>Here <math><mrow><msub><mi>V</mi><mtext>vir</mtext></msub><mo>(</mo><msub><mi>Ω</mi><mi>A</mi></msub><mo>)</mo></mrow></math> is the basin virial of the Ehrenfest stress tensor plus boundary pressure on <math><mrow><mo>∂</mo><msub><mi>Ω</mi><mi>A</mi></msub></mrow></math>.
+  <p>Here <math><mrow><msub><mi>V</mi><mtext>vir</mtext></msub><mo>(</mo><msub><mi>Ω</mi><mi>A</mi></msub><mo>)</mo></mrow></math> is the virial of the atom: the basin virial of the Ehrenfest stress tensor plus the contribution of the surface <math><mrow><mo>∂</mo><msub><mi>Ω</mi><mi>A</mi></msub></mrow></math>.
     Summing over all atoms in a diatomic molecule of bond length <math><mi>R</mi></math> gives the molecular virial identity
     <math><mrow><mn>2</mn><mi>T</mi><mo>+</mo><mi>V</mi><mo>=</mo><mo>−</mo><mi>R</mi><mspace width="0.1em"/><mo>(</mo><mi>d</mi><mi>E</mi><mo>/</mo><mi>d</mi><mi>R</mi><mo>)</mo></mrow></math>, where <math><mrow><mi>V</mi><mo>=</mo><mo>⟨</mo><msub><mi>V</mi><mtext>BO</mtext></msub><mo>⟩</mo></mrow></math> is the true molecular Coulomb potential energy.
     Therefore:</p>
   <ul>
-    <li><b>At an equilibrium geometry (<math><mrow><mi>d</mi><mi>E</mi><mo>/</mo><mi>d</mi><mi>R</mi><mo>=</mo><mn>0</mn></mrow></math>):</b>
+    <li><b>At an equilibrium geometry (<math><mrow><mi>d</mi><mi>E</mi><mo>/</mo><mi>d</mi><mi>R</mi><mo>=</mo><mn>0</mn></mrow></math>), for an exact stationary state:</b>
       <math><mrow><msub><mo>∑</mo><mi>A</mi></msub><msub><mi>V</mi><mtext>vir</mtext></msub><mo>(</mo><msub><mi>Ω</mi><mi>A</mi></msub><mo>)</mo><mo>=</mo><mo>−</mo><mn>2</mn><mi>T</mi><mo>=</mo><mi>V</mi></mrow></math> and
-      <math><mrow><msub><mo>∑</mo><mi>A</mi></msub><msub><mi>E</mi><mtext>vir</mtext></msub><mo>(</mo><msub><mi>Ω</mi><mi>A</mi></msub><mo>)</mo><mo>=</mo><mo>−</mo><mi>T</mi><mo>=</mo><mi>E</mi></mrow></math> <b>exactly</b>! With 3D one-electron integrals alone, Bader obtained exact equilibrium atomic energies long before 6D two-electron basin quadratures were practical.</li>
+      <math><mrow><msub><mo>∑</mo><mi>A</mi></msub><msub><mi>E</mi><mtext>vir</mtext></msub><mo>(</mo><msub><mi>Ω</mi><mi>A</mi></msub><mo>)</mo><mo>=</mo><mo>−</mo><mi>T</mi><mo>=</mo><mi>E</mi></mrow></math>. The atomic energies then follow from 3D basin integrals of the one-particle density matrix and its derivatives.</li>
     <li><b>Away from equilibrium (<math><mrow><mi>d</mi><mi>E</mi><mo>/</mo><mi>d</mi><mi>R</mi><mo>≠</mo><mn>0</mn></mrow></math>):</b>
       <math><mrow><msub><mo>∑</mo><mi>A</mi></msub><msub><mi>V</mi><mtext>vir</mtext></msub><mo>(</mo><msub><mi>Ω</mi><mi>A</mi></msub><mo>)</mo><mo>=</mo><mi>V</mi><mo>+</mo><mi>R</mi><mspace width="0.1em"/><mo>(</mo><mi>d</mi><mi>E</mi><mo>/</mo><mi>d</mi><mi>R</mi><mo>)</mo></mrow></math> includes the nuclear clamping virial <math><mrow><mi>R</mi><mspace width="0.1em"/><mo>(</mo><mi>d</mi><mi>E</mi><mo>/</mo><mi>d</mi><mi>R</mi><mo>)</mo></mrow></math>, so <math><mrow><msub><mo>∑</mo><mi>A</mi></msub><mo>(</mo><mo>−</mo><msup><mi>T</mi><mi>A</mi></msup><mo>)</mo><mo>=</mo><mi>E</mi><mo>+</mo><mi>R</mi><mspace width="0.1em"/><mo>(</mo><mi>d</mi><mi>E</mi><mo>/</mo><mi>d</mi><mi>R</mi><mo>)</mo><mo>≠</mo><mi>E</mi></mrow></math>.</li>
   </ul>
+  <p>For a computed wavefunction these relations hold only to the accuracy of the wavefunction and of the integration. The library reports the <a href="../glossary/#atomic-lagrangian">atomic Lagrangian</a> <math><mrow><mi>L</mi><mo>(</mo><msub><mi>Ω</mi><mi>A</mi></msub><mo>)</mo></mrow></math> for each atom, and the <a href="../glossary/#closure">closure</a> of the atomic populations, as computed. It does not force either to its exact value.</p>
 </section>
 
 <section class="prose-sec">
-  <h2>2. Five homogeneity conditions behind <math><mrow><mi>E</mi><mo>=</mo><mo>−</mo><mi>T</mi></mrow></math>, and the two exact IQA potential energies</h2>
+  <h2>2. Five homogeneity conditions behind <math><mrow><mi>E</mi><mo>=</mo><mo>−</mo><mi>T</mi></mrow></math>, and the IQA potential energy</h2>
   <p>By Euler's homogeneous-function theorem (if <math><mrow><mi>f</mi><mo>(</mo><mi>λ</mi><mi>𝐫</mi><mo>)</mo><mo>=</mo><msup><mi>λ</mi><mi>n</mi></msup><mi>f</mi><mo>(</mo><mi>𝐫</mi><mo>)</mo></mrow></math>, differentiating with respect to <math><mi>λ</mi></math> at <math><mrow><mi>λ</mi><mo>=</mo><mn>1</mn></mrow></math> gives <math><mrow><mi>𝐫</mi><mo>⋅</mo><mo>∇</mo><mi>f</mi><mo>=</mo><mi>n</mi><mi>f</mi></mrow></math>),
     <math><mrow><mn>2</mn><mi>T</mi><mo>+</mo><mi>V</mi><mo>=</mo><mn>0</mn></mrow></math> relies on five special conditions holding at once: (1) a stationary nuclear geometry (<math><mrow><mo>−</mo><msub><mo>∇</mo><mi>A</mi></msub><mi>E</mi><mo>=</mo><msub><mi>𝐅</mi><mi>A</mi></msub><mo>=</mo><mn>𝟎</mn></mrow></math>),
     (2) point-charge <math><mrow><msup><mi>r</mi><mrow><mo>−</mo><mn>1</mn></mrow></msup></mrow></math> potentials of degree <math><mrow><mi>n</mi><mo>=</mo><mo>−</mo><mn>1</mn></mrow></math> (modified inside finite Gaussian nuclei),
@@ -54,7 +56,7 @@
 
   <div class="callout bridge">
     <b>Local 3D IQA (<math><mrow><msub><mi>V</mi><mtext>IQA</mtext></msub><mo>(</mo><msub><mi>Ω</mi><mi>A</mi></msub><mo>)</mo></mrow></math>, <math><mrow><msub><mi>E</mi><mtext>IQA</mtext></msub><mo>(</mo><msub><mi>Ω</mi><mi>A</mi></msub><mo>)</mo><mo>=</mo><msup><mi>T</mi><mi>A</mi></msup><mo>+</mo><msub><mi>V</mi><mtext>IQA</mtext></msub><mo>(</mo><msub><mi>Ω</mi><mi>A</mi></msub><mo>)</mo></mrow></math>):</b>
-    <span>In <a href="../iqa-model/">The Interacting Quantum Atoms model</a>, integrating the self-energy-subtracted 3D electric and cumulant field energy density <math><mrow><msub><mi>u</mi><mtext>IQA</mtext></msub><mo>(</mo><mi>𝐫</mi><mo>)</mo></mrow></math> over <math><mrow><mi>d</mi><mi>V</mi></mrow></math> inside <math><msub><mi>Ω</mi><mi>A</mi></msub></math> assigns each zero-flux atom its exact potential energy at <b>every</b> geometry <math><mi>R</mi></math> without any arbitrary <math><mrow><mn>1</mn><mo>/</mo><mn>2</mn></mrow></math> pair-splitting choice, coincides with Bader's virial at <math><mrow><mi>d</mi><mi>E</mi><mo>/</mo><mi>d</mi><mi>R</mi><mo>=</mo><mn>0</mn></mrow></math> when mirror symmetry holds, and carries forward unchanged across external fields, quantum nuclei, real-time dynamics, and relativity in <math><msub><mi>ℒ</mi><mtext>chem</mtext></msub></math>.</span>
+    <span>In <a href="../iqa-model/">The Interacting Quantum Atoms model</a>, integrating the self-energy-subtracted 3D electric and cumulant field energy density <math><mrow><msub><mi>u</mi><mtext>IQA</mtext></msub><mo>(</mo><mi>𝐫</mi><mo>)</mo></mrow></math> over <math><mrow><mi>d</mi><mi>V</mi></mrow></math> inside <math><msub><mi>Ω</mi><mi>A</mi></msub></math> assigns each atom a potential energy at every geometry <math><mi>R</mi></math> without any arbitrary <math><mrow><mn>1</mn><mo>/</mo><mn>2</mn></mrow></math> pair-splitting choice. In the stated nonrelativistic Born–Oppenheimer model, for an exact wavefunction, the atomic energies <math><mrow><msub><mi>E</mi><mtext>IQA</mtext></msub><mo>(</mo><msub><mi>Ω</mi><mi>A</mi></msub><mo>)</mo></mrow></math> add up to the molecular energy <math><mi>E</mi></math> at every <math><mi>R</mi></math>, and they coincide with Bader's virial at <math><mrow><mi>d</mi><mi>E</mi><mo>/</mo><mi>d</mi><mi>R</mi><mo>=</mo><mn>0</mn></mrow></math> when mirror symmetry holds. Extensions to external fields, quantum nuclei, real-time dynamics and relativity need their own derivations and are not results of this page. For a computed wavefunction the library reports the IQA terms as computed and does not force their sum to equal <math><mi>E</mi></math>.</span>
   </div>
 </section>
 
@@ -66,7 +68,7 @@
 </section>
 
 <footer class="art-foot">
-  <span>QTAIM · Questions and Answers</span>
+  <span>AIM · Questions and Answers</span>
   <span><a href="../questions/">All Q&amp;A</a> · <a href="../introduction/">Introduction</a></span>
 </footer>
 </main>

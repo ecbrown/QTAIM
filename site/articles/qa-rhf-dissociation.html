@@ -1,14 +1,14 @@
-<title>Why Does Stretching a Covalent Bond Require the Correlated Pair Cumulant ρ_xc? · QTAIM</title>
-<meta name="description" content="Plug-and-chug comparison of Restricted Hartree–Fock vs. exact correlated pair density ρ₂ = ρ⊗ρ + ρ_xc on stretched singlet H₂, showing how natural cumulant modes cancel intra-atomic self-repulsion." />
+<title>What Does the Correlated Pair Cumulant ρ_xc Contribute to the Atoms of a Stretched Covalent Bond? · AIM</title>
+<meta name="description" content="Comparison of Restricted Hartree–Fock and the exact correlated pair density ρ₂ = ρ⊗ρ + ρ_xc on stretched singlet H₂, showing how natural cumulant modes cancel intra-atomic self-repulsion." />
 <main class="article">
 <header class="art-head">
   <div class="eyebrow">Questions &amp; Answers · Electron Correlation in IQA</div>
-  <h1>Why does stretching a covalent bond require the correlated pair cumulant <math><msub><mi>ρ</mi><mtext>xc</mtext></msub></math>?</h1>
+  <h1>What does the correlated pair cumulant <math><msub><mi>ρ</mi><mtext>xc</mtext></msub></math> contribute to the atoms of a stretched covalent bond?</h1>
   <p class="lede">In Interacting Quantum Atoms (IQA), the electron–electron potential energy
     <math><msub><mi>V</mi><mrow><mi>e</mi><mi>e</mi></mrow></msub></math> comes from the two-electron pair density
-    <math><mrow><msub><mi>ρ</mi><mn>2</mn></msub><mo>(</mo><msub><mi>𝐫</mi><mn>1</mn></msub><mo>,</mo><msub><mi>𝐫</mi><mn>2</mn></msub><mo>)</mo></mrow></math>.
+    <math><mrow><msub><mi>ρ</mi><mn>2</mn></msub><mo>(</mo><msub><mi>𝐫</mi><mn>1</mn></msub><mo>,</mo><msub><mi>𝐫</mi><mn>2</mn></msub><mo>)</mo></mrow></math> and is divided among the <a href="../glossary/#atom">atoms</a>, the basins of the electron density.
     Replacing the correlated cumulant <math><msub><mi>ρ</mi><mtext>xc</mtext></msub></math> by Hartree–Fock exchange works near equilibrium,
-    but leaves half an electron's worth of spurious self-repulsion on each separated atom when a covalent bond breaks.</p>
+    but leaves a spurious self-repulsion on each separated atom when a covalent bond breaks.</p>
 </header>
 
 <section class="prose-sec">
@@ -42,9 +42,9 @@
 </section>
 
 <section class="prose-sec">
-  <h2>2. Plug and chug on stretched singlet H₂: RHF vs. correlated wavefunction</h2>
+  <h2>2. Stretched singlet H₂: RHF and a correlated wavefunction</h2>
   <p>Take singlet <math><msub><mtext>H</mtext><mn>2</mn></msub></math> (<math><mrow><mi>N</mi><mo>=</mo><mn>2</mn></mrow></math>) at large internuclear distance <math><mrow><mi>R</mi><mo>→</mo><mi>∞</mi></mrow></math>,
-    where left and right atomic <math><mrow><mn>1</mn><mi>s</mi></mrow></math> orbitals <math><mrow><msub><mi>ϕ</mi><mi>A</mi></msub><mo>,</mo><msub><mi>ϕ</mi><mi>B</mi></msub></mrow></math> reside inside basins <math><msub><mi>Ω</mi><mi>A</mi></msub></math> and <math><msub><mi>Ω</mi><mi>B</mi></msub></math> with negligible overlap (<math><mrow><msub><mi>ρ</mi><mi>A</mi></msub><mo>=</mo><msup><mrow><mo>|</mo><msub><mi>ϕ</mi><mi>A</mi></msub><mo>|</mo></mrow><mn>2</mn></msup></mrow></math>, <math><mrow><mi>ρ</mi><mo>→</mo><msub><mi>ρ</mi><mi>A</mi></msub><mo>+</mo><msub><mi>ρ</mi><mi>B</mi></msub></mrow></math>):</p>
+    where left and right atomic <math><mrow><mn>1</mn><mi>s</mi></mrow></math> orbitals <math><mrow><msub><mi>ϕ</mi><mi>A</mi></msub><mo>,</mo><msub><mi>ϕ</mi><mi>B</mi></msub></mrow></math> reside inside the basins <math><msub><mi>Ω</mi><mi>A</mi></msub></math> and <math><msub><mi>Ω</mi><mi>B</mi></msub></math> of the electron density with negligible overlap (<math><mrow><msub><mi>ρ</mi><mi>A</mi></msub><mo>=</mo><msup><mrow><mo>|</mo><msub><mi>ϕ</mi><mi>A</mi></msub><mo>|</mo></mrow><mn>2</mn></msup></mrow></math>, <math><mrow><mi>ρ</mi><mo>→</mo><msub><mi>ρ</mi><mi>A</mi></msub><mo>+</mo><msub><mi>ρ</mi><mi>B</mi></msub></mrow></math>):</p>
 
   <div class="eq-box">
     <span class="eq-label">Restricted Hartree–Fock (σ_g²): 50% ionic contamination at R → ∞</span>
@@ -62,9 +62,9 @@
   <p>Integrate <math><msubsup><mi>ρ</mi><mn>2</mn><mtext>RHF</mtext></msubsup></math> inside atom <math><mi>A</mi></math> alone (<math><mrow><msub><mi>𝐫</mi><mn>1</mn></msub><mo>,</mo><msub><mi>𝐫</mi><mn>2</mn></msub><mo>∈</mo><msub><mi>Ω</mi><mi>A</mi></msub></mrow></math>):
     instead of zero two-electron repulsion inside a neutral one-electron hydrogen atom, RHF leaves
     <math><mrow><msubsup><mi>V</mi><mrow><mi>e</mi><mi>e</mi></mrow><mrow><mi>A</mi><mi>A</mi><mo>,</mo><mtext>RHF</mtext></mrow></msubsup><mo>=</mo><mo>+</mo><mo>(</mo><mn>1</mn><mo>/</mo><mn>4</mn><mo>)</mo><msub><mo>∬</mo><mrow><msub><mi>Ω</mi><mi>A</mi></msub><mo>×</mo><msub><mi>Ω</mi><mi>A</mi></msub></mrow></msub><mo>(</mo><msub><mi>ρ</mi><mi>A</mi></msub><mo>(</mo><msub><mi>𝐫</mi><mn>1</mn></msub><mo>)</mo><msub><mi>ρ</mi><mi>A</mi></msub><mo>(</mo><msub><mi>𝐫</mi><mn>2</mn></msub><mo>)</mo><mo>/</mo><msub><mi>r</mi><mn>12</mn></msub><mo>)</mo><mspace width="0.1em"/><mi>d</mi><msub><mi>V</mi><mn>1</mn></msub><mspace width="0.1em"/><mi>d</mi><msub><mi>V</mi><mn>2</mn></msub><mo>=</mo><mo>(</mo><mn>5</mn><mo>/</mo><mn>32</mn><mo>)</mo><mspace width="0.15em"/><mtext>Ha</mtext><mo>=</mo><mo>+</mo><mn>0.15625</mn><mspace width="0.15em"/><mtext>Ha</mtext></mrow></math>
-    on each H atom (since <math><mrow><mo>∬</mo><msub><mi>ρ</mi><mrow><mn>1</mn><mi>s</mi></mrow></msub><mo>(</mo><mn>1</mn><mo>)</mo><msub><mi>ρ</mi><mrow><mn>1</mn><mi>s</mi></mrow></msub><mo>(</mo><mn>2</mn><mo>)</mo><mo>/</mo><msub><mi>r</mi><mn>12</mn></msub><mo>=</mo><mn>5</mn><mo>/</mo><mn>8</mn><mspace width="0.15em"/><mtext>Ha</mtext></mrow></math>), and predicts a non-vanishing delocalization index <math><mrow><msup><mi>δ</mi><mtext>RHF</mtext></msup><mo>(</mo><mi>A</mi><mo>,</mo><mi>B</mi><mo>)</mo><mo>=</mo><mn>1</mn></mrow></math> at infinite separation!</p>
+    on each H atom (since <math><mrow><mo>∬</mo><msub><mi>ρ</mi><mrow><mn>1</mn><mi>s</mi></mrow></msub><mo>(</mo><mn>1</mn><mo>)</mo><msub><mi>ρ</mi><mrow><mn>1</mn><mi>s</mi></mrow></msub><mo>(</mo><mn>2</mn><mo>)</mo><mo>/</mo><msub><mi>r</mi><mn>12</mn></msub><mo>=</mo><mn>5</mn><mo>/</mo><mn>8</mn><mspace width="0.15em"/><mtext>Ha</mtext></mrow></math>), and predicts a non-vanishing delocalization index <math><mrow><msup><mi>δ</mi><mtext>RHF</mtext></msup><mo>(</mo><mi>A</mi><mo>,</mo><mi>B</mi><mo>)</mo><mo>=</mo><mn>1</mn></mrow></math> at infinite separation.</p>
 
-  <p>Now plug in the correlated Heitler–London / FCI / Kołos–Wolniewicz spatial state <math><mrow><msub><mi>Ψ</mi><mtext>spatial</mtext></msub><mo>(</mo><msub><mi>𝐫</mi><mn>1</mn></msub><mo>,</mo><msub><mi>𝐫</mi><mn>2</mn></msub><mo>)</mo><mo>=</mo><msub><mi>c</mi><mi>g</mi></msub><msub><mi>σ</mi><mi>g</mi></msub><mo>(</mo><msub><mi>𝐫</mi><mn>1</mn></msub><mo>)</mo><msub><mi>σ</mi><mi>g</mi></msub><mo>(</mo><msub><mi>𝐫</mi><mn>2</mn></msub><mo>)</mo><mo>−</mo><msub><mi>c</mi><mi>u</mi></msub><msub><mi>σ</mi><mi>u</mi></msub><mo>(</mo><msub><mi>𝐫</mi><mn>1</mn></msub><mo>)</mo><msub><mi>σ</mi><mi>u</mi></msub><mo>(</mo><msub><mi>𝐫</mi><mn>2</mn></msub><mo>)</mo></mrow></math> (times the normalized singlet spin function) with <math><mrow><msub><mi>c</mi><mi>g</mi></msub><mo>,</mo><msub><mi>c</mi><mi>u</mi></msub><mo>→</mo><msup><mn>2</mn><mrow><mo>−</mo><mn>1</mn><mo>/</mo><mn>2</mn></mrow></msup></mrow></math> so <math><mrow><msubsup><mi>c</mi><mi>g</mi><mn>2</mn></msubsup><mo>+</mo><msubsup><mi>c</mi><mi>u</mi><mn>2</mn></msubsup><mo>=</mo><mn>1</mn></mrow></math>.
+  <p>Now take the correlated Heitler–London / FCI / Kołos–Wolniewicz spatial state <math><mrow><msub><mi>Ψ</mi><mtext>spatial</mtext></msub><mo>(</mo><msub><mi>𝐫</mi><mn>1</mn></msub><mo>,</mo><msub><mi>𝐫</mi><mn>2</mn></msub><mo>)</mo><mo>=</mo><msub><mi>c</mi><mi>g</mi></msub><msub><mi>σ</mi><mi>g</mi></msub><mo>(</mo><msub><mi>𝐫</mi><mn>1</mn></msub><mo>)</mo><msub><mi>σ</mi><mi>g</mi></msub><mo>(</mo><msub><mi>𝐫</mi><mn>2</mn></msub><mo>)</mo><mo>−</mo><msub><mi>c</mi><mi>u</mi></msub><msub><mi>σ</mi><mi>u</mi></msub><mo>(</mo><msub><mi>𝐫</mi><mn>1</mn></msub><mo>)</mo><msub><mi>σ</mi><mi>u</mi></msub><mo>(</mo><msub><mi>𝐫</mi><mn>2</mn></msub><mo>)</mo></mrow></math> (times the normalized singlet spin function) with <math><mrow><msub><mi>c</mi><mi>g</mi></msub><mo>,</mo><msub><mi>c</mi><mi>u</mi></msub><mo>→</mo><msup><mn>2</mn><mrow><mo>−</mo><mn>1</mn><mo>/</mo><mn>2</mn></mrow></msup></mrow></math> so <math><mrow><msubsup><mi>c</mi><mi>g</mi><mn>2</mn></msubsup><mo>+</mo><msubsup><mi>c</mi><mi>u</mi><mn>2</mn></msubsup><mo>=</mo><mn>1</mn></mrow></math>.
     Two real cumulant modes emerge—an even mode <math><mrow><msub><mi>g</mi><mi>g</mi></msub><mo>→</mo><msub><mi>ρ</mi><mi>A</mi></msub><mo>+</mo><msub><mi>ρ</mi><mi>B</mi></msub></mrow></math> (<math><mrow><msub><mi>λ</mi><mi>g</mi></msub><mo>→</mo><mo>−</mo><mn>1</mn><mo>/</mo><mn>2</mn></mrow></math>) and an odd left–right correlation mode <math><mrow><msub><mi>g</mi><mi>u</mi></msub><mo>→</mo><msub><mi>ρ</mi><mi>A</mi></msub><mo>−</mo><msub><mi>ρ</mi><mi>B</mi></msub></mrow></math> (<math><mrow><msub><mi>λ</mi><mi>u</mi></msub><mo>→</mo><mo>−</mo><mn>1</mn><mo>/</mo><mn>2</mn></mrow></math>):</p>
 
   <div class="eq-box">
@@ -92,7 +92,7 @@
 </section>
 
 <footer class="art-foot">
-  <span>QTAIM · Questions and Answers</span>
+  <span>AIM · Questions and Answers</span>
   <span><a href="../questions/">All Q&amp;A</a> · <a href="../introduction/">Introduction</a></span>
 </footer>
 </main>

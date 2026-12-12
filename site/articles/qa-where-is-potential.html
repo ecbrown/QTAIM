@@ -1,16 +1,18 @@
-<title>Where Do Coulomb Attraction and Repulsion Live Inside ℒ_chem? · QTAIM</title>
-<meta name="description" content="Step-by-step calculus derivation showing how integration by parts and completing the square eliminate the scalar potential φ from ℒ_chem to produce V_BO—and why keeping φ local inside zero-flux basin surfaces ∂Ω_A defines 3D IQA." />
+<title>Where Do Coulomb Attraction and Repulsion Live Inside ℒ_chem? · AIM</title>
+<meta name="description" content="Integration by parts and completing the square eliminate the scalar potential φ from ℒ_chem and leave V_BO over all space. Over a region Ω_A they leave V_BO and a surface term on ∂Ω_A, which gives local 3D IQA for an atom, the basin the selector chooses." />
 <main class="article">
 <header class="art-head">
   <div class="eyebrow">Questions &amp; Answers · Foundations of ℒ<sub>chem</sub></div>
   <h1>Where do Coulomb attraction and repulsion live inside ℒ<sub>chem</sub>?</h1>
-  <p class="lede">When you first inspect the chemical Lagrangian density ℒ<sub>chem</sub>, there is no
-    <math><mrow><mn>1</mn><mo>/</mo><msub><mi>r</mi><mn>12</mn></msub></mrow></math> repulsion or
+  <p class="lede">The chemical Lagrangian density ℒ<sub>chem</sub> has no
+    <math><mrow><mn>1</mn><mo>/</mo><msub><mi>r</mi><mn>12</mn></msub></mrow></math> repulsion and no
     <math><mrow><mo>−</mo><msub><mi>Z</mi><mi>A</mi></msub><mo>/</mo><msub><mi>r</mi><mrow><mi>i</mi><mi>A</mi></mrow></msub></mrow></math>
-    attraction written down in it. Every electrostatic attraction and repulsion in chemistry sits inside the electric
-    scalar potential <math><mi>φ</mi></math>—and eliminating <math><mi>φ</mi></math> by completing the square
-    and integrating by parts with calculus reveals both the familiar potential energy <math><msub><mi>V</mi><mtext>BO</mtext></msub></math>
-    and the interatomic surface flux <math><mrow><mi>Δ</mi><msub><mi>V</mi><mtext>surf</mtext></msub><mo>(</mo><msub><mi>Ω</mi><mi>A</mi></msub><mo>)</mo></mrow></math> of local 3D <a href="../iqa-model/">IQA</a>.</p>
+    attraction written in it. Every electrostatic attraction and repulsion in chemistry sits inside the electric
+    scalar potential <math><mi>φ</mi></math>. Eliminating <math><mi>φ</mi></math> by completing the square
+    and integrating by parts gives the familiar potential energy <math><msub><mi>V</mi><mtext>BO</mtext></msub></math> over all space.
+    Over a region <math><msub><mi>Ω</mi><mi>A</mi></msub></math> it gives in addition a surface term
+    <math><mrow><mi>Δ</mi><msub><mi>V</mi><mtext>surf</mtext></msub><mo>(</mo><msub><mi>Ω</mi><mi>A</mi></msub><mo>)</mo></mrow></math>, the surface flux of local 3D <a href="../iqa-model/">IQA</a>.
+    The surface term appears for any region, an atom or not. The <a href="../glossary/#selector">selector</a> determines which regions are atoms.</p>
 </header>
 
 <section class="prose-sec">
@@ -19,7 +21,7 @@
     impose Coulomb gauge <math><mrow><mo>∇</mo><mo>⋅</mo><mi>𝐀</mi><mo>=</mo><mn>0</mn></mrow></math> and switch off magnetic/transverse fields
     (<math><mrow><mi>𝐀</mi><mo>=</mo><mn>𝟎</mn></mrow></math>) so the electric field is purely electrostatic,
     <math><mrow><mi>𝐄</mi><mo>(</mo><mi>𝐫</mi><mo>)</mo><mo>=</mo><mo>−</mo><mo>∇</mo><mi>φ</mi><mo>(</mo><mi>𝐫</mi><mo>)</mo></mrow></math>.
-    Notice a crucial fact: <math><mi>φ</mi></math> has <b>no time derivative</b> <math><mrow><msub><mo>∂</mo><mi>t</mi></msub><mi>φ</mi></mrow></math> anywhere in
+    The potential <math><mi>φ</mi></math> has <b>no time derivative</b> <math><mrow><msub><mo>∂</mo><mi>t</mi></msub><mi>φ</mi></mrow></math> anywhere in
     ℒ<sub>chem</sub>. All terms involving the real potential <math><mrow><mi>φ</mi><mo>(</mo><mi>𝐫</mi><mo>)</mo></mrow></math> and the microscopic net charge density
     <math><mrow><msub><mi>ρ</mi><mi>c</mi></msub><mo>(</mo><mi>𝐫</mi><mo>)</mo><mo>=</mo><msub><mo>∑</mo><mi>A</mi></msub><msub><mi>Z</mi><mi>A</mi></msub><mi>δ</mi><mo>(</mo><mi>𝐫</mi><mo>−</mo><msub><mi>𝐑</mi><mi>A</mi></msub><mo>)</mo><mo>−</mo><msub><mover><mi>ρ</mi><mo>^</mo></mover><mi>e</mi></msub><mo>(</mo><mi>𝐫</mi><mo>)</mo></mrow></math>
     (where <math><mrow><msub><mover><mi>ρ</mi><mo>^</mo></mover><mi>e</mi></msub><mo>(</mo><mi>𝐫</mi><mo>)</mo><mo>=</mo><msup><mover><mi>ψ</mi><mo>^</mo></mover><mo>†</mo></msup><mo>(</mo><mi>𝐫</mi><mo>)</mo><mover><mi>ψ</mi><mo>^</mo></mover><mo>(</mo><mi>𝐫</mi><mo>)</mo></mrow></math> acts on <math><mi>N</mi></math> electrons at positions <math><mrow><msub><mi>𝐫</mi><mn>1</mn></msub><mo>,</mo><mo>…</mo><mo>,</mo><msub><mi>𝐫</mi><mi>N</mi></msub></mrow></math> as <math><mrow><msubsup><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>N</mi></msubsup><mi>δ</mi><mo>(</mo><mi>𝐫</mi><mo>−</mo><msub><mi>𝐫</mi><mi>i</mi></msub><mo>)</mo></mrow></math>) collect into one spatial integral over a 3D region <math><mi>Ω</mi></math> with volume element <math><mrow><mi>d</mi><mi>V</mi><mo>=</mo><mi>d</mi><mi>x</mi><mspace width="0.16em"/><mi>d</mi><mi>y</mi><mspace width="0.16em"/><mi>d</mi><mi>z</mi></mrow></math>:</p>
@@ -44,11 +46,11 @@
     </math>
   </div>
 
-  <p>Remember the sign rule of mechanics and field theory (with calligraphic <math><mi>ℒ</mi></math> for 3D densities and plain <math><mrow><mi>L</mi><mo>=</mo><mo>∫</mo><mi>ℒ</mi><mspace width="0.1em"/><mi>d</mi><mi>V</mi></mrow></math> for volume integrals): both in classical mechanics (<math><mrow><msub><mi>L</mi><mtext>mech</mtext></msub><mo>=</mo><mi>T</mi><mo>−</mo><mi>V</mi></mrow></math>)
+  <p>The sign rule of mechanics and field theory is as follows (with calligraphic <math><mi>ℒ</mi></math> for 3D densities and plain <math><mrow><mi>L</mi><mo>=</mo><mo>∫</mo><mi>ℒ</mi><mspace width="0.1em"/><mi>d</mi><mi>V</mi></mrow></math> for volume integrals). Both in classical mechanics (<math><mrow><msub><mi>L</mi><mtext>mech</mtext></msub><mo>=</mo><mi>T</mi><mo>−</mo><mi>V</mi></mrow></math>)
     and in the space-integrated Schrödinger Lagrangian (<math><mrow><msub><mi>L</mi><mtext>BO</mtext></msub><mo>=</mo><mo>∫</mo><msub><mi>ℒ</mi><mtext>BO</mtext></msub><mspace width="0.1em"/><mi>d</mi><mi>V</mi><mo>=</mo><mo>∫</mo><mi>d</mi><mi>τ</mi><mspace width="0.1em"/><mo>(</mo><mi>i</mi><mo>/</mo><mn>2</mn><mo>)</mo><mo>(</mo><msup><mi>Ψ</mi><mo>*</mo></msup><msub><mo>∂</mo><mi>t</mi></msub><mi>Ψ</mi><mo>−</mo><mo>(</mo><msub><mo>∂</mo><mi>t</mi></msub><msup><mi>Ψ</mi><mo>*</mo></msup><mo>)</mo><mi>Ψ</mi><mo>)</mo><mo>−</mo><mi>T</mi><mo>−</mo><msub><mi>V</mi><mtext>BO</mtext></msub></mrow></math>),
     potential energy enters the Lagrangian with a <b>minus sign</b> (<math><mrow><msub><mi>L</mi><mtext>pot</mtext></msub><mo>=</mo><mo>−</mo><msub><mi>V</mi><mtext>BO</mtext></msub></mrow></math>),
-    whereas Legendre transformation flips it to a <b>plus sign</b> in the Hamiltonian <math><mrow><mi>H</mi><mo>=</mo><mi>T</mi><mo>+</mo><msub><mi>V</mi><mtext>BO</mtext></msub></mrow></math>.
-    Why does <math><mrow><msub><mi>L</mi><mi>φ</mi></msub></mrow></math> equal <math><mrow><mo>−</mo><msub><mi>V</mi><mtext>BO</mtext></msub></mrow></math> once <math><mi>φ</mi></math> is eliminated?</p>
+    whereas the Legendre transformation gives it a <b>plus sign</b> in the Hamiltonian <math><mrow><mi>H</mi><mo>=</mo><mi>T</mi><mo>+</mo><msub><mi>V</mi><mtext>BO</mtext></msub></mrow></math>.
+    The next sections show that <math><mrow><msub><mi>L</mi><mi>φ</mi></msub></mrow></math> equals <math><mrow><mo>−</mo><msub><mi>V</mi><mtext>BO</mtext></msub></mrow></math> once <math><mi>φ</mi></math> is eliminated.</p>
 </section>
 
 <section class="prose-sec">
@@ -70,7 +72,7 @@
     </math>
   </div>
 
-  <p>Check it by plugging in <math><mrow><mi>x</mi><mo>=</mo><msub><mi>x</mi><mo>⋆</mo></msub><mo>+</mo><mi>δ</mi><mi>x</mi></mrow></math>:
+  <p>Check it by substituting <math><mrow><mi>x</mi><mo>=</mo><msub><mi>x</mi><mo>⋆</mo></msub><mo>+</mo><mi>δ</mi><mi>x</mi></mrow></math>:
     expanding <math><mrow><mo>(</mo><mn>1</mn><mo>/</mo><mn>2</mn><mo>)</mo><mi>a</mi><msup><mrow><mo>(</mo><msub><mi>x</mi><mo>⋆</mo></msub><mo>+</mo><mi>δ</mi><mi>x</mi><mo>)</mo></mrow><mn>2</mn></msup><mo>−</mo><mi>b</mi><mo>(</mo><msub><mi>x</mi><mo>⋆</mo></msub><mo>+</mo><mi>δ</mi><mi>x</mi><mo>)</mo></mrow></math>
     gives <math><mrow><mo>(</mo><mn>1</mn><mo>/</mo><mn>2</mn><mo>)</mo><mi>a</mi><msubsup><mi>x</mi><mo>⋆</mo><mn>2</mn></msubsup><mo>−</mo><mi>b</mi><msub><mi>x</mi><mo>⋆</mo></msub><mo>+</mo><mo>(</mo><mi>a</mi><msub><mi>x</mi><mo>⋆</mo></msub><mo>−</mo><mi>b</mi><mo>)</mo><mi>δ</mi><mi>x</mi><mo>+</mo><mo>(</mo><mn>1</mn><mo>/</mo><mn>2</mn><mo>)</mo><mi>a</mi><msup><mrow><mo>(</mo><mi>δ</mi><mi>x</mi><mo>)</mo></mrow><mn>2</mn></msup></mrow></math>.
     Because <math><mrow><mi>a</mi><msub><mi>x</mi><mo>⋆</mo></msub><mo>=</mo><mi>b</mi></mrow></math>, the linear cross-term in <math><mrow><mi>δ</mi><mi>x</mi></mrow></math> cancels out,
@@ -107,7 +109,7 @@
   </div>
 
   <p>Write any trial scalar potential as <math><mrow><mi>φ</mi><mo>(</mo><mi>𝐫</mi><mo>)</mo><mo>=</mo><msub><mi>φ</mi><mo>⋆</mo></msub><mo>(</mo><mi>𝐫</mi><mo>)</mo><mo>+</mo><mi>δ</mi><mi>φ</mi><mo>(</mo><mi>𝐫</mi><mo>)</mo></mrow></math>
-    and plug into <math><mrow><msub><mi>L</mi><mi>φ</mi></msub><mo>[</mo><mi>φ</mi><mo>;</mo><msup><mi>ℝ</mi><mn>3</mn></msup><mo>]</mo></mrow></math>, expanding
+    and substitute into <math><mrow><msub><mi>L</mi><mi>φ</mi></msub><mo>[</mo><mi>φ</mi><mo>;</mo><msup><mi>ℝ</mi><mn>3</mn></msup><mo>]</mo></mrow></math>, expanding
     <math><mrow><msup><mrow><mo>|</mo><mo>∇</mo><mo>(</mo><msub><mi>φ</mi><mo>⋆</mo></msub><mo>+</mo><mi>δ</mi><mi>φ</mi><mo>)</mo><mo>|</mo></mrow><mn>2</mn></msup><mo>=</mo><msup><mrow><mo>|</mo><mo>∇</mo><msub><mi>φ</mi><mo>⋆</mo></msub><mo>|</mo></mrow><mn>2</mn></msup><mo>+</mo><mn>2</mn><mo>(</mo><mo>∇</mo><msub><mi>φ</mi><mo>⋆</mo></msub><mo>)</mo><mo>⋅</mo><mo>(</mo><mo>∇</mo><mi>δ</mi><mi>φ</mi><mo>)</mo><mo>+</mo><msup><mrow><mo>|</mo><mo>∇</mo><mi>δ</mi><mi>φ</mi><mo>|</mo></mrow><mn>2</mn></msup></mrow></math>:</p>
 
   <div class="eq-box">
@@ -175,7 +177,7 @@
     </math>
   </div>
 
-  <p>Setting the variation <math><mrow><mi>δ</mi><msub><mi>L</mi><mi>φ</mi></msub><mo>=</mo><mn>0</mn></mrow></math> forces <math><mrow><mo>∇</mo><mo>(</mo><mi>φ</mi><mo>−</mo><msub><mi>φ</mi><mo>⋆</mo></msub><mo>)</mo><mo>=</mo><mn>𝟎</mn></mrow></math>, so <math><mrow><mi>φ</mi><mo>=</mo><msub><mi>φ</mi><mo>⋆</mo></msub></mrow></math> and the first integral vanishes identically. Plugging in <math><mrow><msub><mi>ρ</mi><mi>c</mi></msub><mo>(</mo><mi>𝐫</mi><mo>)</mo><mo>=</mo><msub><mo>∑</mo><mi>A</mi></msub><msub><mi>Z</mi><mi>A</mi></msub><mi>δ</mi><mo>(</mo><mi>𝐫</mi><mo>−</mo><msub><mi>𝐑</mi><mi>A</mi></msub><mo>)</mo><mo>−</mo><msubsup><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>N</mi></msubsup><mi>δ</mi><mo>(</mo><mi>𝐫</mi><mo>−</mo><msub><mi>𝐫</mi><mi>i</mi></msub><mo>)</mo></mrow></math> and normal-ordering away the divergent bare self-energy of each point particle with itself (<math><mrow><mi>i</mi><mo>=</mo><mi>j</mi></mrow></math> and <math><mrow><mi>A</mi><mo>=</mo><mi>B</mi></mrow></math>) leaves the exact <math><mi>N</mi></math>-electron Coulomb operator <math><mrow><mo>−</mo><msub><mi>V</mi><mtext>BO</mtext></msub></mrow></math> in <math><mi>L</mi></math>—including full two-electron correlation, not merely mean-field Hartree—or <math><mrow><mo>+</mo><msub><mi>V</mi><mtext>BO</mtext></msub></mrow></math> in the Hamiltonian:</p>
+  <p>Setting the variation <math><mrow><mi>δ</mi><msub><mi>L</mi><mi>φ</mi></msub><mo>=</mo><mn>0</mn></mrow></math> forces <math><mrow><mo>∇</mo><mo>(</mo><mi>φ</mi><mo>−</mo><msub><mi>φ</mi><mo>⋆</mo></msub><mo>)</mo><mo>=</mo><mn>𝟎</mn></mrow></math>, so <math><mrow><mi>φ</mi><mo>=</mo><msub><mi>φ</mi><mo>⋆</mo></msub></mrow></math> and the first integral vanishes identically. Substituting <math><mrow><msub><mi>ρ</mi><mi>c</mi></msub><mo>(</mo><mi>𝐫</mi><mo>)</mo><mo>=</mo><msub><mo>∑</mo><mi>A</mi></msub><msub><mi>Z</mi><mi>A</mi></msub><mi>δ</mi><mo>(</mo><mi>𝐫</mi><mo>−</mo><msub><mi>𝐑</mi><mi>A</mi></msub><mo>)</mo><mo>−</mo><msubsup><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>N</mi></msubsup><mi>δ</mi><mo>(</mo><mi>𝐫</mi><mo>−</mo><msub><mi>𝐫</mi><mi>i</mi></msub><mo>)</mo></mrow></math> and normal-ordering away the divergent bare self-energy of each point particle with itself (<math><mrow><mi>i</mi><mo>=</mo><mi>j</mi></mrow></math> and <math><mrow><mi>A</mi><mo>=</mo><mi>B</mi></mrow></math>) leaves the exact <math><mi>N</mi></math>-electron Coulomb operator <math><mrow><mo>−</mo><msub><mi>V</mi><mtext>BO</mtext></msub></mrow></math> in <math><mi>L</mi></math>—including full two-electron correlation, not merely mean-field Hartree—or <math><mrow><mo>+</mo><msub><mi>V</mi><mtext>BO</mtext></msub></mrow></math> in the Hamiltonian:</p>
 
   <div class="eq-box">
     <span class="eq-label">Potential energy V_BO written out explicitly</span>
@@ -196,10 +198,10 @@
 </section>
 
 <section class="prose-sec">
-  <h2>4. Why QTAIM cares: stopping at an interatomic surface <math><mrow><mo>∂</mo><msub><mi>Ω</mi><mi>A</mi></msub></mrow></math></h2>
+  <h2>4. A region bounded by an interatomic surface <math><mrow><mo>∂</mo><msub><mi>Ω</mi><mi>A</mi></msub></mrow></math></h2>
   <div class="callout bridge">
-    <b>Stopping at the zero-flux interatomic surface <math><mrow><mo>∂</mo><msub><mi>Ω</mi><mi>A</mi></msub></mrow></math> in IQA:</b>
-    <span>Because <math><mrow><mo>∇</mo><msub><mi>φ</mi><mo>⋆</mo></msub><mo>=</mo><mo>−</mo><msub><mi>𝐄</mi><mo>⋆</mo></msub></mrow></math>, integrating <math><mrow><mo>(</mo><mn>1</mn><mo>/</mo><mn>8</mn><mi>π</mi><mo>)</mo><msup><mrow><mo>|</mo><mo>∇</mo><msub><mi>φ</mi><mo>⋆</mo></msub><mo>|</mo></mrow><mn>2</mn></msup></mrow></math> by parts carries the boundary term <math><mrow><mo>−</mo><mo>(</mo><mn>1</mn><mo>/</mo><mn>8</mn><mi>π</mi><mo>)</mo><mo>∮</mo><msub><mi>φ</mi><mo>⋆</mo></msub><mo>(</mo><msub><mi>𝐄</mi><mo>⋆</mo></msub><mo>⋅</mo><mi>𝐧</mi><mo>)</mo><mspace width="0.1em"/><mi>d</mi><mi>S</mi></mrow></math>. Over <math><msup><mi>ℝ</mi><mn>3</mn></msup></math>, that sphere integral at infinity vanished. Inside a finite Bader atom <math><msub><mi>Ω</mi><mi>A</mi></msub></math>, the boundary <math><mrow><mo>∂</mo><msub><mi>Ω</mi><mi>A</mi></msub></mrow></math> is the zero-flux interatomic surface right between bonded nuclei, where <math><mrow><msub><mi>φ</mi><mo>⋆</mo></msub><msub><mi>𝐄</mi><mo>⋆</mo></msub><mo>⋅</mo><msub><mi>𝐧</mi><mi>A</mi></msub><mspace width="0.1em"/><mi>d</mi><mi>S</mi><mo>≠</mo><mn>0</mn></mrow></math> whenever the bond is polar! Keeping the 3D field local inside <math><msub><mi>Ω</mi><mi>A</mi></msub></math> before integrating across <math><mrow><mo>∂</mo><msub><mi>Ω</mi><mi>A</mi></msub></mrow></math> gives the local <a href="../iqa-model/">IQA</a> potential energy <math><mrow><msub><mi>V</mi><mtext>IQA</mtext></msub><mo>(</mo><msub><mi>Ω</mi><mi>A</mi></msub><mo>)</mo><mo>=</mo><msub><mi>V</mi><mtext>pot</mtext></msub><mo>(</mo><msub><mi>Ω</mi><mi>A</mi></msub><mo>)</mo><mo>−</mo><mi>Δ</mi><msub><mi>V</mi><mtext>surf</mtext></msub><mo>(</mo><msub><mi>Ω</mi><mi>A</mi></msub><mo>)</mo></mrow></math> (derived line by line in <a href="../bg-punctured-greens/">Green's theorem on a punctured atomic basin</a>).</span>
+    <b>An atom <math><msub><mi>Ω</mi><mi>A</mi></msub></math> in local 3D IQA:</b>
+    <span>Because <math><mrow><mo>∇</mo><msub><mi>φ</mi><mo>⋆</mo></msub><mo>=</mo><mo>−</mo><msub><mi>𝐄</mi><mo>⋆</mo></msub></mrow></math>, integrating <math><mrow><mo>(</mo><mn>1</mn><mo>/</mo><mn>8</mn><mi>π</mi><mo>)</mo><msup><mrow><mo>|</mo><mo>∇</mo><msub><mi>φ</mi><mo>⋆</mo></msub><mo>|</mo></mrow><mn>2</mn></msup></mrow></math> by parts carries the boundary term <math><mrow><mo>−</mo><mo>(</mo><mn>1</mn><mo>/</mo><mn>8</mn><mi>π</mi><mo>)</mo><mo>∮</mo><msub><mi>φ</mi><mo>⋆</mo></msub><mo>(</mo><msub><mi>𝐄</mi><mo>⋆</mo></msub><mo>⋅</mo><mi>𝐧</mi><mo>)</mo><mspace width="0.1em"/><mi>d</mi><mi>S</mi></mrow></math>. Over <math><msup><mi>ℝ</mi><mn>3</mn></msup></math>, that sphere integral at infinity vanished. The same step holds for any finite region <math><msub><mi>Ω</mi><mi>A</mi></msub></math>, and the boundary term remains. Which regions are atoms is a separate choice: the selector postulate takes the basins of the gradient flow of the electron number density, which is the electron density in the nonrelativistic case of the <a href="../glossary/#selector">selector</a>, so for an atom <math><mrow><mo>∂</mo><msub><mi>Ω</mi><mi>A</mi></msub></mrow></math> is a zero-flux interatomic surface between bonded nuclei. The zero-flux condition concerns <math><mrow><mo>∇</mo><mi>ρ</mi></mrow></math>, not <math><msub><mi>𝐄</mi><mo>⋆</mo></msub></math>, and across a polar bond <math><mrow><msub><mi>φ</mi><mo>⋆</mo></msub><msub><mi>𝐄</mi><mo>⋆</mo></msub><mo>⋅</mo><msub><mi>𝐧</mi><mi>A</mi></msub><mspace width="0.1em"/><mi>d</mi><mi>S</mi><mo>≠</mo><mn>0</mn></mrow></math> in general. Keeping the 3D field local inside <math><msub><mi>Ω</mi><mi>A</mi></msub></math> before integrating across <math><mrow><mo>∂</mo><msub><mi>Ω</mi><mi>A</mi></msub></mrow></math> gives the local <a href="../iqa-model/">IQA</a> potential energy <math><mrow><msub><mi>V</mi><mtext>IQA</mtext></msub><mo>(</mo><msub><mi>Ω</mi><mi>A</mi></msub><mo>)</mo><mo>=</mo><msub><mi>V</mi><mtext>pot</mtext></msub><mo>(</mo><msub><mi>Ω</mi><mi>A</mi></msub><mo>)</mo><mo>−</mo><mi>Δ</mi><msub><mi>V</mi><mtext>surf</mtext></msub><mo>(</mo><msub><mi>Ω</mi><mi>A</mi></msub><mo>)</mo></mrow></math> (derived line by line in <a href="../bg-punctured-greens/">Green's theorem on a punctured atomic basin</a>).</span>
   </div>
 </section>
 
@@ -211,7 +213,7 @@
 </section>
 
 <footer class="art-foot">
-  <span>QTAIM · Questions and Answers</span>
+  <span>AIM · Questions and Answers</span>
   <span><a href="../questions/">All Q&amp;A</a> · <a href="../introduction/">Introduction</a></span>
 </footer>
 </main>
