@@ -4772,6 +4772,7 @@ candidate plan by the Wolfram AI (LLMSynthesize through Wolfram AI Access; the r
    form (the cartoon predicts the bisection path, the full density checks the interval's ends, exact bisection
    resumes), and a public density-approximation interface. The exact density stays the check, and nothing claims
    completeness. Test the weak cases: tetrahedrane, Li2's non-nuclear attractor and further non-nuclear attractors.
+   Also include the Standard Model / low-energy EFT test cases (`site/articles/std-model.html`, `lean/QtaimProofs/NonAbelianGauge.lean`): Abelian-Higgs vortex lattice on T^3, pionic/kaonic Klein-Gordon atoms, electroweak Higgs doublet, muonic atoms with finite nuclear charge (unpunctured R^3), Z^0 parity violation, and spacetime critical points / dividing IAS worldsheets.
 
 4. **The Bader (1990) concordance.** Chapter 8 first (`concordance/bader-1990-ch08.md`), then outward to the chapter
    5 material it relies on and to section 8.5. A master document in the repository; a manual chapter after its
