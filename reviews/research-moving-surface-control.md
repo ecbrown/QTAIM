@@ -10,7 +10,7 @@
 3. **Citations & Markup:** Corrected Vismarra et al. (2024) to *Nat. Chem.* **16**, 2017 (2024) `[read]`, added Bader, Bayles & Heard (2000) `[abstract]` and Vargas-Rodríguez et al. (2026) `[abstract]`, fixed `.tablewrap` CSS class, and verified strict `ElementTree` XML validity (`0` errors).
 
 
-## 2026-12-07 audit correction (current page remains in review)
+## 2026-12-07 audit correction (the page remained in review then; superseded by the section of 2026-12-12 below)
 
 The earlier approval covered the numerical propagation and Pontryagin-control table now withdrawn from the article. The associated wavefunction inputs, surface data, and saved run records are not available in this repository, so those values and the inference that dissociation is controlled specifically by charge passage between Bader atoms are no longer reported. I checked the replacement scope: the Reynolds transport identity is a general moving-domain balance, and the transition-dipole expression is presented only as an algebraic basin decomposition. I have not independently re-reviewed every remaining citation or rederived the article's full mathematics; this addendum does not pass the amended page. Keep `review.status` non-passed until that review is completed.
 

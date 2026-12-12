@@ -1981,7 +1981,7 @@
       "edits": [],
       "extra_js": [],
       "review": {
-        "status": "passed",
+        "status": "in-review",
         "record": "reviews/research-lagrangian-ga44.md"
       }
     },
@@ -3596,7 +3596,7 @@
       "edits": [],
       "extra_js": [],
       "review": {
-        "status": "passed",
+        "status": "in-review",
         "record": "reviews/research-spacetime-basin-balances.md"
       }
     },
