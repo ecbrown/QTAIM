@@ -14,6 +14,10 @@
                the checks, the JSON text, and an open-shell case;
      refusals  what the verifier refuses and how: a missing file, an X2C file, a wrong digest, a perturbed coefficient,
                occupation, energy or exponent, and the rest of the clauses, each with its verdict and message;
+     wfxreader the reader of the WFX text: malformed numeric, pair, quaternion and ensemble blocks, tags that are stricter than
+               Python's, and a file that is not UTF-8, each made by a fixture that differs from the good one in one place;
+     ckreader  the reader of the checkpoint and of the other inputs: the datasets of the MO basis, the geometry, the embedded
+               text (a vector, UTF-8), the supplied files (UTF-8, the separators of str.splitlines), the capture result;
      kspbe     the typed Kohn-Sham PBE reference, its schema, and its refusals.
    libqtaim is the second argument; "none" runs the native Wolfram check alone (the other cases need no library).
 
@@ -238,6 +242,8 @@ If[testCase === "typing",
     assertTrue[msg[StringReplace[good, "PBEx : 1.0" -> "PBEx : 1.00001"]] === "native output PBEx weight is not exactly unit PBE", "a weight 1e-5 from 1"];
     assertTrue[msg[StringReplace[good, "PBEx : 1.0" -> "PBEx : abc"]] === "native output must report exactly one PBEx component weight", "a weight that is not a number does not match"];
     assertTrue[msg[StringReplace[good, " Total energy : -2.875\n" -> ""]] === "native output must contain exactly one total energy", "no energy"];
+    assertTrue[msg[StringReplace[good, "PBEx : 1.0" -> "PBEx : 1e999"]] === "native output has invalid PBEx weight", "a weight that overflows"];
+    assertTrue[msg[StringReplace[good, "Total energy : -2.875" -> "Total energy : -1e999"]] === "native output total energy is invalid", "an energy that overflows"];
     assertTrue[msg[good <> " Total energy : -3.0\n"] === "native output must contain exactly one total energy", "two energies"]];
   cleanup[];
   Print["PASS: typing"];
@@ -459,9 +465,9 @@ wfxText[o_Association] := Module[
     "<Atomic Numbers>\n ", ToString[d["atomicNumber"]], "\n</Atomic Numbers>\n",
     "<Nuclear Charges>\n ", sci[d["Z"]], "\n</Nuclear Charges>\n",
     "<Nuclear Cartesian Coordinates>\n ", numbers[d["coords"]], "\n</Nuclear Cartesian Coordinates>\n",
-    "<Number of Primitives>\n 2\n</Number of Primitives>\n",
-    "<Primitive Centers>\n 1 1\n</Primitive Centers>\n",
-    "<Primitive Types>\n 1 1\n</Primitive Types>\n",
+    "<Number of Primitives>\n ", ToString[Length[d["exponents"]]], "\n</Number of Primitives>\n",
+    "<Primitive Centers>\n ", StringRiffle[ConstantArray["1", Length[d["exponents"]]], " "], "\n</Primitive Centers>\n",
+    "<Primitive Types>\n ", StringRiffle[ConstantArray["1", Length[d["exponents"]]], " "], "\n</Primitive Types>\n",
     "<Primitive Exponents>\n ", numbers[d["exponents"]], "\n</Primitive Exponents>\n",
     "<State Ensemble Metadata>\n 1\n 1  2  1   ", sci[1.], "  ", sci[d["ensembleEnergy"]], "  4C-DHF_GS\n</State Ensemble Metadata>\n",
     "<State Specific 1-RDMs>\n<RDM Block>\n 1  CI_UNRELAXED\n  ", numbers[{d["pairOccupation"]}], "\n</RDM Block>\n</State Specific 1-RDMs>\n",
@@ -481,9 +487,27 @@ wfxText[o_Association] := Module[
     "</Relativistic 4c and X2C Spinor Blocks>\n", d["extra"]]];
 
 fixtureCount = 0;
+
+(* A file with its bytes edited: f takes the list of the bytes and gives the new list. *)
+patchFile[path_String, f_] := Module[{bytes = Import[path, "Byte"], stream},
+  stream = OpenWrite[path, BinaryFormat -> True];
+  BinaryWrite[stream, f[bytes], "Byte"];
+  Close[stream]];
+(* the edit that replaces the first occurrence of one run of bytes by another; the run must be there *)
+replaceBytes[pattern_List, new_List][bytes_List] := Module[{pos = SequencePosition[bytes, pattern, 1]},
+  assertTrue[pos =!= {}, "the bytes to edit are in the file: " <> ToString[FromCharacterCode[pattern]]];
+  Join[Take[bytes, pos[[1, 1]] - 1], new, Drop[bytes, pos[[1, 2]]]]];
+(* the edit that makes the first byte of a text FF, which no UTF-8 text holds *)
+badFirstByte[str_String] := replaceBytes[ToCharacterCode[str], Prepend[Rest[ToCharacterCode[str]], 255]];
+(* the edit of a WFX text that sets the content of one block *)
+setBlock[tag_String, content_String] := Function[t, StringReplace[t, RegularExpression["(?s)<" <> tag <> ">.*?</" <> tag <> ">"] ->
+  "<" <> tag <> ">\n" <> content <> "\n</" <> tag <> ">"]];
+
 (* Writes the fixture files and returns their paths and digests. Options: "deck", "Z", "occC1" (the checkpoint), "ckEdit" (a
    function on the list of dataset rules), "wfx" (an association for wfxText), "wfxTextEdit" (a function on the text),
-   "capture" (an association merged into the capture result), "output" (the text of a native DIRAC output, or None). *)
+   "capture" (an association merged into the capture result), "output" (the text of a native DIRAC output, or None); and the
+   edits of the written files: "ckBytes", "wfxBytes", "inputBytes", "moleculeBytes", "outputBytes" (functions on the bytes),
+   "inputText" and "moleculeText" (the text of the supplied files) and "captureText" (the text of the capture result). *)
 makeFixture[o_Association : <||>] := Module[
   {dir, ck, wfx, inp, mol, cap, rules, deck = Lookup[o, "deck", defaultDeck], captureData, outPath = None, text},
   fixtureCount++;
@@ -493,16 +517,21 @@ makeFixture[o_Association : <||>] := Module[
   ck = FileNameJoin[{dir, "checkpoint.h5"}];
   Export[ck, rules, "HDF5"];
   assertTrue[FileExistsQ[ck], "write the HDF5 fixture"];
+  If[KeyExistsQ[o, "ckBytes"], patchFile[ck, o["ckBytes"]]];
   wfx = FileNameJoin[{dir, "reference.wfx"}];
   text = Lookup[o, "wfxTextEdit", Identity][wfxText[Lookup[o, "wfx", <||>]]];
-  Export[wfx, text, "Text"];
+  Export[wfx, text, "Text", CharacterEncoding -> "UTF-8"];
+  If[KeyExistsQ[o, "wfxBytes"], patchFile[wfx, o["wfxBytes"]]];
   inp = FileNameJoin[{dir, "reference.inp"}];
-  Export[inp, StringRiffle[Lookup[o, "inputLines", deck], "\n"] <> "\n", "Text"];
+  Export[inp, Lookup[o, "inputText", StringRiffle[Lookup[o, "inputLines", deck], "\n"] <> "\n"], "Text", CharacterEncoding -> "UTF-8"];
+  If[KeyExistsQ[o, "inputBytes"], patchFile[inp, o["inputBytes"]]];
   mol = FileNameJoin[{dir, "reference.mol"}];
-  Export[mol, StringRiffle[defaultMolecule, "\n"] <> "\n", "Text"];
+  Export[mol, Lookup[o, "moleculeText", StringRiffle[defaultMolecule, "\n"] <> "\n"], "Text", CharacterEncoding -> "UTF-8"];
+  If[KeyExistsQ[o, "moleculeBytes"], patchFile[mol, o["moleculeBytes"]]];
   If[StringQ[Lookup[o, "output", None]],
     outPath = FileNameJoin[{dir, "dirac.out"}];
-    Export[outPath, o["output"], "Text"]];
+    Export[outPath, o["output"], "Text", CharacterEncoding -> "UTF-8"];
+    If[KeyExistsQ[o, "outputBytes"], patchFile[outPath, o["outputBytes"]]]];
   captureData = <|"status" -> "complete_wfx_object_captured", "returncode" -> 0, "wfx" -> {<|"sha256" -> QTAIMDirac`qtaimDiracDigest[wfx]|>},
     "output_checkpoint_lineage" -> <|"after_invocation" -> <|"sha256" -> QTAIMDirac`qtaimDiracDigest[ck]|>|>|>;
   If[outPath =!= None,
@@ -511,7 +540,7 @@ makeFixture[o_Association : <||>] := Module[
         "native_output_provenance" -> <|"status" -> "captured", "path" -> "dirac.out", "sha256" -> h|>, "files" -> {"dirac.out", "reference.wfx"}|>]]];
   captureData = Join[captureData, Lookup[o, "capture", <||>]];
   cap = FileNameJoin[{dir, "result.json"}];
-  Export[cap, captureData, "RawJSON"];
+  If[StringQ[Lookup[o, "captureText", None]], Export[cap, o["captureText"], "Text"], Export[cap, captureData, "RawJSON"]];
   <|"dir" -> dir, "checkpoint" -> ck, "wfx" -> wfx, "input" -> inp, "molecule" -> mol, "capture" -> cap, "output" -> outPath,
     "ckHash" -> QTAIMDirac`qtaimDiracDigest[ck], "wfxHash" -> QTAIMDirac`qtaimDiracDigest[wfx]|>];
 
@@ -527,6 +556,8 @@ expectRefusal[label_String, r_, verdict_String, name_String, messageStart_String
     label <> ": message " <> ToString[r["message"], InputForm] <> ", expected one that starts " <> ToString[messageStart, InputForm]];
   assertTrue[Last[r["clauses"]]["name"] === name && Last[r["clauses"]]["status"] === Switch[verdict, "NOT-RUN", "not-run", "UNSUPPORTED", "unsupported", _, "fail"],
     label <> ": the failed clause must be " <> name <> ", not " <> ToString[Last[r["clauses"]]]]);
+
+expectPass[label_String, r_] := assertTrue[AssociationQ[r] && r["verdict"] === "PASS", label <> ": " <> ToString[Lookup[r, {"verdict", "message"}], InputForm]];
 
 (* the Gram matrix of a pair's coefficients, the spin-summed primitive 1-RDM of one pair of occupation n *)
 dm[q_, n_] := n q . Transpose[q];
@@ -784,6 +815,109 @@ If[testCase === "refusals",
 (* ------------------------------------------------------------------------------------------------------------ *)
 (* Case kspbe                                                                                                   *)
 (* ------------------------------------------------------------------------------------------------------------ *)
+
+(* ------------------------------------------------------------------------------------------------------------ *)
+(* Case wfxreader                                                                                               *)
+(* ------------------------------------------------------------------------------------------------------------ *)
+
+(* Each refusal is made by a fixture that differs from the good one in one place, and the assertion names the verdict, the clause
+   and the message. Python refuses each of these inputs too, with a message of its own; the readers of tags and numbers are
+   stricter than Python's, and the fixtures that follow them show it. *)
+If[testCase === "wfxreader",
+  Module[{refuseWfx, refuseBytes, header = RegularExpression["(?m)^ 1 .*-1$"], noLarge = RegularExpression["(?s)<Large Quaternion Q0 Q1 Q2 Q3>.*?</Large Quaternion Q0 Q1 Q2 Q3>"]},
+    refuseWfx[label_, edit_, verdict_, name_, msg_] := expectRefusal[label, runPlain[makeFixture[<|"wfxTextEdit" -> edit|>]], verdict, name, msg];
+    (* the numeric blocks *)
+    refuseWfx["numeric block with text", setBlock["Nuclear Charges", " abc"], "FAIL", "wfx_container", "WFX numeric block contains an invalid or non-finite value (Nuclear Charges)"];
+    refuseWfx["numeric block with nan", setBlock["Nuclear Charges", " nan"], "FAIL", "wfx_container", "WFX numeric block contains an invalid or non-finite value (Nuclear Charges)"];
+    refuseWfx["numeric block with inf", setBlock["Nuclear Cartesian Coordinates", " 0. 0. inf"], "FAIL", "wfx_container", "WFX numeric block contains an invalid or non-finite value (Nuclear Cartesian Coordinates)"];
+    refuseWfx["integer block with a real", setBlock["Atomic Numbers", " 2.5"], "FAIL", "wfx_container", "WFX numeric block contains an invalid value (Atomic Numbers)"];
+    refuseWfx["one integer expected", setBlock["Number of Nuclei", " 1 2"], "FAIL", "wfx_container", "WFX <Number of Nuclei> must contain one integer"];
+    refuseWfx["atomic numbers and nuclei differ", setBlock["Atomic Numbers", " 2 2"], "FAIL", "wfx_nuclei", "WFX nuclear or electron counts are inconsistent"];
+    refuseWfx["coordinates not a multiple of 3", setBlock["Nuclear Cartesian Coordinates", " 0.1 0.2 0.3 0.4"], "FAIL", "wfx_nuclei", "WFX nuclear or electron counts are inconsistent"];
+    refuseWfx["no electrons", setBlock["Number of Electrons", " 0"], "FAIL", "wfx_nuclei", "WFX nuclear or electron counts are inconsistent"];
+    refuseWfx["primitive count", setBlock["Number of Primitives", " 3"], "FAIL", "wfx_primitives", "WFX large/small primitive arrays have inconsistent sizes"];
+    (* the pairs *)
+    refuseWfx["no pair records", StringReplace[#, RegularExpression["(?s)<Kramers Pair>.*?</Kramers Pair>"] -> ""] &, "FAIL", "wfx_pairs", "WFX has no Kramers-pair coefficient records"];
+    refuseWfx["pair header", StringReplace[#, header -> " not a header"] &, "FAIL", "wfx_pairs", "WFX Kramers pair 1 has an invalid header"];
+    refuseWfx["pair energy", StringReplace[#, header -> " 1  abc  2.0  -1"] &, "FAIL", "wfx_pairs", "WFX Kramers pair 1 has invalid energy or occupation"];
+    refuseWfx["pair without a large block", StringReplace[#, noLarge -> ""] &, "FAIL", "wfx_pairs", "WFX Kramers pair 1 lacks a large or small quaternion block"];
+    refuseWfx["quaternion block of 7 numbers", setBlock["Large Quaternion Q0 Q1 Q2 Q3", " 1. 2. 3. 4. 5. 6. 7."], "FAIL", "wfx_pairs", "WFX Kramers pair 1 quaternion dimensions are invalid"];
+    (* the ensemble *)
+    refuseWfx["ensemble with two rows", StringReplace[#, "<State Ensemble Metadata>\n 1\n" -> "<State Ensemble Metadata>\n 2\n"] &, "FAIL", "wfx_ensemble", "SCF WFX requires exactly one ensemble metadata row"];
+    refuseWfx["ensemble row incomplete", setBlock["State Ensemble Metadata", " 1\n 1  2  1   1.0"], "FAIL", "wfx_ensemble", "SCF WFX ensemble row is incomplete"];
+    refuseWfx["ensemble weight not a number", setBlock["State Ensemble Metadata", " 1\n 1  2  1   abc  -2.875  4C-DHF_GS"], "FAIL", "wfx_ensemble", "SCF WFX ensemble row has invalid weight or energy"];
+    refuseWfx["ensemble weight 0.5", setBlock["State Ensemble Metadata", " 1\n 1  2  1   0.5  -2.875  4C-DHF_GS"], "FAIL", "wfx_ensemble", "SCF WFX ensemble must contain one finite unit-weight state"];
+    (* a tag that Python reads and Wolfram does not *)
+    refuseWfx["a tag in lower case", StringReplace[#, {"<Title>" -> "<title>", "</Title>" -> "</title>"}] &, "FAIL", "wfx_container", "WFX requires exactly one <Title> block"];
+    (* the text of the file: UTF-8, universal newlines *)
+    refuseBytes[label_, patch_] := expectRefusal[label, runPlain[makeFixture[<|"wfxBytes" -> patch|>]], "NOT-RUN", "input_files_readable", "cannot read UTF-8 WFX "];
+    refuseBytes["a WFX with a byte FF", badFirstByte["DIRAC 4C-DHF"]];
+    refuseBytes["a WFX with a truncated sequence", replaceBytes[ToCharacterCode["DIRAC"], {226, 130, 82, 65, 67}]];
+    refuseBytes["a WFX with a lone surrogate", replaceBytes[ToCharacterCode["DIR"], {237, 160, 128}]];
+    expectPass["a WFX with a valid U+FFFD", runPlain[makeFixture[<|"wfxBytes" -> replaceBytes[ToCharacterCode["DIR"], {239, 191, 189}]|>]]];
+    expectPass["a WFX with CRLF line ends", runPlain[makeFixture[<|"wfxTextEdit" -> (StringReplace[#, "\n" -> "\r\n"] &)|>]]]];
+  cleanup[];
+  Print["PASS: wfxreader"];
+  Exit[0]];
+
+(* ------------------------------------------------------------------------------------------------------------ *)
+(* Case ckreader                                                                                                *)
+(* ------------------------------------------------------------------------------------------------------------ *)
+
+(* The checkpoint and the other inputs, one fault in each fixture. *)
+If[testCase === "ckreader",
+  Module[{refuseCk, mobasis = "/result/wavefunctions/scf/mobasis/", pbeDeck = Join[defaultDeck, {".DFT", " PBE"}], f, nanBytes, orbitalBytes},
+    refuseCk[label_, opts_Association, verdict_, name_, msg_] := expectRefusal[label, runPlain[makeFixture[opts]], verdict, name, msg];
+    (* the geometry *)
+    refuseCk["geometry of 4 numbers", <|"ckEdit" -> (setRule[#, "/input/molecule/geometry", Append[atom bohrAngstrom, 0.]] &)|>, "FAIL", "native_geometry",
+      "checkpoint molecule geometry length is not a multiple of 3"];
+    refuseCk["two charges for one atom", <|"ckEdit" -> (setRule[#, "/input/molecule/nuc_charge", {2., 2.}] &)|>, "FAIL", "native_geometry", "checkpoint molecule geometry and charges disagree"];
+    refuseCk["native charge off by 1e-7", <|"Z" -> 2.0000001|>, "FAIL", "native_geometry", "WFX electron count does not match native nuclear charges/net charge"];
+    (* the datasets of the MO basis, in the order of the Python tool *)
+    refuseCk["n_fsym absent", <|"ckEdit" -> (dropRule[#, mobasis <> "n_fsym"] &)|>, "UNSUPPORTED", "native_mobasis", "native SCF mobasis lacks n_fsym"];
+    refuseCk["n_fsym zero", <|"ckEdit" -> (setRule[#, mobasis <> "n_fsym", {0}] &)|>, "UNSUPPORTED", "native_mobasis", "native SCF symmetry count is invalid"];
+    refuseCk["occupations as a table", <|"ckEdit" -> (setRule[#, mobasis <> "occupations_C1", {{1., 0.}}] &)|>, "UNSUPPORTED", "native_orbitals", "native C1 occupation/energy/map lengths disagree"];
+    refuseCk["component count 1", <|"ckEdit" -> (setRule[#, mobasis <> "orbitals_C1", Take[orbitalsRaw, 8]] &)|>, "UNSUPPORTED", "native_orbitals", "unsupported native C1 component count 1; expected quaternion 4"];
+    refuseCk["layout of the groups", <|"ckEdit" -> (setRule[#, "/result/symmetry/maxopr", {1}] &)|>, "UNSUPPORTED", "native_basis_groups", "unsupported large/small C1 basis group layout"];
+    refuseCk["two electronic pairs", <|"ckEdit" -> (setRule[setRule[#, mobasis <> "shell_id_C1", {1, 1}], mobasis <> "n_po", {0}] &)|>, "FAIL", "native_orbitals", "native and WFX Kramers-pair counts differ"];
+    refuseCk["angular momentum 8", <|"ckEdit" -> (setRule[#, "/input/aobasis/1/orbmom", {8}] &)|>, "UNSUPPORTED", "native_basis_groups", "unsupported large basis angular momentum"];
+    (* a NaN in the coefficients: the HDF5 import of a dataset that holds one fails, so the dataset is in the file and cannot be read *)
+    orbitalBytes = Normal[ExportByteArray[orbitalsRaw, "Real64", ByteOrdering -> -1]];
+    nanBytes = Join[{0, 0, 0, 0, 0, 0, 248, 127}, Drop[orbitalBytes, 8]];
+    refuseCk["a NaN in the native coefficients", <|"ckBytes" -> replaceBytes[orbitalBytes, nanBytes]|>, "UNSUPPORTED", "native_mobasis", "native SCF mobasis dataset orbitals_C1 cannot be read"];
+    (* the primitives of the WFX against those of the checkpoint *)
+    refuseCk["three large primitives in the WFX", <|"wfx" -> <|"exponents" -> {3., 0.5, 0.25}, "large" -> Append[wfxLarge, {0.0625, 0.03125, 0., 0.}]|>|>, "FAIL", "basis_matches_wfx",
+      "native and WFX primitive counts differ"];
+    refuseCk["primitive types of the WFX", <|"wfxTextEdit" -> setBlock["Primitive Types", " 1 2"]|>, "FAIL", "basis_matches_wfx", "WFX large primitive types differ from the checkpoint basis"];
+    refuseCk["primitive centers of the WFX", <|"wfxTextEdit" -> setBlock["Primitive Centers", " 1 2"]|>, "FAIL", "basis_matches_wfx", "WFX large primitive centers differ from the checkpoint basis"];
+    (* the embedded text: one-dimensional, valid UTF-8 *)
+    refuseCk["embedded input as one string", <|"ckEdit" -> (setRule[#, "/input/dirac_inp", "one string"] &)|>, "UNSUPPORTED", "embedded_input", "embedded input /input/dirac_inp must be a vector"];
+    refuseCk["embedded input as a table", <|"ckEdit" -> (setRule[#, "/input/dirac_inp", Partition[padded[defaultDeck], 1]] &)|>, "UNSUPPORTED", "embedded_input", "embedded input /input/dirac_inp must be a vector"];
+    refuseCk["embedded molecule as a table", <|"ckEdit" -> (setRule[#, "/input/molecule_inp", Partition[padded[defaultMolecule], 1]] &)|>, "UNSUPPORTED", "embedded_input",
+      "embedded input /input/molecule_inp must be a vector"];
+    refuseCk["embedded input with a byte FF", <|"ckBytes" -> badFirstByte[".WAVE FUNCTION"]|>, "UNSUPPORTED", "embedded_input", "embedded input /input/dirac_inp is not valid UTF-8 text"];
+    (* the supplied files: UTF-8, and the separators of str.splitlines *)
+    refuseCk["supplied input with a byte FF", <|"inputBytes" -> badFirstByte["**DIRAC"]|>, "NOT-RUN", "input_files_readable", "cannot read input or molecule source"];
+    refuseCk["supplied molecule with a byte FF", <|"moleculeBytes" -> badFirstByte["INTGRL"]|>, "NOT-RUN", "input_files_readable", "cannot read input or molecule source"];
+    refuseCk["supplied molecule differs", <|"moleculeText" -> StringRiffle[Append[defaultMolecule, "EXTRA"], "\n"] <> "\n"|>, "FAIL", "embedded_input",
+      "supplied molecule does not match embedded checkpoint molecule"];
+    expectPass["the lines of the input end in \\f, \\v, \\x85, \\u2028 and \\r\\n",
+      runPlain[makeFixture[<|"inputText" -> StringJoin[Riffle[defaultDeck, FromCharacterCode /@ {{12}, {11}, {133}, {8232}}]] <> "\r\n"|>]]];
+    expectPass["the lines of the molecule end in \\x1c, \\x1d, \\x1e, \\u2029 and \\r",
+      runPlain[makeFixture[<|"moleculeText" -> StringJoin[Riffle[defaultMolecule, FromCharacterCode /@ {{28}, {29}, {30}, {8233}, {13}}]] <> "\r\n"|>]]];
+    (* the native output of a typed reference: UTF-8 *)
+    f = makeFixture[<|"deck" -> pbeDeck, "output" -> " * Kohn-Sham calculation using the xc functional: PBE\n   PBEx : 1.0\n   PBEC : 1.0\n Total energy : -2.875\n",
+      "outputBytes" -> badFirstByte[" * Kohn-Sham"]|>];
+    expectRefusal["native output with a byte FF", runVerify[f, "CaptureResult" -> f["capture"], "NativeOutput" -> f["output"]], "NOT-RUN", "input_files_readable",
+      "cannot read UTF-8 native DIRAC output "];
+    (* the capture result, and the files that make the receipt *)
+    refuseCk["unreadable capture result", <|"captureText" -> "{not json"|>, "FAIL", "capture_binding", "cannot read capture result "];
+    f = makeFixture[];
+    expectRefusal["verifier script that is not there", QTAIMDiracSCF`qtaimDiracSCFVerify[f["checkpoint"], f["wfx"], f["input"], f["molecule"], "C" -> useC,
+      "VerifierScript" -> FileNameJoin[{fixtureDir, "absent.wls"}]], "NOT-RUN", "verifier_files_present", "cannot read the verifier files "]];
+  cleanup[];
+  Print["PASS: ckreader"];
+  Exit[0]];
 
 If[testCase === "kspbe",
   Module[{pbeDeck = Join[defaultDeck, {".DFT", " PBE"}], goodOutput, fx, r, rec, run, path},
