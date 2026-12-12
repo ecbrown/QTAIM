@@ -900,7 +900,7 @@
     <li><b>The Pauli surface</b>, from ½∇ρ<sub>L</sub> + <b>s</b>[φ], which adds a gauge-invariant spin term <b>s</b> built from the large component φ and the kinetic momentum.</li>
   </ol>
   <p>Part 4 relates the first three of these fields to one another. Only the <i>J</i><sup>0</sup> surface uses the density that enters Maxwell's equations as the electron source. The page on <a href="../research-oneelec-surfaces/">candidate Dirac density selectors</a> compares candidate surfaces in four-component calculations on one-electron diatomic molecules. The page on the <a href="../research-dirac-surfaces/">Dirac action</a> shows, for a smooth Dirac eigenstate in a static scalar potential, that zero flux of <i>J</i><sup>0</sup> through a fixed regular surface comes from one chosen form of the action, the component-gradient ordering of a least-squares form, under arbitrary real-amplitude changes at the boundary. It is a choice of action and ordering and not a consequence of the Dirac equation. <a href="../action-balance/">The action and its balance laws</a> sets that result beside the others of its kind.</p>
-  <p>As the speed of light grows, <i>J</i><sup>0</sup> is expected to approach the electron density ρ of the nonrelativistic theory, and the <i>J</i><sup>0</sup> surface to approach Bader's. Part 6 says how little of this is proved.</p>
+  <p>As the speed of light grows, <i>J</i><sup>0</sup> is expected to approach the electron density ρ of the nonrelativistic theory, and the <i>J</i><sup>0</sup> surface to approach Bader's. Part 6 says how little of this Lean checks.</p>
 </section>
 
 <section class="prose-sec" aria-labelledby="ga-form">
@@ -948,7 +948,7 @@
 
 <section class="prose-sec" aria-labelledby="proved">
   <h2 id="proved">5. What Lean checks</h2>
-  <p>Lean 4 with the Mathlib library checks every statement in this part, and each is named in <code>code</code> so that it can be found. Part 7 lists the files and gives the standing of every statement. Under the project's proof standard, which allows no unproved step and no added axiom, this page calls a statement proved in Lean only when the maintainer has approved its wording as a headline statement and the approval is recorded. Five statements named in this part are recorded: <code>Basins.ae_basin_max_of_morse</code>, <code>Basins.shell_not_covered</code>, <code>Basins.j0_partition</code>, <code>Determination.ae_unique</code> and <code>Determination.j0_selector_atom_determined</code>. For every other statement named in this part, Lean checks the proof and the statement is not yet recorded as approved. For the first part of the surface law, the statement also awaits the maintainer's approval.</p>
+  <p>Lean 4 with the Mathlib library checks every statement in this part, and each is named in <code>code</code> so that it can be found. Part 7 lists the files and gives the standing of every statement. Under the project's proof standard, which allows no unproved step and no added axiom, this page calls a statement proved in Lean only when the maintainer has approved its wording as a headline statement and the approval is recorded. Five statements named on this page are approved and recorded: <code>Basins.ae_basin_max_of_morse</code>, <code>Basins.shell_not_covered</code>, <code>Basins.j0_partition</code>, <code>Determination.ae_unique</code> and <code>Determination.j0_selector_atom_determined</code>. For every other statement named in this part, Lean checks the proof and the statement is not yet approved. For the first part of the surface law, the statement also awaits the maintainer's approval.</p>
 
   <h3 id="determination">The determination theorem</h3>
   <p>The theorem says in what sense a field fixes the atom. Let <i>V</i> be the gradient of the selector field, and suppose <i>V</i> is once continuously differentiable, bounded and Lipschitz on all of space. Lean calls such a field tame. Let <i>P</i> be a set of candidate attractors such that almost every point climbs to a point of <i>P</i>. Let Ω be a region with four properties.</p>
@@ -984,7 +984,7 @@
 
 <section class="prose-sec" aria-labelledby="open">
   <h2 id="open">6. What is not proved</h2>
-  <p>The following are not proved in the sense of part 5, which asks for an approved statement. Some are planned or in progress. For some, Lean checks a proof, but the statement is not approved. For the limit of large <i>c</i>, Lean checks the proof of only a pointwise statement. This page claims nothing about them beyond what is said here.</p>
+  <p>The following are not established. Some are planned or in progress. For some, Lean checks a proof, but the statement is not approved. For the limit of large <i>c</i>, Lean checks the proof of only a pointwise statement. This page claims nothing about them beyond what is said here.</p>
   <ol>
     <li><b>The rest of the surface law.</b> The planned statement is this. Suppose an atomic boundary condition is local and first order, depending at each boundary point only on a scalar density <i>f</i>, its gradient and the surface normal; covariant under rotations and reflections; and determining, so that for every admissible state the regions it bounds are fixed up to a set of zero volume. Then the condition is ∇<i>f</i>·<b>n</b> = 0, the boundaries are zero-flux surfaces of the gradient flow of <i>f</i>, and the atoms are its basins. The wording is not final. Lean checks the proofs of three of the later parts, the angle reduction, the conserved currents and the source of the potential. None of those statements is approved, and the automatic check of the axioms they use has not yet been run on them. The rigidity part is in progress, and the parts on the full action are not checked in Lean.
       <ul>
@@ -1005,28 +1005,28 @@
 
 <section class="prose-sec" aria-labelledby="sources">
   <h2 id="sources">7. Where the statements are</h2>
-  <p>The Lean files are in the directory <code>lean/QtaimProofs</code> of the repository. The register of postulates is <code>lean/POSTULATES.md</code>. The table gives the file and the standing of each statement named above. Approved means that the maintainer has approved the wording of a headline statement and the approval is recorded; this page calls such a statement proved in Lean. Five statements in the table are approved. For every other statement except those of the surface law, Lean checks the proof and the statement is not yet recorded as approved. For the first part of the surface law, Lean checks the proof and the statement awaits the maintainer's approval. For the later parts of part 6, Lean checks the proofs and the statements are not approved. Part 4 contains no Lean statement; its identities are algebraic and were checked symbolically. This page stays in review until the surface law is settled.</p>
+  <p>The Lean files are in the directory <code>lean/QtaimProofs</code> of the repository. The register of postulates is <code>lean/POSTULATES.md</code>. The table gives the file and the standing of each statement named above. Approved means that the maintainer has approved the wording of a headline statement and the approval is recorded; this page calls such a statement proved in Lean. Five statements in the table are approved. For every other statement except those of the surface law, Lean checks the proof and the statement is not yet approved. For the first part of the surface law, Lean checks the proof and the statement awaits the maintainer's approval. For the later parts of part 6, Lean checks the proofs and the statements are not approved. Part 4 contains no Lean statement; its identities are algebraic and were checked symbolically. This page stays in review until the surface law is settled.</p>
   <div class="tablewrap"><table>
     <caption>The Lean statements named on this page.</caption>
     <thead><tr><th>Statement</th><th>File</th><th>Standing</th></tr></thead>
     <tbody>
-      <tr><td><code>Select.Selector.additivity</code></td><td><code>Selector.lean</code></td><td>Lean checks the proof; the statement is not yet recorded as approved</td></tr>
+      <tr><td><code>Select.Selector.additivity</code></td><td><code>Selector.lean</code></td><td>Lean checks the proof; the statement is not yet approved</td></tr>
       <tr><td><code>Basins.shell_not_covered</code></td><td><code>BasinsCounterexamples.lean</code></td><td>Approved headline statement</td></tr>
-      <tr><td><code>BasinInt.basin_integral_laplacian</code></td><td><code>BasinIntZeroFlux.lean</code></td><td>Lean checks the proof; the statement is not yet recorded as approved</td></tr>
-      <tr><td><code>BasinInt.schwartz_basin_integral_laplacian</code></td><td><code>BasinIntZeroFlux.lean</code></td><td>Lean checks the proof; the statement is not yet recorded as approved</td></tr>
-      <tr><td><code>Open.dirac_continuity</code></td><td><code>OpenRegion.lean</code></td><td>Lean checks the proof; the statement is not yet recorded as approved</td></tr>
-      <tr><td><code>Determination.mem_iff_mem_basin</code></td><td><code>SelectorDetermination.lean</code></td><td>Lean checks the proof; the statement is not yet recorded as approved</td></tr>
-      <tr><td><code>Determination.ae_mem_iff_mem_basin</code></td><td><code>SelectorDetermination.lean</code></td><td>Lean checks the proof; the statement is not yet recorded as approved</td></tr>
+      <tr><td><code>BasinInt.basin_integral_laplacian</code></td><td><code>BasinIntZeroFlux.lean</code></td><td>Lean checks the proof; the statement is not yet approved</td></tr>
+      <tr><td><code>BasinInt.schwartz_basin_integral_laplacian</code></td><td><code>BasinIntZeroFlux.lean</code></td><td>Lean checks the proof; the statement is not yet approved</td></tr>
+      <tr><td><code>Open.dirac_continuity</code></td><td><code>OpenRegion.lean</code></td><td>Lean checks the proof; the statement is not yet approved</td></tr>
+      <tr><td><code>Determination.mem_iff_mem_basin</code></td><td><code>SelectorDetermination.lean</code></td><td>Lean checks the proof; the statement is not yet approved</td></tr>
+      <tr><td><code>Determination.ae_mem_iff_mem_basin</code></td><td><code>SelectorDetermination.lean</code></td><td>Lean checks the proof; the statement is not yet approved</td></tr>
       <tr><td><code>Determination.ae_unique</code></td><td><code>SelectorDetermination.lean</code></td><td>Approved headline statement</td></tr>
-      <tr><td><code>Determination.basin_meets_hypotheses</code></td><td><code>SelectorDetermination.lean</code></td><td>Lean checks the proof; the statement is not yet recorded as approved</td></tr>
-      <tr><td><code>Bridge.j0_eq_density</code></td><td><code>Bridges.lean</code></td><td>Lean checks the proof; the statement is not yet recorded as approved</td></tr>
-      <tr><td><code>Select.contDiff_j0</code></td><td><code>SelectorJ0.lean</code></td><td>Lean checks the proof; the statement is not yet recorded as approved</td></tr>
-      <tr><td><code>Basins.ae_basin_peak</code></td><td><code>BasinsPartition.lean</code></td><td>Lean checks the proof; the statement is not yet recorded as approved</td></tr>
+      <tr><td><code>Determination.basin_meets_hypotheses</code></td><td><code>SelectorDetermination.lean</code></td><td>Lean checks the proof; the statement is not yet approved</td></tr>
+      <tr><td><code>Bridge.j0_eq_density</code></td><td><code>Bridges.lean</code></td><td>Lean checks the proof; the statement is not yet approved</td></tr>
+      <tr><td><code>Select.contDiff_j0</code></td><td><code>SelectorJ0.lean</code></td><td>Lean checks the proof; the statement is not yet approved</td></tr>
+      <tr><td><code>Basins.ae_basin_peak</code></td><td><code>BasinsPartition.lean</code></td><td>Lean checks the proof; the statement is not yet approved</td></tr>
       <tr><td><code>Basins.j0_partition</code></td><td><code>BasinsPartition.lean</code></td><td>Approved headline statement</td></tr>
-      <tr><td><code>Determination.j0_atom_determined</code></td><td><code>SelectorDetermination.lean</code></td><td>Lean checks the proof; the statement is not yet recorded as approved</td></tr>
+      <tr><td><code>Determination.j0_atom_determined</code></td><td><code>SelectorDetermination.lean</code></td><td>Lean checks the proof; the statement is not yet approved</td></tr>
       <tr><td><code>Determination.j0_selector_atom_determined</code></td><td><code>SelectorDetermination.lean</code></td><td>Approved headline statement</td></tr>
       <tr><td><code>Basins.ae_basin_max_of_morse</code></td><td><code>BasinsPartition.lean</code></td><td>Approved headline statement</td></tr>
-      <tr><td><code>BasinInt.j0_allPeak_partition</code></td><td><code>BasinBoundaryFlux.lean</code></td><td>Lean checks the proof; the statement is not yet recorded as approved</td></tr>
+      <tr><td><code>BasinInt.j0_allPeak_partition</code></td><td><code>BasinBoundaryFlux.lean</code></td><td>Lean checks the proof; the statement is not yet approved</td></tr>
       <tr><td><code>SurfaceLaw.covariant_parallel</code></td><td><code>SurfaceLaw.lean</code></td><td>Lean checks the proof; the statement awaits the maintainer's approval</td></tr>
       <tr><td><code>SurfaceLaw.covariant_factor_radial</code></td><td><code>SurfaceLaw.lean</code></td><td>Lean checks the proof; the statement awaits the maintainer's approval</td></tr>
       <tr><td><code>SurfaceLaw.flux_iff_of_parallel</code></td><td><code>SurfaceLaw.lean</code></td><td>Lean checks the proof; the statement awaits the maintainer's approval</td></tr>
@@ -1039,8 +1039,8 @@
       <tr><td><code>SurfaceLaw.not_partition_of_stationary_current</code></td><td><code>SurfaceLawConserved.lean</code></td><td>Lean checks the proof; the statement is not approved</td></tr>
       <tr><td><code>SurfaceLaw.jac_flow_eq_one</code></td><td><code>SurfaceLawJacobian.lean</code></td><td>Lean checks the proof; the statement is not approved</td></tr>
       <tr><td><code>SurfaceLaw.hasDerivAt_diracAction_timeComponent</code></td><td><code>SurfaceLawSource.lean</code></td><td>Lean checks the proof; the statement is not approved</td></tr>
-      <tr><td><code>Select.zero_flux_limit</code></td><td><code>SelectorJ0.lean</code></td><td>Lean checks the proof; the statement is not yet recorded as approved</td></tr>
-      <tr><td><code>Select.zero_flux_limit_moving</code></td><td><code>Bridges.lean</code></td><td>Lean checks the proof; the statement is not yet recorded as approved</td></tr>
+      <tr><td><code>Select.zero_flux_limit</code></td><td><code>SelectorJ0.lean</code></td><td>Lean checks the proof; the statement is not yet approved</td></tr>
+      <tr><td><code>Select.zero_flux_limit_moving</code></td><td><code>Bridges.lean</code></td><td>Lean checks the proof; the statement is not yet approved</td></tr>
     </tbody>
   </table></div>
 </section>
