@@ -4640,6 +4640,18 @@ branch).
    energy of an atom in a field carries the external field's virial term and its share of the field energy, computed
    on the selector's basins and reported as computed.
 
+5. **The general case is time- and field-dependent, and there it is the selector** (maintainer's reading,
+   2026-12-11). In ℒ_chem the fields depend on time and are dynamical, and the nuclei move. The setting of the field
+   section and of the response work it draws on (prescribed potentials, stationary states, the field-free virial
+   partition) does not hold there, and its route to the atom does not extend: the action selects no surface (item 2)
+   and the energy partition fails (item 3). What carries over, as the chapter 8 rederivation (section 6.5) shows, is
+   gauge covariance, the balance laws with the Lorentz force and the Maxwell stress, and the kinematics of moving
+   regions. What defines the atom is the selector postulate at each instant, J0 in the rest frame of the nuclei, with
+   the determination theorem fixing the basins up to sets of zero volume where its hypotheses hold. The action then
+   gives the transport across the moving boundaries of these basins, current across a moving zero-flux surface
+   included. Open: the frame of the selector when the nuclei move (the glossary entry on the rest frame of the
+   nuclei), and the determination theorem for a gradient flow that depends on time, applied at each instant.
+
 This is the thread the site's action and selector pages and the manual's selector-first retelling carry.
 
 ## Part 12: The 1.12.0 plan
