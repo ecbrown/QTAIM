@@ -229,6 +229,8 @@ image::figures/launch-radii.{figure-format}[Angular variation of sphere and tetr
 
 include::proofs.adoc[]
 
+include::first-principles.adoc[]
+
 == Archive the result
 
 Keep the host deck or driver revision, solver state selection, native checkpoint, and WFN/WFX or other field representation. Store the QTAIM library identity, source digest, settings, topology report, convergence and raw closure with the result. Use `qtaim_wfn_write_wfx3` or `qtaim_wfn_write_wide_wfn` where the native field fits that representation. Result serialization is handled by tooling alongside the C library. `schemas/qtaim-result-v1.schema.json` defines the manifest. It records units, array shape and order, and where the bytes are stored.

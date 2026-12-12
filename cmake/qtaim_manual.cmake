@@ -67,7 +67,7 @@ add_custom_command(
 set(_docbook "${_out}/qtaim-manual.xml")
 set(_example "${_manual}/examples/critical_points.c")
 set(_example_jet "${_manual}/examples/density_jet.c")
-set(_manual_sources "${_manual}/index.adoc" "${_manual}/proofs.adoc" "${_manual}/transferability.adoc")
+set(_manual_sources "${_manual}/index.adoc" "${_manual}/proofs.adoc" "${_manual}/transferability.adoc" "${_manual}/first-principles.adoc")
 add_custom_command(
   OUTPUT "${_docbook}"
   COMMAND "${QTAIM_ASCIIDOCTOR}" --backend docbook5 --failure-level WARN
