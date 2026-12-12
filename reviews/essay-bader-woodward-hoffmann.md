@@ -17,7 +17,7 @@
 - Headings 2 and 5 lose their rhetorical form ("Same rule, or a related one?", "smoke and mirrors").
 - Section 7 is recast: the derivation and the computed case are at the level written ℒ_BO (nonrelativistic electrons, clamped nuclei); ℒ_chem is named as a research target; the selector field is ρ for nonrelativistic electrons and J⁰ in the rest frame of the nuclei in the relativistic case.
 - Section 4 ends with the project's message: the calculation supplies ρ, the action supplies balance laws for every region and does not choose the regions, the selector postulate and the determination theorem fix the basins; no basins were computed.
-- Inline figure text: "colour" corrected in the transition-density figure.
+- Inline figure text: the British spelling of "color" was corrected in the transition-density figure.
 
 ## Round 1 (Codex) and the findings applied
 
@@ -62,6 +62,10 @@ The reviewer found the mathematics and the recomputable numbers correct; its two
 With the two excerpts of the local texts in the package, the reviewer found the mathematics, the recomputed numbers and the two Bader attributions correct; one minor provenance remark remained.
 
 - 1 [minor] The raw FCI artifacts (run logs, CI vectors, wavefunction files) are not in the bundle, so the calculation cannot be rerun independently. Disposition: Not applied. The page does not claim to supply them. The saved output `h4.json` and the scripts are in the package; the CI vectors and run logs were not kept (the record already says that the energies behind the curvature estimate are not in the saved output). Nothing to change on the page.
+
+## Spelling pass (2026-12-11, after the full review)
+
+Spelling only, and no change: the page, its figure sources and its assets were scanned for British spellings (the -our, -re, -ise and -yse, doubled-l and other British forms, and every word that the British aspell dictionaries accept and the American one does not). None was found, so this pass did not change the page. No quotation or title of a cited work was touched.
 
 ## Numbers
 
