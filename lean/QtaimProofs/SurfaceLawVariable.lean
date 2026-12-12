@@ -412,4 +412,190 @@ theorem profile_region {m : ℕ} (hm : 1 ≤ m) {A : ℝ} (hA : 0 < A) {α : ℝ
 
 end Region
 
+/-! ### Two profile regions that differ -/
+
+section Volume
+
+variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+
+/-- **A larger profile leaves an open set outside the smaller region.** If `R < R'` everywhere, the region of `R'`
+minus the closure of the region of `R` is an open, nonempty subset of the difference of the regions. -/
+theorem exists_open_diff_profile {e : E} (he : ‖e‖ = 1) {R R' : ℝ → ℝ} (hRc : Continuous R)
+    (hpos : ∀ t, 0 < R t) (hRc' : Continuous R') (hpos' : ∀ t, 0 < R' t) (hlt : ∀ t, R t < R' t) :
+    ∃ U : Set E, IsOpen U ∧ U.Nonempty ∧ U ⊆ profile e R' \ profile e R := by
+  have he0 : e ≠ 0 := by
+    intro h
+    rw [h, norm_zero] at he
+    exact zero_ne_one he
+  refine ⟨profile e R' \ closure (profile e R),
+    (isOpen_profile he0 hRc' hpos').sdiff isClosed_closure, ?_,
+    fun x hx => ⟨hx.1, fun h => hx.2 (subset_closure h)⟩⟩
+  have hc : 0 < (R 0 + R' 0) / 2 := by linarith [hpos 0, hpos' 0]
+  have hlt0 := hlt 0
+  refine ⟨((R 0 + R' 0) / 2) • e, ?_, ?_⟩
+  · change ‖((R 0 + R' 0) / 2) • e‖ < R' (angle e (((R 0 + R' 0) / 2) • e))
+    rw [angle_smul_right_of_pos _ _ hc, angle_self he0, norm_smul, he, mul_one, Real.norm_of_nonneg hc.le]
+    linarith
+  · intro hcl
+    rcases closure_profile_subset he0 hRc hcl with h | h
+    · exact (smul_ne_zero hc.ne' he0) h
+    · rw [angle_smul_right_of_pos _ _ hc, angle_self he0, norm_smul, he, mul_one,
+        Real.norm_of_nonneg hc.le] at h
+      linarith
+
+/-- **Two profile regions that differ everywhere differ in positive volume.** -/
+theorem volume_diff_profile_pos {n : ℕ} {e : EuclideanSpace ℝ (Fin n)} (he : ‖e‖ = 1) {R R' : ℝ → ℝ}
+    (hRc : Continuous R) (hpos : ∀ t, 0 < R t) (hRc' : Continuous R') (hpos' : ∀ t, 0 < R' t)
+    (hlt : ∀ t, R t < R' t) :
+    0 < volume ((WithLp.toLp 2 ⁻¹' profile e R' : Set (Fin n → ℝ)) \ WithLp.toLp 2 ⁻¹' profile e R) := by
+  obtain ⟨U, hU, hne, hsub⟩ := exists_open_diff_profile he hRc hpos hRc' hpos' hlt
+  set T : (Fin n → ℝ) ≃L[ℝ] EuclideanSpace ℝ (Fin n) := (EuclideanSpace.equiv (Fin n) ℝ).symm with hT
+  have hopen : IsOpen (T ⁻¹' U) := hU.preimage T.continuous
+  obtain ⟨y, hy⟩ := hne
+  have hne' : (T ⁻¹' U).Nonempty := ⟨WithLp.ofLp y, by simpa [hT] using hy⟩
+  exact lt_of_lt_of_le (hopen.measure_pos volume hne') (measure_mono fun x hx => hsub hx)
+
+end Volume
+
+/-! ### The two cases and the statement -/
+
+section Assembly
+
+variable {n : ℕ}
+
+/-- A ball satisfies the two-sided angle condition when the prescribed angle vanishes at its radius. -/
+theorem twoSidedAngle_ball_angle {ρ : ℝ} (hρ : 0 < ρ) {A : ℝ} (hA : 0 < A) {α : ℝ → ℝ → ℝ}
+    (hzero : gaussAngle α A ρ = 0) :
+    TwoSidedAngle α (gauss A 1)
+      (WithLp.toLp 2 ⁻¹' Metric.ball (0 : EuclideanSpace ℝ (Fin n)) ρ : Set (Fin n → ℝ)) := by
+  refine twoSidedAngle_of_radialAngle (radialAngle_ball hρ) (gauss_egrad_radial hA (one_pos : (0 : ℝ) < 1)) ?_
+  intro x hx _
+  set T : (Fin n → ℝ) ≃L[ℝ] EuclideanSpace ℝ (Fin n) := (EuclideanSpace.equiv (Fin n) ℝ).symm with hT
+  have hfr : T x ∈ frontier (Metric.ball (0 : EuclideanSpace ℝ (Fin n)) ρ) := by
+    have := T.toHomeomorph.preimage_frontier (Metric.ball (0 : EuclideanSpace ℝ (Fin n)) ρ)
+    have hx' : x ∈ T.toHomeomorph ⁻¹' frontier (Metric.ball (0 : EuclideanSpace ℝ (Fin n)) ρ) := by
+      rw [this]
+      exact hx
+    exact hx'
+  have hxρ : ‖(WithLp.toLp 2 x : EuclideanSpace ℝ (Fin n))‖ = ρ := by
+    rw [frontier_ball (0 : EuclideanSpace ℝ (Fin n)) hρ.ne'] at hfr
+    have h : ‖T x‖ = ρ := by simpa using hfr
+    exact h
+  rw [alpha_gauss_eq hA α x, hxρ, hzero]
+  simp
+
+/-- **Case A: the prescribed angle vanishes at two radii.** Two balls serve. -/
+theorem two_regions_balls (hn : 1 ≤ n) {A : ℝ} (hA : 0 < A) {α : ℝ → ℝ → ℝ} {ρ₁ ρ₂ : ℝ} (hρ₁ : 0 < ρ₁)
+    (hρ : ρ₁ < ρ₂) (h₁ : gaussAngle α A ρ₁ = 0) (h₂ : gaussAngle α A ρ₂ = 0) :
+    ∃ Ω Ω' : Set (Fin n → ℝ), IsAdmissible (gauss A 1) 0 Ω ∧ IsAdmissible (gauss A 1) 0 Ω' ∧
+      TwoSidedAngle α (gauss A 1) Ω ∧ TwoSidedAngle α (gauss A 1) Ω' ∧ 0 < volume (Ω' \ Ω) :=
+  ⟨WithLp.toLp 2 ⁻¹' Metric.ball (0 : EuclideanSpace ℝ (Fin n)) ρ₁,
+    WithLp.toLp 2 ⁻¹' Metric.ball (0 : EuclideanSpace ℝ (Fin n)) ρ₂,
+    isAdmissible_ball hA one_pos hρ₁, isAdmissible_ball hA one_pos (hρ₁.trans hρ),
+    twoSidedAngle_ball_angle hρ₁ hA h₁, twoSidedAngle_ball_angle (hρ₁.trans hρ) hA h₂,
+    volume_diff_ball_pos hn hρ₁ hρ⟩
+
+/-- **Case B: the prescribed angle is bounded away from `0` and `π/2` on an interval of radii.** The profile regions
+`ψ (τ + T(ϑ))`, for two values of `τ`, serve. -/
+theorem two_regions_profile {m : ℕ} (hm : 1 ≤ m) {A : ℝ} (hA : 0 < A) {α : ℝ → ℝ → ℝ}
+    (hα : ContinuousOn (fun p : ℝ × ℝ => α p.1 p.2) (Ioi 0 ×ˢ Ioi 0))
+    (hrange : ∀ s γ : ℝ, 0 < s → 0 < γ → 0 ≤ α s γ ∧ α s γ ≤ π / 2) {r₁ r₂ c ᾱ : ℝ} (hr₁ : 0 < r₁)
+    (hr : r₁ < r₂) (hc : 0 < c) (hᾱ : ᾱ < π / 2)
+    (hbd : ∀ r ∈ Icc r₁ r₂, c ≤ gaussAngle α A r ∧ gaussAngle α A r ≤ ᾱ) :
+    ∃ Ω Ω' : Set (Fin (m + 1) → ℝ), IsAdmissible (gauss A 1) 0 Ω ∧ IsAdmissible (gauss A 1) 0 Ω' ∧
+      TwoSidedAngle α (gauss A 1) Ω ∧ TwoSidedAngle α (gauss A 1) Ω' ∧ 0 < volume (Ω' \ Ω) := by
+  set a : ℝ → ℝ := gaussAngle α A with ha_def
+  have ha : ∀ r, 0 < r → ContinuousAt a r := fun r hr0 => continuousAt_gaussAngle hA hα hr0
+  have hbd0 : ∀ r ∈ Icc r₁ r₂, 0 ≤ a r ∧ a r ≤ ᾱ := fun r hr' => ⟨hc.le.trans (hbd r hr').1, (hbd r hr').2⟩
+  set κ : ℝ → ℝ := radialSpeed a r₁ r₂ with hκ_def
+  have hκc : Continuous κ := continuous_radialSpeed ha hr₁ hr.le hᾱ hbd0
+  have hκb := radialSpeed_bounds (a := a) hr₁ hr.le hc hᾱ hbd
+  have hm0 : 0 < r₁ * Real.tan c := mul_pos hr₁ (Real.tan_pos_of_pos_of_lt_pi_div_two hc (by linarith [(hbd r₁ ⟨le_rfl, hr.le⟩).1, (hbd r₁ ⟨le_rfl, hr.le⟩).2]))
+  obtain ⟨ψ, hψ0, hψmono, hψ⟩ := exists_flow hκc hm0 (fun u => (hκb u).1) (fun u => (hκb u).2) r₁
+  have hψc : Continuous ψ := continuous_iff_continuousAt.2 fun τ => (hψ τ).continuousAt
+  -- a positive time at which `ψ` is still below `r₂`
+  obtain ⟨ε, hε, hψε⟩ : ∃ ε : ℝ, 0 < ε ∧ ψ ε < r₂ := by
+    have h1 : ∀ᶠ s in 𝓝 (0 : ℝ), ψ s < r₂ :=
+      hψc.continuousAt.eventually (gt_mem_nhds (by rw [hψ0]; exact hr))
+    obtain ⟨s, hs1, hs2⟩ := ((h1.filter_mono nhdsWithin_le_nhds).and
+      (self_mem_nhdsWithin : ∀ᶠ s in 𝓝[>] (0 : ℝ), s ∈ Ioi 0)).exists
+    exact ⟨s, hs2, hs1⟩
+  -- the number of teeth
+  obtain ⟨N, hN, hNε⟩ : ∃ N : ℕ, 0 < N ∧ π / N ≤ ε / 2 := by
+    refine ⟨⌈2 * π / ε⌉₊ + 1, Nat.succ_pos _, ?_⟩
+    have h1 : 2 * π / ε ≤ ((⌈2 * π / ε⌉₊ + 1 : ℕ) : ℝ) := by
+      push_cast
+      linarith [Nat.le_ceil (2 * π / ε)]
+    have hN0 : (0 : ℝ) < ((⌈2 * π / ε⌉₊ + 1 : ℕ) : ℝ) := by positivity
+    rw [div_le_iff₀ hN0]
+    rw [div_le_iff₀ hε] at h1
+    linarith
+  -- the data for the profile `ψ (τ + T ϑ)`
+  have key : ∀ τ : ℝ, 0 ≤ τ → τ + π / N ≤ ε →
+      IsAdmissible (gauss A 1) 0 (WithLp.toLp 2 ⁻¹' profile (EuclideanSpace.single (0 : Fin (m + 1)) (1 : ℝ))
+        (varRadius ψ N τ) : Set (Fin (m + 1) → ℝ)) ∧
+      TwoSidedAngle α (gauss A 1) (WithLp.toLp 2 ⁻¹' profile (EuclideanSpace.single (0 : Fin (m + 1)) (1 : ℝ))
+        (varRadius ψ N τ) : Set (Fin (m + 1) → ℝ)) := by
+    intro τ hτ hτε
+    have hmem : ∀ ϑ, varRadius ψ N τ ϑ ∈ Icc r₁ r₂ := fun ϑ => by
+      have := varRadius_mem hψmono N hτ hτε ϑ
+      rw [hψ0] at this
+      exact ⟨this.1, (this.2.trans_lt hψε).le⟩
+    have hpos : ∀ t, 0 < varRadius ψ N τ t := fun t => lt_of_lt_of_le hr₁ (hmem t).1
+    refine profile_region hm hA hα hrange (continuous_varRadius hψc N τ) hpos hN
+      (fun ϑ hs => contDiffAt_varRadius hκc hψ hs) (fun ϑ hs => ?_) (fun ϑ => ?_)
+    · have hκeq : κ (varRadius ψ N τ ϑ) =
+          varRadius ψ N τ ϑ * Real.tan (gaussAngle α A (varRadius ψ N τ ϑ)) := radialSpeed_eq (hmem ϑ)
+      rw [varRadius_slope_sq hψ hN hs, hκeq, mul_div_cancel_left₀ _ (hpos ϑ).ne']
+    · exact lt_of_le_of_lt (hbd _ (hmem ϑ)).2 hᾱ
+  have hN0 : (0 : ℝ) ≤ π / N := div_nonneg Real.pi_pos.le (Nat.cast_nonneg N)
+  obtain ⟨hA1, hT1⟩ := key 0 le_rfl (by linarith)
+  obtain ⟨hA2, hT2⟩ := key (ε / 2) (by linarith) (by linarith)
+  have hmem0 : ∀ ϑ, varRadius ψ N 0 ϑ ∈ Icc r₁ r₂ := fun ϑ => by
+    have := varRadius_mem hψmono N le_rfl (by linarith : (0 : ℝ) + π / N ≤ ε) ϑ
+    rw [hψ0] at this
+    exact ⟨this.1, (this.2.trans_lt hψε).le⟩
+  have hmem1 : ∀ ϑ, varRadius ψ N (ε / 2) ϑ ∈ Icc r₁ r₂ := fun ϑ => by
+    have := varRadius_mem hψmono N (by linarith : (0 : ℝ) ≤ ε / 2) (by linarith : ε / 2 + π / N ≤ ε) ϑ
+    rw [hψ0] at this
+    exact ⟨this.1, (this.2.trans_lt hψε).le⟩
+  refine ⟨_, _, hA1, hA2, hT1, hT2, ?_⟩
+  refine volume_diff_profile_pos (n := m + 1) ?_ (continuous_varRadius hψc N 0)
+    (fun t => lt_of_lt_of_le hr₁ (hmem0 t).1) (continuous_varRadius hψc N (ε / 2))
+    (fun t => lt_of_lt_of_le hr₁ (hmem1 t).1) (fun t => varRadius_lt hψmono N (by linarith) t)
+  rw [PiLp.norm_single]
+  simp
+
+/-- **A variable angle still has two atoms for a Gaussian.** Let `α`, a function of the field value and the length of
+the gradient, be continuous on the positive quadrant with values in `[0, π/2]`, and below a right angle at one pair of
+positive values `(s₀, γ₀)`. In dimension at least two there is a Gaussian `gauss A 1` and two regions, admissible for
+its peak, that satisfy the two-sided angle condition of `α` and differ in positive volume. -/
+theorem exists_two_regions_of_angle (hn : 2 ≤ n) {α : ℝ → ℝ → ℝ}
+    (hα : ContinuousOn (fun p : ℝ × ℝ => α p.1 p.2) (Ioi 0 ×ˢ Ioi 0))
+    (hrange : ∀ s γ : ℝ, 0 < s → 0 < γ → 0 ≤ α s γ ∧ α s γ ≤ π / 2) {s₀ γ₀ : ℝ} (hs₀ : 0 < s₀)
+    (hγ₀ : 0 < γ₀) (h : α s₀ γ₀ < π / 2) :
+    ∃ A : ℝ, 0 < A ∧ ∃ Ω Ω' : Set (Fin n → ℝ), IsAdmissible (gauss A 1) 0 Ω ∧
+      IsAdmissible (gauss A 1) 0 Ω' ∧ TwoSidedAngle α (gauss A 1) Ω ∧ TwoSidedAngle α (gauss A 1) Ω' ∧
+      0 < volume (Ω' \ Ω) := by
+  obtain ⟨m, rfl⟩ : ∃ m, n = m + 1 := ⟨n - 1, by omega⟩
+  have hm : 1 ≤ m := by omega
+  obtain ⟨A, hA, x, hxn, hxg, hxγ⟩ :=
+    gauss_exists_values (n := m + 1) (a := 1) one_pos (by omega) hs₀ hγ₀
+  refine ⟨A, hA, ?_⟩
+  set a : ℝ → ℝ := gaussAngle α A with ha_def
+  have hr₀ : 0 < ‖(WithLp.toLp 2 x : EuclideanSpace ℝ (Fin (m + 1)))‖ := by
+    rw [hxn]
+    positivity
+  have hax : a ‖(WithLp.toLp 2 x : EuclideanSpace ℝ (Fin (m + 1)))‖ = α s₀ γ₀ := by
+    have := alpha_gauss_eq hA α x
+    rw [hxg, hxγ] at this
+    exact this.symm
+  rcases angle_dichotomy (a := a) (fun r hr => continuousAt_gaussAngle hA hα hr)
+      (fun r hr => gaussAngle_range hA hrange hr) hr₀ (by rw [hax]; exact h) with
+    ⟨ρ₁, ρ₂, hρ₁, hρ, h₁, h₂⟩ | ⟨r₁, r₂, c, ᾱ, hr₁, hr, hc, hᾱ, hbd⟩
+  · exact two_regions_balls (by omega) hA hρ₁ hρ h₁ h₂
+  · exact two_regions_profile hm hA hα hrange hr₁ hr hc hᾱ hbd
+
+end Assembly
+
 end QtaimProofs.SurfaceLaw
