@@ -156,6 +156,52 @@ theorem IsDefiningAt.fderiv_eq_smul {Ω : Set X} {g g₀ : X → ℝ} {x : X} (h
   rw [map_neg] at h2
   linarith
 
+/-- Near `x`, a frontier point of `Ω` is a zero of a defining function. -/
+theorem IsDefiningAt.eventually_frontier_eq_zero {Ω : Set X} {g : X → ℝ} {x : X} (h : IsDefiningAt Ω g x) :
+    ∀ᶠ y in 𝓝 x, y ∈ frontier Ω → g y = 0 := by
+  obtain ⟨hC, -, hΩ⟩ := h
+  have hC' : ∀ᶠ y in 𝓝 x, ContinuousAt g y :=
+    (hC.eventually (by simp)).mono fun y hy => hy.continuousAt
+  filter_upwards [hΩ.eventually_nhds, hC'] with y hΩy hCy hfr
+  have hcl : y ∈ closure Ω := hfr.1
+  have hnint : y ∉ interior Ω := hfr.2
+  apply le_antisymm
+  · by_contra hpos
+    rw [not_le] at hpos
+    have hev : ∀ᶠ z in 𝓝 y, 0 < g z := hCy.eventually (lt_mem_nhds hpos)
+    have hnot : ∀ᶠ z in 𝓝 y, z ∉ Ω := by
+      filter_upwards [hev, hΩy] with z hz hzΩ hmem
+      exact absurd ((hzΩ.1 hmem)) (not_lt.2 hz.le)
+    obtain ⟨z, hz, hzΩ⟩ := mem_closure_iff_nhds.1 hcl _ hnot
+    exact hz hzΩ
+  · by_contra hneg
+    rw [not_le] at hneg
+    have hev : ∀ᶠ z in 𝓝 y, g z < 0 := hCy.eventually (gt_mem_nhds hneg)
+    have hin : ∀ᶠ z in 𝓝 y, z ∈ Ω := by
+      filter_upwards [hev, hΩy] with z hz hzΩ
+      exact hzΩ.2 hz
+    exact hnint (mem_interior_iff_mem_nhds.2 hin)
+
+/-- A differentiable curve in the frontier through `x`, followed from the right, has velocity in the kernel of the
+derivative of a defining function at `x`. -/
+theorem IsDefiningAt.fderiv_curve_eq_zero {Ω : Set X} {g : X → ℝ} {x : X} (hg : IsDefiningAt Ω g x)
+    {c : ℝ → X} {w : X} (hc0 : c 0 = x) (hc : HasDerivWithinAt c w (Ici 0) 0)
+    (hfr : ∀ᶠ s in 𝓝[≥] (0 : ℝ), c s ∈ frontier Ω) : fderiv ℝ g x w = 0 := by
+  have hd : DifferentiableAt ℝ g x := hg.1.differentiableAt_one
+  have h1 : HasFDerivAt g (fderiv ℝ g x) (c 0) := by
+    rw [hc0]
+    exact hd.hasFDerivAt
+  have h2 : HasDerivWithinAt (g ∘ c) (fderiv ℝ g x w) (Ici 0) 0 := h1.comp_hasDerivWithinAt 0 hc
+  have hcont : Tendsto c (𝓝[≥] (0 : ℝ)) (𝓝 x) := by
+    rw [← hc0]
+    exact hc.continuousWithinAt.tendsto
+  have hz : ∀ᶠ s in 𝓝[≥] (0 : ℝ), g (c s) = 0 := by
+    filter_upwards [hfr, hcont.eventually hg.eventually_frontier_eq_zero] with s hs hs2 using hs2 hs
+  have h3 : HasDerivWithinAt (g ∘ c) 0 (Ici 0) 0 :=
+    (hasDerivWithinAt_const (0 : ℝ) (Ici (0 : ℝ)) (0 : ℝ)).congr_of_eventuallyEq hz
+      (by simp [hc0, hg.2.1])
+  exact (uniqueDiffWithinAt_Ici (0 : ℝ)).eq_deriv _ h2 h3
+
 end Generic
 
 section Euclid
