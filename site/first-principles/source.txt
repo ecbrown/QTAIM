@@ -679,7 +679,7 @@ $J\cdot J=c^2(\rho_S^2+\rho_P^2)$, $J\cdot J_5=0$ (Fierz–Pauli–Kofink); $\rh
 evidence: Ref:Fierz identities, Takabayasi, Eckart; Ref:Wolfram AI blind pass C12
 !end
 
-K2 applied on a named slice selects $\rho_u$: its integral over a region is the (positive) electron count of the region on the slice, and the kinetic density built on the slice's positive inner product is nonnegative. The indefinite $\rho_S$ is excluded by the positivity of K2. {pt} The frame-free positive density $\rho_{\mathrm{prop}}$ is not excluded; it is the open competitor FP-25.
+K2 applied on a named slice selects $\rho_u$: its integral over a region is the (positive) electron count of the region on the slice, and the kinetic density built on the slice's positive inner product is nonnegative. The indefinite $\rho_S$ is excluded by the positivity of K2. {pt} The frame-free positive density $\rho_{\mathrm{prop}}$ is not excluded; it is the open competitor FP-25. (Across the full Standard Model $\mathcal{L}_{\mathrm{SM}}$, however, chiral fermions $\gamma_5\psi=\pm\psi$ have $\rho_S=\rho_P=0$ so $\rho_{\mathrm{prop}}\equiv 0$ everywhere and fails M4; even inside $\mathcal{L}_{\mathrm{chem}}$, $\rho_{\mathrm{prop}}$ has codimension-2 conical creases on null-current loci where $\rho_S=\rho_P=0$, whereas $\rho_u$ remains smooth and positive.)
 
 !claim FP-29 | leancheck | When $\rho_{\mathrm{prop}}$ and $\rho_u$ coincide
 If the spatial part of the current vanishes in the frame $u$ (a real, time-reversal-even state, with no magnetic field and no current), then $v=u$, $\Lambda=1$ and $\rho_{\mathrm{prop}}=\rho_u$ at every point. The competitor differs from the slice density only where currents flow, and the quantity $\Lambda(\mathbf{r})=u\cdot v$ measures by how much.
