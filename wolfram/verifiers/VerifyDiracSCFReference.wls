@@ -63,5 +63,5 @@ If[result["verdict"] =!= "PASS",
   WriteString["stderr", "verification failed: " <> result["message"] <> " [" <> result["verdict"] <> "]\n"];
   Exit[2]];
 QTAIMDiracSCF`qtaimDiracSCFWriteReceipt[options["output"], result["receipt"]];
-Print["verified ", result["receipt"]["identity"]["reference_kind"], ": ", options["output"]];
+WriteString["stdout", "verified " <> result["receipt"]["identity"]["reference_kind"] <> ": " <> options["output"] <> "\n"];
 Exit[0];

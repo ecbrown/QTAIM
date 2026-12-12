@@ -329,33 +329,43 @@ jsonString[s_String] := "\"" <> StringJoin[Map[Function[ch,
       True, ch]]], Characters[s]]] <> "\"";
 
 (* Python's repr of a double, which is what json.dumps writes: the fewest significant digits that read back to the same
-   double, in Python's layout. The digits come from exact arithmetic on the binary value, so no formatting of Wolfram's
-   enters. The layout is a decimal point with at least one digit after it, and the exponent form (e-05, e+16) when the
-   decimal point lies at or before the fourth place to the left of the first digit, or beyond the sixteenth place to the
-   right of it. *)
-$maxDoubleRational = Rationalize[$MaxMachineNumber, 0];
-$minDoubleRational = Rationalize[$MinMachineNumber, 0];
-jsonReal[x_Real] := Module[{a = Abs[x], r, e10, m, ex, cand, found = None, p, ds, n, decpt, body, sign = If[x < 0., "-", ""]},
+   double, and among the decimals of that length the one nearest the double, in Python's layout. All of it is exact
+   arithmetic: the double is taken as the rational that it equals (SetPrecision[x, Infinity]; Rationalize[x, 0] only gives
+   a simple rational near it), the reals that round to it form an interval whose ends lie half the spacing of the doubles
+   away (a quarter below a power of two, where the spacing halves) and belong to it when its mantissa is even, and a
+   decimal of p digits is accepted when it lies in the interval. The nearest decimal of p digits may lie outside the
+   interval while its neighbor lies inside, below a power of two, so the neighbors are tried too. No conversion of
+   Wolfram's from a decimal to a double enters. The layout is a decimal point with at least one digit after it, and the
+   exponent form (e-05, e+16) when the decimal point lies at or before the fourth place to the left of the first digit, or
+   beyond the sixteenth place to the right of it. *)
+jsonReal[x_Real] := Module[{a, r, e10, e2, ulp, lo, hi, evenQ, found = None, p, scale, m0, cands, m, ex, ds, n, decpt, body, sign = If[x < 0., "-", ""]},
   If[!MachineNumberQ[x], Return[jsonReal[N[x]], Module]];
   If[!realQ[x], Return["null", Module]];
   If[x == 0., Return["0.0", Module]];
-  r = Rationalize[a, 0];
+  a = Abs[x];
+  r = SetPrecision[a, Infinity];
   e10 = Floor[Log10[N[r, 30]]];
   While[10^e10 > r, e10--];
   While[10^(e10 + 1) <= r, e10++];
+  e2 = Floor[Log2[N[r, 30]]];
+  While[2^e2 > r, e2--];
+  While[2^(e2 + 1) <= r, e2++];
+  ulp = 2^(Max[e2, -1022] - 52);
+  evenQ = EvenQ[r/ulp];
+  lo = r - If[r == 2^e2 && e2 > -1022, ulp/4, ulp/2];
+  hi = r + ulp/2;
   Do[
-    m = Round[r 10^(p - 1 - e10)];
-    ex = e10;
-    If[m >= 10^p, m = m/10; ex++];
-    (* A candidate outside the range of the normal doubles is not tried: beyond the largest, Wolfram's N gives a number that is no
-       machine number and whose difference from a is not known to be nonzero. A difference of two doubles is exact when they lie
-       within a factor of two, so a zero difference is equality of bits; near the smallest normal double the difference may be
-       subnormal, which Wolfram says in a message, and it is not zero. *)
-    cand = m 10^(ex - p + 1);
-    If[$minDoubleRational <= cand <= $maxDoubleRational && Quiet[N[cand] - a == 0., General::munfl], found = {m, ex}; Break[]],
+    scale = 10^(e10 - p + 1);
+    m0 = Round[r/scale];
+    cands = Select[{m0, m0 + 1, m0 - 1}, 10^(p - 1) <= # <= 10^p && If[evenQ, lo <= # scale <= hi, lo < # scale < hi] &];
+    If[cands =!= {},
+      m = First[SortBy[cands, Abs[# scale - r] &]];
+      ex = e10;
+      If[m == 10^p, m = 10^(p - 1); ex = e10 + 1];
+      found = {m, ex}; Break[]],
     {p, 17}];
-  If[found === None, found = {m, ex}];
-  ds = IntegerString[found[[1]]];
+  If[found === None, found = {m0, e10}];
+  ds = StringReplace[IntegerString[found[[1]]], RegularExpression["0+$"] -> ""];
   n = StringLength[ds];
   decpt = found[[2]] + 1;
   body = If[decpt <= -4 || decpt > 16,
@@ -594,9 +604,20 @@ relativeError[a_List, b_List, atol_, rtol_] := Module[{d = Abs[a - b], limit = a
    readers. The record names them in that order and gives the SHA-256 of their bytes concatenated in that order, which
    is what `cat script package readers | sha256sum` prints. *)
 verifierFiles[script_] := Join[If[StringQ[script], {script}, {}], {$packagePath, FileNameJoin[{DirectoryName[$packagePath], "QTAIMDirac.wl"}]}];
-verifierRecord[schema_String, script_] := Module[{files = verifierFiles[script]},
+
+(* The bytes of a file, read through a stream of its own. The script that is running holds a text stream on its own file,
+   and ReadByteArray of a file name would reuse that stream and refuse it. *)
+fileBytes[path_String] := Module[{stream = OpenRead[path, BinaryFormat -> True], bytes},
+  If[Head[stream] =!= InputStream, Return[$Failed, Module]];
+  bytes = ReadByteArray[stream];
+  Close[stream];
+  If[Head[bytes] === ByteArray, Normal[bytes], If[bytes === EndOfFile, {}, $Failed]]];
+
+verifierRecord[schema_String, script_] := Module[{files = verifierFiles[script], contents},
+  contents = fileBytes /@ files;
+  If[MemberQ[contents, $Failed], refuse["not-run", "verifier_files_present", "cannot read the verifier files " <> StringRiffle[files, ", "]]];
   <|"schema" -> schema, "basename" -> StringRiffle[FileNameTake /@ files, "+"],
-    "sha256" -> IntegerString[Hash[ByteArray[Join @@ (Normal[ReadByteArray[#]] & /@ files)], "SHA256"], 16, 64]|>];
+    "sha256" -> IntegerString[Hash[ByteArray[Join @@ contents], "SHA256"], 16, 64]|>];
 
 Options[qtaimDiracSCFVerify] = {"CaptureResult" -> None, "ExpectedCheckpointSHA256" -> None, "ExpectedWFXSHA256" -> None,
   "NativeOutput" -> None, "C" -> True, "VerifierScript" -> None};

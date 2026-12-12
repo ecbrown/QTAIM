@@ -114,6 +114,6 @@ Do[
 tsv[FileNameJoin[{outDir, "compare-scf.tsv"}], {"route", "job", "verdict", "python", "unexpected_differences", "largest_noise_difference",
   "not_comparable_fields", "refusal_message", "same_refusal_as_python", "seconds"}, compareRows];
 tsv[FileNameJoin[{outDir, "differences-scf.tsv"}], {"job", "class", "kind", "path", "wolfram", "python", "difference"}, differenceRows];
-Print["SCF cases ", Length[cases], "; verdicts ", Counts[#[[3]] & /@ compareRows],
-  "; unexpected differences ", Total[ToExpression /@ Select[#[[5]] & /@ compareRows, # =!= "" &]]];
-Print["results in ", outDir];
+WriteString["stdout", "SCF cases " <> ToString[Length[cases]] <> "; verdicts " <> ToString[Counts[#[[3]] & /@ compareRows], InputForm] <>
+  "; unexpected differences " <> ToString[Total[ToExpression /@ Select[#[[5]] & /@ compareRows, # =!= "" &]]] <> "\n"];
+WriteString["stdout", "results in " <> outDir <> "\n"];
