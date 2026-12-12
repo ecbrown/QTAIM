@@ -4,7 +4,7 @@
 <header class="art-head">
   <div class="eyebrow">Essays · Learning the Subject</div>
   <h1>The Calculus of Variations, from Euler–Lagrange to Open Atoms</h1>
-  <p class="lede">What can a student learn once and then use again and again, from a sliding bead to an atom in a molecule? The calculus of variations is one of the best answers there is: for the effort it asks, it returns the Euler–Lagrange equation, mechanics, Noether’s theorem, a way into optimal control and the field equations. This page is a tribute to it and a short tutorial.</p>
+  <p class="lede">Which equations of physics and chemistry follow from making one quantity stationary? The calculus of variations gives the Euler–Lagrange equation, mechanics, Noether’s theorem, a route into optimal control and the field equations. This page is a short tutorial.</p>
 </header>
 
 <section class="prose-sec">
@@ -21,7 +21,7 @@
 </section>
 
 <section class="prose-sec">
-  <h2>3. The Move: Deriving the Euler–Lagrange Equation</h2>
+  <h2>3. Deriving the Euler–Lagrange Equation</h2>
   <p>Let a number J depend on a curve y(x) between two fixed end points.</p>
   <div class="eq-box"><span class="eq-label">A functional</span><math display="block"><mrow><mi>J</mi><mrow><mo>[</mo><mi>y</mi><mo>]</mo></mrow><mo>=</mo><msubsup><mrow><mo>∫</mo></mrow><mrow><msub><mrow><mi>x</mi></mrow><mrow><mn>0</mn></mrow></msub></mrow><mrow><msub><mrow><mi>x</mi></mrow><mrow><mn>1</mn></mrow></msub></mrow></msubsup><mi>F</mi><mrow><mo>(</mo><mi>x</mi><mo>,</mo><mi>y</mi><mo>,</mo><msup><mrow><mi>y</mi></mrow><mrow><mo>′</mo></mrow></msup><mo>)</mo></mrow><mi>d</mi><mi>x</mi></mrow></math></div>
   <p><b>Step 1: nudge the curve.</b> Replace y by y + ϵη, where η is any smooth function that vanishes at both ends, and ϵ is a number. Now J is an ordinary function of ϵ.</p>
@@ -71,7 +71,7 @@
 </section>
 
 <section class="prose-sec">
-  <h2>6. Noether: What a Symmetry Gives Back</h2>
+  <h2>6. Noether’s Theorem: Symmetries and Conservation Laws</h2>
   <p>Shift every path by a small amount, q → q + ϵη, where now η may depend on q, q̇ and t and need not vanish at the ends. Call this a <b>symmetry</b> if, for every path, whether or not it obeys the equations of motion, the Lagrangian changes only by a total time derivative:</p>
   <div class="eq-box"><span class="eq-label">Definition of the symmetry, to first order</span><math display="block"><mrow><mi>δ</mi><mi mathvariant="normal">L</mi><mo>=</mo><mi>ϵ</mi><mfrac><mrow><mi>d</mi><mi>K</mi></mrow><mrow><mi>d</mi><mi>t</mi></mrow></mfrac></mrow></math></div>
   <p><b>Step 1: compute the same change by the chain rule.</b></p>
@@ -103,7 +103,7 @@
   <div class="eq-box"><span class="eq-label">Necessary conditions</span><math display="block"><mrow><mover accent="true"><mi>x</mi><mo>˙</mo></mover><mo>=</mo><mfrac><mrow><mi>∂</mi><mi>H</mi></mrow><mrow><mi>∂</mi><mi>p</mi></mrow></mfrac><mspace width="1.2em"/><mover accent="true"><mi>p</mi><mo>˙</mo></mover><mo>=</mo><mo>−</mo><mfrac><mrow><mi>∂</mi><mi>H</mi></mrow><mrow><mi>∂</mi><mi>x</mi></mrow></mfrac></mrow></math><math display="block"><mrow><mfrac><mrow><mi>∂</mi><mi>H</mi></mrow><mrow><mi>∂</mi><mi>u</mi></mrow></mfrac><mo>=</mo><mn>0</mn></mrow></math></div>
   <p><b>Step 4: the ends.</b> Where the final value of x is free, the boundary term gives the <b>transversality condition</b> p(t<sub>f</sub>) = −∂Φ/∂x. Where it is prescribed, δx vanishes there and p is not restricted. If the final time is also free, take Φ = 0 with a prescribed end point: ending δt later while still arriving at the same point changes J by (pẋ − H)δt from the longer integral and by −pẋ δt from the shifted path, in total −H δt. So H = 0 at the end. If f and ℓ do not depend on t, H keeps one value along a solution, and is then zero throughout.</p>
   <p>These steps assume that the constraint can be carried by such a p in the form above. Special problems need an extra constant multiplying ℓ that can be zero; they are not treated here.</p>
-  <h3>Euler–Lagrange is inside</h3>
+  <h3>The Euler–Lagrange equation as a special case</h3>
   <p>Let the control be the velocity itself, q̇ = u, and let the running cost be a Lagrangian, ℓ = L(q, u, t). Then H = pu − L, and the conditions read</p>
   <div class="eq-box"><span class="eq-label">The control is the velocity</span><math display="block"><mrow><mi>p</mi><mo>=</mo><mfrac><mrow><mi>∂</mi><mi mathvariant="normal">L</mi></mrow><mrow><mi>∂</mi><mi>u</mi></mrow></mfrac><mspace width="1.2em"/><mover accent="true"><mi>p</mi><mo>˙</mo></mover><mo>=</mo><mfrac><mrow><mi>∂</mi><mi mathvariant="normal">L</mi></mrow><mrow><mi>∂</mi><mi>q</mi></mrow></mfrac></mrow></math><math display="block"><mrow><mfrac><mrow><mi>d</mi></mrow><mrow><mi>d</mi><mi>t</mi></mrow></mfrac><mrow><mo>(</mo><mfrac><mrow><mi>∂</mi><mi mathvariant="normal">L</mi></mrow><mrow><mi>∂</mi><mover accent="true"><mi>q</mi><mo>˙</mo></mover></mrow></mfrac><mo>)</mo></mrow><mo>−</mo><mfrac><mrow><mi>∂</mi><mi mathvariant="normal">L</mi></mrow><mrow><mi>∂</mi><mi>q</mi></mrow></mfrac><mo>=</mo><mn>0</mn></mrow></math></div>
   <p>The costate is the momentum, H = pq̇ − L is the energy of section 6, and a free end with Φ = 0 gives p(t<sub>f</sub>) = ∂L/∂q̇ = 0, the free-end condition of section 3.</p>
@@ -147,7 +147,7 @@
   <p>Let S(q, t) be Hamilton’s action along the actual motion that leaves a fixed start and arrives at q at time t. Moving the arrival point, the boundary term of section 3 gives ∂S/∂q = ∂L/∂q̇ = p. Along one motion dS/dt = L = ∂<sub>t</sub>S + pq̇. Hence ∂<sub>t</sub>S = −H:</p>
   <div class="eq-box"><span class="eq-label">Hamilton–Jacobi equation</span><math display="block"><mrow><msub><mrow><mi>∂</mi></mrow><mrow><mi>t</mi></mrow></msub><mi>S</mi><mo>+</mo><mi>H</mi><mrow><mo>(</mo><mi>q</mi><mo>,</mo><msub><mrow><mi>∂</mi></mrow><mrow><mi>q</mi></mrow></msub><mi>S</mi><mo>,</mo><mi>t</mi><mo>)</mo></mrow><mo>=</mo><mn>0</mn></mrow></math></div>
   <p>Here H is written with the velocity eliminated in favor of p. Bellman’s W looks the other way, from the present to the end: for the velocity problem, −W obeys this same equation. Hamilton’s essays led Jacobi to develop the theory of this equation.</p>
-  <h3>The price</h3>
+  <h3>The curse of dimensionality</h3>
   <p>W answers the question from every starting state at once, which gives a feedback rule: measure the state, then act. But tabulating it with N points along each of n state variables takes N<sup>n</sup> points; 100 points and 6 variables already make 10<sup>12</sup>. Bellman called this the curse of dimensionality. Pontryagin’s equations involve only 2n ordinary differential equations, but they describe one path at a time, with conditions at both ends, and are only necessary.</p>
 </section>
 

@@ -28,6 +28,7 @@ qtaimSymmetricInertia::usage = "qtaimSymmetricInertia[a, err, tol] gives the ine
 qtaimSpacetimeSylvester4D::usage = "qtaimSpacetimeSylvester4D[hess4x4, eigTol] gives rank and signature of a 4x4 symmetric spacetime Hessian from its decided eigenvalues; status is -6 if any is undetermined.";
 qtaimStateCheckRDM::usage = "qtaimStateCheckRDM[nSpinors, wfxRe, wfxIm, nativeForm, nativeRe, nativeIm, controlRe, controlIm, tolerance] mirrors qtaim_state_check_rdm. It compares the n x n spinor 1-RDM W = wfxRe + I wfxIm of an exported state with the source program's matrix N, given as nativeForm 1 (spinor order, n x n) or 2 (a real Kramers-pair matrix P of size n/2, expanded to N(2p, 2q) = N(2p+1, 2q+1) = P(p, q)/2 and zero elsewhere), and tests an optional control, a deliberately wrong matrix in the same form, that must be rejected. A matrix is a rank-2 array or the flat row-major list the C function takes. nativeIm, controlRe and controlIm may be None; nativeIm and controlIm must be None in the pair form, and controlIm needs controlRe. tolerance must be positive. The result is an Association with the keys of qtaim_state_rdm_report in the C order, computed in machine precision by whole-matrix operations and independently of libqtaim; invalid or non-finite input gives a Failure.";
 qtaimStateCheckSpectral::usage = "qtaimStateCheckSpectral[n, nSupport, dRe, dIm, vRe, vIm, occupations, occupationBound, nWeights, weights] mirrors qtaim_state_check_spectral. It rebuilds R = V diag(occupations) V^H from the natural spinors V (n x nSupport, 1 <= nSupport <= n) and compares it with the source 1-RDM D = dRe + I dIm (n x n): residual_max is the largest modulus of R - D, residual_frobenius its Frobenius norm, and both are tested against 100 $MachineEpsilon n max(1, max|D|). It also reports the occupation range, the negative occupations and their admissibility against occupationBound (positive), and the count and sum of the negative entries of the signed channel weights (a list of length nWeights, or None when nWeights is 0). The result is an Association with the keys of qtaim_state_spectral_report in the C order, computed in machine precision by whole-matrix operations and independently of libqtaim; invalid or non-finite input gives a Failure.";
+qtaimStateCheckSCF::usage = "qtaimStateCheckSCF[nPairs, nLarge, nSmall, nProbes, wfxOccupations, nativeOccupations, wfxEnergies, nativeEnergies, wfxLarge, nativeLarge, wfxSmall, nativeSmall, largeValues, smallValues, tolerances] mirrors qtaim_state_check_scf. For a Kramers-restricted four-component SCF reference it compares the pair occupations and energies, the spin-summed primitive 1-RDMs D(p, q) = sum_k n_k sum_c Q[k][p][c] Q[k][q][c] of the large and the small component, and the density at the probe points, of a WFX (the wfx arguments) and of the source program's own orbitals (the native arguments), both on one shared primitive basis. The quaternion coefficients are rank-3 arrays {nPairs, nPrim, 4} or flat row-major lists, and largeValues and smallValues, the primitives at the probe points, are rank-2 arrays {nProbes, nPrim} or flat lists. tolerances is None, which selects the published bounds {1*^-13, 1*^-13, 1*^-10, 1*^-12, 1*^-12, 2*^-10, 2*^-11}, a list of the seven values, or an Association with the keys occupation_atol, occupation_rtol, energy_atol, energy_rtol, rdm_relative_frobenius, density_atol and density_rtol; each must be a finite positive real. The result is an Association with the keys of qtaim_state_scf_report in the C order, computed in machine precision by whole-array operations (Dot, Total, Norm) and independently of libqtaim; invalid or non-finite input gives a Failure. Entries of moderate size are assumed: the C function guards the norms against overflow, this one does not.";
 qtaimHermiteCoulombR0::usage = "qtaimHermiteCoulombR0[lTop, p, rpc] evaluates (2 Pi / p) R_{t,u,v}^{(0)}(p, P - r) for all t + u + v <= lTop.";
 qtaimEvalMaxwellFieldsBatch::usage = "qtaimEvalMaxwellFieldsBatch[wfn, pts, puncturedAtomA] evaluates exact Boys-Hermite potentials phi, electric fields E = -grad phi, and punctured 3D IQA integrand u_IQA.";
 qtaimIntegrateAtomAdaptive::usage = "qtaimIntegrateAtomAdaptive[wfn, atom, nTheta, nPhi, tolN, tolE, maxRays, computeIQA] integrates one basin (0-based atom) over every in-basin segment, adaptively in angle and radius, and reports the achieved error estimates.";
@@ -3419,9 +3420,10 @@ h2pLChemFull[paramsAssoc_Association] := Module[
 
 (* -------------------------------------------------------------------------
    State checks: an exported state against the source program's own data
-   qtaimStateCheckRDM and qtaimStateCheckSpectral mirror qtaim_state_check_rdm and qtaim_state_check_spectral from
-   the definitions in include/QTAIM.h. They use whole-matrix operations in machine precision (Tr, ConjugateTranspose,
-   KroneckerProduct, Dot) and not the C loops, so that an index slip in one stack is not repeated in the other.
+   qtaimStateCheckRDM, qtaimStateCheckSpectral and qtaimStateCheckSCF mirror qtaim_state_check_rdm,
+   qtaim_state_check_spectral and qtaim_state_check_scf from the definitions in include/QTAIM.h. They use whole-matrix
+   operations in machine precision (Tr, ConjugateTranspose, KroneckerProduct, Dot, Total, Norm) and not the C loops,
+   so that an index slip in one stack is not repeated in the other.
    ------------------------------------------------------------------------- *)
 
 qtaimStateFailure[fn_String, reason_String] :=
@@ -3559,6 +3561,95 @@ qtaimStateCheckSpectral[n_, nSupport_, dRe_, dIm_, vRe_, vIm_, occupations_, occ
     "negative_weight_sum" -> N[Total[negativeWeights]]
   |>
 ];
+
+(* ---- the SCF reference check ---------------------------------------------------------------------------------- *)
+
+(* the entries of an array with the given dimensions, from the nested array or from its flat row-major list;
+   $Failed if the size is wrong or an entry is not a finite real *)
+qtaimStateArray[a_, dims_List] := Module[{m},
+  m = Which[
+    ArrayQ[a, Length[dims]] && Dimensions[a] === dims, a,
+    ArrayQ[a, 1] && Length[a] === Times @@ dims, ArrayReshape[a, dims],
+    True, $Failed
+  ];
+  If[m === $Failed, Return[$Failed, Module]];
+  m = N[m];
+  If[AllTrue[Flatten[m], qtaimStateRealQ], m, $Failed]
+];
+
+qtaimStateSCFPublished = {1.*^-13, 1.*^-13, 1.*^-10, 1.*^-12, 1.*^-12, 2.*^-10, 2.*^-11};
+qtaimStateSCFToleranceKeys = {"occupation_atol", "occupation_rtol", "energy_atol", "energy_rtol",
+  "rdm_relative_frobenius", "density_atol", "density_rtol"};
+
+(* the seven tolerances as machine reals, or $Failed *)
+qtaimStateSCFTolerances[None] := qtaimStateSCFPublished;
+qtaimStateSCFTolerances[t_List] /; Length[t] === 7 := Module[{v = If[AllTrue[t, NumericQ], N[t], $Failed]},
+  If[v =!= $Failed && AllTrue[v, qtaimStateRealQ[#] && # > 0. &], v, $Failed]];
+qtaimStateSCFTolerances[t_Association] := If[Sort[Keys[t]] === Sort[qtaimStateSCFToleranceKeys],
+  qtaimStateSCFTolerances[Lookup[t, qtaimStateSCFToleranceKeys]], $Failed];
+qtaimStateSCFTolerances[_] := $Failed;
+
+(* the largest |a - b| and the largest |a - b| / (atol + rtol max(|a|, |b|)) over two lists of the same length *)
+qtaimStateScaled[a_List, b_List, atol_, rtol_] := Module[{delta = Abs[a - b], limit},
+  limit = atol + rtol MapThread[Max, {Abs[a], Abs[b]}];
+  {Max[delta], Max[delta/limit]}
+];
+
+(* D = sum over the pairs k of n_k Q_k Q_k^T, with Q_k the nPrim x 4 coefficients of pair k *)
+qtaimStateGram[occ_List, q_] := Total[MapThread[#1 (#2 . Transpose[#2]) &, {occ, q}]];
+
+(* the density rho(j) = sum over p, q of chi[j][p] D(p, q) chi[j][q] at every probe *)
+qtaimStateProbeDensity[chi_, d_] := Total[(chi . d) chi, {2}];
+
+(* the largest |D_W - D_N| and the Frobenius norm of the difference over max(1, ||D_W||, ||D_N||) *)
+qtaimStateRDMDifference[dW_, dN_] := Module[{diff = dW - dN},
+  {Max[Abs[diff]], Norm[diff, "Frobenius"]/Max[1., Norm[dW, "Frobenius"], Norm[dN, "Frobenius"]]}
+];
+
+qtaimStateCheckSCF[nPairs_, nLarge_, nSmall_, nProbes_, wfxOccupations_, nativeOccupations_, wfxEnergies_,
+    nativeEnergies_, wfxLarge_, nativeLarge_, wfxSmall_, nativeSmall_, largeValues_, smallValues_, tolerances_] :=
+  Module[
+    {fn = "qtaimStateCheckSCF", tol, arrays, occW, occN, enW, enN, qlW, qlN, qsW, qsN, chiL, chiS, occAbs, occScaled,
+     enAbs, enScaled, dlW, dlN, dsW, dsN, largeAbs, largeRel, smallAbs, smallRel, rhoW, rhoN, denAbs, denScaled},
+    If[!AllTrue[{nPairs, nLarge, nSmall, nProbes}, IntegerQ[#] && 1 <= # <= 2147483647 &],
+      Return[qtaimStateFailure[fn, "nPairs, nLarge, nSmall and nProbes must be integers from 1 to 2147483647"], Module]];
+    tol = qtaimStateSCFTolerances[tolerances];
+    If[tol === $Failed,
+      Return[qtaimStateFailure[fn, "tolerances must be None, seven finite positive reals, or an Association with " <>
+        "the keys of qtaim_state_scf_tolerances"], Module]];
+    arrays = {qtaimStateVector[wfxOccupations, nPairs], qtaimStateVector[nativeOccupations, nPairs],
+      qtaimStateVector[wfxEnergies, nPairs], qtaimStateVector[nativeEnergies, nPairs],
+      qtaimStateArray[wfxLarge, {nPairs, nLarge, 4}], qtaimStateArray[nativeLarge, {nPairs, nLarge, 4}],
+      qtaimStateArray[wfxSmall, {nPairs, nSmall, 4}], qtaimStateArray[nativeSmall, {nPairs, nSmall, 4}],
+      qtaimStateArray[largeValues, {nProbes, nLarge}], qtaimStateArray[smallValues, {nProbes, nSmall}]};
+    If[MemberQ[arrays, $Failed],
+      Return[qtaimStateFailure[fn, "each array must have the size its arguments imply, with finite real entries"],
+        Module]];
+    {occW, occN, enW, enN, qlW, qlN, qsW, qsN, chiL, chiS} = arrays;
+    {occAbs, occScaled} = qtaimStateScaled[occW, occN, tol[[1]], tol[[2]]];
+    {enAbs, enScaled} = qtaimStateScaled[enW, enN, tol[[3]], tol[[4]]];
+    {dlW, dlN} = {qtaimStateGram[occW, qlW], qtaimStateGram[occN, qlN]};
+    {dsW, dsN} = {qtaimStateGram[occW, qsW], qtaimStateGram[occN, qsN]};
+    {largeAbs, largeRel} = qtaimStateRDMDifference[dlW, dlN];
+    {smallAbs, smallRel} = qtaimStateRDMDifference[dsW, dsN];
+    rhoW = qtaimStateProbeDensity[chiL, dlW] + qtaimStateProbeDensity[chiS, dsW];
+    rhoN = qtaimStateProbeDensity[chiL, dlN] + qtaimStateProbeDensity[chiS, dsN];
+    {denAbs, denScaled} = qtaimStateScaled[rhoW, rhoN, tol[[6]], tol[[7]]];
+    <|
+      "n_pairs" -> nPairs,
+      "n_probes" -> nProbes,
+      "occupations_match" -> Boole[qtaimStateAtMost[occScaled, 1.]],
+      "energies_match" -> Boole[qtaimStateAtMost[enScaled, 1.]],
+      "rdm_match" -> Boole[qtaimStateAtMost[largeRel, tol[[5]]] && qtaimStateAtMost[smallRel, tol[[5]]]],
+      "density_match" -> Boole[qtaimStateAtMost[denScaled, 1.]],
+      "occupation_max_abs" -> N[occAbs], "occupation_max_scaled" -> N[occScaled],
+      "energy_max_abs" -> N[enAbs], "energy_max_scaled" -> N[enScaled],
+      "large_max_abs" -> N[largeAbs], "large_relative_frobenius" -> N[largeRel],
+      "small_max_abs" -> N[smallAbs], "small_relative_frobenius" -> N[smallRel],
+      "density_max_abs" -> N[denAbs], "density_max_scaled" -> N[denScaled],
+      "wfx_electrons" -> N[Total[occW]], "native_electrons" -> N[Total[occN]]
+    |>
+  ];
 
 End[];
 EndPackage[];
