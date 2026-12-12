@@ -18,6 +18,7 @@ qtaimCEvalWFX4CDensityBatch::usage = "qtaimCEvalWFX4CDensityBatch[path, stateOrd
 qtaimCWFX4CDensityGetRDM::usage = "qtaimCWFX4CDensityGetRDM[path, stateOrdinal, densityKind] loads the four-component WFX state selected as in qtaimCEvalWFX4CDensityBatch, queries n and copies the state's spinor 1-RDM with qtaim_wfx_4c_density_get_rdm, and releases the handle. The result reports the selected identity and gives nSpinors and the matrices re and im (n x n, element (i, j) of the file's <Real Part> and <Imag Part> at row i, column j, spinors in the file's order).";
 qtaimCStateCheckRDM::usage = "qtaimCStateCheckRDM[nSpinors, wfxRe, wfxIm, nativeForm, nativeRe, nativeIm, controlRe, controlIm, tolerance] calls qtaim_state_check_rdm in libqtaim with the arguments of qtaimStateCheckRDM (matrices as rank-2 arrays or flat row-major lists; None for a null pointer) and returns the fields of qtaim_state_rdm_report as an Association in the C order. The wrapper checks only what C cannot see, the sizes of the arrays; every other invalid input is passed on, and C refuses it with a Failure tagged CStateCheckRDMError that carries the status code. Indeterminate and +-Infinity entries are passed as NaN and +-Inf, so that the C check refuses them.";
 qtaimCStateCheckSpectral::usage = "qtaimCStateCheckSpectral[n, nSupport, dRe, dIm, vRe, vIm, occupations, occupationBound, nWeights, weights] calls qtaim_state_check_spectral in libqtaim with the arguments of qtaimStateCheckSpectral (weights may be None, which is a null pointer) and returns the fields of qtaim_state_spectral_report as an Association in the C order. The wrapper checks only the sizes of the arrays; C refuses every other invalid input, with a Failure tagged CStateCheckSpectralError that carries the status code. Indeterminate and +-Infinity entries are passed as NaN and +-Inf, so that the C check refuses them.";
+qtaimCCartoonEval::usage = "qtaimCCartoonEval[spec, lmax, pts, derivOrder, options, backend, nThreads] builds the cartoon of the density of a spec with qtaim_cartoon_build_wfn in libqtaim (lmax 0..8; options is an Association with the optional keys \"rhoFloor\", \"boxMargin\" and \"ratio\", each 0 for the default of qtaim_cartoon_options), evaluates it with qtaim_cartoon_eval at the points pts and releases it. The result is a list of Associations with the keys rho, grad and hess (order 0, 1 or 2), as qtaimCartoonEval gives them. A build that C refuses gives a Failure tagged CCartoonBuildError that carries the status code.";
 qtaimCVersion::usage = "qtaimCVersion[] calls qtaim_version_{major,minor,patch} in libqtaim.";
 qtaimCLinalgTier::usage = "qtaimCLinalgTier[] calls qtaim_linalg_tier in libqtaim.";
 qtaimCShellNComp::usage = "qtaimCShellNComp[l, cart] calls qtaim_shell_ncomp in libqtaim.";
@@ -75,6 +76,8 @@ basinFlowResultFFIType = {
   "CDouble", "CDouble", "CDouble",
   ConstantArray["CDouble", 6], ConstantArray["CDouble", 6], ConstantArray["CDouble", 6],
   "CDouble", "CDouble", "Integer64", "Integer64", "CInt"};
+cartoonOptionsFFIType = {"CInt", "CInt", "CDouble", "CDouble", "CDouble"};
+ptrCartoonOptionsType = "RawPointer"::[cartoonOptionsFFIType];
 ptrCPSearchOptionsType = "RawPointer"::[cpSearchOptionsFFIType];
 ptrFlowOptionsType = "RawPointer"::[flowOptionsFFIType];
 ptrDensityBasinsReportType = "RawPointer"::[densityBasinsReportFFIType];
@@ -130,6 +133,9 @@ $ffiSigs = <|
       "CInt", "CInt", ptrDoubleType, ptrDoubleType, ptrDoubleType, ptrDoubleType, ptrDoubleType, "CDouble", "CInt",
       "OpaqueRawPointer", ptrStateSpectralReportType
     } -> "CInt"},
+  "cartoonBuildWfn" -> {"qtaim_cartoon_build_wfn", {"OpaqueRawPointer", "OpaqueRawPointer", ptrCartoonOptionsType, ptrInt32Type} -> "OpaqueRawPointer"},
+  "cartoonEval"   -> {"qtaim_cartoon_eval", {"OpaqueRawPointer", "Integer64", ptrDoubleType, "CInt", ptrDoubleType, ptrDoubleType, ptrDoubleType} -> "CInt"},
+  "cartoonDestroy" -> {"qtaim_cartoon_destroy", {"OpaqueRawPointer"} -> "Void"},
   "boysBatch"     -> {"qtaim_boys_batch", {"CInt", "Integer64", ptrDoubleType, ptrDoubleType} -> "CInt"},
   "wfnCreate"     -> {"qtaim_wfn_create_gto", {
       "CInt", ptrDoubleType, ptrDoubleType,
@@ -727,6 +733,39 @@ qtaimCSearchCriticalPoints[spec_Association, rhoFloor_: 0., boxMargin_: 0., maxR
         "criticalPoints" -> cps|>
     ]
   ]
+];
+
+qtaimCCartoonEval[spec_Association, lmax_Integer, pts_List, derivOrder_Integer: 2, options_Association: <||>,
+  backend_Integer: 2, nThreads_Integer: 2] := Module[{vals, result},
+  vals = {lmax, 0, N[Lookup[options, "rhoFloor", 0.]], N[Lookup[options, "boxMargin", 0.]], N[Lookup[options, "ratio", 0.]]};
+  If[!(AllTrue[Take[vals, {3, 5}], NumericQ[#] && Element[#, Reals] &] && -2147483648 <= lmax <= 2147483647 &&
+        MemberQ[{0, 1, 2}, derivOrder] && MatchQ[pts, {{_?NumericQ, _?NumericQ, _?NumericQ} ...}]),
+    Return[Failure["InvalidCartoonInput", <|"lmax" -> lmax, "options" -> options, "derivOrder" -> derivOrder|>], Module]];
+  result = withCWfn[spec, Function[{wfnPtr}, Module[{ctx, pOpt, pStatus, cart, status, nPts, pPts, pRho, pGrad, pHess, rc, rhoL, gradL, hessL},
+    ctx = ffi["ctxCreate"][backend, nThreads];
+    pOpt = RawMemoryExport[{vals}, cartoonOptionsFFIType];
+    pStatus = allocZeroInt32[1];
+    cart = ffi["cartoonBuildWfn"][ctx, wfnPtr, pOpt, pStatus];
+    status = First[RawMemoryImport[pStatus, {"List", 1}]];
+    If[NullRawPointerQ[cart],
+      ffi["ctxDestroy"][ctx];
+      Return[Failure["CCartoonBuildError", <|"Code" -> status|>], Module]];
+    nPts = Length[pts];
+    pPts = allocDouble[pts];
+    pRho = allocZeroDouble[nPts];
+    pGrad = allocZeroDouble[3 nPts];
+    pHess = allocZeroDouble[9 nPts];
+    rc = ffi["cartoonEval"][cart, nPts, pPts, derivOrder, pRho, pGrad, pHess];
+    rhoL = RawMemoryImport[pRho, {"List", nPts}];
+    gradL = Partition[RawMemoryImport[pGrad, {"List", 3 nPts}], 3];
+    hessL = Map[Partition[#, 3] &, Partition[RawMemoryImport[pHess, {"List", 9 nPts}], 9]];
+    ffi["cartoonDestroy"][cart];
+    ffi["ctxDestroy"][ctx];
+    If[rc != 0, Return[Failure["CCartoonEvalError", <|"Code" -> rc|>], Module]];
+    Table[<|"rho" -> rhoL[[i]], "grad" -> If[derivOrder >= 1, gradL[[i]], Missing["NotComputed"]],
+      "hess" -> If[derivOrder >= 2, hessL[[i]], Missing["NotComputed"]]|>, {i, nPts}]
+  ]]];
+  result
 ];
 
 qtaimCSpacetimeSylvester4D[hess4x4_List, eigTol_: 1.*^-10] := Module[{pH, pOut, rc, out},
