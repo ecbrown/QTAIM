@@ -83,11 +83,13 @@ correction. The fifth and the following are additions found in the walk.
   structure of the first variation for any family of regions and for equivalent representatives; the on-shell value
   of the Lagrangian for one particle; the criteria that fail to determine the atom; the determination theorem and
   coverage by basins; zero flux on regular patches of a basin boundary; the force and virial identities on boxes;
-  K = G and L(Ω) = 0 over invariant regions as volume integrals; Dirac balance laws on boxes.
+  K = G and L(Ω) = 0 over invariant regions as volume integrals; Dirac balance laws on boxes; the time-dependent first
+  variation of the action of the Laplacian representative over moving and deforming regions, on a solution, with no
+  net-flux term, and the vanishing of the first variation under a displacement alone (one particle, no vector potential).
 - **Argued**, derived by hand here or in HANDOFF Part 11 and not formalized: the many-electron reduction of the
   on-shell Lagrangian; the vacuousness of the constraint for translations and its form for scalings; the free
-  displacement of the surface; the time-dependent variation for the Laplacian representative; the Maxwell term of the
-  full action on shell; the sign error in (8.265); the failure of (8.250).
+  displacement of the surface for the gradient representative of a particular density; the Maxwell term of the full action
+  on shell; the sign error in (8.265); the failure of (8.250).
 - **Open**: surface forms of the force and virial theorems on an actual curved basin (the Lean statements are volume
   integrals or boxes); the variation over basins that move with a time-dependent state; basins with point nuclei in
   the variational statements; stationarity of the full Dirac–Maxwell regional action as a Lean theorem; the response
@@ -198,7 +200,8 @@ the first variation is the current flux for every family of regions, with no con
 λ ≠ 1 the current flux alone results exactly when N′(0) = 0, the constraint (8.117). Generators for which N′(0) = 0
 holds automatically: a uniform translation of state and region together (N is constant), a phase change (ρ does not
 change). For the scaling ψ_s(x) = ζ^{3/2} ψ(ζx), Ω_s = Ω/ζ, ζ = e^s: N(s) = ζ² N(0), so N′(0) = 2N(0), which
-vanishes exactly when the net flux of the region vanishes.
+vanishes exactly when the net flux of the region vanishes. For Ψ(ζx), the family that (8.186) uses once the factor
+ζ^{3/2} is dropped (section 5.5), N(s) = ζ⁻¹N(0) and N′(0) = −N(0); it too vanishes exactly when the net flux does.
 
 *Lean.* `OpenAtom.variation_eq_current_add_net_flux` (smooth images of boxes; fields C³, family C²; the stationary
 equation on the unvaried region), with `OpenAtom.hasDerivAt_Gval`, `hasDerivAt_Nval`, `Nval_eq_flux`,
@@ -207,9 +210,15 @@ vanishes); `OpenAtom.variation_is_current_of_zero_flux_family`; `OpenAtom.variat
 (representatives, coefficient (1 − λ)/4). The time-dependent action: `OpenAtom.hasDerivAt_action` and
 `OpenAtom.surfTerm_eq_current_net_flux` (the surface term is minus the flux of the generator current, minus the
 generator carried by the moving boundary, minus a quarter of the variation of the net flux). The time-dependent form
-for the Laplacian representative follows by adding the divergence; it is argued, not stated in Lean. The
-many-electron form is the same computation with the effective one-electron densities (argued). Translation and
-scaling are computed above, not in Lean.
+for the Laplacian representative is proved for one particle without a vector potential (module `OpenAtomLaplacian`).
+`OpenAtom.lagK_eq_residuals`: ℒ_K = ½(uR_u + vR_v), with R_u and R_v the residuals of the real and imaginary parts of the
+Schrödinger equation, so ℒ_K vanishes where the equation holds. `OpenAtom.hasDerivAt_actionK_on_solution`: on shell, for
+any smooth trial variation and any moving and deforming image of a box, the first variation is the change of the content
+of the generator between the two times, minus the time integral of the flux of the generator current, minus the generator
+carried by the moving boundary. There is no term in the net flux of ∇ρ, and no condition on the family of regions. *Not
+shown:* the converse (a vanishing first variation for every variation gives the field equations), many electrons, a
+vector potential, and basins that move with the state. The many-electron form is the same computation with the effective
+one-electron densities (argued). Translation and scaling are computed above, not in Lean.
 
 ### T3. A free displacement of the surface
 
@@ -221,8 +230,12 @@ condition fails. For a representative whose on-shell value is zero (ℒ_K, the f
 stationary and the displacement selects nothing.
 
 *Lean.* `OpenAtom.hasDerivAt_Gval` with α = β = 0 gives the first statement; `Action.regional_action_derivative_of_vanishing`
-gives the Dirac statement (the motion of the region contributes no term). That ∇²ρ does not vanish on a zero-flux
-surface of any particular density is a property of the density, argued here, not a theorem.
+gives the Dirac statement (the motion of the region contributes no term). For the Laplacian representative of the
+Schrödinger density, `OpenAtom.actionK_displacement_stationary`: with the state held at a solution and only the family
+of regions varied (α = β = 0), the action has derivative zero at s = 0 for every smooth family of images of a box (one
+particle, no vector potential; it says nothing about second variations or the gradient representative, and does not
+prefer any region). That ∇²ρ does not vanish on a zero-flux surface of any particular density is a property of the
+density, argued here, not a theorem.
 
 ### T4. Regions invariant under the gradient flow
 
@@ -554,12 +567,14 @@ atom except through the generators of (8.33)–(8.38) and the classical analogy 
 - **(8.166)–(8.169), pp. 394–395 (PDF 408, 407).** The explicit variation, with the surface shift δS = ε·n; the dyadic
   identity (8.167)–(8.168); the result (8.169). *Holds as stated.* The structure was checked: the term
   −(ħ²/4mN)∮∇²ρ n dS is ℒ⁰δS with δS = ε·n; the potential term gives the force density; the kinetic terms give σ
-  together with the Laplacian term. The end result is confirmed through T6 and (8.172); the individual dyadic terms
-  of (8.166)–(8.169) were not rechecked one by one.
+  together with the Laplacian term. The end result is confirmed through T6 and (8.172), and the dyadic terms of (8.166)–(8.169)
+  agree term by term in a symbolic check in Wolfram Language (`wolfram/checks/bader1990_ch08_dyadic_terms.wls`: 23 PASS and
+  6 FAIL as printed, with all four negative controls rejected; the failures are in (8.171) as added to (8.169), (8.187),
+  (8.188), (8.189), (8.190) and (8.192), and are listed in section 9).
 - **(8.170)–(8.171), p. 395 (PDF 407).** The constraint for this generator. *Holds as stated, and the constraint is an
   identity.* The left side of (8.171) is (ħ²/4m)ε·∮[n∇²ρ − n·∇∇ρ]dS, which vanishes for every closed surface (T6, second
   identity); equivalently, translating state and region together leaves the net flux unchanged. It is not used as a
-  condition on Ω.
+  condition on Ω. Added to (8.169) it needs the factor 1/N (section 9).
 - **(8.172)–(8.175), pp. 395–396 (PDF 407, 410).** (8.172) ε·∇_εℒ = ε·(1/N){m∫_Ω∂J/∂t dr − ∮σ·n dS}; (8.173) the stress
   tensor σ(r) = (Nħ²/4m)∫dτ′{∇(∇Ψ*)Ψ + Ψ*∇(∇Ψ) − ∇Ψ*∇Ψ − ∇Ψ∇Ψ*}; (8.174) ε·½{(i/ħ)⟨[Ĥ, p̂]⟩_Ω + c.c.} =
   ε·⟨−∇V̂⟩_Ω = ε·F(Ω, t)/N; (8.175) F(Ω, t) = m∫_Ω ∂J/∂t dr − ∮σ·n dS. *Holds as stated, for every region* (T6: the integral
@@ -588,10 +603,11 @@ atom except through the generators of (8.33)–(8.38) and the classical analogy 
 - **(8.186)–(8.192), pp. 398–400 (PDF 412, 411, 414).** The virial from F̂ = −ε r·p̂: the scaled state (8.186); the
   variation with δS = −εr·n (8.187); its rearrangement (8.188); the constraint for this generator (8.189); the result
   after adding it (8.190); the commutator N∂_εℒ = −2T_K(Ω) − V_b(Ω) (8.191); V_b(Ω) (8.192). *Holds with an added
-  hypothesis: H-net.* The constraint (8.189) is, for the scaling family, δI = 2εN(0) (T2), which vanishes exactly
-  when the net flux of the region vanishes. The dyadic terms of (8.187)–(8.188) were checked through T6 and not
-  individually. The factor N is placed inconsistently between (8.190) and (8.191); with N∂_εℒ on the left of both
-  they agree.
+  hypothesis: H-net.* The constraint (8.189) is, for the family Ψ(ζr) that the text uses, δI = −εN(0) (section 5.5),
+  which vanishes exactly when the net flux of the region vanishes. The dyadic terms of (8.187)–(8.188) agree with a
+  term-by-term symbolic check in Wolfram Language (`wolfram/checks/bader1990_ch08_dyadic_terms.wls`) except for the slips of
+  section 9: the coefficient of the last term of (8.187), and the placement of N in (8.189), (8.190) and (8.192). With
+  those corrected, (8.188) to (8.192) agree; (8.190) is N∂_εℒ, as (8.191) is.
 - **Unnumbered equation, p. 400 (PDF 414), between (8.192) and (8.193).** −2T_K(Ω) = V_b(Ω) + V_s(Ω) + V_p(Ω) +
   (ħ²/4m)∫_Ω∇²ρ dr. *Holds as stated, for every region* (T6). It is the virial theorem of an arbitrary region.
 - **(8.193)–(8.195), p. 400.** −2T_K(Ω) = V_b + V_s + V_p, with V_s = ∮r·σ·n dS (8.194) and V_p = −m∫_Ω r·∂J/∂t dr (8.195). *Holds
@@ -851,12 +867,18 @@ the setting hides is what the representative does when the field is dynamical.
   deformation of every region, and the motion of the region contributes no term (proved in Lean:
   `Bridge.lagrangian_zero_of_diracAt`, `Action.regional_action_derivative_of_vanishing`).
 - With the Maxwell field dynamical the on-shell regional action is the integral of the field term. In Gaussian
-  units ℒ_EM = −F_μνF^μν/16π = (E² − B²)/8π on shell, a bulk density. Where E² > B² on the surface, the shape
-  derivative, the surface integral of (E² − B²)/8π times the displacement, is nonzero for every displacement, so no
-  surface is stationary. This is argued from the shape derivative (HANDOFF Part 11); it is not yet a Lean theorem.
+  units ℒ_EM = −F_μνF^μν/16π = (E² − B²)/8π on shell, a bulk density. The shape derivative is the surface integral
+  of (E² − B²)/8π times the displacement. It is nonzero for every displacement of one sign that is supported where
+  E² > B²; a displacement that changes sign can leave it unchanged. Stationarity needs it to vanish for every
+  displacement, and that requires E² = B² at every point of the surface (for a star-shaped surface this is the
+  first-variation formula of the Fable consultation, `build/review-packages/fable-rigidity/ANSWER.md`, section 8,
+  Proposition 8.1). So no surface on which E² > B² at some point is stationary. This is argued from the shape
+  derivative (HANDOFF Part 11 and the consultation); it is not yet a Lean theorem.
 - If the surface is varied together with the fields (a free-boundary problem), the natural boundary condition is the
-  vanishing of the normal energy–momentum flux, T^μ_ν n_μ = 0, which is overdetermined on a two-dimensional surface.
-  This is also argued.
+  vanishing of the normal energy–momentum flux, T^μ_ν n_μ = 0. For the Maxwell field alone the stress tensor is
+  invertible wherever the field is not null, so this condition has no solution there. For the total Dirac–Maxwell
+  stress only a necessary condition is shown, that the determinant of the stress vanishes on the surface. Both
+  statements are argued, from the consultation, section 8, Propositions 8.2 and 8.3, and are not proved here.
 - What is proved at this layer is balance, not selection: `Maxwell.force_balance_box`, `Maxwell.poynting_box`,
   `DiracStress.total_force_box`.
 
@@ -870,8 +892,10 @@ density; the frame of the nuclei enters the selector postulate (E9). Both lie ou
 - **Translation.** For ρ_ε(r) = ρ(r − ε) the region of zero flux is Ω + ε. The left side of (8.171) is
   (ħ²/4m)ε·∮[n∇²ρ − n·∇∇ρ]dS. Both terms equal ∫_Ω ∂_k∇²ρ dr, so the sum vanishes for every closed surface (T6). Equation
   (8.169) is already (8.172). The force law is the integral of the local law over any region.
-- **Scaling.** For ψ_ε = ζ^{3/2}ψ(ζx) the density is ζ³ρ(ζx), the zero-flux region scales to Ω/ζ, and N(ε) = ζ²N(0). The
-  constraint (8.189) is 2εN(0) = 0, that is, zero net flux.
+- **Scaling.** For ψ_ε = ζ^{3/2}ψ(ζx) the density is ζ³ρ(ζx), the zero-flux region scales to Ω/ζ, and N(ε) = ζ²N(0), so
+  the value of the constraint is 2εN(0). The family used in (8.187) to (8.189) is Ψ(ζr), the factor ζ^{3/2} being dropped on
+  p. 398: the density is ρ(ζx), the region again Ω/ζ, and N(ε) = ζ⁻¹N(0), so the constraint (8.189) is −εN(0) = 0. Either
+  way it says that the net flux vanishes.
 - **Bader's own statements.** The unnumbered equation of p. 400 is the virial theorem of an arbitrary region, with
   the term (ħ²/4m)∫_Ω∇²ρ. The sentence after (8.201) applies the theorem to "an atomic volume for which the integral of
   ∇²ρ(r) vanishes". In (8.247) the term that "vanishes because of the zero-flux surface condition" is the net flux.
@@ -924,9 +948,11 @@ against ℒ_chem, its treatment of the field has three kinds of defect.
    field's own density −F_μνF^μν/16π (Gaussian units), the coupling of the dynamical field to the matter current, the
    kinetic terms of the nuclei and the Dirac form of the electron term. For the nonrelativistic electron the omission
    is harmless for the on-shell identity (8.214), which holds for any real prescribed potentials (section 5.4). What it
-   hides is the dynamical field. With the field term of ℒ_chem the on-shell density is the field density (E² − B²)/8π, no surface
-   is stationary where E² > B² on it, and the free boundary is overdetermined. This is argued from the shape derivative
-   (HANDOFF Part 11); it is not yet a Lean theorem. The flux the field section lacks is the field's own. With **A** and
+   hides is the dynamical field. With the field term of ℒ_chem the on-shell density is the field density
+   (E² − B²)/8π. A surface is stationary under every displacement only if E² = B² at every one of its points, so no
+   surface on which E² > B² at some point is stationary, and for the Maxwell field alone the free boundary has no
+   solution where the field is not null (section 5.4). This is argued from the shape derivative (HANDOFF Part 11 and
+   the Fable consultation); it is not yet a Lean theorem. The flux the field section lacks is the field's own. With **A** and
    φ prescribed there is no Maxwell stress or Poynting flux across the atomic boundary and no field momentum or field
    energy inside the atom, so the force on the electrons is balanced by nothing on the field side and the atomic energy
    has no share of the field energy. The flux of the matter current that the section does keep, in (8.230) and (8.239),
@@ -965,7 +991,8 @@ proportional to the variation of the net flux depends on the representative.
   `OpenAtom.surfTerm_eq_current_net_flux`, `OpenAtom.hasDerivAt_action`; stationary form
   `OpenAtom.variation_eq_current_add_net_flux`.
 - **Laplacian representative ℒ_K.** The last term is absent for every family of regions (`OpenAtom.variation_equivalent_functional`
-  at λ = 1, stationary; the time-dependent form is argued).
+  at λ = 1, stationary; the time-dependent form is proved for one particle without a vector potential:
+  `OpenAtom.hasDerivAt_actionK_on_solution`, `OpenAtom.lagK_eq_residuals`).
 - **First-order Dirac density.** The surface term is the flux of the boundary current (i/2)(ψ̄γ^μη − η̄γ^μψ), and the
   motion of the region contributes nothing (`Action.regional_action_identity_box`,
   `Action.regional_action_derivative_of_vanishing`; boxes, no Maxwell dynamics).
@@ -1005,10 +1032,14 @@ Bader's atoms. Chapter 8 contains no counterpart of this step.
   covariant under rotations and reflections is a multiple of the gradient, so its flux condition is the zero-flux
   condition of the gradient (`SurfaceLaw.covariant_parallel`, `SurfaceLaw.flux_iff_of_parallel`). That explains the form of
   the condition and does not choose the field. The full surface law, that no other local first-order covariant
-  condition determines the atoms, is a stated target of which only this covariance part is proved. Its angle
-  reduction, the rigidity of angles other than a right angle, the exclusion of conserved currents, the Maxwell source
-  forcing J⁰, and the absence of surface stationarity for the full action are not yet proved (HANDOFF Part 11, "The
-  surface law: statement and plan").
+  condition determines the atoms, is a stated target (HANDOFF Part 11, "The surface law: statement and plan"). Proved in
+  Lean: the covariance part; the angle reduction (`SurfaceLaw.CovariantCondition.exists_factor_angle`: a covariant condition
+  on the normal prescribes only the angle to the gradient); the exclusion of conserved currents (`SurfaceLaw.volume_basin_eq_zero`,
+  `SurfaceLaw.not_partition_of_stationary_current`: a divergence-free tame flow has no basin of positive volume); and the
+  matter side of the Maxwell source (`SurfaceLaw.hasDerivAt_diracAction_timeComponent`: the Dirac action's variation with
+  respect to the time component of the potential has the source −qψ†ψ). Argued: the rigidity of angles other than a right
+  angle (HANDOFF Part 11, "Rigidity (part 3) answered"), and the absence of surface stationarity for the full action. The
+  choice of J⁰ as the field is the selector postulate.
 - **The nonrelativistic limit.** If ∇J⁰ converges locally uniformly to the gradient of the limiting density, zero flux
   passes to the limit at moving points (`Select.zero_flux_limit_moving`, `Select.decayingState_locally_uniform`). The
   convergence is assumed, and the convergence of basins is not proved.
@@ -1151,7 +1182,8 @@ pointwise zero-flux residual.
 Names are under the namespace `QtaimProofs`; the register entries are those of `lean/annotations.txt`
 (declaration level where it gives one, otherwise the module's list, marked "module"). The status words are
 **proved** (in Lean, under the hypotheses of the statement, scope in parentheses), **argued** (derived by hand here or
-in HANDOFF Part 11, not formalized) and **open**.
+in HANDOFF Part 11, not formalized) and **open**. The rows for module `OpenAtomLaplacian` are taken from the annotation
+file of the branch that adds the module to dev-1.11.0; a checkout that predates that merge does not have them.
 
 Register entries used, by name:
 
@@ -1179,12 +1211,13 @@ Register entries used, by name:
 | The first variation is the current flux exactly when the net-flux variation vanishes; zero-flux families satisfy it | `OpenAtom.variation_is_current_iff`, `OpenAtom.variation_is_current_of_zero_flux_family` | module: B4, B5, C6, E1, F1, F3, F4 | proved (the family is a hypothesis) |
 | Equivalent representatives, coefficient (1 − λ)/4 | `OpenAtom.variation_equivalent_functional` | module: as above | proved (the Laplacian family only) |
 | On-shell density and regional value; added Laplacian multiple | `OpenAtom.gDens_on_solution`, `lagDens_on_solution`, `regional_lagrangian`, `regional_lagrangian_zero_of_zero_flux`, `regional_equivalent_lagrangian` | module: as above | proved (one particle); many electrons and vector potential: argued |
-| Time-dependent first variation; surface term contains the net-flux variation | `OpenAtom.hasDerivAt_action`, `OpenAtom.surfTerm_eq_current_net_flux` | module: as above | proved (smooth images of boxes); the form for the Laplacian representative: argued |
+| Time-dependent first variation; surface term contains the net-flux variation | `OpenAtom.hasDerivAt_action`, `OpenAtom.surfTerm_eq_current_net_flux` | module: as above | proved (smooth images of boxes); the Laplacian representative in the next row |
+| Time-dependent first variation for the Laplacian representative on a solution, with no net-flux term; a displacement of the region alone has derivative zero | `OpenAtom.hasDerivAt_actionK_on_solution`, `OpenAtom.lagK_eq_residuals`, `OpenAtom.actionK_displacement_stationary` | module `OpenAtomLaplacian`: B4, B5, C6, E1, F1, F3, F4 | proved (one particle, no vector potential, smooth images of boxes; not shown: the converse, many electrons, a vector potential, basins that move with the state) |
 | Regional action of a solution | `OpenAtom.regional_action`, `OpenAtom.regional_action_zero_of_zero_flux` | module: B4, E1, F1, F3, F4 | proved |
 | Zero net flux does not select (free wave on the line); vanishing iff zero net flux | `OpenAtom.Line.net_flux_does_not_select`, `OpenAtom.Line.regional_lagrangian_zero_iff_net_flux`, `OpenAtom.Line.balance_moving_interval` | B4, B5, C6, E1, F1, F3 | proved (one dimension) |
 | K − G = −¼∇²ρ, and with a vector potential, gauge invariant | `KineticIdentity.kineticK_sub_kineticG`; `Core.ckineticK_sub_ckineticG` | none; F1 | proved |
 | Variation over families of basins | `BasinInt.hasDerivAt_G_over_atoms` | C6, E1, E4, F1, F3 | proved (stationary; family continuity assumed); time-dependent over basins: **open** |
-| N′ = 0 for translation, N′ = 2N for scaling; the many-electron on-shell reduction; the free-displacement derivative for a zero-flux surface | — | — | argued (section 3, T1–T3) |
+| N′ = 0 for translation, N′ = 2N for ζ^{3/2}Ψ(ζr) and −N for Ψ(ζr); the many-electron on-shell reduction; the free-displacement derivative for a zero-flux surface | — | — | argued (section 3, T1–T3) |
 
 ### 7.2 Criteria that do not determine the atom
 
@@ -1194,7 +1227,7 @@ Register entries used, by name:
 | Zero net flux is not unique; zero pointwise flux with a maximum on the boundary | `Determination.netFlux_zero_not_unique`, `pointwise_flux_zero_boundary_peak` | E1 | proved (periodic one-dimensional model) |
 | A vanishing density gives regional value zero; the first-order Dirac density vanishes on solutions | `Determination.regional_value_zero_of_vanishing`; `Bridge.lagrangian_zero_of_diracAt` | B4; B4, C1, F1, F3 | proved |
 | First variation of the Dirac regional action is the boundary-current flux; the motion of the region contributes nothing | `Action.regional_action_identity_box`, `Action.regional_action_derivative_of_vanishing`, `Action.linearised_eq_divergence`, `Action.dirac_stationary_add_divergence_iff` | B4, C1, F1, F3 | proved (boxes; no Maxwell dynamics) |
-| The Maxwell term (E² − B²)/8π of the full action on shell leaves no stationary surface where E² > B²; the free boundary is overdetermined | — | — | argued (HANDOFF Part 11); to be proved |
+| The Maxwell term (E² − B²)/8π of the full action on shell: a surface is stationary only if E² = B² at each of its points; the free boundary has no solution where the Maxwell field alone is not null, and only a necessary condition is shown for the total stress | — | — | argued (HANDOFF Part 11; Fable consultation, section 8); to be proved |
 
 ### 7.3 Determination and coverage
 
@@ -1203,9 +1236,12 @@ Register entries used, by name:
 | An open invariant region with one peak in its closure agrees with the basin; almost everywhere with coverage; unique | `Determination.mem_iff_mem_basin`, `ae_mem_iff_mem_basin`, `ae_unique` | F1 (and S3) | proved |
 | The basin meets the hypotheses | `Determination.basin_meets_hypotheses` | F1, F6 | proved |
 | The J⁰ atom is determined | `Determination.j0_atom_determined`, `j0_selector_atom_determined` | E2, F1, S2, S3 | proved |
-| Coverage by basins | `Basins.ae_basin_peak`, `Basins.ae_basin_max_of_morse`, `Basins.j0_partition`, `BasinInt.j0_allPeak_partition` | F1, S3; F1, F6, S3; B2, C1, E2, F1; no annotation block yet | proved |
-| Zero flux on a regular patch of a basin boundary | `BasinInt.Invariant.fderiv_boundary_eq_zero`, `BasinInt.basin_boundary_gradient_flux_zero`, `BasinInt.j0_basin_boundary_flux_zero` | no annotation block yet | proved (a defining function for the patch is assumed) |
+| Coverage by basins | `Basins.ae_basin_peak`, `Basins.ae_basin_max_of_morse`, `Basins.j0_partition`, `BasinInt.j0_allPeak_partition` | F1, S3; F1, F6, S3; B2, C1, E2, F1; module: F1 | proved |
+| Zero flux on a regular patch of a basin boundary | `BasinInt.Invariant.fderiv_boundary_eq_zero`, `BasinInt.basin_boundary_gradient_flux_zero`, `BasinInt.j0_basin_boundary_flux_zero` | module: F1 | proved (a defining function for the patch is assumed) |
 | Covariance forces the gradient; the flux condition is the zero-flux condition | `SurfaceLaw.covariant_parallel`, `SurfaceLaw.covariant_factor_radial`, `SurfaceLaw.flux_iff_of_parallel` | none | proved |
+| A covariant condition on the normal prescribes only the angle to the gradient | `SurfaceLaw.CovariantCondition.exists_factor_angle`, `SurfaceLaw.exists_isometry_of_gram_eq` | none | proved (reflections used; fails in dimensions 1 and 2 with rotations alone) |
+| A divergence-free tame flow has no basin of positive volume; a stationary Dirac current is not a selector | `SurfaceLaw.volume_basin_eq_zero`, `SurfaceLaw.not_partition_of_divg_eq_zero`, `SurfaceLaw.not_partition_of_stationary_current` | F1, F5, S3 | proved (tame fields; positive dimension) |
+| The Dirac action's variation with respect to the time component of the potential has the source −qψ†ψ | `SurfaceLaw.hasDerivAt_diracAction_timeComponent`, `SurfaceLaw.diracCurrent_time_eq` | B4, C1, F1 | proved (matter side only; no action for the electromagnetic field is formalized) |
 | Zero flux passes to the limit c → ∞ | `Select.zero_flux_limit_moving`, `Select.decayingState_locally_uniform` | E1, E2, F1, S5; S5 | proved (convergence of gradients assumed; not of basins) |
 | Atoms at point singularities; additivity | `Cusps.atom_partition`, `Cusps.integral_eq_sum_atoms` | C4, E3, F1, F6 | proved (departs from the finite-nuclei default) |
 | The selector postulate and the J⁰ default | the register entries E9 and E2 | — | definitions, approved as stated; not derived |
@@ -1244,12 +1280,16 @@ spin–orbit states to a magnetic field.
 
 1. The sign convention for the charge in (8.230), p. 411: general charge, as in (8.228), or the electron charge of
    (8.226)–(8.227). The sign printed matches the first. It may be an oversight.
-2. The individual dyadic terms of (8.166)–(8.169) and (8.187)–(8.188) were not rechecked one by one; the results were confirmed
-   through T6 and the local identities. A symbolic check in Wolfram Language would close this.
+2. The dyadic terms of (8.166)–(8.173) and (8.186)–(8.192) were checked one by one in a symbolic check in Wolfram Language
+   (`wolfram/checks/bader1990_ch08_dyadic_terms.wls`: 23 PASS and 6 FAIL as printed, with all four negative controls
+   rejected). The six failures are the slips of section 9 and not defects of the argument; the check was typed from the
+   page images.
 3. Equation-to-page assignments for equations that straddle a page break were taken from the text extracts, and
    checked against the page image only where the equation matters to the argument.
-4. The time-dependent first variation for the Laplacian representative, and the free-displacement statement for a
-   particular density, are argued; the first is a short extension of `OpenAtom.surfTerm_eq_current_net_flux`.
+4. The free-displacement statement for the gradient representative of a particular density (that ∇²ρ does not vanish on
+   its zero-flux surface) is argued. The time-dependent first variation for the Laplacian representative is proved for one
+   particle without a vector potential (`OpenAtom.hasDerivAt_actionK_on_solution`). Not shown: the converse, many
+   electrons, a vector potential, and basins that move with the state.
 5. The second-order Dirac representative that gives a zero-flux condition for J⁰ was not re-derived; the statement is
    quoted from HANDOFF Part 11.
 6. Whether the translation and scaling values of the net-flux variation (T2) should be stated in Lean as part of the
@@ -1262,7 +1302,10 @@ spin–orbit states to a magnetic field.
 | (8.128) and δΨ below (8.129), p. 384 (PDF 398) | exp(iEt/ħ) is printed where exp(−iEt/ħ) is meant (read at 260 dpi) |
 | (8.123), p. 383 (PDF 395) | "∫dτ∇²ρ(r)" is to be read as ∫dτ Σ_i∇_i²(Ψ*Ψ); it vanishes for the closed system |
 | (8.265), (8.267), (8.268), p. 420 (PDF 434) | the energy denominator E₀ − E_k gives a negative polarizability; it should be E_k − E₀ (exact check, section 4.7) |
-| (8.141), (8.143), (8.145), (8.149), (8.228); (8.190), (8.191) | factors of N are carried inconsistently; consistent with ΔW = NδW (p. 387) |
+| (8.141), (8.143), (8.145), (8.149), (8.228) | factors of N are carried inconsistently; consistent with ΔW = NδW (p. 387) |
+| (8.187), p. 399 (PDF 411) | the last term is printed −(ħ²/2m)∇Ψ*·∇Ψ; differentiating (8.100) along Ψ(ζr) gives −(ħ²/m)∇Ψ*·∇Ψ, because the gradient of the scaled coordinate contributes a second factor. A genuine slip: (8.188) follows only from the corrected form |
+| (8.171), p. 395 (PDF 407); (8.189), (8.190), p. 399 (PDF 411); (8.191), (8.192), p. 400 (PDF 414) | N bookkeeping. (8.171) carries N where (8.169) does not, so it needs the factor 1/N before it is added to (8.169), as the sum (8.172) requires. The first term of (8.189) lacks N. (8.190) is N∂_εℒ, as (8.191) is, and its first term is then −m∫r·∂J/∂t without 1/N. (8.192) lacks N on 𝒱_b. Checked against the page images |
+| the line before (8.186), p. 398 (PDF 412) | (1 + (i/ħ)εr·p̂)Ψ = ζ^{3/2}Ψ(ζr) holds only without the factor ζ^{3/2}: the operator gives Ψ(ζr) to first order. The dropped constant changes ℒ by 3ε times ℒ⁰ (the remark after (8.158), section 4.5) |
 | (8.135), p. 386 (PDF 400) | "+ c.c." appears on the right side only |
 | (8.230), p. 411 (PDF 423) | the sign of the diamagnetic term follows the general charge of (8.228), not the electron charge of (8.226) (open items, section 8 below, item 1) |
 | p. 376 and the caption of Fig. 8.2, p. 389 | "no contributions from the intervening times", "or from the time-like surface": see (8.137) and (8.142) |
@@ -1282,5 +1325,10 @@ the document, and none was accepted; its style note on the long closing quotatio
 used a reworded prompt that put 21 specific claims to the reviewer, first with section 5.9 and the repairs of
 section 6.5 added, then on the text as committed: PASS, no finding, 21 of 21 claims correct each time. One sentence on
 the field's missing flux (HANDOFF Part 11, item 6) was added to section 5.9 after round 3; it is for the Gemini recheck.
+Later revisions, also for the Gemini recheck: the sentences on the shape derivative and the free boundary (sections 5.4,
+5.9 and 7.1) were reworded on the maintainer's correction, from the consultation on the surface law; the time-dependent
+variation for the Laplacian representative was marked proved, with the Lean names of module `OpenAtomLaplacian`; the
+dyadic check in Wolfram Language replaced the wording that the dyadic terms were not rechecked; and the scaling value in
+section 5.5 and the new slips of section 9 were added, each read against the page images (pp. 395, 398, 399, 400).
 
 Gemini recheck: after 2026-12-12 20:48 CST
