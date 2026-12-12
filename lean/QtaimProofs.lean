@@ -174,3 +174,6 @@ import QtaimProofs.Gchem
 import QtaimProofs.SurfaceLawVariableProfile
 import QtaimProofs.SurfaceLawVariable
 import QtaimProofs.SurfaceLawMain
+import QtaimProofs.SelectorUniqueness
+import QtaimProofs.FirstPrinciples
+import QtaimProofs.FirstPrinciplesND
