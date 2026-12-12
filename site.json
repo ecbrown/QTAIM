@@ -786,7 +786,7 @@
       "edits": [],
       "extra_js": [],
       "review": {
-        "status": "in-review",
+        "status": "passed",
         "record": "reviews/bo-spine.md"
       },
       "label": "Bader’s atoms"
@@ -803,7 +803,7 @@
       "edits": [],
       "extra_js": [],
       "review": {
-        "status": "in-review",
+        "status": "passed",
         "record": "reviews/lchem.md"
       },
       "label": "The chemical Lagrangian"
@@ -964,6 +964,18 @@
         [
           "`<th>V<sub>AIM</sub></th><th>V<sub>vir</sub></th><th>E<sub>QTAIM",
           "`<th>V<sub>AIM</sub></th><th>V<sub>vir</sub></th><th>E<sub>AIM"
+        ],
+        [
+          "<mo>=</mo><mi>K</mi><mo>(</mo><msub><mi>Ω</mi><mi>A</mi></msub><mo>)</mo></math>. Schwinger's regional action principle,",
+          "<mo>=</mo><mi>K</mi><mo>(</mo><msub><mi>Ω</mi><mi>A</mi></msub><mo>)</mo></math>, because <math><mi>K</mi><mo>−</mo><mi>G</mi></math> is proportional to the net flux of <math><mo>∇</mo><mi>ρ</mi></math> through the boundary, which is zero. Schwinger's regional action principle,"
+        ],
+        [
+          "partitions coincide) and the classical turning estimate",
+          "partitions agree within the numerical residual) and the classical turning estimate"
+        ],
+        [
+          "(where the potential at the bond point equals the energy)",
+          "(where the potential at the bond point equals the electronic energy)"
         ]
       ],
       "extra_js": [],
@@ -1140,6 +1152,18 @@
         [
           "`<th>E<sub>AIM</sub>(He)</th><th>E<sub>Oviedo</sub>(He)</th><th>E<sub>QTAIM",
           "`<th>E<sub>AIM</sub>(He)</th><th>E<sub>Oviedo</sub>(He)</th><th>E<sub>AIM"
+        ],
+        [
+          "<mo>=</mo><mi>K</mi><mo>(</mo><msub><mi>Ω</mi><mi>A</mi></msub><mo>)</mo></math>. Schwinger's regional generators",
+          "<mo>=</mo><mi>K</mi><mo>(</mo><msub><mi>Ω</mi><mi>A</mi></msub><mo>)</mo></math>, because <math><mi>K</mi><mo>−</mo><mi>G</mi></math> is proportional to the net flux of <math><mo>∇</mo><mi>ρ</mi></math> through the boundary, which is zero. Schwinger's regional generators"
+        ],
+        [
+          "the set of points whose gradient paths end at one maximum. Bader's atom is such a basin, and its curved atomic surface",
+          "the set of points whose gradient paths end at one maximum (ρ is smooth away from the nuclei). Bader's atom is such a basin, and its curved atomic surface"
+        ],
+        [
+          "dE<sub>BO</sub>/dR = 0</span>, so Bader and Beddall's virial sum",
+          "dE<sub>BO</sub>/dR ≈ 0</span>, so Bader and Beddall's virial sum"
         ]
       ],
       "extra_js": [],
@@ -1220,7 +1244,7 @@
       ],
       "extra_js": [],
       "review": {
-        "status": "in-review",
+        "status": "passed",
         "record": "reviews/h2-bo.md"
       },
       "label": "Fixed-nucleus H₂ and HD"
@@ -1333,7 +1357,7 @@
       "edits": [],
       "extra_js": [],
       "review": {
-        "status": "in-review",
+        "status": "passed",
         "record": "reviews/qa-where-is-potential.md"
       }
     },
@@ -1349,7 +1373,7 @@
       "edits": [],
       "extra_js": [],
       "review": {
-        "status": "in-review",
+        "status": "passed",
         "record": "reviews/qa-zero-flux.md"
       },
       "label": "The action on a region"
@@ -1366,7 +1390,7 @@
       "edits": [],
       "extra_js": [],
       "review": {
-        "status": "in-review",
+        "status": "passed",
         "record": "reviews/qa-virial.md"
       },
       "label": "Atomic virial and kinetic energies"
@@ -1383,7 +1407,7 @@
       "edits": [],
       "extra_js": [],
       "review": {
-        "status": "in-review",
+        "status": "passed",
         "record": "reviews/qa-rhf-dissociation.md"
       }
     },
@@ -1447,7 +1471,7 @@
       "edits": [],
       "extra_js": [],
       "review": {
-        "status": "in-review",
+        "status": "passed",
         "record": "reviews/qa-electron-localization-function.md"
       }
     },
@@ -1479,7 +1503,7 @@
       "edits": [],
       "extra_js": [],
       "review": {
-        "status": "in-review",
+        "status": "passed",
         "record": "reviews/glossary.md"
       }
     },
@@ -1591,7 +1615,7 @@
       "edits": [],
       "extra_js": [],
       "review": {
-        "status": "in-review",
+        "status": "passed",
         "record": "reviews/qa-q007-h2plus-bond-point.md"
       }
     },
@@ -1623,7 +1647,7 @@
       "edits": [],
       "extra_js": [],
       "review": {
-        "status": "in-review",
+        "status": "passed",
         "record": "reviews/qa-crystal-surfaces.md"
       }
     },
@@ -1672,7 +1696,7 @@
       "edits": [],
       "extra_js": [],
       "review": {
-        "status": "in-review",
+        "status": "passed",
         "record": "reviews/bg-rdm-cumulant.md"
       },
       "label": "Densities and reduced density matrices"
@@ -1771,7 +1795,7 @@
       "edits": [],
       "extra_js": [],
       "review": {
-        "status": "in-review",
+        "status": "passed",
         "record": "reviews/bg-calculus-of-variations.md"
       }
     },
@@ -1853,7 +1877,7 @@
       "edits": [],
       "extra_js": [],
       "review": {
-        "status": "in-review",
+        "status": "passed",
         "record": "reviews/bg-calc-fundamental.md"
       }
     },
@@ -2390,11 +2414,15 @@
         [
           "path, coloured by",
           "path, colored by"
+        ],
+        [
+          "For one electron ∇²ρ = 4(V − E)ρ at any critical point, so",
+          "For one electron in a real stationary state, ∇²ρ = 4(V − E)ρ at any critical point where ρ > 0, so"
         ]
       ],
       "extra_js": [],
       "review": {
-        "status": "in-review",
+        "status": "passed",
         "record": "reviews/h2p-r.md"
       }
     },
@@ -2861,6 +2889,14 @@
         [
           "this tunnelling with",
           "this tunneling with"
+        ],
+        [
+          "Exact one-electron states in a Slater basis, clamped\n    nuclei;",
+          "One-electron states solved exactly in a Slater basis, clamped\n    nuclei;"
+        ],
+        [
+          "then the atoms' shares.",
+          "then the atoms' populations."
         ]
       ],
       "extra_js": [],
@@ -2957,7 +2993,7 @@
       "question": null,
       "edits": [],
       "review": {
-        "status": "in-review",
+        "status": "passed",
         "record": "reviews/hdp-ground-state.md"
       }
     },
@@ -3259,6 +3295,10 @@
         [
           "Tunnelling Between",
           "Tunneling Between"
+        ],
+        [
+          "are <b>alternative selectors</b>",
+          "are <b>candidate selectors</b>"
         ]
       ],
       "extra_js": [],
@@ -3434,10 +3474,14 @@
         [
           "in QTAIM",
           "in AIM"
+        ],
+        [
+          "A minimum of ρ, the boundary between two subsystems, can sit only where V + Fx > E:",
+          "A nondegenerate minimum of ρ (ρ″ > 0), the boundary between two subsystems, can sit only where V + Fx > E:"
         ]
       ],
       "review": {
-        "status": "in-review",
+        "status": "passed",
         "record": "reviews/toy-barrier-box.md"
       },
       "label": "Barrier in a box"
@@ -3551,10 +3595,14 @@
         [
           "`Between neighbouring maxima",
           "`Between neighboring maxima"
+        ],
+        [
+          "The one-dimensional identity at a critical point, ρ″ = 4(V − E)ρ, says that a maximum",
+          "The one-dimensional identity at a critical point where ρ &gt; 0, ρ″ = 4(V − E)ρ for a real stationary state, says that a maximum"
         ]
       ],
       "review": {
-        "status": "in-review",
+        "status": "passed",
         "record": "reviews/toy-free-electron.md"
       }
     },
@@ -3649,7 +3697,7 @@
       "edits": [],
       "extra_js": [],
       "review": {
-        "status": "in-review",
+        "status": "passed",
         "record": "reviews/action-balance.md"
       },
       "label": "The action and its balance laws"
@@ -3666,7 +3714,7 @@
       "edits": [],
       "extra_js": [],
       "review": {
-        "status": "in-review",
+        "status": "passed",
         "record": "reviews/selector.md"
       },
       "label": "The selector and the atoms"
@@ -3802,7 +3850,7 @@
       "edits": [],
       "extra_js": [],
       "review": {
-        "status": "in-review",
+        "status": "passed",
         "record": "reviews/qa-lean.md"
       },
       "label": "What Lean can prove"
