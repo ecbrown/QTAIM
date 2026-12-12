@@ -1,7 +1,7 @@
 # Independent Review: `research-open-system-definitions` ("Which definitions of an open quantum subsystem suit the chemical Lagrangian ℒ_chem?")
 
 - **Reviewer:** the Wolfram AI (gpt-5-mini through Wolfram AI Access), a model of a different family from the page's author (Claude); not a human review. Codex and Gemini have not reviewed this version. This record was prepared by the agent that realigned the page.
-- **Status:** in-review. Wolfram AI full review (2026-12-11): 2 round(s), final verdict PASS. Gemini recheck: after 2026-12-12 20:48 CST. Codex, the first choice, was unavailable: its usage limit ends 2026-12-16 22:35 CST.
+- **Status:** in-review. Wolfram AI full review (2026-12-11): 2 round(s), final verdict PASS. Second read (2026-12-11): Wolfram AI, gpt-5-mini, focused on citations and numbers: PASS. Codex, the first choice, was unavailable: its usage limit ends 2026-12-16 22:35 CST. The page stays in review for its numbers whatever the verdict of the second read: E2 and the finer rerun of E1 need new computation and are open.
 - **Date prepared:** 2026-12-11
 - **Page:** `site/articles/research-open-system-definitions.html`, sha256 `6aa02b47b3604af60de8d20ae10e52e92dfde49ec9159427ee939b4fed7b7a63` (the bytes to be reviewed).
 - **Starting version:** the snapshot page at commit `56981f8`, sha256 `56d989449d5842894834afb07bfd66d0e9c5e5217a9bf3e8cae3ea745c9c2844`.
@@ -33,7 +33,7 @@
 
 - **Rounds:** 2. **Final verdict:** PASS (round 2).
 - **Page read by the final round:** sha256 `bd9c7aba5757b4610db69eb15a5525b283919aad338984e0bad704686d236e4e`. Finding 2 was applied after this round (one sentence added to a table caption); the page was not read again by the reviewer.
-- **Gemini recheck:** after 2026-12-12 20:48 CST.
+- **Second read (2026-12-11): Wolfram AI, gpt-5-mini, focused on citations and numbers:** PASS (1 read); page sha256 read `6aa02b47b3604af60de8d20ae10e52e92dfde49ec9159427ee939b4fed7b7a63`. The findings and their dispositions are in the section below.
 - **The reviewer could not check:** A rerun of the scripts, libqtaim or PySCF; the citations, none of which was read in full (the page says so); the size of the no-pair edge term, which the page does not compute.
 
 ### Round 1: FAIL (page sha256 `2cf37b070320ea0acc615a5dfa20d49fe1b795248fd06e31a22eb74aa0c9b77b`)
@@ -53,6 +53,20 @@ The reviewer re-derived the on-shell identities, the family of kinetic densities
 
 - 1 [minor] The tag statement in the references leaves some attributions resting on abstracts or records; the reviewer proposed to say that the primary texts were not read in full and that a reference entry indicates where a claim depends on a primary text. Disposition: Rejected. The statement on the page is complete: it says what each tag means and that no primary text was read for this page. The proposed text would weaken the last statement to "not in full", which is not what happened, and would promise a note in the entries that they do not carry. Checking the citations is the task of the Gemini recheck.
 - 2 [minor] The column header "ΣN − N" is terse; replace it by "Σ N(atom) − N(molecule)". Disposition: Applied in part. The header stays, because the prose of section 10 uses the same symbol, and the caption of the table now defines it: the sum of the atomic populations minus the number of electrons of the molecule, and ΣL as the sum of the L(Ω) over all atoms.
+
+## Second read (2026-12-11): Wolfram AI, gpt-5-mini, focused on citations and numbers
+
+- **Why:** the second read of these pages was planned for Gemini, after 2026-12-12 20:48 CST. On 2026-12-11 the maintainer decided that no review waits for Gemini or Codex, so the Wolfram AI made it. It was asked to check only the numbers and the citations, with the data files, the excerpts of the local primary texts that the author read, the text of the drawings and the record inlined.
+- **Reads:** 1. **Final verdict:** PASS (read 1).
+- **Page read by the final read:** sha256 `6aa02b47b3604af60de8d20ae10e52e92dfde49ec9159427ee939b4fed7b7a63`. The page was not changed after this read.
+- **Status:** the page stays in review for its numbers whatever the verdict: E2 and the finer rerun of E1 need new computation and are open.
+- **The reviewer could not check:** The references against their primary texts (none was read, as the page says); a rerun of libqtaim, PySCF or the scripts. The open items E2 and the finer rerun of E1 are not touched by this read.
+
+### Read 1: PASS (page sha256 `6aa02b47b3604af60de8d20ae10e52e92dfde49ec9159427ee939b4fed7b7a63`)
+
+The reviewer traced every number of the prose (the half-space example, the saddle and bond-point distances, the sphere arc, the E-basin deviations, the closure residuals, the unconverged counts, the tail maximum, the Hirshfeld agreement), the table of section 9 (from the eigenvalue lists) and the table of section 10, with the definitions in its caption, to the JSON results, the derived quantities and the logs, and found no numeric error; one minor finding repeated the point on the reference tags.
+
+- 1 [minor] The tag statement in the references says that no primary text was read, so the package cannot support the references; the reviewer proposed to supply excerpts or to record that a later recheck is required. Disposition: Rejected. The statement is the page's own statement of provenance, and no excerpt can be supplied, because no primary text was read. For this read I checked the four entries that carry a DOI against the public bibliographic records (Crossref): Nasertayoob and Shahbazian, Int. J. Quantum Chem. 109(4), 726–732 (published online in 2008, in the volume of 2009), Martín Pendás and Hernández-Trujillo, J. Chem. Phys. 137, 134101 (2012), Mata, Molins and Espinosa, J. Phys. Chem. A 111, 9859–9870 (2007), and Goli and Shahbazian, Theor. Chem. Acc. 131, 1208 (2012); all four agree with the page. The other entries are tagged [abstract] or [record] on the page.
 
 ## Spelling pass (2026-12-11, after the full review)
 
@@ -85,4 +99,4 @@ The old page, the new page, their difference, the earlier records and outputs, t
 
 ## Not verified
 
-The Wolfram AI reviewer worked from the inlined text only (no web, no programs, no Lean, no PySCF), so citations, numbers outside the package and every statement about files not inlined remain for the Gemini recheck. The statements above about what was applied are the realigning agent's own, to be checked against the page and the diff.
+The Wolfram AI reviewer worked from the inlined text only (no web, no programs, no Lean, no PySCF), so statements about files not inlined, sources that were not supplied and the citation details that it could not confirm remain unverified, in the full review and in the second read. Gemini and Codex have not reviewed this version. The statements above about what was applied are the realigning agent's own, to be checked against the page and the diff.
