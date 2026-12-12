@@ -42,6 +42,14 @@ Keep the official Git history so later upstream changes can be merged and checke
 These are qualification targets. Each solver and state class earns coverage when its native-state and AIM evidence
 passes these checks.
 
+The state checks of libqtaim take arrays, so a verifier for a program reads that program's files and calls the same
+checks. For DIRAC the verifiers are Wolfram Language scripts in `wolfram/verifiers`, on the readers in
+`wolfram/QTAIMDirac.wl`. Each one reads a checkpoint and the exported WFX, rebuilds the native matrix in the WFX
+spinor order, runs libqtaim's check and its native Wolfram version, and writes a receipt: the clauses by name with
+their status, the verdict, the SHA-256 of both files, and the version and SHA-256 of libqtaim. A clause for a record
+that an older file does not carry is marked as not recorded and does not fail the state; the receipt also gives the
+verdict under the stricter rule of the earlier Python tools.
+
 ## From molecular density to the chemical action
 
 Use the fixed-nucleus Born–Oppenheimer problem as a reference. Track the electronic state and correlation model,

@@ -27,7 +27,7 @@ If[Length[args] < 3,
   Exit[1]];
 tolerance = With[{t = Select[flags, StringStartsQ[#, "--tolerance="] &]},
   If[t === {}, 1.*^-12, ToExpression[StringReplace[First[t], "--tolerance=" -> ""]]]];
-srcDir = DirectoryName[ExpandFileName[$InputFileName], 2];
+srcDir = DirectoryName[ExpandFileName[$InputFileName], 3];
 Get[FileNameJoin[{srcDir, "wolfram", "QTAIM.wl"}]];
 Get[FileNameJoin[{srcDir, "wolfram", "QTAIMC.wl"}]];
 Get[FileNameJoin[{srcDir, "wolfram", "QTAIMDirac.wl"}]];

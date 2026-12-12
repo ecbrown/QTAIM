@@ -29,7 +29,7 @@ If[Length[args] < 3,
 force = MemberQ[flags, "--force"];
 routes = With[{r = Intersection[args[[4 ;;]], {"COSCI", "MP2", "CCSDG"}]}, If[r === {}, {"COSCI", "MP2", "CCSDG"}, r]];
 outDir = ExpandFileName[args[[3]]];
-srcDir = DirectoryName[ExpandFileName[$InputFileName], 2];
+srcDir = DirectoryName[ExpandFileName[$InputFileName], 3];
 Get[FileNameJoin[{srcDir, "wolfram", "QTAIM.wl"}]];
 Get[FileNameJoin[{srcDir, "wolfram", "QTAIMC.wl"}]];
 Get[FileNameJoin[{srcDir, "wolfram", "QTAIMDirac.wl"}]];
@@ -44,7 +44,7 @@ script = ExpandFileName[$InputFileName];
 progressFile = FileNameJoin[{outDir, "progress.tsv"}];
 log[line_String] := Module[{s = OpenAppend[progressFile]}, WriteString[s, line <> "\n"]; Close[s]];
 tsv[path_String, header_List, rows_List] := Export[path, Prepend[rows, header], "TSV"];
-fmt[x_] := Which[x === Null || MissingQ[x], "", NumberQ[x], ToString[x, InputForm], True, ToString[x]];
+fmt[x_] := Which[x === Null || MissingQ[x], "", NumberQ[x], StringReplace[ToString[x, InputForm], "*^" -> "e"], True, ToString[x]];
 
 (* the receipt of one case: read when it exists, otherwise computed and written *)
 receiptFor[c_Association] := Module[{path, r},
@@ -61,6 +61,9 @@ receiptFor[c_Association] := Module[{path, r},
   If[!AssociationQ[r],
     r = <|"schema" -> "qtaim.state-receipt.v1", "route" -> c["route"], "verdict" -> "ERROR", "verdict_strict" -> "ERROR",
       "numbers" -> <||>, "clauses" -> {}, "error" -> ToString[r, InputForm]|>];
+  (* how the manifest tied the checkpoint to the WFX: "recorded" when a receipt or a manifest names the pair, "inferred"
+     when only the directory they share does *)
+  r = Append[r, "binding" -> <|"case" -> c["case"], "job" -> c["job"], "checkpoint_binding" -> Lookup[c, "tier", Null]|>];
   QTAIMDirac`qtaimDiracWriteReceipt[path, r];
   log[StringRiffle[{DateString["ISODateTime"], c["route"], c["job"], r["verdict"], r["verdict_strict"],
     fmt[Lookup[r["numbers"], "max_abs_difference", Null]], fmt[Lookup[r, "elapsed_seconds", Null]]}, "\t"]];
@@ -79,12 +82,12 @@ caseRow[c_Association] := Module[{r = receipts[c["job"]], b = Lookup[c, "baselin
   {c["route"], c["case"], c["job"], Lookup[b, "verdict", ""], r["verdict_strict"], r["verdict"],
     fmt[theirs], fmt[mine],
     fmt[If[NumberQ[mine] && NumberQ[theirs], Abs[mine - theirs], Null]],
-    StringRiffle[failing, "; "], fmt[Lookup[Lookup[r, "spectral", <||>], "verdict", ""]]}];
+    StringRiffle[failing, "; "], fmt[Lookup[Lookup[r, "spectral", <||>], "verdict", ""]], fmt[Lookup[c, "tier", Null]]}];
 Do[
   With[{cs = Select[cases, #["route"] === route &]},
     If[cs =!= {}, tsv[FileNameJoin[{outDir, "compare-" <> route <> ".tsv"}],
       {"route", "case", "job", "baseline_verdict", "strict_verdict", "verdict", "baseline_max_abs_difference",
-        "max_abs_difference", "abs_difference", "clauses_not_pass", "spectral_verdict"}, caseRow /@ cs]]],
+        "max_abs_difference", "abs_difference", "clauses_not_pass", "spectral_verdict", "checkpoint_binding"}, caseRow /@ cs]]],
   {route, routes}];
 
 (* COSCI crossed-state controls, against the earlier list of states and statuses *)
@@ -97,7 +100,7 @@ If[MemberQ[routes, "COSCI"],
           nBase += Length[base]; nMine += Length[mine];
           If[Sort[Keys[mine]] =!= Sort[Keys[base]], setMismatch++];
           Do[
-            With[{m = Lookup[mine, k, <||>], b = base[k]},
+            With[{m = Lookup[mine, Key[k], <||>], b = base[Key[k]]},
               If[m["status"] === "rejected", nRejectedMine++];
               If[b["status"] === "rejected", nRejectedBase++];
               If[(m["status"] === "rejected") =!= (b["status"] === "rejected"), statusMismatch++];
@@ -113,8 +116,9 @@ If[MemberQ[routes, "COSCI"],
 (* MP2 and CCSDG: a WFX against the checkpoint of another state. A control is rejected numerically when the
    comparison of the matrices ran and an acceptance clause failed (verdict FAIL under the strict rule), and rejected
    on other grounds when it was refused earlier. *)
-controlClass[r_Association, strict_] := Module[{v = If[strict, r["verdict_strict"], r["verdict"]]},
-  Which[MemberQ[{"PASS", "PASS-LIMITED"}, v], "accepted", v === "FAIL", "rejected-numerical", True, "rejected-unrelated-grounds"]];
+controlClass[r_Association, strict_] := Module[{v = If[strict, r["verdict_strict"], r["verdict"]],
+    compared = AnyTrue[Lookup[r, "clauses", {}], #["name"] === "matrix_within_tolerance" &]},
+  Which[MemberQ[{"PASS", "PASS-LIMITED"}, v], "accepted", v === "FAIL" && compared, "rejected-numerical", True, "rejected-unrelated-grounds"]];
 Module[{rows = {}, counts = <||>},
   Do[
     If[MemberQ[routes, c["route"]],
