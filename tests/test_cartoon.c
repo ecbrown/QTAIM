@@ -20,9 +20,17 @@
 #include "qtaim_test_threads.h"
 
 #include <math.h>
+#include <stddef.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+
+/* the layouts that wolfram/QTAIMC.wl assumes for the report of the cartoon and for a critical point */
+_Static_assert(sizeof(qtaim_cartoon_report) == 160 && offsetof(qtaim_cartoon_report, n_eval_build) == 48 &&
+                   offsetof(qtaim_cartoon_report, error_rho) == 112,
+               "qtaim_cartoon_report: twelve int32, eight int64, six doubles");
+_Static_assert(sizeof(qtaim_cp) == 96 && offsetof(qtaim_cp, rank) == 80 && offsetof(qtaim_cp, type) == 88,
+               "qtaim_cp: ten doubles, then four int32");
 
 #define MAXCP 128
 
@@ -803,6 +811,25 @@ static int test_box(void)
             }
             qtaim_cartoon_destroy(c);
         }
+    }
+    /* a box whose face lies a hair beyond a node (the ratio is 2 and the innermost radius 1e-3, so that 0.032 is a node): the
+     * last shell of the build is then a hair from the one before, and the cartoon is still the cartoon of the box of 0.032 */
+    {
+        const qtaim_cartoon_options base = {0, 0, 0.0, 0.032, 2.0}, near = {0, 0, 0.0, 0.032 * (1.0 + 1.4e-10), 2.0};
+        int32_t st0 = 0, st1 = 0;
+        qtaim_cartoon *c0 = qtaim_cartoon_build_source(ctx, &src, &base, &st0), *c1 = qtaim_cartoon_build_source(ctx, &src, &near, &st1);
+        CHECK(c0 && c1 && st0 == QTAIM_OK && st1 == QTAIM_OK, "box: a face a hair beyond a node: build status %d, %d", (int)st0, (int)st1);
+        double worst = 0.0;
+        for (int i = 1; i <= 100; ++i) {
+            const double p[3] = {0.0003 * i, 0.0, 0.0};
+            double r0, r1, g[3], H[9];
+            CHECK(qtaim_cartoon_eval(c0, 1, p, 2, &r0, g, H) == QTAIM_OK && qtaim_cartoon_eval(c1, 1, p, 2, &r1, g, H) == QTAIM_OK && r0 > 0.0,
+                  "box: a face a hair beyond a node: evaluation");
+            ACCUM(worst, fabs(r1 - r0) / r0, "box: the difference of the two cartoons");
+        }
+        CHECK(worst < 1e-5, "box: a face a hair beyond a node changes the cartoon by %.2e", worst);
+        qtaim_cartoon_destroy(c0);
+        qtaim_cartoon_destroy(c1);
     }
     qtaim_ctx_destroy(ctx);
     return 0;

@@ -323,7 +323,7 @@ typedef struct qtaim_cart_partition {
 static double qtaim_cart_bragg_radius(double z)
 {
     if (!(z >= 0.0) || z > 130.5) return 1.75;
-    const long k = lround(z); /* 130.5 rounds to 131, one past the end of the table */
+    const long k = lround(z); /* rounds half away from zero: 130.5 gives 131, one past the end of the table */
     if (k < 0 || k >= (long)(sizeof(qtaim_cart_bragg) / sizeof(qtaim_cart_bragg[0]))) return 1.75;
     return qtaim_cart_bragg[k];
 }

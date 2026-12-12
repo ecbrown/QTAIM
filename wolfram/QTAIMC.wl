@@ -79,7 +79,8 @@ basinFlowResultFFIType = {
   "CDouble", "CDouble", "Integer64", "Integer64", "CInt"};
 cartoonOptionsFFIType = {"CInt", "CInt", "CDouble", "CDouble", "CDouble"};
 ptrCartoonOptionsType = "RawPointer"::[cartoonOptionsFFIType];
-(* qtaim_cartoon_report: twelve int32, eight int64, six doubles; qtaim_cp: ten doubles, then four int32 (the last is the union) *)
+(* qtaim_cartoon_report: twelve int32, eight int64, six doubles; qtaim_cp: ten doubles, then four int32 (the last is the union).
+   The sizes and offsets that these lists assume are asserted at compile time in tests/test_cartoon.c. *)
 cartoonReportFFIType = Join[ConstantArray["CInt", 12], ConstantArray["Integer64", 8], ConstantArray["CDouble", 6]];
 cpFFIType = {{"CDouble", "CDouble", "CDouble"}, "CDouble", "CDouble", {"CDouble", "CDouble", "CDouble"}, "CDouble", "CDouble",
   "CInt", "CInt", "CInt", "CInt"};

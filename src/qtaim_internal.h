@@ -451,7 +451,8 @@ QTAIM_INTERNAL int32_t qtaim_eval_logdensity(
     double g[3]);
 
 /* ---- the critical-point search as the cartoon-seeded search uses it (src/qtaim_cps.c) ----
- * admit (may be NULL) is asked about every seed before its Newton iteration and may refuse it, except the nuclei and the
+ * admit (may be NULL) is asked about every seed before its Newton iteration: it returns 0 to refuse the seed and any other
+ * value to let it start (it cannot fail), and it is not asked about the nuclei and the
  * caller's extra seeds of the first round, which always start; screen_face (may be NULL) is asked about every point of
  * the box-face mesh and may refuse the evaluation of the density there. Both are pure
  * functions of the point, called concurrently. The caller zeroes the structure and then sets the members it uses: a

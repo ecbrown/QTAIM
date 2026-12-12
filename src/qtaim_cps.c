@@ -107,7 +107,9 @@ QTAIM_INTERNAL int qtaim_newton_step3(const double H[9], const double g[3], doub
     return 1;
 }
 
-/* The scratch of a caller holds n_scratch doubles of the source and, after them, a count of its calls */
+/* The scratch of a caller holds n_scratch doubles of the source and, after them, a count of its calls. Only calls through
+ * qtaim_cps_jet are counted there; where the callback is called directly (the build and the validation of the cartoon,
+ * which are not searches) the worker that calls it counts its own calls. */
 #define QTAIM_CPS_NCALL(src) ((size_t)((src)->n_scratch > 0 ? (src)->n_scratch : 1))
 
 static int32_t qtaim_cps_jet(const qtaim_density_source *src, const double x[3], int32_t order, double *scratch,
