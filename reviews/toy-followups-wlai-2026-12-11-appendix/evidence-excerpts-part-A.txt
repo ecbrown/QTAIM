@@ -1,0 +1,17 @@
+Lines of site/assets/research-toy-lchem/page-check.js (the script that writes the report that check_report reads). The page sends
+JSON.stringify(result) in a request for "selftest-report?"; each answer in previous-review-and-dispositions.md quotes one of these lines.
+
+----- E1 the object that becomes the report: pass, dataAbove and overflowTrapped are booleans: page-check.js, line 35 -----
+  const result = { pass: false, cases: ref.cases.length, values: 0, failed: [], maxRel: 0, maxAbs: 0, stackSize: size, stackPeak: 0, stackPeakCase: "", dataAbove: ex.__data_end.value > size, overflowTrapped: false, libm: [], milliseconds: 0, errors: [] };
+
+----- E2 overflowTrapped is assigned a boolean: page-check.js, line 69 -----
+  try { probe.w_overflow(4); probe.w_overflow(100000); } catch (e) { result.overflowTrapped = e instanceof WebAssembly.RuntimeError && !(e instanceof RangeError); result.trapMessage = e.message; }
+
+----- E3 pass is assigned a boolean: page-check.js, line 73 -----
+  result.pass = result.failed.length === 0 && result.overflowTrapped && result.dataAbove && result.stackPeak < size / 2 && result.errors.length === 0;
+
+----- E4 an entry of the math library table is a name and three numbers: page-check.js, line 57 -----
+      result.libm.push([LIBM[f], differ, Math.ceil(n / 15), most]);
+
+----- E5 the report is sent as JSON, URL-encoded, in one request: page-check.js, line 81 -----
+  if (/[?&]report\b/.test(location.search)) window.fetch("selftest-report?" + encodeURIComponent(JSON.stringify(result))).catch(() => {});
