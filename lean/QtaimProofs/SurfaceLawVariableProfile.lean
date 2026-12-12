@@ -382,4 +382,48 @@ theorem radialAngle_varProfile {e : E} (he : ‖e‖ = 1) (hv : ∃ v : E, ‖v�
 
 end LimitGradient
 
+/-! ### The profile `ψ (τ + T ϑ)` -/
+
+section Radius
+
+/-- The profile `ϑ ↦ ψ (τ + T_N ϑ)`: the solution `ψ` of the radial equation, run along the triangle wave. -/
+noncomputable def varRadius (ψ : ℝ → ℝ) (N : ℕ) (τ ϑ : ℝ) : ℝ := ψ (τ + triWave N ϑ)
+
+theorem continuous_varRadius {ψ : ℝ → ℝ} (hψ : Continuous ψ) (N : ℕ) (τ : ℝ) :
+    Continuous (varRadius ψ N τ) :=
+  hψ.comp (continuous_const.add (continuous_triWave N))
+
+/-- The profile lies between `ψ 0` and `ψ ε` when `0 ≤ τ` and `τ + π / N ≤ ε`. -/
+theorem varRadius_mem {ψ : ℝ → ℝ} (hψ : StrictMono ψ) (N : ℕ) {τ ε : ℝ} (hτ : 0 ≤ τ) (hε : τ + π / N ≤ ε)
+    (ϑ : ℝ) : ψ 0 ≤ varRadius ψ N τ ϑ ∧ varRadius ψ N τ ϑ ≤ ψ ε :=
+  ⟨hψ.monotone (by linarith [triWave_nonneg N ϑ]), hψ.monotone (by linarith [triWave_le N ϑ])⟩
+
+/-- The profile is strictly increasing in `τ`. -/
+theorem varRadius_lt {ψ : ℝ → ℝ} (hψ : StrictMono ψ) (N : ℕ) {τ τ' : ℝ} (h : τ < τ') (ϑ : ℝ) :
+    varRadius ψ N τ ϑ < varRadius ψ N τ' ϑ :=
+  hψ (by linarith)
+
+/-- Away from the creases the profile has derivative `κ (R) · (±1)`. -/
+theorem hasDerivAt_varRadius {ψ κ : ℝ → ℝ} (hψ : ∀ τ, HasDerivAt ψ (κ (ψ τ)) τ) {N : ℕ} (hN : 0 < N) {τ ϑ : ℝ}
+    (hs : Real.sin (N * ϑ) ≠ 0) :
+    HasDerivAt (varRadius ψ N τ) (κ (varRadius ψ N τ ϑ) * (Real.sin (N * ϑ) / |Real.sin (N * ϑ)|)) ϑ := by
+  have h1 : HasDerivAt (fun ϑ => τ + triWave N ϑ) (Real.sin (N * ϑ) / |Real.sin (N * ϑ)|) ϑ :=
+    (hasDerivAt_triWave hN hs).const_add τ
+  exact HasDerivAt.comp (h := fun ϑ => τ + triWave N ϑ) ϑ (hψ (τ + triWave N ϑ)) h1
+
+/-- Away from the creases the profile is continuously differentiable. -/
+theorem contDiffAt_varRadius {ψ κ : ℝ → ℝ} (hκ : Continuous κ) (hψ : ∀ τ, HasDerivAt ψ (κ (ψ τ)) τ) {N : ℕ}
+    {τ ϑ : ℝ} (hs : Real.sin (N * ϑ) ≠ 0) : ContDiffAt ℝ 1 (varRadius ψ N τ) ϑ :=
+  ContDiffAt.comp (f := fun ϑ => τ + triWave N ϑ) ϑ (contDiff_flow hκ hψ).contDiffAt
+    (contDiffAt_const.add (contDiffAt_triWave hs))
+
+/-- The squared logarithmic slope of the profile away from its creases: `(R' / R)² = (κ R / R)²`. -/
+theorem varRadius_slope_sq {ψ κ : ℝ → ℝ} (hψ : ∀ τ, HasDerivAt ψ (κ (ψ τ)) τ) {N : ℕ} (hN : 0 < N) {τ ϑ : ℝ}
+    (hs : Real.sin (N * ϑ) ≠ 0) :
+    (deriv (varRadius ψ N τ) ϑ / varRadius ψ N τ ϑ) ^ 2 =
+      (κ (varRadius ψ N τ ϑ) / varRadius ψ N τ ϑ) ^ 2 := by
+  rw [(hasDerivAt_varRadius hψ hN hs).deriv, mul_div_right_comm, mul_pow, sq_div_abs_sin _ hs, mul_one]
+
+end Radius
+
 end QtaimProofs.SurfaceLaw
