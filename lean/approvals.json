@@ -126,6 +126,33 @@
       "toolchain": "leanprover/lean4:v4.36.0",
       "mathlib": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
       "note": "Maintainer in chat, 2026-12-05: \"all default\" to the recommendation \"I'd approve 2-12, fix one line in 13 and hold 14\", and then \"commit them, approve any outstanding.\" Recorded on those words for the wording in force, which matches reviews/lean-headline-proposal-2026-12-04.md (reviewed replacements applied) and passed Check.lean --verify on 2026-12-05. Whether each statement and definition was read is not recorded."
+    },
+    "e1a577859c6a3c7853ce2b1eb83a5fad1af81be139e5d5bfae863a56281eeb9c": {
+      "theorem": "QtaimProofs.Determination.ae_unique",
+      "state": "approved",
+      "by": "maintainer (Eric Brown)",
+      "date": "2026-12-11",
+      "toolchain": "leanprover/lean4:v4.36.0",
+      "mathlib": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+      "note": "Maintainer, 2026-12-11: \"approve the four, surface law waits\", after reading the four statements, their plain words, the definitions they rest on (tame field, solution and invariant region, trajectory and basin, peaks, Dirac state, J0, the J0 selector) and what they do not show, as presented in the session. Recorded on the maintainer's instruction by the AI agent session."
+    },
+    "4d1cd3c423a986317ea1442d4afa5ff76c58044aee078c00367d587f76ef3b09": {
+      "theorem": "QtaimProofs.Determination.j0_selector_atom_determined",
+      "state": "approved",
+      "by": "maintainer (Eric Brown)",
+      "date": "2026-12-11",
+      "toolchain": "leanprover/lean4:v4.36.0",
+      "mathlib": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+      "note": "Maintainer, 2026-12-11: \"approve the four, surface law waits\", after reading the four statements, their plain words, the definitions they rest on (tame field, solution and invariant region, trajectory and basin, peaks, Dirac state, J0, the J0 selector) and what they do not show, as presented in the session. Recorded on the maintainer's instruction by the AI agent session."
+    },
+    "6a1f8028d8490605c5c375c3ed674d8bbb21c8bb4a056e63564c2abd1c96a84e": {
+      "theorem": "QtaimProofs.Determination.exists_const_regional_value",
+      "state": "approved",
+      "by": "maintainer (Eric Brown)",
+      "date": "2026-12-11",
+      "toolchain": "leanprover/lean4:v4.36.0",
+      "mathlib": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+      "note": "Maintainer, 2026-12-11: \"approve the four, surface law waits\", after reading the four statements, their plain words, the definitions they rest on (tame field, solution and invariant region, trajectory and basin, peaks, Dirac state, J0, the J0 selector) and what they do not show, as presented in the session. Recorded on the maintainer's instruction by the AI agent session."
     }
   }
 }
