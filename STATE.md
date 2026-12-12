@@ -8,9 +8,9 @@ Live status: read it first, update it last, keep it under 100 lines; earlier han
 
 1.11.0 (maintainer, 2026-12-11): numerics; selector theory with Lean proofs, surface law included; the DIRAC state
 verifiers (rest of HANDOFF Part 1); the manual retold selector first; the whole site realigned; then version bump,
-full suites, NUC and Mac, docs, tag and push on a go. To 1.12: QC programs after DIRAC, item 4 library code, the
-indices, spinor and noise-atom ports, worktree patches, 𝒢_chem beyond the surface law, a Bader (1990) concordance
-(chapter 8 under way).
+full suites, NUC and Mac, docs, tag and push on a go. To 1.12: QC programs after DIRAC, item 4 beyond the seeded
+search, the indices, spinor and noise-atom ports, worktree patches, 𝒢_chem beyond the surface law, a Bader (1990)
+concordance (chapter 8 under way).
 
 ## Open
 
@@ -54,9 +54,9 @@ indices, spinor and noise-atom ports, worktree patches, 𝒢_chem beyond the sur
    grows without bound (max_cps caps only the output); axial noise points are listed as rank 3 without the degenerate
    flag (uranyl); the default floor misses bond points below 1e-10; the bond-path tracer ends only at nuclei.
 4. **Cholesky and basis reduction.** Experiment done (`build/item4-cartoon-2026-12-11/`): atom-centered expansions
-   match the robust topology at lmax 0 for 13 of 14 systems, 13-48x cheaper per evaluation for molecules and 984x for
-   uranyl, and as seeds cut exact evaluations 100-2000x; weak on tetrahedrane, Li2 and completeness. Fitted densities
-   as specified: dropped. Library code waits for 1.12.
+   keep the robust topology at lmax 0 (13 of 14 systems), 13-48x cheaper (uranyl 984x); as seeds they cut exact
+   evaluations 100-2000x. Fitted densities dropped. In 1.11.0 (maintainer): an opt-in cartoon-seeded critical-point
+   search (exact Newton, persistence guarantee, danger zones, Poincare-Hopf fallback); agent building it.
 5. **Selector theory.** `SelectorDetermination.lean` (standard axioms, Codex review applied) and register 1.4 are in;
    the selector postulate is E9 (unmerged register 2.0 uses E7, E8; its E1, E2, E6 differ). Surface law (target
    approved): part 1 in (`1261814`, covariance forces the gradient); next angle reduction and rigidity, no basin of
