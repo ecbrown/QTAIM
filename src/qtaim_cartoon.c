@@ -1,5 +1,5 @@
 /*
- * qtaim_cartoon.c — The cartoon of a density, and the critical-point search it seeds
+ * qtaim_cartoon.c - The cartoon of a density, and the critical-point search it seeds
  *
  * The cartoon rho~ of a density rho is a sum over the centres A of the density's Becke-partitioned atomic pieces,
  * each expanded about its centre in real solid harmonics up to lmax:
@@ -1388,7 +1388,7 @@ static int32_t qtaim_cart_graph_build(const qtaim_cartoon *c, const qtaim_cp *ca
             }
             const double dir[3] = {(s ? -1.0 : 1.0) * v[0], (s ? -1.0 : 1.0) * v[1], (s ? -1.0 : 1.0) * v[2]};
             const int32_t r = qtaim_cart_trace(c, &xyz[1][3 * b], dir, 1.0, nmax ? fmin(2e-3, 0.2 * dmin) : 2e-3, nmax, xyz[0],
-                                               stop_rad, 0.02, 40000, 1e300, -1e300);
+                                               stop_rad, 0.02, 20000, 1e300, -1e300);
             ends[2 * b + s] = r;
         }
     }
@@ -1447,7 +1447,7 @@ static int32_t qtaim_cart_graph_build(const qtaim_cartoon *c, const qtaim_cp *ca
             }
             const double dir[3] = {(s ? -1.0 : 1.0) * v[0], (s ? -1.0 : 1.0) * v[1], (s ? -1.0 : 1.0) * v[2]};
             const int32_t t = qtaim_cart_trace(c, &xyz[2][3 * r], dir, -1.0, ncage ? fmin(2e-3, 0.2 * dmin) : 2e-3, ncage,
-                                               xyz[3], stop_rad, 0.05, 40000, 25.0, 1e-9 * rho);
+                                               xyz[3], stop_rad, 0.05, 20000, 25.0, 1e-9 * rho);
             ends[2 * r + s] = (t == -2) ? ext : t;
         }
     }
