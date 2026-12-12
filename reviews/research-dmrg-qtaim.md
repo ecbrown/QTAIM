@@ -40,6 +40,10 @@ The reviewer traced the numbers of the small-molecule tables, the H8 tables and 
 - 1 [minor] The paragraph of section 5 on the square of the compressed operator is still ambiguous; the reviewer proposed a longer replacement that names the compressed operator O_A. Disposition: Rejected. The sentences are correct and say what differs: the square has the self term tr[D S(A) S(A)] where the exact count has tr[D S(A)], and the page uses the second. The proposed text would call the compressed-operator count "the second form above", which is the form that the page does not use, so it would reverse the page's meaning; it also adds a new operator symbol for one use.
 - 2 [minor] The tag statement in the references should be replaced by a longer statement about the degree of checking. Disposition: Rejected. The statement on the page is the page's own provenance statement: it says what each tag means and that no primary text was read in full. The replacement says the same in more words. Checking the citations is the task of the Gemini recheck.
 
+## Spelling pass (2026-12-11, after the full review)
+
+Spelling only, and no change: the page, its figure sources and its assets were scanned for British spellings (the -our, -re, -ise and -yse, doubled-l and other British forms, and every word that the British aspell dictionaries accept and the American one does not). None was found, so this pass did not change the page. No quotation or title of a cited work was touched.
+
 ## Numbers
 
 None added or removed. Notation (the superscript of J⁰, subscripts, section numbers) is not counted as a number.
