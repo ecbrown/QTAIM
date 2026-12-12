@@ -160,6 +160,15 @@ report["g1 g4 and g4 g5 anticommute and their product g1 g5 is not zero",
     && gp[gp[g[1], g[4]], gp[g[4], g[5]]] == gp[g[1], g[5]] && gp[g[1], g[5]] =!= zero];
 
 (* ---------------------------------------------------------------------------------------------------------
+   F2. Spatial vectors: the zero-flux condition is the grade 0 part of n b; a unit n loses nothing. *)
+sv[v_List] := Total[Table[v[[k]] g[k], {k, 3}]];
+report["spatial vectors: (a.g)(b.g) + (b.g)(a.g) = -2 a.b, and the scalar part of (a.g)(b.g) is -a.b",
+  eq[gp[sv[av], sv[bv]] + gp[sv[bv], sv[av]], -2 (av . bv) one] && Expand[gp[sv[av], sv[bv]][[1]] + av . bv] === 0];
+report["a spatial vector squares to -a.a",  eq[gp[sv[av], sv[av]], -(av . av) one]];
+mx = Table[Symbol["m" <> ToString[i]], {i, 0, 255}];
+report["unit spatial vector n = g_1: n (n M) = -M for a generic multivector M", gp[g[1], gp[g[1], mx]] == -mx];
+
+(* ---------------------------------------------------------------------------------------------------------
    G. Regional number operators in a finite basis. B_M = qtaimDyadic3x3ToWitt44 (three modes); the matrices of
    the Lean theorem finite_basis_noncommuting, padded to 3 x 3. *)
 u1 = {1/3, 2/3, 0}; u2 = {2/3, 1/3, 0}; u3 = {2/3, -2/3, 0};

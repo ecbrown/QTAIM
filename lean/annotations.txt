@@ -10126,3 +10126,28 @@ plain: Supporting: the form on the eight coordinates is the sum of the forms on 
 ## QtaimProofs.Gchem.blockSplit
 plain: The Clifford algebra of the eight coordinates is isomorphic, as an algebra, to the graded tensor product of the even-odd graded Clifford algebras of the two blocks of four generators (Mathlib's CliffordAlgebra.prodEquiv).
 not: That the library's sectors are these blocks (sector_overlap shows they are not); anything about the roles of the calculation and of AIM.
+
+## QtaimProofs.Gchem.scalarPart_smul_blade
+plain: Supporting: the scalar part of c times a blade is c for the blade of the empty set and 0 for every other blade.
+
+## QtaimProofs.Gchem.scalarPart_gen_mul_gen
+plain: Supporting: the scalar part of g_j g_k is sig_j if j = k and 0 otherwise.
+
+## QtaimProofs.Gchem.svec
+plain: The spatial vector a_1 g_1 + a_2 g_2 + a_3 g_3 of a real three-vector a.
+
+## QtaimProofs.Gchem.svec_mul_add_swap
+plain: For spatial vectors, the two orders of the product add up to minus twice the dot product: svec a svec b + svec b svec a = -2 (a.b).
+
+## QtaimProofs.Gchem.svec_sq
+plain: A spatial vector squares to minus the dot product with itself, svec a svec a = -(a.a); a unit spatial vector squares to -1.
+
+## QtaimProofs.Gchem.scalarPart_svec_mul
+plain: The scalar part (grade 0) of svec a times svec b is minus the dot product a.b. With a the unit normal n of a surface and b the gradient of a field, the pointwise zero-flux condition is the vanishing of the grade 0 part of n b; the rest of n b is a bivector.
+assumes: Real three-vectors.
+not: That the bivector part must vanish pointwise. Its integral over a closed surface vanishes for b = grad f because the curl of a gradient is zero, which is not shown here. No surface, no field, no boundary condition is constructed.
+
+## QtaimProofs.Gchem.mul_eq_zero_of_unit
+plain: If n n = -1 and n M = 0 then M = 0: demanding that every grade of n M vanish is demanding M = 0.
+assumes: An element n of the algebra with n n = -1 (a unit spatial vector, by svec_sq).
+not: Which grades of n M a boundary condition should require to vanish; the statement is about the algebra only.
