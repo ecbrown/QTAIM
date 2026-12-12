@@ -656,10 +656,16 @@ QTAIM_INTERNAL int32_t qtaim_cps_eig_step(const qtaim_density_source *src, const
         double rm = 0.0, ry = 0.0;
         int32_t rc = qtaim_cps_jet(src, ym, 0, scratch, &rm, NULL, NULL);
         if (rc != QTAIM_OK) return rc;
+        /* The floor tests overlap the rise tests below: a point that rises from rho >= floor is at or above the floor,
+         * and the tests differ only by the rounding-level tolerance of qtaim_cps_step_up. They are kept because they
+         * say what the step is for. */
         if (!(rm >= floor)) continue;
         rc = qtaim_cps_jet(src, y, 2, scratch, &ry, gy, H);
         if (rc != QTAIM_OK) return rc;
         if (!(ry >= floor)) continue;
+        /* v is a unit vector, so every term is a component of the gradient times a number of at most 1: nothing
+         * underflows that the gradient has not, unlike the product of two gradients in qtaim_cps_ascend, which
+         * qtaim_cps_cosine forms from unit vectors. */
         int up = gy[0] * v[0] + gy[1] * v[1] + gy[2] * v[2] > 0.0;
         if (qtaim_cps_step_up(rho, rm, 0.125 * e2 * d * d, 1) &&
             qtaim_cps_step_up(rm, ry, 0.375 * e2 * d * d, up) &&
