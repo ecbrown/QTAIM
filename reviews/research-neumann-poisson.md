@@ -24,3 +24,18 @@
 ## 2026-12-07 audit correction (source correction; not a pass)
 
 Finite ETO expansions are described as approximating the nuclear cusp; the HeH⁺ pair-repulsion difference is withdrawn pending reproducible recheck, and the diatomic examples are not used to claim that 6D pair integration can be retired for polyatomics. This source correction is not a new independent pass; the page remains in review.
+
+## Realignment (2026-12-11)
+
+- **Status:** full review pending: Gemini, after 2026-12-12 20:48 CST. The realignment was made by Claude (Sonnet 5.5) and has had no independent review. The page status in `site.json` is left for the coordinator to set at the merge.
+- **Page:** `site/articles/research-neumann-poisson.html`, sha256 `e0d67cee86d481f716c238b1d8cd51a6b41b6fe76dd9b830895eac3c80ce9fb3`. Before the realignment (commit `56981f8`): `d5400c53efbd991fba54f8347ec99d0312a7b1e1ba256ae7ca51f4e1b7526473`.
+- **Class:** framing, because the opening is rewritten as one neutral question that places the page in the argument (the calculation supplies the fields; the action gives balance laws for every region; a selector, the selector postulate, chooses the atoms; the atomic properties follow). It is therefore not eligible for the quick diff check.
+- **Changes:**
+  - Opening: one neutral question (which method gives the electrostatic potential and field of the density and of dozens of correlated exchange-correlation cumulant modes quickly enough for IQA in three dimensions), then one sentence: the atoms are the zero-flux basins of the density, IQA assigns an energy to each, and closure is reported as computed, not forced. `our` became `the` in the last sentence; the IQA link moved to its first mention.
+  - Figure (compiled TikZ): the label `near-IAS split` became `near-boundary split`. The TikZ source, the inline SVG, the hash in `site/figures/figures.json` and the compiled SVG were changed together; the rendered label fits its panel.
+  - Terms: QTAIM became AIM (title suffix and footer).
+- **Numbers:** None added or changed. (Method: the numeric tokens of the visible text, including formulas and figure text, of the base page and the new page were compared.)
+- **Self-checks:** Preview build (`python3 tools/build_site.py --preview`) reports 0 problems; the source parses as XML (the build checks it and its list of forbidden terms). No raw backtick or mathvariant added, no exclamation mark added, every contents anchor resolves, and every link into the glossary (`#selector`, `#determination`) resolves. American spelling: none of the usual British forms left (`labelled`, `centre`, `towards`, `normalisation`). The visible text was read word by word against the base commit.
+- **Independent review before the pause:** none was run for this page.
+- **For the reviewer:**
+  - The sentence on closure: the page's own third card describes the unforced additivity check; the withdrawn row of the table is unchanged.

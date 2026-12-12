@@ -1,10 +1,10 @@
-<title>Fast 3D/2D Prolate Neumann–Poisson Fields: Why They Were Developed, How They Work, and What They Accelerate · QTAIM</title>
+<title>Fast 3D/2D Prolate Neumann–Poisson Fields: Why They Were Developed, How They Work, and What They Accelerate · AIM</title>
 <meta name="description" content="Why finite-basis Exponential-Type Orbital IQA required a fast 3D/2D prolate-spheroidal Neumann–Poisson field solver, how azimuthal cumulant reduction and focal Vandermonde splitting achieve 14-digit smoothness, and how it accelerates 3D basin and curved zero-flux surface integrals by over two orders of magnitude." />
 <main class="article">
 <header class="art-head">
   <div class="eyebrow">Research · Cusp-Adapted Numerical Methods</div>
   <h1>Fast 3D/2D prolate Neumann–Poisson fields: why they were developed, how they work, and what they accelerate</h1>
-  <p class="lede">When wavefunctions are expanded in pure Exponential-Type Orbitals rather than Gaussians, finite Exponential-Type Orbital expansions approximate rather than reproduce Kato's conical density cusp exactly and no Boys-function shortcut exists. Evaluating <a href="../iqa-model/">Interacting Quantum Atoms (IQA)</a> in three dimensions—and verifying its punctured-basin Green's-theorem identity across curved zero-flux surfaces—requires the electrostatic potential and electric-field vector of both the electron density and dozens of correlated exchange–correlation cumulant modes at tens of thousands of basin and boundary points. This note explains why our multi-azimuthal 3D/2D prolate-spheroidal Neumann–Poisson solver was developed, how its mathematical and numerical pieces fit together, where it is used across <math><msub><mi>ℒ</mi><mtext>BO</mtext></msub></math> and <math><msub><mi>ℒ</mi><mtext>chem</mtext></msub></math>, and how it improves both runtime and numerical precision.</p>
+  <p class="lede">Which method gives the electrostatic potential and field of the electron density, and of dozens of correlated exchange–correlation cumulant modes, quickly enough for <a href="../iqa-model/">Interacting Quantum Atoms (IQA)</a> in three dimensions? The atoms are the zero-flux basins of the density, and IQA assigns an energy to each; closure is reported as computed, not forced. When wavefunctions are expanded in pure Exponential-Type Orbitals rather than Gaussians, finite Exponential-Type Orbital expansions approximate rather than reproduce Kato's conical density cusp exactly and no Boys-function shortcut exists. Evaluating IQA in three dimensions—and verifying its punctured-basin Green's-theorem identity across curved zero-flux surfaces—requires the electrostatic potential and electric-field vector of both the electron density and dozens of correlated exchange–correlation cumulant modes at tens of thousands of basin and boundary points. This note explains why the multi-azimuthal 3D/2D prolate-spheroidal Neumann–Poisson solver was developed, how its mathematical and numerical pieces fit together, where it is used across <math><msub><mi>ℒ</mi><mtext>BO</mtext></msub></math> and <math><msub><mi>ℒ</mi><mtext>chem</mtext></msub></math>, and how it improves both runtime and numerical precision.</p>
 </header>
   <p class="audit-scope"><b>Scope correction.</b> Finite ETO expansions approximate the nuclear cusp. The calculations shown are diatomic examples; they do not establish that six-dimensional pair integration can be retired for polyatomic molecules. The HeH⁺ pair-repulsion difference in the comparison table is withdrawn pending a reproducible recheck.</p>
 
@@ -150,7 +150,7 @@
       <text x="26" y="38" font-family="Space Grotesk, sans-serif" font-size="13.5" font-weight="600" fill="var(--charge)">Direct 6D Pair-Domain Loop</text>
       <text x="26" y="62" font-family="Inter, sans-serif" font-size="12" fill="var(--fg)">Every cell pair (p, q) in Ω_A × Ω_B coupled</text>
       <text x="26" y="80" font-family="Inter, sans-serif" font-size="12" fill="var(--muted)">• Elliptic K(m) kernel on N_grid × N_grid pairs</text>
-      <text x="26" y="98" font-family="Inter, sans-serif" font-size="12" fill="var(--muted)">• Duffy GL24 self + 3×12 GL12 near-IAS split</text>
+      <text x="26" y="98" font-family="Inter, sans-serif" font-size="12" fill="var(--muted)">• Duffy GL24 self + 3×12 GL12 near-boundary split</text>
       <text x="26" y="116" font-family="Inter, sans-serif" font-size="12" fill="var(--muted)">• Cost scales quadratically: O(M · N_panel²)</text>
       <rect x="26" y="136" width="262" height="44" rx="7" fill="var(--surface)" stroke="var(--rule)"/>
       <text x="38" y="155" font-family="JetBrains Mono, monospace" font-size="11.5" fill="var(--fg)">71 Full-CI modes (HeH⁺): 330–1,292 s</text>
@@ -284,7 +284,7 @@
 </section>
 
 <footer class="art-foot">
-  <span>QTAIM · Research</span>
+  <span>AIM · Research</span>
   <span><a href="../research/">All Research</a> · <a href="../iqa-model/">← The IQA Model</a> · <a href="../hehp-bo/">Interactive Study: Full-CI HeH⁺ →</a></span>
 </footer>
 </main>

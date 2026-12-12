@@ -33,3 +33,20 @@ The page now describes finite ETO expansions as cusp approximations, changes the
 ### Status
 
 Both alert conditions are now explicit in the article: the H₂⁺ value is distinguished from the finite ETO energy and its differences were recalculated; finite ETO cusp accuracy is described as approximate; the outer-tail claim is presented as cutoff-dependent numerical evidence with the unproven continuation stated. Promotional wording tied to exact ETO cusps and complete tail removal has been removed. The outer-tail calculation remains a thresholded approximation, so the notice should not be cleared on the strength of this text edit alone. The site manifest and audit notices were not changed. The article's XML fragment parses under a wrapper after serializing the `meta` and `hidden` attributes as XML; tab behavior remains controlled by the existing `p.hidden` code.
+
+## Realignment (2026-12-11)
+
+- **Status:** full review pending: Gemini, after 2026-12-12 20:48 CST. The realignment was made by Claude (Sonnet 5.5) and has had no independent review. The page status in `site.json` is left for the coordinator to set at the merge.
+- **Page:** `site/articles/research-jensen-gto-vs-eto.html`, sha256 `b01ad4d669991166822486eedb2551e08c467336f798719661525ff00e0cd8e1`. Before the realignment (commit `56981f8`): `60f56d10db58803750b452562c0cae4d5e900ea5af48249fe57ea97beaab7d21`.
+- **Class:** framing, because the opening is rewritten as one neutral question that places the page in the argument (the calculation supplies the fields; the action gives balance laws for every region; a selector, the selector postulate, chooses the atoms; the atomic properties follow). It is therefore not eligible for the quick diff check.
+- **Changes:**
+  - Opening: one neutral question (whether Jensen tight-nucleus Gaussian basis sets reproduce the density topology and the three-dimensional IQA energies of exponential-type-orbital references), then one sentence: the calculation supplies the fields, so the basis set affects which attractors, critical points and interatomic surfaces the density has; the atoms are the basins of that density, and closure is reported as computed, not forced.
+  - Spelling: `centre` became `center` at every occurrence in the opening, the text, a table note and a card heading and in the axis label of the compiled Pareto figure (TikZ source, inline SVG, hash in `site/figures/figures.json` and compiled SVG changed together).
+  - Terms: `IAS trace` became `interatomic-surface trace`; QTAIM became AIM (title, description, heading, footer); `benchmark ladder` became `benchmark comparison` (heading and contents).
+  - References: quotation marks around two article titles removed.
+- **Numbers:** None added or changed. (Method: the numeric tokens of the visible text, including formulas and figure text, of the base page and the new page were compared.)
+- **Self-checks:** Preview build (`python3 tools/build_site.py --preview`) reports 0 problems; the source parses as XML (the build checks it and its list of forbidden terms). No raw backtick or mathvariant added, no exclamation mark added, every contents anchor resolves, and every link into the glossary (`#selector`, `#determination`) resolves. American spelling: none of the usual British forms left (`labelled`, `centre`, `towards`, `normalisation`). The visible text was read word by word against the base commit.
+- **Independent review before the pause:** none was run for this page.
+- **For the reviewer:**
+  - The new first two sentences.
+  - The site.json card still says `two-centre` (see the coordinator's list).

@@ -333,13 +333,13 @@
   {
    "name": "research-bader-keith-0",
    "page": "research-bader-keith",
-   "sha256": "c4a1113d90f439908f1bf35da316604ac50d5dba0ee0577109e81b60209b86a6",
+   "sha256": "55016df032f9ed47ebbb1aa0b75cdcc3fdd60ab30ee9bef411534063c5ca54fc",
    "original_aria": "Operator bridge between Keith and Bader's nonrelativistic CSGT continuous gauge transformation and four-component Dirac Restricted Magnetic Balance negative-energy coupling",
    "label": "Operator bridge between Keith and Bader's nonrelativistic CSGT continuous gauge transformation and four-component Dirac Restricted Magnetic Balance negative-energy coupling",
    "style": "",
    "tex": "site/figures/research-bader-keith/research-bader-keith-0.tex",
    "svg": "site/figures/research-bader-keith/research-bader-keith-0.svg",
-   "tex_sha256": "734471b489c318f8c5963cf09c65ff3111d36f15be4e8eaeac3a6c5a18f6ff85"
+   "tex_sha256": "91b6cfec4e44964d85e6eb5cd0d5d7119813e6c95b10ff06ba00684ea53e813d"
   },
   {
    "name": "research-horizon-elf-orbital-fock-0",
@@ -366,24 +366,24 @@
   {
    "name": "research-jensen-gto-vs-eto-1",
    "page": "research-jensen-gto-vs-eto",
-   "sha256": "b118d76bd60da6339c3b7da1baf4867613fe05cf1b368a8a3d06cc91795445d6",
+   "sha256": "9024df0950acb81a21a0d7869c37aa3c849402fd085723e0aacf880da9070101",
    "original_aria": "Log-log Pareto trade-off between wall-clock speedup vs ETO and absolute IQA energy error on Full-CI H2",
    "label": "Log-log Pareto trade-off between wall-clock speedup vs ETO and absolute IQA energy error on Full-CI H2",
    "style": "",
    "tex": "site/figures/research-jensen-gto-vs-eto/research-jensen-gto-vs-eto-1.tex",
    "svg": "site/figures/research-jensen-gto-vs-eto/research-jensen-gto-vs-eto-1.svg",
-   "tex_sha256": "6626ea4fa299b923b55fb296ce955a6bdd910070d71b504b847d7671320bbf61"
+   "tex_sha256": "2d00e6d92f564edb9d323bafdaa3604208ba3e212446dc2f7e0f95ee42ea251d"
   },
   {
    "name": "research-neumann-poisson-0",
    "page": "research-neumann-poisson",
-   "sha256": "158afd0a65e5d3be01856c7aa89ab6b353bef3c6e9bbcc6d3a0933f452f500d3",
+   "sha256": "ffc8ba68abb2a3fc078555bd315f0384548927476fd408233d1e836db747e7ea",
    "original_aria": "Comparison of 6D pairwise toroidal integration and separable 3D/2D/1D Neumann-Poisson field pipeline",
    "label": "Comparison of 6D pairwise toroidal integration and separable 3D/2D/1D Neumann-Poisson field pipeline",
    "style": "",
    "tex": "site/figures/research-neumann-poisson/research-neumann-poisson-0.tex",
    "svg": "site/figures/research-neumann-poisson/research-neumann-poisson-0.svg",
-   "tex_sha256": "231c63c8a1f199f5298e2abe11eab483647cb50127cef57cfade3d6baa167929"
+   "tex_sha256": "3a20da3361d28638c667313aa3837f89e07c71c35e191c1f0dfc2a0e80734052"
   },
   {
    "name": "research-dirac-surfaces-pi",

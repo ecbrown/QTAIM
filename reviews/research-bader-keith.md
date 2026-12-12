@@ -87,3 +87,21 @@ Checked independently (reviews/site-retitle-2026-12-05.md).
 ## 2026-12-07 audit correction (source correction; not a pass)
 
 The unsupported H₂⁺ response and HeH⁺ closure outputs are withdrawn; the old-surface libqtaim 1.5.0 results are separated from the reviewed 1.7.1 rows; LiH incomplete topology, unconverged hydrogen moments, and HeH⁺ charge discrepancies are scoped. This source correction does not independently re-review sections 1–4 or the remaining citations; the page remains in review.
+
+## Realignment (2026-12-11)
+
+- **Status:** full review pending: Gemini, after 2026-12-12 20:48 CST. The realignment was made by Claude (Sonnet 5.5) and has had no independent review. The page status in `site.json` is left for the coordinator to set at the merge.
+- **Page:** `site/articles/research-bader-keith.html`, sha256 `8fdc5bd3c00f34982975d1ff38ca50cced190662b0383086faee8311b4ff7a5c`. Before the realignment (commit `56981f8`): `7eaebd9e2e4e90f7b6275116d0c6c8f9846b5a356976f2babdae7359027fa983`.
+- **Class:** framing, because the opening is rewritten as one neutral question that places the page in the argument (the calculation supplies the fields; the action gives balance laws for every region; a selector, the selector postulate, chooses the atoms; the atomic properties follow). It is therefore not eligible for the quick diff check.
+- **Changes:**
+  - Opening: one neutral question (which parts of the response theory of atoms in molecules rest on finite-field differences, bounded-basin surface assumptions or nonrelativistic Pauli kinematics), then one sentence that places the page in the argument: the atoms are the basins of the density (the selector postulate in its nonrelativistic form), bounded by zero-flux interatomic surfaces that move when a perturbation changes the density; the atomic properties are integrals over the basins, with closure reported as computed. "Landmark" removed; "Here we revisit" became "This page revisits".
+  - Spelling: `labelled` became `labeled`, `towards` became `toward`.
+  - Terms: QTAIM became AIM in the title suffix and the footer (no other body occurrence).
+  - Figure (compiled TikZ): the quotation marks around Diamagnetism became `Diamagnetic part`. The TikZ source, the inline SVG, the hash in `site/figures/figures.json` and the compiled SVG were changed together.
+  - Reference: the chapter title (Keith 2007) is printed without quotation marks.
+- **Numbers:** None added or changed (no difference in the numeric tokens of the visible text). (Method: the numeric tokens of the visible text, including formulas and figure text, of the base page and the new page were compared.)
+- **Self-checks:** Preview build (`python3 tools/build_site.py --preview`) reports 0 problems; the source parses as XML (the build checks it and its list of forbidden terms). No raw backtick or mathvariant added, no exclamation mark added, every contents anchor resolves, and every link into the glossary (`#selector`, `#determination`) resolves. American spelling: none of the usual British forms left (`labelled`, `centre`, `towards`, `normalisation`). The visible text was read word by word against the base commit.
+- **Independent review before the pause:** none was run for this page.
+- **For the reviewer:**
+  - The new sentence in the opening (selector postulate in its nonrelativistic form; zero-flux interatomic surfaces that move with the perturbation).
+  - The page's earlier record (above) lists the withdrawn numbers and the data that were unavailable; that did not change.
