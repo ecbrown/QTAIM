@@ -1,10 +1,10 @@
-<title>Duffy-Paneled Elliptic Toroidal Quadrature and Runge-Free Product Interpolation in C17 · QTAIM</title>
+<title>Duffy-Paneled Elliptic Toroidal Quadrature and Runge-Free Product Interpolation in C17 · AIM</title>
 <meta name="description" content="Portable C17 + OpenMP axisymmetric elliptic ring kernels, mode-independent four-triangle τ³ Duffy cell operators, and Jacobian–density product upsampling for selected diatomic IQA bridge checks." />
 <main class="article">
 <header class="art-head">
   <div class="eyebrow">Research · Singular Quadrature &amp; C17 Kernels</div>
   <h1>Duffy-paneled elliptic toroidal quadrature and Runge-free product interpolation in C17</h1>
-  <p class="lede">Comparing local three-dimensional <a href="../iqa-model/">Interacting Quantum Atoms (IQA)</a> and its two-dimensional interatomic surface flux with six-dimensional Coulomb and cumulant pair integrals for <a href="../h2p-bo/">H₂⁺</a> and <a href="../hehp-bo/">HeH⁺</a> motivated a separate axisymmetric reference kernel in portable C17. The reported bridge residuals are internal consistency checks; they do not measure total-energy accuracy or establish error bounds for polyatomic systems. Here we document the azimuthal toroidal Legendre recurrences (<code>_bo_eto_iqa_fast.c</code>) and subtracted Gauss–Legendre ring kernels (<code>rfwb_iqa.c</code>), together with the mode-independent four-triangle <math><msup><mi>τ</mi><mn>3</mn></msup></math> Duffy cell operator and Runge-free Jacobian–density product upsampling in <code>_bo_eto_iqa_fast.c</code>.</p>
+  <p class="lede">Which quadrature evaluates the six-dimensional Coulomb and cumulant pair integrals of the Interacting Quantum Atoms (IQA) model accurately enough to check its local three-dimensional expression? The atoms are the zero-flux basins of the density, and the atomic energies are integrals over them; this page concerns the numerical integration. Comparing local three-dimensional <a href="../iqa-model/">IQA</a> and its two-dimensional interatomic surface flux with six-dimensional Coulomb and cumulant pair integrals for <a href="../h2p-bo/">H₂⁺</a> and <a href="../hehp-bo/">HeH⁺</a> motivated a separate axisymmetric reference kernel in portable C17. The reported bridge residuals are internal consistency checks; they do not measure total-energy accuracy or establish error bounds for polyatomic systems. This page documents the azimuthal toroidal Legendre recurrences (<code>_bo_eto_iqa_fast.c</code>) and subtracted Gauss–Legendre ring kernels (<code>rfwb_iqa.c</code>), together with the mode-independent four-triangle <math><msup><mi>τ</mi><mn>3</mn></msup></math> Duffy cell operator and Runge-free Jacobian–density product upsampling in <code>_bo_eto_iqa_fast.c</code>.</p>
 </header>
 
 <nav class="callout" aria-label="Sections in this research paper">
@@ -92,7 +92,7 @@
 </section>
 
 <footer class="art-foot">
-  <span>QTAIM · Research</span>
+  <span>AIM · Research</span>
   <span><a href="../research/">All Research</a> · ← Prolate Neumann–Poisson Fields <span>(page currently in review)</span> · <a href="../commentary-anderson-ayers-divergence/">Next: The Anderson–Ayers ∇·Q Ambiguity →</a></span>
 </footer>
 </main>
