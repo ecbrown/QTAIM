@@ -1,7 +1,7 @@
 # Independent Review: `qa-why-bonds-form` ("Why do chemical bonds form?")
 
 - **Reviewer:** the Wolfram AI (gpt-5-mini through Wolfram AI Access), a model of a different family from the page's author (Claude); not a human review. Codex and Gemini have not reviewed this version. This record was prepared by the agent that realigned the page.
-- **Status:** in-review. Wolfram AI full review (2026-12-11): 1 round(s), final verdict PASS. Gemini recheck: after 2026-12-12 20:48 CST. Codex, the first choice, was unavailable: its usage limit ends 2026-12-16 22:35 CST.
+- **Status:** in-review. Wolfram AI full review (2026-12-11): 1 round(s), final verdict PASS. Second read (2026-12-11): Wolfram AI, gpt-5-mini, focused on citations and numbers: PASS. Codex, the first choice, was unavailable: its usage limit ends 2026-12-16 22:35 CST. The page stays in review for its numbers whatever the verdict of the second read: R3, R4, R5, R7 and R11 of the earlier review change numbers and are open.
 - **Date prepared:** 2026-12-11
 - **Page:** `site/articles/qa-why-bonds-form.html`, sha256 `e43a848784a62c0086ee6a336e34af2fe738cbe78e2aa1b4672eed2548065d9f` (the bytes to be reviewed).
 - **Starting version:** the snapshot page at commit `56981f8`, sha256 `59c64f6f0f09cfdb220c5655ed1b9ef0c1b9cd382808744b2f23746322a20e21`.
@@ -33,7 +33,7 @@
 
 - **Rounds:** 1. **Final verdict:** PASS (round 1).
 - **Page read by the final round:** sha256 `e43a848784a62c0086ee6a336e34af2fe738cbe78e2aa1b4672eed2548065d9f`.
-- **Gemini recheck:** after 2026-12-12 20:48 CST.
+- **Second read (2026-12-11): Wolfram AI, gpt-5-mini, focused on citations and numbers:** PASS (2 reads); page sha256 read `e43a848784a62c0086ee6a336e34af2fe738cbe78e2aa1b4672eed2548065d9f`. The findings and their dispositions are in the section below.
 - **The reviewer could not check:** Execution of the generators, PySCF or libqtaim; the bibliographic details of Hellmann's 1937 book; the behavior of later library releases (the page states that its values were not recomputed); the open items R3, R4, R5, R7 and R11 of the earlier review of 2026-12-04, which change numbers and which the reviewer did not take up.
 
 ### Round 1: PASS (page sha256 `e43a848784a62c0086ee6a336e34af2fe738cbe78e2aa1b4672eed2548065d9f`)
@@ -42,6 +42,27 @@ The reviewer re-derived the Hellmann-Feynman step, the Berlin partition, the coo
 
 - 1 [minor] The computation sentence should point to the generators and outputs in build/handoff/bonds-fg-2026-12-04/ (bonds.json, maps.json) and to the exported wavefunction files in that folder. Disposition: Rejected. The folder is an untracked working directory that no reader of the site can open, and a page links to no private place. The sentence already gives what the rules ask of a page: the programs and their versions (PySCF 2.15, libqtaim 1.5.0) and the method. The location of the working files is stated in the record, under Open items and Material. Whether the data of this page are published with it is for the maintainer to decide.
 - 2 [minor] The reference to Hellmann's book (Deuticke, Leipzig, 1937) carries only the tag [record]; the package has no scan or bibliographic proof, so the page should add "(bibliographic details not supplied in the page bundle)". Disposition: Rejected. The tag [record] already says that the page rests on the bibliographic record of the book and not on a reading of it. What the reviewer's package lacked is a fact about the review, not about the page, and a page does not describe its review package. The bibliographic check of this reference is left to the Gemini recheck.
+
+## Second read (2026-12-11): Wolfram AI, gpt-5-mini, focused on citations and numbers
+
+- **Why:** the second read of these pages was planned for Gemini, after 2026-12-12 20:48 CST. On 2026-12-11 the maintainer decided that no review waits for Gemini or Codex, so the Wolfram AI made it. It was asked to check only the numbers and the citations, with the data files, the excerpts of the local primary texts that the author read, the text of the drawings and the record inlined.
+- **Reads:** 2. **Final verdict:** PASS (read 2).
+- **Page read by the final read:** sha256 `e43a848784a62c0086ee6a336e34af2fe738cbe78e2aa1b4672eed2548065d9f`. The page was not changed after this read.
+- **Status:** the page stays in review for its numbers whatever the verdict: R3, R4, R5, R7 and R11 of the earlier review change numbers and are open.
+- **The reviewer could not check:** The references tagged [record] against the papers and books themselves; a rerun of the generators, PySCF or libqtaim. The open items R3, R4, R5, R7 and R11 of the earlier review change numbers and are not touched by this read.
+
+### Read 1: FAIL (page sha256 `e43a848784a62c0086ee6a336e34af2fe738cbe78e2aa1b4672eed2548065d9f`)
+
+The reviewer checked the minima table, the Berlin partition, the interference decomposition, the atomic table, the force-on-nucleus table and the virial-integral numbers against bonds.json and maps.json and found them correct, and it found the Bader sections 6.3 and 7.5 and the library history supported by the excerpts; but it called two cells of the force table wrong, on the strength of a misreading of the data.
+
+- 1 [blocking] The cell "0.1393" of the force table (row H₂⁺, 1.4, column "−dE/dR, ζ(R)") should read 0.0553, from the field d of the row of curves h2p-opt at R = 1.4. Disposition: Rejected. The reviewer read the field dE of that row, the energy relative to the separated atoms (−0.055338 hartree), in place of the field d, the slope dE/dR (−0.139298 hartree per bohr). The cell is −d of the row, 0.1393. bonds.py line 56 defines dE as an energy and d as the slope, and page1.py lines 110 to 112 build the table from −d and fhf. The other cells that the reviewer checked agree.
+- 2 [blocking] The cell "0.0107" of the force table (row H₂, 1.4, column "−dE/dR, ζ(R)") should read 0.1478, from the field d of the row of curves h2-opt at R = 1.4. Disposition: Rejected. The same misreading: −0.147778 is dE of that row, an energy, while d is −0.010718, so −d = 0.0107, the cell of the page.
+
+### Read 2: PASS (page sha256 `e43a848784a62c0086ee6a336e34af2fe738cbe78e2aa1b4672eed2548065d9f`)
+
+This read had the guide to the fields of bonds.json. The reviewer checked every number of the page against bonds.json, maps.json, the logs and the scripts and found them consistent, found the Bader sections 6.3 and 7.5 and the library history supported by the excerpts, and raised one minor finding on a reference tagged [record].
+
+- 1 [minor] "H. Hellmann, Einführung in die Quantenchemie (Deuticke, Leipzig, 1937) [record]." cannot be confirmed from the package; the reviewer proposed to leave the line as it is or to add "(bibliographic details not supplied in the page bundle)". Disposition: Rejected. The tag [record] says that the page rests on the bibliographic record, and the added parenthetical would describe the review package, not the page. The entry is the standard citation of the book (Franz Deuticke, Leipzig and Vienna, 1937).
 
 ## Spelling pass (2026-12-11, after the full review)
 
@@ -74,4 +95,4 @@ The old page, the new page, their difference, the earlier records and outputs, t
 
 ## Not verified
 
-The Wolfram AI reviewer worked from the inlined text only (no web, no programs, no Lean, no PySCF), so citations, numbers outside the package and every statement about files not inlined remain for the Gemini recheck. The statements above about what was applied are the realigning agent's own, to be checked against the page and the diff.
+The Wolfram AI reviewer worked from the inlined text only (no web, no programs, no Lean, no PySCF), so statements about files not inlined, sources that were not supplied and the citation details that it could not confirm remain unverified, in the full review and in the second read. Gemini and Codex have not reviewed this version. The statements above about what was applied are the realigning agent's own, to be checked against the page and the diff.
