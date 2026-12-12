@@ -4247,7 +4247,8 @@ brings in 𝒢_AIM.
   symmetric Belinfante dyadic sets to zero. - **Positivity.** |ψψ̃| stays ≥ 0 inside Klein horizons, where its
   grade-0 part goes negative. - **The limit.** For what a dyadic represents correctly, 𝒢 adds nothing; the B_M
   bijection is lossless. It adds what dyadics cannot hold and makes hidden choices explicit. The same page's split
-  verdict records what 𝒢_chem cannot rescue: an indefinite action, or an overdetermined surface.
+  verdict records what 𝒢_chem cannot rescue: an indefinite action, or a surface that the free-boundary conditions
+  exclude (stated in "Is the action stationary under variations of the J0 surface?").
 
 ### Maintainer feedback (2026-12-11)
 
@@ -4450,31 +4451,54 @@ Wolfram Language and C before any claim reaches the site.
 
 The maintainer asked whether the action is stationary when the surface defined by J0 is varied, and whether a "no"
 would contradict the use of the action principle. With the fields held at their solution, moving the boundary outward
-by a normal displacement dn changes the regional action by the surface integral of the Lagrangian density times dn
-(the shape derivative).
+by a normal displacement dn changes the regional Lagrangian, the integral of the density over the region at one time,
+by the surface integral of the Lagrangian density times dn. It changes the regional action by the time integral of
+that. This is the shape derivative.
 
 For the Dirac matter action with minimal coupling the density vanishes pointwise on solutions, in the first-order and
 the symmetrized forms (Bridge.lagrangian_zero_of_diracAt). The shape derivative is zero for every surface: the action
 is stationary under variations of the J0 surface, and of any other, so it selects nothing.
 
 For the full Dirac-Maxwell action the matter part still vanishes, and the field term (E^2 - B^2)/8 pi remains on the
-surface. In a molecule E^2 > B^2 almost everywhere, so no closed surface around an atom is stationary, the J0 surface
-included. A criterion with no solutions selects nothing; this is not a contradiction specific to J0.
+surface. Suppose E^2 > B^2 on the surface itself, except on a set of zero area. Then every continuous normal
+displacement of one sign that is not identically zero changes the action at first order, so the surface is not
+stationary. A displacement that changes sign can have zero first variation. The statement is therefore that some
+displacement changes the action, not that every one does. A hypothesis on the volume does not suffice: a surface has
+zero volume. For example, E = (|x|^2 - R^2) x with B = 0 has E^2 > 0 almost everywhere, yet the field vanishes on the
+sphere |x| = R. Whether E^2 > B^2 holds on a given molecule's J0 surface, except on a set of zero area, is a property
+of that molecule's fields; it is argued for generic molecules and not proved. A criterion with no solutions selects
+nothing; this is not a contradiction specific to J0.
 
 Adding a divergence to the Lagrangian density changes the field equations not at all but changes the density on the
 surface, hence the shape derivative (proved for constants on a fixed region: exists_const_regional_value). Surface
 stationarity is therefore not a property of the physics until a representative is chosen; Bader's derivation of zero
 flux rests on his choice.
 
-If the surface is itself an unknown, varied with the fields (a free-boundary problem), its natural boundary condition
-is the vanishing of the normal energy-momentum flux, T^mu_nu n_mu = 0 on the surface: three or four equations on a
-two-dimensional surface, overdetermined, so in general no closed surface around an atom satisfies it.
+If the surface is itself an unknown, varied with the fields (a free-boundary problem), the natural conditions depend
+on the class of variations.
+- **Free field values on the surface.** The conditions are n_mu p^mu = 0 for each field, with p^mu the momentum
+  conjugate to the field, and L = 0 on the surface. L = 0 is one equation for the one unknown function that places
+  the surface.
+  - For the Dirac field, n_mu p^mu = 0 reads psi-bar gamma.n = 0. That forces psi = 0 on the surface, so no surface
+    through a region where J0 > 0 qualifies (concordance/lchem-to-selector.md, section 5.3; unreviewed).
+- **Variations that carry the fields along with the surface.** The first variation is minus the surface integral of
+  n_mu T^mu_nu V^nu, and the condition is n_mu T^mu_nu = 0. Where also n.p = 0, this reduces to L = 0, since
+  n_mu T^mu_nu = (n.p) d_nu phi - n_nu L.
+  - For the Maxwell field alone, the stress is invertible wherever the field is not null, so T.n = 0 has no solution
+    there (ibid.).
+
+Counting equations does not prove that no surface exists. The earlier wording, "three or four equations,
+overdetermined", was only a count and is withdrawn (Codex review of the selector and action pages, 2026-12-11).
 
 Conclusion: the action principle fixes the fields and gives balance laws for every region, the J0 basins included;
-asked to choose the region, it accepts all surfaces or none. The selector postulate fills that gap, and the surface
-law makes it precise. To prove in Lean, as part of the surface law: (a) with E^2 - B^2 > 0 on a surface, no variation
-of it leaves the full regional action stationary (shape derivative, first for star-shaped regions); (b) the
-free-boundary condition is overdetermined.
+asked to choose the region, the matter action accepts all surfaces, and the full action accepts none on which
+E^2 > B^2. The selector postulate fills that gap, and the surface law makes it precise. To prove in Lean, as part of
+the surface law:
+- (a) Where E^2 - B^2 > 0 on a surface, except on a set of zero area, every continuous normal displacement of one
+  sign that is not identically zero has a nonzero first variation of the full regional action, so the surface is not
+  stationary. This is the shape derivative; do it first for star-shaped regions.
+- (b) The natural conditions of the free-boundary problem with free field values on the surface: n.p = 0 for each
+  field and L = 0 on the surface, and for the Dirac field psi = 0 there.
 
 ### What the variational derivation of the atom gets right, and what the action cannot do (2026-12-11)
 
@@ -4596,8 +4620,9 @@ The parts, in order:
 5. **The Maxwell source forces f = J0.** For minimally coupled Dirac-Maxwell theory the field equation for the scalar
    potential has -J0 as the electron source; the Maxwell-source principle then picks J0.
 
-6. **No surface stationarity of the full action** where E^2 > B^2, and **the overdetermined free boundary** (see "Is
-   the action stationary under variations of the J0 surface?").
+6. **No surface stationarity of the full action** where E^2 > B^2 on the surface, and **the conditions of the free
+   boundary**: n.p = 0 and L = 0, with psi = 0 for the Dirac field. See "Is the action stationary under variations of
+   the J0 surface?".
 
 Then the combined statement for the maintainer's approval and an independent review.
 
@@ -4639,9 +4664,10 @@ branch).
    the route closes. The Dirac matter Lagrangian density vanishes on solutions, so the matter action is stationary
    under every deformation of every region (proved in Lean: `Bridge.lagrangian_zero_of_diracAt`,
    `Action.regional_action_derivative_of_vanishing`). The on-shell regional action is then the field term, the
-   integral of (E² − B²)/8π over the region; where E² > B² on the surface, no surface is stationary (argued above;
-   part of the surface-law program). Varying the surface together with the fields gives T^μ_ν n_μ = 0, which is
-   overdetermined on a surface. With the full theory the action selects no surface.
+   integral of (E² − B²)/8π over the region. Where E² > B² on the surface, the surface is not stationary (argued
+   above; part of the surface-law program). Varying the surface together with the fields, with their values on it
+   free, gives n·p = 0 and ℒ = 0 there, and for the Dirac field ψ = 0 on the surface. With the full theory the action
+   selects no surface on which E² > B², and no surface through a region where J⁰ > 0.
 
 3. **What partial inclusion does.** Section 8.5 puts the external field into the Hamiltonian but keeps the field-free
    virial partition of the energy, E(Ω) = −T(Ω), in (8.249). That partition assumes a potential homogeneous of degree

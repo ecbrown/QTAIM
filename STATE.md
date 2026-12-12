@@ -56,7 +56,7 @@ plan in [HANDOFF.md, Part 12](HANDOFF.md#part-12-the-1120-plan) (adopted 2026-12
    the selector postulate is E9 (unmerged register 2.0 uses E7, E8; its E1, E2, E6 differ). Surface law (target
    approved): part 1 in (`1261814`, covariance forces the gradient); next angle reduction and rigidity, no basin of
    positive volume for divergence-free flows (2.0's AimLiouvilleFlow), the Maxwell source forcing J0, no surface
-   stationarity of the full action where E^2 > B^2, the overdetermined free boundary (HANDOFF Part 11); then the
+   stationarity where E^2 > B^2 on the surface, the free-boundary conditions n.p = 0, L = 0 (HANDOFF 11); then the
    combined statement for approval and a Codex review. Also: merge dev-1.8.0-lean, close the 163 checker gaps, record
    the seven headlines; reconcile with register 2.0; 𝒢_chem formal.
 6. **Realign the site, manuals and documents** (maintainer, carte blanche; the whole site in 1.11.0): one message,
