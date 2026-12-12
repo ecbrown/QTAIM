@@ -64,4 +64,59 @@ theorem nonabelian_gauge_channel
   rw [inner_smul_left, inner_smul_right, hI, ← inner_conj_symm DΦ (T Φ)]
   apply Complex.ext <;> simp only [Complex.add_re, Complex.add_im, Complex.ofReal_re, Complex.ofReal_im, Complex.mul_re, Complex.mul_im, Complex.conj_re, Complex.conj_im, Complex.I_re, Complex.I_im, Complex.neg_re, Complex.neg_im] <;> ring
 
+/-- **Two-component Pauli Z0 parity-violation amplitude cancellation.** For a Hermitian spin
+component `σ` and the real amplitude scaling `δψ = ε ψ`, the contact boundary flux
+`(i/2)(⟪ψ, σ δψ⟫ - ⟪σ δψ, ψ⟫)` vanishes identically. -/
+theorem pauli_pv_amplitude_cancels
+    {V : Type*} [NormedAddCommGroup V] [InnerProductSpace ℂ V]
+    (σ : V →ₗ[ℂ] V) (hσ : ∀ u v : V, inner ℂ (σ u) v = inner ℂ u (σ v))
+    (ε : ℝ) (ψ : V) :
+    (Complex.I / 2) * (inner ℂ ψ (σ ((ε : ℂ) • ψ)) - inner ℂ (σ ((ε : ℂ) • ψ)) ψ) = 0 := by
+  have hε : (starRingEnd ℂ) (ε : ℂ) = (ε : ℂ) := by
+    apply Complex.ext <;> simp
+  rw [map_smul, inner_smul_right, inner_smul_left, hε, hσ ψ ψ]
+  ring
+
+/-- **Chiral Weyl states annihilate the scalar and pseudoscalar densities.** For `γ₅` Hermitian
+anticommuting with `γ₀`, a chiral eigenstate `γ₅ ψ = s ψ` (`s = ±1`) has `⟪ψ, γ₀ ψ⟫ = 0` and
+`i ⟪ψ, γ₀ γ₅ ψ⟫ = 0`, hence `ρ_prop = 0`, while `‖ψ‖² > 0` for `ψ ≠ 0`. -/
+theorem chiral_proper_density_vanishes
+    {W : Type*} [NormedAddCommGroup W] [InnerProductSpace ℂ W]
+    (γ₀ γ₅ : W →ₗ[ℂ] W)
+    (hγ₅ : ∀ u v : W, inner ℂ (γ₅ u) v = inner ℂ u (γ₅ v))
+    (hanti : ∀ u : W, γ₀ (γ₅ u) = -γ₅ (γ₀ u))
+    (ψ : W) (s : ℝ) (hs : s = 1 ∨ s = -1)
+    (hchiral : γ₅ ψ = (s : ℂ) • ψ) :
+    inner ℂ ψ (γ₀ ψ) = 0 ∧ Complex.I * inner ℂ ψ (γ₀ (γ₅ ψ)) = 0 ∧ (ψ ≠ 0 → 0 < ‖ψ‖ ^ 2) := by
+  have hs_conj : (starRingEnd ℂ) (s : ℂ) = (s : ℂ) := by
+    apply Complex.ext <;> simp
+  have h1 : (s : ℂ) * inner ℂ ψ (γ₀ ψ) = -((s : ℂ) * inner ℂ ψ (γ₀ ψ)) := by
+    calc (s : ℂ) * inner ℂ ψ (γ₀ ψ)
+        = inner ℂ ψ ((s : ℂ) • γ₀ ψ) := (inner_smul_right ψ (γ₀ ψ) (s : ℂ)).symm
+      _ = inner ℂ ψ (γ₀ ((s : ℂ) • ψ)) := by rw [map_smul]
+      _ = inner ℂ ψ (γ₀ (γ₅ ψ)) := by rw [hchiral]
+      _ = inner ℂ ψ (-γ₅ (γ₀ ψ)) := by rw [hanti ψ]
+      _ = -inner ℂ ψ (γ₅ (γ₀ ψ)) := inner_neg_right ψ (γ₅ (γ₀ ψ))
+      _ = -inner ℂ (γ₅ ψ) (γ₀ ψ) := by rw [hγ₅ ψ (γ₀ ψ)]
+      _ = -inner ℂ ((s : ℂ) • ψ) (γ₀ ψ) := by rw [hchiral]
+      _ = -((starRingEnd ℂ) (s : ℂ) * inner ℂ ψ (γ₀ ψ)) := by rw [inner_smul_left]
+      _ = -((s : ℂ) * inner ℂ ψ (γ₀ ψ)) := by rw [hs_conj]
+  have hs2 : (s : ℂ) * (s : ℂ) = 1 := by
+    rcases hs with rfl | rfl <;> push_cast <;> ring
+  have hneg : inner ℂ ψ (γ₀ ψ) = -inner ℂ ψ (γ₀ ψ) := by
+    calc inner ℂ ψ (γ₀ ψ)
+        = ((s : ℂ) * (s : ℂ)) * inner ℂ ψ (γ₀ ψ) := by rw [hs2, one_mul]
+      _ = (s : ℂ) * ((s : ℂ) * inner ℂ ψ (γ₀ ψ)) := mul_assoc _ _ _
+      _ = (s : ℂ) * -((s : ℂ) * inner ℂ ψ (γ₀ ψ)) := by rw [← h1]
+      _ = -(((s : ℂ) * (s : ℂ)) * inner ℂ ψ (γ₀ ψ)) := by ring
+      _ = -inner ℂ ψ (γ₀ ψ) := by rw [hs2, one_mul]
+  have hS : inner ℂ ψ (γ₀ ψ) = 0 := by
+    have h2 : (2 : ℂ) * inner ℂ ψ (γ₀ ψ) = 0 := by
+      calc (2 : ℂ) * inner ℂ ψ (γ₀ ψ) = inner ℂ ψ (γ₀ ψ) - -inner ℂ ψ (γ₀ ψ) := by ring
+        _ = 0 := by rw [← hneg]; ring
+    exact (mul_eq_zero.mp h2).resolve_left (by norm_num)
+  have hP : Complex.I * inner ℂ ψ (γ₀ (γ₅ ψ)) = 0 := by
+    rw [hchiral, map_smul, inner_smul_right, hS, mul_zero, mul_zero]
+  exact ⟨hS, hP, fun hψ => pow_pos (norm_pos_iff.mpr hψ) 2⟩
+
 end QtaimProofs
