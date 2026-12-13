@@ -1289,10 +1289,12 @@ int32_t qtaim_wfn_get_wfx_state(const qtaim_wfn *wfn, int32_t *wfx_state_out, in
  * density matrix. */
 struct qtaim_wfx_4c_density {
     int32_t n_atoms;
+    int32_t real_n_atoms;
     int32_t n_prims;
     int32_t n_prim_l;
     int32_t n_prim_s;
     int32_t n_spinors;
+    int32_t n_active_spinors;
     int32_t wfx_state;
     int32_t source_root;
     int32_t source_symmetry;
@@ -1300,10 +1302,15 @@ struct qtaim_wfx_4c_density {
     double electron_count;
     double rdm_trace;
     double *atom_xyz;             /* [3 * n_atoms], bohr */
+    double *real_atom_xyz;        /* [3 * real_n_atoms], non-ghost centers (Z > 0) */
     qtaim_prim_term *terms;       /* [n_prims], large then small Cartesian primitives */
     double *l_re, *l_im;          /* [n_spinors * n_prim_l * 2], alpha/beta large spinor coefficients */
     double *s_re, *s_im;          /* [n_spinors * n_prim_s * 2], alpha/beta small spinor coefficients */
     double *d_re, *d_im;          /* [n_spinors * n_spinors], selected state 1-RDM */
+    int32_t *active_spinors;      /* [n_active_spinors], spinors referenced by nonzero 1-RDM entries */
+    size_t n_nz;
+    int32_t *nz_p, *nz_q;
+    double *nz_re, *nz_im;        /* [n_nz], nonzero 1-RDM entries */
 };
 
 static int qtaim_wfx_4c_mul_size(size_t a, size_t b, size_t *out)
@@ -1317,9 +1324,13 @@ static void qtaim_wfx_4c_destroy_members(qtaim_wfx_4c_density *density)
 {
     if (!density) return;
     free(density->atom_xyz);
+    free(density->real_atom_xyz);
     free(density->terms);
     free(density->l_re); free(density->l_im); free(density->s_re); free(density->s_im);
     free(density->d_re); free(density->d_im);
+    free(density->active_spinors);
+    free(density->nz_p); free(density->nz_q);
+    free(density->nz_re); free(density->nz_im);
     free(density);
 }
 
@@ -1526,6 +1537,71 @@ static int32_t qtaim_wfx_4c_parse_selected_rdm(const char *buf, int32_t want_sta
         fabs(trace - electron_count) > 1.0e-8 * fmax(1.0, electron_count)) {
         free(d_re); free(d_im);
         return QTAIM_ERR_PARSE;
+    }
+    *d_re_out = d_re;
+    *d_im_out = d_im;
+    *trace_out = trace;
+    return QTAIM_OK;
+}
+
+static int32_t qtaim_wfx_4c_parse_dhf_rdm(const char *buf, int32_t want_state, const char *want_kind,
+                                          int32_t n_spinors, double electron_count,
+                                          double **d_re_out, double **d_im_out, double *trace_out)
+{
+    if (want_state != 1 || (strcmp(want_kind, "DHF") != 0 && strcmp(want_kind, "SCF") != 0)) {
+        return QTAIM_ERR_UNSUPPORTED;
+    }
+    const char outer_open[] = "<Quaternion Kramers Spinor Basis>";
+    const char outer_close[] = "</Quaternion Kramers Spinor Basis>";
+    const char number_open[] = "<Spinor Number>";
+    const char number_close[] = "</Spinor Number>";
+    const char *outer = strstr(buf, outer_open);
+    if (!outer) return QTAIM_ERR_UNSUPPORTED;
+    const char *begin = outer + sizeof(outer_open) - 1;
+    const char *end = strstr(begin, outer_close);
+    if (!end) return QTAIM_ERR_PARSE;
+
+    size_t n_matrix = 0;
+    if (!qtaim_wfx_4c_mul_size((size_t)n_spinors, (size_t)n_spinors, &n_matrix) ||
+        n_matrix > SIZE_MAX / sizeof(double)) return QTAIM_ERR_RANGE;
+    double *d_re = (double *)calloc(n_matrix, sizeof(double));
+    double *d_im = (double *)calloc(n_matrix, sizeof(double));
+    if (!d_re || !d_im) { free(d_re); free(d_im); return QTAIM_ERR_NOMEM; }
+
+    double trace = 0.0;
+    const char *cursor = begin;
+    for (int32_t s = 0; s < n_spinors; ++s) {
+        const char *num = strstr(cursor, number_open);
+        if (!num || num >= end) { free(d_re); free(d_im); return QTAIM_ERR_PARSE; }
+        const char *num_end = strstr(num + sizeof(number_open) - 1, number_close);
+        if (!num_end || num_end >= end) { free(d_re); free(d_im); return QTAIM_ERR_PARSE; }
+        const char *p = num_end + sizeof(number_close) - 1;
+        while (p < end && isspace((unsigned char)*p)) ++p;
+        const char *line_end = memchr(p, '\n', (size_t)(end - p));
+        if (!line_end) line_end = end;
+        char tok[64];
+        const char *lp = p;
+        for (int k = 0; k < 3; ++k) {
+            if (!qtaim_wfx_4c_read_token(&lp, line_end, tok, sizeof(tok))) {
+                free(d_re); free(d_im); return QTAIM_ERR_PARSE;
+            }
+        }
+        if (!qtaim_wfx_4c_read_token(&lp, line_end, tok, sizeof(tok))) {
+            free(d_re); free(d_im); return QTAIM_ERR_PARSE;
+        }
+        char *eptr = NULL;
+        double occ = strtod(tok, &eptr);
+        if (eptr == tok || !isfinite(occ) || occ < -1e-12) {
+            free(d_re); free(d_im); return QTAIM_ERR_PARSE;
+        }
+        if (fabs(occ) > 0.0) {
+            d_re[(size_t)s * (size_t)n_spinors + (size_t)s] = occ;
+            trace += occ;
+        }
+        cursor = line_end < end ? line_end + 1 : end;
+    }
+    if (electron_count > 0.0 && fabs(trace - electron_count) > 1e-2 * fmax(1.0, electron_count)) {
+        free(d_re); free(d_im); return QTAIM_ERR_PARSE;
     }
     *d_re_out = d_re;
     *d_im_out = d_im;
@@ -1779,6 +1855,10 @@ static qtaim_wfx_4c_density *qtaim_wfx_4c_parse_file(const char *buf, size_t len
     if (status != QTAIM_OK) goto cleanup;
     status = qtaim_wfx_4c_parse_selected_rdm(buf, wfx_state, density_kind, n_spinors, (double)n_electrons,
                                               &d_re, &d_im, &trace);
+    if (status == QTAIM_ERR_UNSUPPORTED && !strstr(buf, "<Kramers State Specific Spinor 1-RDMs>")) {
+        status = qtaim_wfx_4c_parse_dhf_rdm(buf, wfx_state, density_kind, n_spinors, (double)n_electrons,
+                                            &d_re, &d_im, &trace);
+    }
     if (status != QTAIM_OK) goto cleanup;
     status = qtaim_wfx_4c_parse_cosci_identity(buf, wfx_state, density_kind, &source_root, &source_symmetry);
     if (status != QTAIM_OK) goto cleanup;
@@ -1810,14 +1890,16 @@ static qtaim_wfx_4c_density *qtaim_wfx_4c_parse_file(const char *buf, size_t len
         !qtaim_block_ints(buf, "<Primitive Centers>", "</Primitive Centers>", (size_t)n_prim_l, l_center) ||
         !qtaim_block_ints(buf, "<Primitive Types>", "</Primitive Types>", (size_t)n_prim_l, l_type) ||
         !qtaim_block_reals(buf, "<Primitive Exponents>", "</Primitive Exponents>", (size_t)n_prim_l, l_exp) ||
-        !qtaim_block_ints(buf, "<Small Component Primitive Centers>", "</Small Component Primitive Centers>",
-                          (size_t)n_prim_s, s_center) ||
-        !qtaim_block_ints(buf, "<Small Component Primitive Types>", "</Small Component Primitive Types>",
-                          (size_t)n_prim_s, s_type) ||
-        !qtaim_block_reals(buf, "<Small Component Primitive Exponents>", "</Small Component Primitive Exponents>",
-                           (size_t)n_prim_s, s_exp) ||
+        (n_prim_s > 0 &&
+         (!qtaim_block_ints(buf, "<Small Component Primitive Centers>", "</Small Component Primitive Centers>",
+                            (size_t)n_prim_s, s_center) ||
+          !qtaim_block_ints(buf, "<Small Component Primitive Types>", "</Small Component Primitive Types>",
+                            (size_t)n_prim_s, s_type) ||
+          !qtaim_block_reals(buf, "<Small Component Primitive Exponents>", "</Small Component Primitive Exponents>",
+                             (size_t)n_prim_s, s_exp))) ||
         !qtaim_all_finite(charges, (size_t)n_atoms) || !qtaim_coords_ok(density->atom_xyz, n_xyz) ||
-        !qtaim_alphas_ok(l_exp, (size_t)n_prim_l) || !qtaim_alphas_ok(s_exp, (size_t)n_prim_s)) {
+        !qtaim_alphas_ok(l_exp, (size_t)n_prim_l) ||
+        (n_prim_s > 0 && !qtaim_alphas_ok(s_exp, (size_t)n_prim_s))) {
         status = QTAIM_ERR_PARSE;
         goto cleanup;
     }
@@ -1866,6 +1948,68 @@ static qtaim_wfx_4c_density *qtaim_wfx_4c_parse_file(const char *buf, size_t len
     (void)snprintf(density->density_kind, sizeof(density->density_kind), "%s", density_kind);
     density->d_re = d_re; d_re = NULL;
     density->d_im = d_im; d_im = NULL;
+
+    int32_t real_n = 0;
+    for (int32_t a = 0; a < n_atoms; ++a) if (charges[a] > 0.0) ++real_n;
+    if (real_n == 0) real_n = n_atoms;
+    density->real_n_atoms = real_n;
+    density->real_atom_xyz = (double *)calloc(3u * (size_t)real_n, sizeof(double));
+    if (!density->real_atom_xyz) { status = QTAIM_ERR_NOMEM; goto cleanup; }
+    if (real_n == n_atoms) {
+        memcpy(density->real_atom_xyz, density->atom_xyz, 3u * (size_t)n_atoms * sizeof(double));
+    } else {
+        int32_t dst = 0;
+        for (int32_t a = 0; a < n_atoms; ++a) {
+            if (charges[a] > 0.0) {
+                memcpy(&density->real_atom_xyz[3 * dst++], &density->atom_xyz[3 * a], 3 * sizeof(double));
+            }
+        }
+    }
+
+    char *is_active = (char *)calloc((size_t)n_spinors, 1);
+    size_t n_nz = 0;
+    if (!is_active) { status = QTAIM_ERR_NOMEM; goto cleanup; }
+    for (int32_t p = 0; p < n_spinors; ++p) {
+        for (int32_t q = 0; q < n_spinors; ++q) {
+            size_t d = (size_t)p * (size_t)n_spinors + (size_t)q;
+            if (density->d_re[d] != 0.0 || density->d_im[d] != 0.0) {
+                is_active[p] = 1;
+                is_active[q] = 1;
+                ++n_nz;
+            }
+        }
+    }
+    int32_t n_act = 0;
+    for (int32_t p = 0; p < n_spinors; ++p) if (is_active[p]) ++n_act;
+    density->n_active_spinors = n_act;
+    density->n_nz = n_nz;
+    density->active_spinors = (int32_t *)malloc((n_act > 0 ? (size_t)n_act : 1u) * sizeof(int32_t));
+    density->nz_p = (int32_t *)malloc((n_nz > 0 ? n_nz : 1u) * sizeof(int32_t));
+    density->nz_q = (int32_t *)malloc((n_nz > 0 ? n_nz : 1u) * sizeof(int32_t));
+    density->nz_re = (double *)malloc((n_nz > 0 ? n_nz : 1u) * sizeof(double));
+    density->nz_im = (double *)malloc((n_nz > 0 ? n_nz : 1u) * sizeof(double));
+    if (!density->active_spinors || !density->nz_p || !density->nz_q || !density->nz_re || !density->nz_im) {
+        free(is_active);
+        status = QTAIM_ERR_NOMEM;
+        goto cleanup;
+    }
+    for (int32_t p = 0, ai = 0; p < n_spinors; ++p) {
+        if (is_active[p]) density->active_spinors[ai++] = p;
+    }
+    free(is_active);
+    size_t nk = 0;
+    for (int32_t p = 0; p < n_spinors; ++p) {
+        for (int32_t q = 0; q < n_spinors; ++q) {
+            size_t d = (size_t)p * (size_t)n_spinors + (size_t)q;
+            if (density->d_re[d] != 0.0 || density->d_im[d] != 0.0) {
+                density->nz_p[nk] = p;
+                density->nz_q[nk] = q;
+                density->nz_re[nk] = density->d_re[d];
+                density->nz_im[nk] = density->d_im[d];
+                ++nk;
+            }
+        }
+    }
 
 cleanup:
     free(charges); free(l_exp); free(s_exp);
@@ -2044,7 +2188,8 @@ static int32_t qtaim_wfx_4c_density_eval_internal(
     }
 
     int32_t n_jets = deriv_order == 0 ? 1 : (deriv_order == 1 ? 4 : 10);
-    for (int32_t spinor = 0; spinor < density->n_spinors; ++spinor) {
+    for (int32_t ai = 0; ai < density->n_active_spinors; ++ai) {
+        int32_t spinor = density->active_spinors[ai];
         for (int32_t component = 0; component < 4; ++component) {
             int32_t small = component >= 2;
             int32_t spin_component = component & 1;
@@ -2071,45 +2216,45 @@ static int32_t qtaim_wfx_4c_density_eval_internal(
 
     static const int32_t second_comp[3][3] = {{4, 5, 6}, {5, 7, 8}, {6, 8, 9}};
     double rho = 0.0, gradient[3] = {0.0, 0.0, 0.0}, hessian[9] = {0.0};
-    for (int32_t p = 0; p < density->n_spinors; ++p) {
-        for (int32_t q = 0; q < density->n_spinors; ++q) {
-            size_t d = (size_t)p * (size_t)density->n_spinors + (size_t)q;
-            for (int32_t component = 0; component < 4; ++component) {
-                size_t p0 = qtaim_wfx_4c_spinor_jet_index(p, component, 0);
-                size_t q0 = qtaim_wfx_4c_spinor_jet_index(q, component, 0);
-                rho += qtaim_wfx_4c_density_product(density->d_re[d], density->d_im[d],
-                                                     psi_re[p0], psi_im[p0], psi_re[q0], psi_im[q0]);
-                if (deriv_order >= 1) {
-                    for (int32_t axis = 0; axis < 3; ++axis) {
-                        size_t pi = qtaim_wfx_4c_spinor_jet_index(p, component, axis + 1);
-                        size_t qi = qtaim_wfx_4c_spinor_jet_index(q, component, axis + 1);
-                        gradient[axis] += qtaim_wfx_4c_density_product(density->d_re[d], density->d_im[d],
-                                                                       psi_re[pi], psi_im[pi], psi_re[q0], psi_im[q0]) +
-                                          qtaim_wfx_4c_density_product(density->d_re[d], density->d_im[d],
-                                                                       psi_re[p0], psi_im[p0], psi_re[qi], psi_im[qi]);
-                    }
+    for (size_t k = 0; k < density->n_nz; ++k) {
+        int32_t p = density->nz_p[k];
+        int32_t q = density->nz_q[k];
+        double d_re = density->nz_re[k];
+        double d_im = density->nz_im[k];
+        for (int32_t component = 0; component < 4; ++component) {
+            size_t p0 = qtaim_wfx_4c_spinor_jet_index(p, component, 0);
+            size_t q0 = qtaim_wfx_4c_spinor_jet_index(q, component, 0);
+            rho += qtaim_wfx_4c_density_product(d_re, d_im, psi_re[p0], psi_im[p0], psi_re[q0], psi_im[q0]);
+            if (deriv_order >= 1) {
+                for (int32_t axis = 0; axis < 3; ++axis) {
+                    size_t pi = qtaim_wfx_4c_spinor_jet_index(p, component, axis + 1);
+                    size_t qi = qtaim_wfx_4c_spinor_jet_index(q, component, axis + 1);
+                    gradient[axis] += qtaim_wfx_4c_density_product(d_re, d_im,
+                                                                   psi_re[pi], psi_im[pi], psi_re[q0], psi_im[q0]) +
+                                      qtaim_wfx_4c_density_product(d_re, d_im,
+                                                                   psi_re[p0], psi_im[p0], psi_re[qi], psi_im[qi]);
                 }
-                if (deriv_order >= 2) {
-                    for (int32_t i = 0; i < 3; ++i) {
-                        for (int32_t j = i; j < 3; ++j) {
-                            size_t pij = qtaim_wfx_4c_spinor_jet_index(p, component, second_comp[i][j]);
-                            size_t qij = qtaim_wfx_4c_spinor_jet_index(q, component, second_comp[i][j]);
-                            size_t pi = qtaim_wfx_4c_spinor_jet_index(p, component, i + 1);
-                            size_t qi = qtaim_wfx_4c_spinor_jet_index(q, component, i + 1);
-                            size_t pj = qtaim_wfx_4c_spinor_jet_index(p, component, j + 1);
-                            size_t qj = qtaim_wfx_4c_spinor_jet_index(q, component, j + 1);
-                            double contribution =
-                                qtaim_wfx_4c_density_product(density->d_re[d], density->d_im[d],
-                                                              psi_re[pij], psi_im[pij], psi_re[q0], psi_im[q0]) +
-                                qtaim_wfx_4c_density_product(density->d_re[d], density->d_im[d],
-                                                              psi_re[pi], psi_im[pi], psi_re[qj], psi_im[qj]) +
-                                qtaim_wfx_4c_density_product(density->d_re[d], density->d_im[d],
-                                                              psi_re[pj], psi_im[pj], psi_re[qi], psi_im[qi]) +
-                                qtaim_wfx_4c_density_product(density->d_re[d], density->d_im[d],
-                                                              psi_re[p0], psi_im[p0], psi_re[qij], psi_im[qij]);
-                            hessian[3 * i + j] += contribution;
-                            if (i != j) hessian[3 * j + i] += contribution;
-                        }
+            }
+            if (deriv_order >= 2) {
+                for (int32_t i = 0; i < 3; ++i) {
+                    for (int32_t j = i; j < 3; ++j) {
+                        size_t pij = qtaim_wfx_4c_spinor_jet_index(p, component, second_comp[i][j]);
+                        size_t qij = qtaim_wfx_4c_spinor_jet_index(q, component, second_comp[i][j]);
+                        size_t pi = qtaim_wfx_4c_spinor_jet_index(p, component, i + 1);
+                        size_t qi = qtaim_wfx_4c_spinor_jet_index(q, component, i + 1);
+                        size_t pj = qtaim_wfx_4c_spinor_jet_index(p, component, j + 1);
+                        size_t qj = qtaim_wfx_4c_spinor_jet_index(q, component, j + 1);
+                        double contribution =
+                            qtaim_wfx_4c_density_product(d_re, d_im,
+                                                         psi_re[pij], psi_im[pij], psi_re[q0], psi_im[q0]) +
+                            qtaim_wfx_4c_density_product(d_re, d_im,
+                                                         psi_re[pi], psi_im[pi], psi_re[qj], psi_im[qj]) +
+                            qtaim_wfx_4c_density_product(d_re, d_im,
+                                                         psi_re[pj], psi_im[pj], psi_re[qi], psi_im[qi]) +
+                            qtaim_wfx_4c_density_product(d_re, d_im,
+                                                         psi_re[p0], psi_im[p0], psi_re[qij], psi_im[qij]);
+                        hessian[3 * i + j] += contribution;
+                        if (i != j) hessian[3 * j + i] += contribution;
                     }
                 }
             }
@@ -2162,8 +2307,8 @@ int32_t qtaim_wfx_4c_density_as_source(
     source_out->eval = qtaim_wfx_4c_density_source_eval;
     source_out->user = (void *)density;
     source_out->n_scratch = (qtaim_int)scratch;
-    source_out->n_centers = density->n_atoms;
-    source_out->center_xyz = density->atom_xyz;
+    source_out->n_centers = density->real_n_atoms;
+    source_out->center_xyz = density->real_atom_xyz;
     return QTAIM_OK;
 }
 
@@ -2183,17 +2328,15 @@ static int32_t qtaim_wfx_4c_density_kinetic_eval(
 
     if (density->n_prim_s == 0) {
         /* 2-component X2C: gradient kinetic density G_2c = 1/2 sum D_{pq} (grad psi_p^* . grad psi_q) */
-        for (int32_t p = 0; p < density->n_spinors; ++p) {
-            for (int32_t q = 0; q < density->n_spinors; ++q) {
-                size_t d = (size_t)p * (size_t)density->n_spinors + (size_t)q;
-                double d_re = density->d_re[d], d_im = density->d_im[d];
-                for (int32_t a = 0; a < 2; ++a) {
-                    for (int32_t axis = 1; axis <= 3; ++axis) {
-                        size_t pa = qtaim_wfx_4c_spinor_jet_index(p, a, axis);
-                        size_t qa = qtaim_wfx_4c_spinor_jet_index(q, a, axis);
-                        t_dirac += 0.5 * qtaim_wfx_4c_density_product(
-                            d_re, d_im, psi_re[pa], psi_im[pa], psi_re[qa], psi_im[qa]);
-                    }
+        for (size_t k = 0; k < density->n_nz; ++k) {
+            int32_t p = density->nz_p[k], q = density->nz_q[k];
+            double d_re = density->nz_re[k], d_im = density->nz_im[k];
+            for (int32_t a = 0; a < 2; ++a) {
+                for (int32_t axis = 1; axis <= 3; ++axis) {
+                    size_t pa = qtaim_wfx_4c_spinor_jet_index(p, a, axis);
+                    size_t qa = qtaim_wfx_4c_spinor_jet_index(q, a, axis);
+                    t_dirac += 0.5 * qtaim_wfx_4c_density_product(
+                        d_re, d_im, psi_re[pa], psi_im[pa], psi_re[qa], psi_im[qa]);
                 }
             }
         }
@@ -2202,10 +2345,9 @@ static int32_t qtaim_wfx_4c_density_kinetic_eval(
         return QTAIM_OK;
     }
 
-    for (int32_t p = 0; p < density->n_spinors; ++p) {
-        for (int32_t q = 0; q < density->n_spinors; ++q) {
-            size_t d = (size_t)p * (size_t)density->n_spinors + (size_t)q;
-            double d_re = density->d_re[d], d_im = density->d_im[d];
+    for (size_t k = 0; k < density->n_nz; ++k) {
+        int32_t p = density->nz_p[k], q = density->nz_q[k];
+        double d_re = density->nz_re[k], d_im = density->nz_im[k];
 
             /* -2 c^2 (psi_{p,S}^dagger psi_{q,S}) */
             for (int32_t sc = 2; sc < 4; ++sc) {
@@ -2241,7 +2383,6 @@ static int32_t qtaim_wfx_4c_density_kinetic_eval(
                 }
             }
         }
-    }
     *G_out = t_dirac;
     *K_out = t_dirac;
     return QTAIM_OK;
@@ -2283,28 +2424,26 @@ int32_t qtaim_wfx_4c_density_eval_current(
     const double c = QTAIM_C_AU;
     double j[3] = {0.0, 0.0, 0.0};
 
-    for (int32_t p = 0; p < density->n_spinors; ++p) {
-        for (int32_t q = 0; q < density->n_spinors; ++q) {
-            size_t d = (size_t)p * (size_t)density->n_spinors + (size_t)q;
-            double d_re = density->d_re[d], d_im = density->d_im[d];
-            for (int32_t half = 0; half < 2; ++half) {
-                int32_t bra_off = half * 2;
-                int32_t ket_off = (1 - half) * 2;
-                size_t p0 = qtaim_wfx_4c_spinor_jet_index(p, bra_off + 0, 0);
-                size_t p1 = qtaim_wfx_4c_spinor_jet_index(p, bra_off + 1, 0);
-                size_t q0 = qtaim_wfx_4c_spinor_jet_index(q, ket_off + 0, 0);
-                size_t q1 = qtaim_wfx_4c_spinor_jet_index(q, ket_off + 1, 0);
+    for (size_t k = 0; k < density->n_nz; ++k) {
+        int32_t p = density->nz_p[k], q = density->nz_q[k];
+        double d_re = density->nz_re[k], d_im = density->nz_im[k];
+        for (int32_t half = 0; half < 2; ++half) {
+            int32_t bra_off = half * 2;
+            int32_t ket_off = (1 - half) * 2;
+            size_t p0 = qtaim_wfx_4c_spinor_jet_index(p, bra_off + 0, 0);
+            size_t p1 = qtaim_wfx_4c_spinor_jet_index(p, bra_off + 1, 0);
+            size_t q0 = qtaim_wfx_4c_spinor_jet_index(q, ket_off + 0, 0);
+            size_t q1 = qtaim_wfx_4c_spinor_jet_index(q, ket_off + 1, 0);
 
-                /* sigma_x: p0* q1 + p1* q0 */
-                j[0] += c * (qtaim_wfx_4c_density_product(d_re, d_im, psi_re[p0], psi_im[p0], psi_re[q1], psi_im[q1]) +
-                             qtaim_wfx_4c_density_product(d_re, d_im, psi_re[p1], psi_im[p1], psi_re[q0], psi_im[q0]));
-                /* sigma_y: -i p0* q1 + i p1* q0 */
-                j[1] += c * (qtaim_wfx_4c_density_product(d_re, d_im, psi_re[p0], psi_im[p0], psi_im[q1], -psi_re[q1]) +
-                             qtaim_wfx_4c_density_product(d_re, d_im, psi_re[p1], psi_im[p1], -psi_im[q0], psi_re[q0]));
-                /* sigma_z: p0* q0 - p1* q1 */
-                j[2] += c * (qtaim_wfx_4c_density_product(d_re, d_im, psi_re[p0], psi_im[p0], psi_re[q0], psi_im[q0]) -
-                             qtaim_wfx_4c_density_product(d_re, d_im, psi_re[p1], psi_im[p1], psi_re[q1], psi_im[q1]));
-            }
+            /* sigma_x: p0* q1 + p1* q0 */
+            j[0] += c * (qtaim_wfx_4c_density_product(d_re, d_im, psi_re[p0], psi_im[p0], psi_re[q1], psi_im[q1]) +
+                         qtaim_wfx_4c_density_product(d_re, d_im, psi_re[p1], psi_im[p1], psi_re[q0], psi_im[q0]));
+            /* sigma_y: -i p0* q1 + i p1* q0 */
+            j[1] += c * (qtaim_wfx_4c_density_product(d_re, d_im, psi_re[p0], psi_im[p0], psi_im[q1], -psi_re[q1]) +
+                         qtaim_wfx_4c_density_product(d_re, d_im, psi_re[p1], psi_im[p1], -psi_im[q0], psi_re[q0]));
+            /* sigma_z: p0* q0 - p1* q1 */
+            j[2] += c * (qtaim_wfx_4c_density_product(d_re, d_im, psi_re[p0], psi_im[p0], psi_re[q0], psi_im[q0]) -
+                         qtaim_wfx_4c_density_product(d_re, d_im, psi_re[p1], psi_im[p1], psi_re[q1], psi_im[q1]));
         }
     }
     free(scratch);

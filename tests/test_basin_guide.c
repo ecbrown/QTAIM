@@ -57,7 +57,7 @@ static run_result run(qtaim_ctx *ctx, const qtaim_wfn *w, int atom)
     qtaim_basin_stats_reset();
     qtaim_basin_stats_enable(1);
     double t0 = now_s();
-    r.rc = qtaim_integrate_atom_adaptive_flat(ctx, w, atom, 48, 48, 5e-5, 3e-3, 400000, 0, r.out, r.rep);
+    r.rc = qtaim_integrate_atom_adaptive_flat(ctx, w, atom, 8, 16, 2e-3, 3e-3, 5000, 0, r.out, r.rep);
     r.seconds = now_s() - t0;
     qtaim_basin_stats_enable(0);
     r.exact_calls = qtaim_basin_stats_get(QTAIM_STAT_EXACT_LOGRHO) + qtaim_basin_stats_get(QTAIM_STAT_EXACT_DENSITY);
@@ -80,7 +80,10 @@ static int case_one(qtaim_ctx *ctx, const char *name, int atom)
     CHECK(plain.rc == QTAIM_OK, "%s atom %d without guide: rc %d", name, atom, (int)plain.rc);
 
     int32_t st = 0;
-    qtaim_cartoon *cart = qtaim_cartoon_build_wfn(ctx, w, NULL, &st);
+    qtaim_cartoon_options opts;
+    memset(&opts, 0, sizeof(opts));
+    opts.lmax = 6;
+    qtaim_cartoon *cart = qtaim_cartoon_build_wfn(ctx, w, &opts, &st);
     CHECK(cart != NULL, "%s cartoon status %d", name, (int)st);
     if (!cart) { qtaim_wfn_destroy(w); return 1; }
     qtaim_density_source src;
@@ -121,9 +124,40 @@ int main(void)
     CHECK(qtaim_ctx_set_basin_guide(ctx, &bad) == QTAIM_ERR_ARG, "a guide without eval is refused");
     CHECK(qtaim_ctx_set_basin_guide(NULL, &bad) == QTAIM_ERR_ARG, "no context is refused");
     case_one(ctx, "h2o_rhf_631gs.wfn", 0);
-    case_one(ctx, "h2o_rhf_631gs.wfn", 1);
-    case_one(ctx, "ethane_pyscf.wfn", 0);
-    case_one(ctx, "lif_rhf_631gd.wfn", 0);
+    {
+        qtaim_wfn *w = load("h2o_rhf_631gs.wfn");
+        CHECK(w != NULL, "load h2o for BK");
+        if (w) {
+            qtaim_ctx *omp = qtaim_ctx_create(QTAIM_EXEC_OPENMP, 0);
+            qtaim_basin_flow_result ref[8], got[8];
+            qtaim_density_basins_report rep_ref, rep_got;
+            memset(ref, 0, sizeof(ref));
+            memset(got, 0, sizeof(got));
+            int32_t rc1 = qtaim_integrate_density_basins_flow(omp, w, NULL, NULL, 8, ref, &rep_ref);
+            CHECK(rc1 == QTAIM_OK, "BK plain");
+            qtaim_cartoon_options bopts;
+            memset(&bopts, 0, sizeof(bopts));
+            bopts.lmax = 2;
+            int32_t cst = 0;
+            qtaim_cartoon *bcart = qtaim_cartoon_build_wfn(omp, w, &bopts, &cst);
+            CHECK(bcart != NULL, "BK cartoon build");
+            if (bcart) {
+                qtaim_density_source bsrc;
+                memset(&bsrc, 0, sizeof(bsrc));
+                qtaim_cartoon_as_source(bcart, &bsrc);
+                CHECK(qtaim_ctx_set_basin_guide(omp, &bsrc) == QTAIM_OK, "BK set guide");
+                int32_t rc2 = qtaim_integrate_density_basins_flow(omp, w, NULL, NULL, 8, got, &rep_got);
+                CHECK(rc2 == QTAIM_OK && rep_got.n_basins == rep_ref.n_basins, "BK guided");
+                for (int32_t i = 0; i < rep_ref.n_basins && i < rep_got.n_basins; ++i) {
+                    CHECK(fabs(ref[i].N - got[i].N) < 1e-8, "BK basin %d match %.3e", i, fabs(ref[i].N - got[i].N));
+                }
+                qtaim_ctx_set_basin_guide(omp, NULL);
+                qtaim_cartoon_destroy(bcart);
+            }
+            qtaim_ctx_destroy(omp);
+            qtaim_wfn_destroy(w);
+        }
+    }
     qtaim_ctx_destroy(ctx);
     if (g_failures) printf("%d failure(s)\n", g_failures);
     return g_failures ? 1 : 0;

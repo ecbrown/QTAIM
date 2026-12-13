@@ -1061,9 +1061,13 @@ QTAIM_API int32_t qtaim_ray_basin_source(
  * therefore costs time and cannot change a result beyond the bisection width. A guide helps when the exact density is
  * expensive (a large basis, many core functions, a heavy atom) or hard to climb.
  *
- * guide->eval is called with deriv_order 0 (rho) and with deriv_order 1 (rho and grad[3], hess NULL), concurrently,
- * each caller with its own scratch of guide->n_scratch doubles, and must be deterministic; rho must be positive where
- * the exact density is. The cartoon (qtaim_cartoon_as_source) is such a source. Only eval, user and n_scratch are
+ * guide->eval is called with deriv_order 0 (rho), deriv_order 1 (rho and grad[3], hess NULL), and deriv_order 2
+ * (rho, grad[3], and hess[9] when BK natural-flow pre-refines angular patches and seeds critical points for
+ * qtaim_integrate_density_basins / _flow / _flow_source), concurrently, each caller with its own scratch of
+ * guide->n_scratch doubles, and must be deterministic; rho must be positive where the exact density is. On small
+ * wavefunctions (below ~250 AOs) evaluating the guide can cost more than the exact basis; the guide helps when
+ * the exact density is expensive (large nao, many core primitives, heavy atoms, 4c spinors) or hard to climb.
+ * The cartoon (qtaim_cartoon_as_source) is such a source. Only eval, user and n_scratch are
  * read; the attractors and centers are those of the wavefunction. The context copies the structure, not what user
  * points to: that, and the callback, must stay valid until the guide is cleared (guide NULL) or the context is
  * destroyed. The guide is optional and off by default. QTAIM_ERR_ARG for a NULL eval or a negative n_scratch. */

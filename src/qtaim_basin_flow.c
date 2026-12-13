@@ -736,6 +736,153 @@ static int qtaim_flow_evaluate_patches(qtaim_ctx *ctx, const qtaim_wfn *wfn,
     return QTAIM_OK;
 }
 
+static void qtaim_flow_init_uniform_patches(int32_t initial_polar_patches, int32_t initial_azimuth_patches,
+                                            uint8_t mirror_axes, qtaim_flow_patch *patches, size_t *patch_count_out)
+{
+    const int32_t n_mirror = qtaim_flow_mirror_count(mirror_axes);
+    const int32_t initial_count = initial_polar_patches * initial_azimuth_patches;
+    const double phi_span = QTAIM_TWO_PI / (double)(1 << n_mirror);
+    for (int32_t i = 0; i < initial_count; ++i) {
+        qtaim_flow_patch *patch = &patches[i];
+        memset(patch, 0, sizeof(*patch));
+        patch->lo[0] = (double)(i / initial_azimuth_patches) / initial_polar_patches;
+        patch->hi[0] = (double)(i / initial_azimuth_patches + 1) / initial_polar_patches;
+        patch->lo[1] = phi_span * (double)(i % initial_azimuth_patches) / initial_azimuth_patches;
+        patch->hi[1] = phi_span * (double)(i % initial_azimuth_patches + 1) / initial_azimuth_patches;
+    }
+    *patch_count_out = (size_t)initial_count;
+}
+
+static void qtaim_flow_tally_patches(const qtaim_flow_patch *patches, size_t patch_count, int32_t n_props,
+                                     qtaim_flow_patch_rank *rank,
+                                     double value[QTAIM_FLOW_PROPERTIES], double error[QTAIM_FLOW_PROPERTIES],
+                                     double angular_error[QTAIM_FLOW_PROPERTIES],
+                                     double radial_error[QTAIM_FLOW_PROPERTIES],
+                                     int32_t *failed_out, double *max_scaled_error_out,
+                                     double *max_scaled_radial_error_out)
+{
+    memset(value, 0, QTAIM_FLOW_PROPERTIES * sizeof(double));
+    memset(error, 0, QTAIM_FLOW_PROPERTIES * sizeof(double));
+    memset(angular_error, 0, QTAIM_FLOW_PROPERTIES * sizeof(double));
+    memset(radial_error, 0, QTAIM_FLOW_PROPERTIES * sizeof(double));
+    int32_t failed = 0;
+    for (size_t i = 0; i < patch_count; ++i) {
+        const qtaim_flow_patch *patch = &patches[i];
+        failed += patch->failed;
+        for (int32_t m = 0; m < QTAIM_FLOW_PROPERTIES; ++m) {
+            value[m] += patch->value[m];
+            angular_error[m] += patch->error[0][m] + patch->error[1][m];
+            radial_error[m] += patch->radial_error[m];
+            error[m] += patch->error[0][m] + patch->error[1][m] + patch->radial_error[m];
+        }
+    }
+    for (size_t i = 0; i < patch_count; ++i) {
+        const qtaim_flow_patch *patch = &patches[i];
+        double score = 0.0;
+        for (int32_t m = 0; m < n_props; ++m) {
+            const double scale = m == 0 ? 1.0 : fmax(1.0, fabs(value[m]));
+            score = fmax(score, (patch->error[0][m] + patch->error[1][m] + patch->radial_error[m]) / scale);
+        }
+        rank[i] = (qtaim_flow_patch_rank){patch->failed ? DBL_MAX : score, i};
+    }
+    double max_err = 0.0, max_rad = 0.0;
+    for (int32_t m = 0; m < n_props; ++m) {
+        const double scale = m == 0 ? 1.0 : fmax(1.0, fabs(value[m]));
+        max_err = fmax(max_err, error[m] / scale);
+        max_rad = fmax(max_rad, radial_error[m] / scale);
+    }
+    *failed_out = failed;
+    *max_scaled_error_out = max_err;
+    *max_scaled_radial_error_out = max_rad;
+}
+
+static int qtaim_flow_split_patches(qtaim_flow_patch *patches, qtaim_flow_patch_rank *rank,
+                                    size_t *patch_count_io, size_t max_patches, int32_t n_props,
+                                    const double value[QTAIM_FLOW_PROPERTIES],
+                                    size_t indices[2 * QTAIM_FLOW_REFINE_BATCH], size_t *batch_out)
+{
+    size_t patch_count = *patch_count_io;
+    qsort(rank, patch_count, sizeof(*rank), qtaim_flow_patch_rank_compare);
+    size_t batch = max_patches - patch_count;
+    if (batch > QTAIM_FLOW_REFINE_BATCH) batch = QTAIM_FLOW_REFINE_BATCH;
+    int32_t split_axis[QTAIM_FLOW_REFINE_BATCH];
+    double midpoint[QTAIM_FLOW_REFINE_BATCH];
+    for (size_t k = 0; k < batch; ++k) {
+        const qtaim_flow_patch *patch = &patches[rank[k].index];
+        double axis_score[2] = {0.0, 0.0};
+        for (int32_t m = 0; m < n_props; ++m) {
+            const double scale = m == 0 ? 1.0 : fmax(1.0, fabs(value[m]));
+            axis_score[0] = fmax(axis_score[0], patch->error[0][m] / scale);
+            axis_score[1] = fmax(axis_score[1], patch->error[1][m] / scale);
+        }
+        split_axis[k] = axis_score[1] > axis_score[0] ? 1 : 0;
+        if (qtaim_flow_patch_bisect(patch, split_axis[k], 0.0, &midpoint[k])) continue;
+        split_axis[k] = 1 - split_axis[k];
+        if (qtaim_flow_patch_bisect(patch, split_axis[k], 0.0, &midpoint[k])) continue;
+        return QTAIM_ERR_RANGE;
+    }
+    for (size_t k = 0; k < batch; ++k) {
+        const size_t index = rank[k].index;
+        qtaim_flow_patch *left = &patches[index];
+        qtaim_flow_patch *right = &patches[patch_count + k];
+        *right = *left;
+        const int32_t axis = split_axis[k];
+        right->lo[axis] = left->hi[axis] = midpoint[k];
+        indices[2 * k] = index;
+        indices[2 * k + 1] = patch_count + k;
+    }
+    *patch_count_io = patch_count + batch;
+    *batch_out = batch;
+    return QTAIM_OK;
+}
+
+/* Pre-adapt the initial angular patch mesh on ctx->guide before evaluating exact streams. */
+static void qtaim_flow_guide_prerefine(qtaim_ctx *ctx, const double center[3], const double origin[3],
+                                       double beta, const double chart[3], double cutoff,
+                                       double step_tolerance, double population_tolerance,
+                                       int32_t initial_polar_patches, int32_t initial_azimuth_patches,
+                                       int32_t max_patches, int32_t max_radial_panels, uint8_t mirror_axes,
+                                       qtaim_flow_patch *patches, qtaim_flow_patch_rank *rank,
+                                       size_t *patch_count_io)
+{
+    const size_t initial_count = (size_t)(initial_polar_patches * initial_azimuth_patches);
+    size_t cap = (size_t)initial_count * 4u;
+    if (cap > (size_t)max_patches / 4u) cap = (size_t)max_patches / 4u;
+    if (*patch_count_io >= cap || cap > 4096u) return;
+    const double guide_tol = fmax(population_tolerance * 20.0, 1e-3);
+    const double guide_step = fmax(step_tolerance, 1e-4);
+    const double guide_radial = fmax(population_tolerance / (16.0 * QTAIM_PI), guide_tol / (16.0 * QTAIM_PI));
+    const int32_t guide_radial_panels = max_radial_panels > 128 ? 128 : max_radial_panels;
+    size_t init_indices[4096];
+    for (size_t i = 0; i < *patch_count_io; ++i) init_indices[i] = i;
+    double gcounts[4] = {0.0, 0.0, 1.0, 0.0};
+    int status = qtaim_flow_evaluate_patches(ctx, NULL, &ctx->guide, center, origin, beta, 0.0, chart,
+                                             cutoff, guide_step, guide_radial, guide_radial_panels,
+                                             mirror_axes, patches, *patch_count_io, init_indices, gcounts);
+    while (status == QTAIM_OK) {
+        double value[QTAIM_FLOW_PROPERTIES], error[QTAIM_FLOW_PROPERTIES];
+        double angular_error[QTAIM_FLOW_PROPERTIES], radial_error[QTAIM_FLOW_PROPERTIES];
+        int32_t failed = 0;
+        double max_err = 0.0, max_rad = 0.0;
+        qtaim_flow_tally_patches(patches, *patch_count_io, 4, rank, value, error, angular_error,
+                                 radial_error, &failed, &max_err, &max_rad);
+        if (failed || max_err <= guide_tol || *patch_count_io >= cap) {
+            if (failed) qtaim_flow_init_uniform_patches(initial_polar_patches, initial_azimuth_patches,
+                                                        mirror_axes, patches, patch_count_io);
+            return;
+        }
+        size_t indices[2 * QTAIM_FLOW_REFINE_BATCH];
+        size_t batch = 0;
+        status = qtaim_flow_split_patches(patches, rank, patch_count_io, cap, 4, value, indices, &batch);
+        if (status != QTAIM_OK) break;
+        status = qtaim_flow_evaluate_patches(ctx, NULL, &ctx->guide, center, origin, beta, 0.0, chart,
+                                             cutoff, guide_step, guide_radial, guide_radial_panels,
+                                             mirror_axes, patches, 2u * batch, indices, gcounts);
+    }
+    qtaim_flow_init_uniform_patches(initial_polar_patches, initial_azimuth_patches, mirror_axes,
+                                    patches, patch_count_io);
+}
+
 static int qtaim_flow_integrate_one(qtaim_ctx *ctx, const qtaim_wfn *wfn,
                                     const qtaim_density_source *source,
                                     const double center[3], const double origin[3], double beta,
@@ -761,18 +908,9 @@ static int qtaim_flow_integrate_one(qtaim_ctx *ctx, const qtaim_wfn *wfn,
     qtaim_flow_patch *patches = (qtaim_flow_patch *)calloc((size_t)max_patches, sizeof(*patches));
     qtaim_flow_patch_rank *rank = (qtaim_flow_patch_rank *)calloc((size_t)max_patches, sizeof(*rank));
     if (!patches || !rank) { free(patches); free(rank); return QTAIM_ERR_NOMEM; }
-    size_t initial_indices[NONNUCLEAR_POLAR_PATCHES * INITIAL_AZIMUTH_PATCHES];
-    const double phi_span = QTAIM_TWO_PI / (double)(1 << n_mirror);
-    for (int32_t i = 0; i < initial_count; ++i) {
-        qtaim_flow_patch *patch = &patches[i];
-        patch->lo[0] = (double)(i / initial_azimuth_patches) / initial_polar_patches;
-        patch->hi[0] = (double)(i / initial_azimuth_patches + 1) / initial_polar_patches;
-        patch->lo[1] = phi_span * (double)(i % initial_azimuth_patches) / initial_azimuth_patches;
-        patch->hi[1] = phi_span * (double)(i % initial_azimuth_patches + 1) / initial_azimuth_patches;
-        initial_indices[i] = (size_t)i;
-    }
+    size_t patch_count = 0;
+    qtaim_flow_init_uniform_patches(initial_polar_patches, initial_azimuth_patches, mirror_axes, patches, &patch_count);
     double counts[4] = {0.0, 0.0, 1.0, 0.0};
-    size_t patch_count = (size_t)initial_count;
     double radial_tolerance = population_tolerance / (16.0 * QTAIM_PI);
     double chart[3] = {chart_direction[0], chart_direction[1], chart_direction[2]};
     if (n_mirror == 1) {
@@ -799,42 +937,30 @@ static int qtaim_flow_integrate_one(qtaim_ctx *ctx, const qtaim_wfn *wfn,
         if (!(norm > 1e-12)) { free(rank); free(patches); return QTAIM_ERR_ARG; }
         for (int32_t axis = 0; axis < 3; ++axis) chart[axis] /= norm;
     }
+    if (ctx && ctx->has_guide && ctx->guide.eval && max_patches >= 4 * initial_count) {
+        qtaim_flow_guide_prerefine(ctx, center, origin, beta, chart, cutoff, step_tolerance,
+                                   population_tolerance, initial_polar_patches, initial_azimuth_patches,
+                                   max_patches, max_radial_panels, mirror_axes, patches, rank, &patch_count);
+    }
+    size_t initial_indices[4096];
+    for (size_t i = 0; i < patch_count; ++i) initial_indices[i] = i;
     int status = qtaim_flow_evaluate_patches(ctx, wfn, source, center, origin, beta, 0.0, chart,
                                               cutoff, step_tolerance, radial_tolerance, max_radial_panels,
                                               mirror_axes,
                                               patches, patch_count,
                                               initial_indices, counts);
+    const int32_t has_kinetic = !source || (ctx && ctx->kinetic_eval);
+    const int32_t n_props = has_kinetic ? QTAIM_FLOW_PROPERTIES : 4;
     double value[QTAIM_FLOW_PROPERTIES] = {0.0};
     double error[QTAIM_FLOW_PROPERTIES] = {0.0};
     double angular_error[QTAIM_FLOW_PROPERTIES] = {0.0};
     double radial_error[QTAIM_FLOW_PROPERTIES] = {0.0};
     int32_t failed = 0;
     while (status == QTAIM_OK) {
-        memset(value, 0, sizeof(value));
-        memset(error, 0, sizeof(error));
-        memset(angular_error, 0, sizeof(angular_error));
-        memset(radial_error, 0, sizeof(radial_error));
-        failed = 0;
-        for (size_t i = 0; i < patch_count; ++i) {
-            const qtaim_flow_patch *patch = &patches[i];
-            failed += patch->failed;
-            for (int32_t m = 0; m < QTAIM_FLOW_PROPERTIES; ++m) {
-                value[m] += patch->value[m];
-                angular_error[m] += patch->error[0][m] + patch->error[1][m];
-                radial_error[m] += patch->radial_error[m];
-                error[m] += patch->error[0][m] + patch->error[1][m] + patch->radial_error[m];
-            }
-        }
-        const int32_t n_props = source ? 4 : QTAIM_FLOW_PROPERTIES;
-        for (size_t i = 0; i < patch_count; ++i) {
-            const qtaim_flow_patch *patch = &patches[i];
-            double score = 0.0;
-            for (int32_t m = 0; m < n_props; ++m) {
-                const double scale = m == 0 ? 1.0 : fmax(1.0, fabs(value[m]));
-                score = fmax(score, (patch->error[0][m] + patch->error[1][m] + patch->radial_error[m]) / scale);
-            }
-            rank[i] = (qtaim_flow_patch_rank){patch->failed ? DBL_MAX : score, i};
-        }
+        double max_scaled_error = 0.0;
+        double max_scaled_radial_error = 0.0;
+        qtaim_flow_tally_patches(patches, patch_count, n_props, rank, value, error, angular_error,
+                                 radial_error, &failed, &max_scaled_error, &max_scaled_radial_error);
         const size_t active_streams = patch_count * (size_t)QTAIM_FLOW_ANGULAR_ORDER *
                                       (size_t)QTAIM_FLOW_ANGULAR_ORDER;
         /* A broad set of failed trajectories signals that this angular chart is resolving a singular saddle
@@ -843,13 +969,6 @@ static int qtaim_flow_integrate_one(qtaim_ctx *ctx, const qtaim_wfn *wfn,
         if (patch_count >= 128 && failed >= 64 && (size_t)failed * 100u >= 2u * active_streams) {
             status = QTAIM_ERR_CONVERGE;
             break;
-        }
-        double max_scaled_error = 0.0;
-        double max_scaled_radial_error = 0.0;
-        for (int32_t m = 0; m < n_props; ++m) {
-            const double scale = m == 0 ? 1.0 : fmax(1.0, fabs(value[m]));
-            max_scaled_error = fmax(max_scaled_error, error[m] / scale);
-            max_scaled_radial_error = fmax(max_scaled_radial_error, radial_error[m] / scale);
         }
         /* The radial error is integrated over the whole beta sphere. If this aggregate budget is too large,
          * tighten every stream's embedded GK15/G7 target and reevaluate the current angular mesh before refining it. */
@@ -866,39 +985,11 @@ static int qtaim_flow_integrate_one(qtaim_ctx *ctx, const qtaim_wfn *wfn,
         }
         if (!failed && max_scaled_error <= population_tolerance) break;
         if (patch_count == (size_t)max_patches) { status = QTAIM_ERR_CONVERGE; break; }
-        qsort(rank, patch_count, sizeof(*rank), qtaim_flow_patch_rank_compare);
-        size_t batch = (size_t)max_patches - patch_count;
-        if (batch > QTAIM_FLOW_REFINE_BATCH) batch = QTAIM_FLOW_REFINE_BATCH;
-        int32_t split_axis[QTAIM_FLOW_REFINE_BATCH];
-        double midpoint[QTAIM_FLOW_REFINE_BATCH];
-        for (size_t k = 0; k < batch; ++k) {
-            const qtaim_flow_patch *patch = &patches[rank[k].index];
-            double axis_score[2] = {0.0, 0.0};
-            for (int32_t m = 0; m < QTAIM_FLOW_PROPERTIES; ++m) {
-                const double scale = m == 0 ? 1.0 : fmax(1.0, fabs(value[m]));
-                axis_score[0] = fmax(axis_score[0], patch->error[0][m] / scale);
-                axis_score[1] = fmax(axis_score[1], patch->error[1][m] / scale);
-            }
-            split_axis[k] = axis_score[1] > axis_score[0] ? 1 : 0;
-            if (qtaim_flow_patch_bisect(patch, split_axis[k], 0.0, &midpoint[k])) continue;
-            split_axis[k] = 1 - split_axis[k];
-            if (qtaim_flow_patch_bisect(patch, split_axis[k], 0.0, &midpoint[k])) continue;
-            status = QTAIM_ERR_RANGE;
-            break;
-        }
-        if (status != QTAIM_OK) break;
         size_t indices[2 * QTAIM_FLOW_REFINE_BATCH];
-        for (size_t k = 0; k < batch; ++k) {
-            const size_t index = rank[k].index;
-            qtaim_flow_patch *left = &patches[index];
-            qtaim_flow_patch *right = &patches[patch_count + k];
-            *right = *left;
-            const int32_t axis = split_axis[k];
-            right->lo[axis] = left->hi[axis] = midpoint[k];
-            indices[2 * k] = index;
-            indices[2 * k + 1] = patch_count + k;
-        }
-        patch_count += batch;
+        size_t batch = 0;
+        status = qtaim_flow_split_patches(patches, rank, &patch_count, (size_t)max_patches, n_props,
+                                          value, indices, &batch);
+        if (status != QTAIM_OK) break;
         status = qtaim_flow_evaluate_patches(ctx, wfn, source, center, origin, beta, 0.0, chart,
                                               cutoff, step_tolerance, radial_tolerance, max_radial_panels,
                                               mirror_axes,
@@ -923,7 +1014,7 @@ static int qtaim_flow_integrate_one(qtaim_ctx *ctx, const qtaim_wfn *wfn,
     result->n_failed_streams = failed;
     result->n_angular_patches = (int32_t)patch_count;
     double max_scaled_error = 0.0;
-    for (int32_t m = 0; m < QTAIM_FLOW_PROPERTIES; ++m) {
+    for (int32_t m = 0; m < n_props; ++m) {
         const double scale = m == 0 ? 1.0 : fmax(1.0, fabs(value[m]));
         max_scaled_error = fmax(max_scaled_error, error[m] / scale);
     }

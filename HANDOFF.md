@@ -4918,3 +4918,9 @@ Items 14 to 18 are the five open items that STATE.md carried under "Focus: 1.11.
     all-DBL_MAX density matrix gives an infinite occupation with OK; a Windows macro gate; the README's 1.7.0 "Still open";
     a checker warning for blocks without their own assumes; the research code's AGM clamp, the flagship `findings.pdf`, the
     one-electron page generator, and the two unmerged research branches (gl24-nodes, oneelec-scorecard).
+19. **Guide (`qtaim_ctx_set_basin_guide`) unit-view & cutoff notes (2026-12-12):** in `src/qtaim_basin.c`, the ray guide
+    follows length-unit rescaling through a nested `guide_view`; revisit if centers are closer than ~1 bohr. In BK
+    natural-flow (`src/qtaim_basin_flow.c`), `qtaim_flow_guide_prerefine` pre-splits angular patches cleanly (speeding up
+    all-electron `uo2_x2c_dyallv2z.wfn` `nao=415` by 8.1% at `lmax=2`, `max_dN=0`), while small `<250` AO bases pay guide
+    overhead; `lmax>=6` is needed for on-center $I_h$ symmetry, and `crystals` (`qtaim_crystal_*`) are not yet wired to a
+    periodic $\mathbb{T}^3$ cartoon.

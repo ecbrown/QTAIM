@@ -1154,6 +1154,138 @@ static void test_raw_channels(qtaim_ctx *ctx)
     qtaim_wfn_destroy(w);
 }
 
+static void test_4c_dhf_and_ghost(void)
+{
+    static const char DHF_GHOST_WFX[] =
+        "<Number of Nuclei>\n2\n</Number of Nuclei>\n"
+        "<Number of Primitives>\n2\n</Number of Primitives>\n"
+        "<Number of Electrons>\n2\n</Number of Electrons>\n"
+        "<Nuclear Charges>\n1.0 0.0\n</Nuclear Charges>\n"
+        "<Nuclear Cartesian Coordinates>\n0.0 0.0 0.0\n0.0 0.0 10.0\n</Nuclear Cartesian Coordinates>\n"
+        "<Primitive Centers>\n1 2\n</Primitive Centers>\n"
+        "<Primitive Types>\n1 1\n</Primitive Types>\n"
+        "<Primitive Exponents>\n1.0 1.0\n</Primitive Exponents>\n"
+        "<Relativistic 4c and X2C Spinor Blocks>\n"
+        "<Relativistic Hamiltonian>\n4C-DC 137.0\n</Relativistic Hamiltonian>\n"
+        "<Small Component Primitive Count>\n1\n</Small Component Primitive Count>\n"
+        "</Relativistic 4c and X2C Spinor Blocks>\n"
+        "<Small Component Primitive Centers>\n1\n</Small Component Primitive Centers>\n"
+        "<Small Component Primitive Types>\n1\n</Small Component Primitive Types>\n"
+        "<Small Component Primitive Exponents>\n1.0\n</Small Component Primitive Exponents>\n"
+        "<Kramers Spinor Count>\n3\n</Kramers Spinor Count>\n"
+        "<Quaternion Kramers Spinor Basis>\n"
+        "<Spinor Number>\n1\n</Spinor Number>\n"
+        " 1 1 -0.5 1.0 -1\n"
+        "<Large Spinor AlphaRe AlphaIm BetaRe BetaIm>\n1 0 0 0 0 0 0 0\n</Large Spinor AlphaRe AlphaIm BetaRe BetaIm>\n"
+        "<Small Spinor AlphaRe AlphaIm BetaRe BetaIm>\n0.5 0 0 0\n</Small Spinor AlphaRe AlphaIm BetaRe BetaIm>\n"
+        "<Spinor Number>\n2\n</Spinor Number>\n"
+        " 1 -1 -0.5 1.0 -1\n"
+        "<Large Spinor AlphaRe AlphaIm BetaRe BetaIm>\n0 0 1 0 0 0 0 0\n</Large Spinor AlphaRe AlphaIm BetaRe BetaIm>\n"
+        "<Small Spinor AlphaRe AlphaIm BetaRe BetaIm>\n0 0 0.5 0\n</Small Spinor AlphaRe AlphaIm BetaRe BetaIm>\n"
+        "<Spinor Number>\n3\n</Spinor Number>\n"
+        " 2 1 0.5 0.0 -1\n"
+        "<Large Spinor AlphaRe AlphaIm BetaRe BetaIm>\n0 0 0 0 100 0 0 0\n</Large Spinor AlphaRe AlphaIm BetaRe BetaIm>\n"
+        "<Small Spinor AlphaRe AlphaIm BetaRe BetaIm>\n0 0 0 0\n</Small Spinor AlphaRe AlphaIm BetaRe BetaIm>\n"
+        "</Quaternion Kramers Spinor Basis>\n";
+
+    const char *path = QTAIM_BINARY_DIR "/test_loader_4c_dhf_ghost.wfx";
+    CHECK(write_text_file(path, DHF_GHOST_WFX) == QTAIM_OK, "write 4C DHF ghost fixture");
+
+    int32_t st = 0;
+    qtaim_wfn *scalar = qtaim_wfn_load_wfx(path, &st);
+    CHECK(!scalar && st == QTAIM_ERR_UNSUPPORTED, "scalar load refuses 4C DHF fixture (status %d)", (int)st);
+    qtaim_wfn_destroy(scalar);
+
+    qtaim_wfx_4c_density *bad = qtaim_wfx_4c_density_load_state(path, 1, "CI_UNRELAXED", &st);
+    CHECK(!bad && st == QTAIM_ERR_UNSUPPORTED, "4C DHF refuses non-DHF kind (%d)", (int)st);
+    qtaim_wfx_4c_density_destroy(bad);
+    bad = qtaim_wfx_4c_density_load_state(path, 2, "DHF", &st);
+    CHECK(!bad && st == QTAIM_ERR_UNSUPPORTED, "4C DHF refuses state ordinal 2 (%d)", (int)st);
+    qtaim_wfx_4c_density_destroy(bad);
+
+    qtaim_wfx_4c_density *scf = qtaim_wfx_4c_density_load_state(path, 1, "SCF", &st);
+    CHECK(scf && st == QTAIM_OK, "4C DHF accepts SCF alias (%d)", (int)st);
+    qtaim_wfx_4c_density_destroy(scf);
+
+    qtaim_wfx_4c_density *dhf = qtaim_wfx_4c_density_load_state(path, 1, "DHF", &st);
+    CHECK(dhf && st == QTAIM_OK, "load 4C DHF occupation density (%d)", (int)st);
+    if (!dhf) return;
+
+    int32_t ordinal = 0, root = 0, sym = 0, n = 0;
+    double nelec = 0.0, trace = 0.0, d_re[9] = {0}, d_im[9] = {0};
+    char kind[32] = {0};
+    CHECK(qtaim_wfx_4c_density_get_state(dhf, &ordinal, kind, (int32_t)sizeof(kind), &root, &sym, &nelec, &trace) ==
+              QTAIM_OK && ordinal == 1 && strcmp(kind, "DHF") == 0 && fabs(nelec - 2.0) < 1e-14 &&
+              fabs(trace - 2.0) < 1e-14,
+          "4C DHF state metadata: ord=%d kind=%s nelec=%.12f trace=%.12f", (int)ordinal, kind, nelec, trace);
+    CHECK(qtaim_wfx_4c_density_get_rdm(dhf, &n, 9, d_re, d_im) == QTAIM_OK && n == 3, "4C DHF 3x3 1-RDM");
+    CHECK(fabs(d_re[0] - 1.0) < 1e-15 && fabs(d_re[4] - 1.0) < 1e-15 && fabs(d_re[8]) < 1e-15 &&
+              fabs(d_re[1]) < 1e-15 && fabs(d_im[0]) < 1e-15,
+          "4C DHF 1-RDM diagonal occupations");
+
+    qtaim_density_source src;
+    memset(&src, 0, sizeof(src));
+    CHECK(qtaim_wfx_4c_density_as_source(dhf, &src) == QTAIM_OK && src.n_centers == 1 && src.center_xyz &&
+              fabs(src.center_xyz[0]) < 1e-15 && fabs(src.center_xyz[1]) < 1e-15 && fabs(src.center_xyz[2]) < 1e-15,
+          "ghost Z=0 center filtered from source (n_centers=%d)", (int)src.n_centers);
+
+    const double pts[3][3] = {{0.0, 0.0, 0.0}, {0.3, -0.2, 0.4}, {0.0, 0.0, 10.0}};
+    for (int p = 0; p < 3; ++p) {
+        double rho = 0.0, grad[3] = {0}, hess[9] = {0};
+        CHECK(qtaim_wfx_4c_density_eval_point(dhf, pts[p], 2, &rho, grad, hess) == QTAIM_OK, "DHF eval point %d", p);
+        const double r2 = pts[p][0] * pts[p][0] + pts[p][1] * pts[p][1] + pts[p][2] * pts[p][2];
+        const double expect_rho = 2.5 * exp(-2.0 * r2);
+        CHECK(fabs(rho - expect_rho) <= 1e-13 * (1.0 + expect_rho),
+              "DHF rho[%d]=%.15e vs %.15e (virtual occ=0 excluded)", p, rho, expect_rho);
+        if (p < 2) {
+            for (int i = 0; i < 3; ++i) {
+                const double expect_g = -4.0 * pts[p][i] * expect_rho;
+                CHECK(fabs(grad[i] - expect_g) < 1e-13, "DHF grad[%d][%d]=%.15e vs %.15e", p, i, grad[i], expect_g);
+                for (int j = 0; j < 3; ++j) {
+                    const double expect_h = (16.0 * pts[p][i] * pts[p][j] - (i == j ? 4.0 : 0.0)) * expect_rho;
+                    CHECK(fabs(hess[3 * i + j] - expect_h) < 1e-12, "DHF hess[%d][%d,%d]=%.15e vs %.15e",
+                          p, i, j, hess[3 * i + j], expect_h);
+                }
+            }
+        }
+    }
+
+    qtaim_kinetic_eval_fn keval = NULL;
+    qtaim_int kscratch = 0;
+    CHECK(qtaim_wfx_4c_density_as_kinetic_source(dhf, &keval, &kscratch) == QTAIM_OK && keval && kscratch > 0,
+          "4C DHF kinetic source");
+    if (keval && kscratch > 0) {
+        double *ks = (double *)calloc((size_t)kscratch, sizeof(double));
+        double Tdirac = NAN, Kdirac = NAN, jvec[3] = {NAN, NAN, NAN};
+        CHECK(ks != NULL, "alloc DHF kinetic scratch");
+        if (ks) {
+            CHECK(keval(dhf, pts[1], ks, &Tdirac, &Kdirac) == QTAIM_OK && isfinite(Tdirac) && isfinite(Kdirac),
+                  "4C DHF kinetic eval");
+            free(ks);
+        }
+        CHECK(qtaim_wfx_4c_density_eval_current(dhf, pts[1], jvec) == QTAIM_OK &&
+                  hypot(hypot(jvec[0], jvec[1]), jvec[2]) < 1e-14,
+              "Kramers-paired real 4C DHF current vanishes");
+    }
+    qtaim_wfx_4c_density_destroy(dhf);
+
+    /* All-zero charges fallback keeps n_atoms rather than leaving 0 centers */
+    char *all_ghost = replace_text_once(DHF_GHOST_WFX, "<Nuclear Charges>\n1.0 0.0\n", "<Nuclear Charges>\n0.0 0.0\n");
+    CHECK(all_ghost != NULL, "build all-ghost charges text");
+    if (all_ghost) {
+        const char *gpath = QTAIM_BINARY_DIR "/test_loader_4c_all_ghost.wfx";
+        CHECK(write_text_file(gpath, all_ghost) == QTAIM_OK, "write all-ghost fixture");
+        dhf = qtaim_wfx_4c_density_load_state(gpath, 1, "DHF", &st);
+        CHECK(dhf && st == QTAIM_OK, "load all-ghost fixture");
+        if (dhf) {
+            CHECK(qtaim_wfx_4c_density_as_source(dhf, &src) == QTAIM_OK && src.n_centers == 2,
+                  "all-ghost fallback preserves n_atoms=%d", (int)src.n_centers);
+            qtaim_wfx_4c_density_destroy(dhf);
+        }
+        free(all_ghost);
+    }
+}
+
 int main(void)
 {
     qtaim_ctx *ctx = qtaim_ctx_create(QTAIM_EXEC_OSTHREAD, QTAIM_TEST_THREAD_COUNT);
@@ -1163,6 +1295,7 @@ int main(void)
     test_open_shell_molecule(ctx);
     test_4c_imaginary_density_oracle();
     test_4c_selected_density();
+    test_4c_dhf_and_ghost();
     qtaim_ctx_destroy(ctx);
     printf("test_loader: %d failure(s)\n", n_fail);
     return n_fail ? 1 : 0;
