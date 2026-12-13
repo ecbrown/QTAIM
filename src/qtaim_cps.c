@@ -1149,6 +1149,50 @@ static int32_t qtaim_cps_wfn_eval(void *user, const double xyz[3], int32_t deriv
     return QTAIM_OK;
 }
 
+QTAIM_INTERNAL int32_t qtaim_cps_refine_certify_source(
+    const qtaim_density_source *src, const double *seed_xyz, double krawczyk_box_halfwidth, qtaim_cp *cp_out)
+{
+    if (!src || !src->eval || !seed_xyz || !cp_out || !isfinite(krawczyk_box_halfwidth)) return QTAIM_ERR_ARG;
+    double *scratch = qtaim_cps_scratch(src);
+    if (!scratch) return QTAIM_ERR_NOMEM;
+
+    double x[3] = {seed_xyz[0], seed_xyz[1], seed_xyz[2]};
+    double rho = 0.0, g[3] = {0.0}, H[9] = {0.0}, s[3];
+    int32_t eval_rc = QTAIM_OK;
+    for (int it = 0; it < 35; ++it) {
+        eval_rc = src->eval(src->user, x, 2, scratch, &rho, g, H);
+        if (eval_rc != QTAIM_OK) {
+            if (it == 0) { free(scratch); return eval_rc; }
+            break;
+        }
+        if (!qtaim_newton_step3(H, g, s)) break;
+        double len = sqrt(s[0] * s[0] + s[1] * s[1] + s[2] * s[2]);
+        if (!(len >= 1e-12) || !isfinite(len)) break;
+        double sc = (len > 0.25) ? 0.25 / len : 1.0;
+        for (int i = 0; i < 3; ++i) x[i] += sc * s[i];
+    }
+    /* converged: the Newton step left at the final point is small, a test independent of the density's magnitude */
+    eval_rc = src->eval(src->user, x, 2, scratch, &rho, g, H);
+    if (eval_rc != QTAIM_OK) {
+        free(scratch);
+        return eval_rc;
+    }
+    int converged = qtaim_cps_exact_flat_root(rho, g, H) ||
+                    (qtaim_newton_step3(H, g, s) &&
+                     sqrt(s[0] * s[0] + s[1] * s[1] + s[2] * s[2]) < QTAIM_CPS_STEP_TOL);
+    qtaim_cp cp;
+    memset(&cp, 0, sizeof(cp));
+    int32_t rc = qtaim_cps_describe(src, x, (krawczyk_box_halfwidth > 0.0) ? krawczyk_box_halfwidth : 1e-4, scratch, &cp);
+    free(scratch);
+    if (rc != QTAIM_OK) return rc;
+    if (!converged) {
+        cp.local_test_passed = 0;
+        cp.krawczyk_radius = -1.0;
+    }
+    *cp_out = cp;
+    return converged ? QTAIM_OK : QTAIM_ERR_CONVERGE;
+}
+
 int32_t qtaim_refine_and_certify_cp(
     const qtaim_wfn *wfn, const double *seed_xyz, double krawczyk_box_halfwidth, qtaim_cp *cp_out)
 {
@@ -1158,35 +1202,7 @@ int32_t qtaim_refine_and_certify_cp(
     src.eval = qtaim_cps_wfn_eval;
     src.user = (void *)wfn; /* the callback only reads it */
     src.n_scratch = 10 * (qtaim_int)wfn->nao;
-    double *scratch = qtaim_cps_scratch(&src);
-    if (!scratch) return QTAIM_ERR_NOMEM;
-
-    double x[3] = {seed_xyz[0], seed_xyz[1], seed_xyz[2]};
-    double rho = 0.0, g[3] = {0.0}, H[9] = {0.0}, s[3];
-    for (int it = 0; it < 35; ++it) {
-        qtaim_eval_density_point_buf(wfn, x, 2, scratch, &rho, g, H, NULL, NULL, NULL);
-        if (!qtaim_newton_step3(H, g, s)) break;
-        double len = sqrt(s[0] * s[0] + s[1] * s[1] + s[2] * s[2]);
-        if (!(len >= 1e-12) || !isfinite(len)) break;
-        double sc = (len > 0.25) ? 0.25 / len : 1.0;
-        for (int i = 0; i < 3; ++i) x[i] += sc * s[i];
-    }
-    /* converged: the Newton step left at the final point is small, a test independent of the density's magnitude */
-    qtaim_eval_density_point_buf(wfn, x, 2, scratch, &rho, g, H, NULL, NULL, NULL);
-    int converged = qtaim_cps_exact_flat_root(rho, g, H) ||
-                    (qtaim_newton_step3(H, g, s) &&
-                     sqrt(s[0] * s[0] + s[1] * s[1] + s[2] * s[2]) < QTAIM_CPS_STEP_TOL);
-    qtaim_cp cp;
-    memset(&cp, 0, sizeof(cp));
-    int32_t rc = qtaim_cps_describe(&src, x, (krawczyk_box_halfwidth > 0.0) ? krawczyk_box_halfwidth : 1e-4, scratch, &cp);
-    free(scratch);
-    if (rc != QTAIM_OK) return rc;
-    if (!converged) {
-        cp.local_test_passed = 0;
-        cp.krawczyk_radius = -1.0;
-    }
-    *cp_out = cp;
-    return converged ? QTAIM_OK : QTAIM_ERR_CONVERGE;
+    return qtaim_cps_refine_certify_source(&src, seed_xyz, krawczyk_box_halfwidth, cp_out);
 }
 
 int32_t qtaim_certify_cp_flat(

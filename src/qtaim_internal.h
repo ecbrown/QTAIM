@@ -606,4 +606,39 @@ QTAIM_INTERNAL int qtaim_wfx_4c_try_eval_with_kinetic(
     double *K_out,
     int32_t *rc_out);
 
+QTAIM_INTERNAL int32_t qtaim_cps_refine_certify_source(
+    const qtaim_density_source *src,
+    const double *seed_xyz,
+    double krawczyk_box_halfwidth,
+    qtaim_cp *cp_out);
+
+/* Bounded-ball Zero-ODE IAS patch geometry + spherical cap quadrature generated from any density source */
+typedef struct qtaim_ias_patch_geometry {
+    double  bcp_xyz[3];
+    double  bcp_rho;
+    double  r0_bcp;
+    double  r_ball;
+    double  rms_zero_flux_cos;
+    double  ias_area;
+    int32_t n_iters;
+    int32_t mirror_exact;
+    int32_t nq_tot;
+    double *Pq_ias; /* [3 * nq_tot] */
+    double *Nq_ias; /* [3 * nq_tot] */
+    double *Pq_cap; /* [3 * nq_tot] */
+    double *Nq_cap; /* [3 * nq_tot] */
+} qtaim_ias_patch_geometry;
+
+QTAIM_INTERNAL int32_t qtaim_ias_solve_patch_source(
+    qtaim_ctx *ctx,
+    const qtaim_density_source *source,
+    int32_t atom_cup,
+    int32_t atom_other,
+    double r_ball_bohr,
+    int32_t n_cheb,
+    int32_t m_fourier,
+    qtaim_ias_patch_geometry *geom_out);
+
+QTAIM_INTERNAL void qtaim_ias_patch_geometry_free(qtaim_ias_patch_geometry *geom);
+
 #endif /* QTAIM_INTERNAL_H */

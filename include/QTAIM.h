@@ -1819,6 +1819,13 @@ QTAIM_API int32_t qtaim_wfx_4c_density_eval_current(
     const double xyz_bohr[3],
     double j_out[3]);
 
+QTAIM_API int32_t qtaim_wfx_4c_density_eval_current_batch(
+    qtaim_ctx *ctx,
+    const qtaim_wfx_4c_density *density,
+    qtaim_int n_pts,
+    const double *xyz_bohr,
+    double *j_out3);
+
 /* Explicit symmetry control for the BK path. C1 integrates every searched attractor with mirror sectors disabled.
  * MAXIMAL projects only when exact signed-coordinate operations are certified from the represented primitive basis,
  * occupied scalar/spinor channels, and EDF terms, and the complete attractor list forms matching orbits. Otherwise it
@@ -1948,6 +1955,27 @@ QTAIM_API int32_t qtaim_ias_gauss_maxwell_zero_ode_flat(
     int32_t n_cheb,
     int32_t m_fourier,
     double *out_flat15);
+
+/* Zero-ODE 2D Chebyshev-Fourier IAS + 4c Relativistic Current Flux (j = c psi^dagger alpha psi).
+ * Fills geom.{bcp_xyz, bcp_rho, r0_bcp, r_ball, rms_zero_flux_cos, L_defect_2d, ias_area, n_iters, mirror_exact}
+ * and leaves electric-flux fields geom.{flux_ias, flux_cap, Q_net, N_elec} as NaN. */
+typedef struct qtaim_4c_ias_flux_result {
+    qtaim_zero_ode_ias_result geom;
+    double j_flux_ias;      /* int_{IAS cap B_R} j . n_out dS (cup -> other, a.u.) */
+    double j_flux_cap;      /* int_{S_R cap Omega_cup} j . n_out dS */
+    double j_flux_total;    /* j_flux_ias + j_flux_cap (closed-surface stationary conservation check) */
+    double j_abs_flux_ias;  /* int_{IAS cap B_R} |j . n_out| dS (a.u.) */
+} qtaim_4c_ias_flux_result;
+
+QTAIM_API int32_t qtaim_wfx_4c_ias_current_flux(
+    qtaim_ctx *ctx,
+    const qtaim_wfx_4c_density *density,
+    int32_t center_cup,
+    int32_t center_other,
+    double r_ball_bohr,
+    int32_t n_cheb,
+    int32_t m_fourier,
+    qtaim_4c_ias_flux_result *res_out);
 
 /* Compatibility basin entry point. Despite its historical name it is NOT trajectory-free: it returns the results
  * of qtaim_integrate_basins. (Its earlier Becke-grid V_IQA is gone: the ray integrator now covers all of space.) */

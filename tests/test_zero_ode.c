@@ -108,6 +108,147 @@ int main(void)
         return 1;
     }
 
+    /* 9d. 4c relativistic Zero-ODE IAS spin-current flux + stationary closed-surface conservation */
+    {
+        static const char DHF_SPIN_WFX[] =
+            "<Number of Nuclei>\n2\n</Number of Nuclei>\n"
+            "<Number of Primitives>\n2\n</Number of Primitives>\n"
+            "<Number of Electrons>\n2\n</Number of Electrons>\n"
+            "<Nuclear Charges>\n1.0 1.0\n</Nuclear Charges>\n"
+            "<Nuclear Cartesian Coordinates>\n0.0 0.0 -1.5\n0.0 1.5 0.0\n</Nuclear Cartesian Coordinates>\n"
+            "<Primitive Centers>\n1 2\n</Primitive Centers>\n"
+            "<Primitive Types>\n1 1\n</Primitive Types>\n"
+            "<Primitive Exponents>\n1.0 1.0\n</Primitive Exponents>\n"
+            "<Relativistic 4c and X2C Spinor Blocks>\n"
+            "<Relativistic Hamiltonian>\n4C-DC 137.0\n</Relativistic Hamiltonian>\n"
+            "<Small Component Primitive Count>\n3\n</Small Component Primitive Count>\n"
+            "</Relativistic 4c and X2C Spinor Blocks>\n"
+            "<Small Component Primitive Centers>\n1 1 1\n</Small Component Primitive Centers>\n"
+            "<Small Component Primitive Types>\n2 3 4\n</Small Component Primitive Types>\n"
+            "<Small Component Primitive Exponents>\n1.0 1.0 1.0\n</Small Component Primitive Exponents>\n"
+            "<Kramers Spinor Count>\n2\n</Kramers Spinor Count>\n"
+            "<Quaternion Kramers Spinor Basis>\n"
+            "<Spinor Number>\n1\n</Spinor Number>\n"
+            " 1 1 -0.5 1.0 -1\n"
+            "<Large Spinor AlphaRe AlphaIm BetaRe BetaIm>\n1 0 0 0  0 0 0 0\n</Large Spinor AlphaRe AlphaIm BetaRe BetaIm>\n"
+            "<Small Spinor AlphaRe AlphaIm BetaRe BetaIm>\n"
+            "0 0 0 0.0072992700729927005  0 0 -0.0072992700729927005 0  0 0.0072992700729927005 0 0\n"
+            "</Small Spinor AlphaRe AlphaIm BetaRe BetaIm>\n"
+            "<Spinor Number>\n2\n</Spinor Number>\n"
+            " 1 -1 -0.5 1.0 -1\n"
+            "<Large Spinor AlphaRe AlphaIm BetaRe BetaIm>\n0 0 0 0  1 0 0 0\n</Large Spinor AlphaRe AlphaIm BetaRe BetaIm>\n"
+            "<Small Spinor AlphaRe AlphaIm BetaRe BetaIm>\n0 0 0 0  0 0 0 0  0 0 0 0\n</Small Spinor AlphaRe AlphaIm BetaRe BetaIm>\n"
+            "</Quaternion Kramers Spinor Basis>\n";
+
+        const char *spin_path = QTAIM_BINARY_DIR "/test_zero_ode_4c_spin.wfx";
+        FILE *fp = fopen(spin_path, "wb");
+        if (!fp || fwrite(DHF_SPIN_WFX, 1, sizeof(DHF_SPIN_WFX) - 1u, fp) != sizeof(DHF_SPIN_WFX) - 1u) {
+            if (fp) fclose(fp);
+            fprintf(stderr, "FAIL: write 4c spin-current fixture\n");
+            return 1;
+        }
+        fclose(fp);
+
+        int32_t st = 0;
+        qtaim_wfx_4c_density *dhf_spin = qtaim_wfx_4c_density_load_state(spin_path, 1, "DHF", &st);
+        if (!dhf_spin || st != QTAIM_OK) {
+            fprintf(stderr, "FAIL: load 4c spin-current fixture (%d)\n", (int)st);
+            return 1;
+        }
+
+        const double test_pts[6] = {-0.2, 0.3, -1.1, 0.4, -0.1, -1.7};
+        double j_batch[6] = {0};
+        if (qtaim_wfx_4c_density_eval_current_batch(ctx, dhf_spin, 2, test_pts, j_batch) != QTAIM_OK) {
+            fprintf(stderr, "FAIL: 4c batch current eval\n");
+            return 1;
+        }
+        for (int k = 0; k < 2; ++k) {
+            double x = test_pts[3 * k + 0], y = test_pts[3 * k + 1], dz = test_pts[3 * k + 2] + 1.5;
+            double e2 = exp(-2.0 * (x * x + y * y + dz * dz));
+            double ex_jx = -2.0 * y * e2, ex_jy = 2.0 * x * e2, ex_jz = 0.0;
+            if (fabs(j_batch[3 * k + 0] - ex_jx) > 1e-13 || fabs(j_batch[3 * k + 1] - ex_jy) > 1e-13 ||
+                fabs(j_batch[3 * k + 2] - ex_jz) > 1e-13) {
+                fprintf(stderr, "FAIL: 4c batch current[%d] = (%.12g,%.12g,%.12g) vs (%.12g,%.12g,%.12g)\n",
+                        k, j_batch[3 * k + 0], j_batch[3 * k + 1], j_batch[3 * k + 2], ex_jx, ex_jy, ex_jz);
+                return 1;
+            }
+        }
+
+        qtaim_4c_ias_flux_result flux_spin;
+        if (qtaim_wfx_4c_ias_current_flux(ctx, dhf_spin, 0, 1, 5.0, 8, 2, &flux_spin) != QTAIM_OK) {
+            fprintf(stderr, "FAIL: 4c spin-current Zero-ODE IAS failed\n");
+            return 1;
+        }
+        if (flux_spin.geom.rms_zero_flux_cos > 5e-3 || fabs(flux_spin.geom.L_defect_2d) > 5e-4 ||
+            flux_spin.j_abs_flux_ias < 1e-3 || fabs(flux_spin.j_flux_total) > 1e-4) {
+            fprintf(stderr,
+                    "FAIL: 4c spin IAS flux cos=%.2e L=%.2e |j|_ias=%.4e j_tot=%.4e\n",
+                    flux_spin.geom.rms_zero_flux_cos, flux_spin.geom.L_defect_2d,
+                    flux_spin.j_abs_flux_ias, flux_spin.j_flux_total);
+            return 1;
+        }
+        qtaim_wfx_4c_density_destroy(dhf_spin);
+    }
+
+    /* 9e. Complex 4c bond current: nonzero net j_flux_ias & multi-thread bit-for-bit determinism */
+    {
+        static const char DHF_BOND_J2_WFX[] =
+            "<Number of Nuclei>\n2\n</Number of Nuclei>\n"
+            "<Number of Primitives>\n2\n</Number of Primitives>\n"
+            "<Number of Electrons>\n1\n</Number of Electrons>\n"
+            "<Nuclear Charges>\n1.0 1.0\n</Nuclear Charges>\n"
+            "<Nuclear Cartesian Coordinates>\n0.0 0.0 -1.0\n0.0 0.0 1.0\n</Nuclear Cartesian Coordinates>\n"
+            "<Primitive Centers>\n1 2\n</Primitive Centers>\n"
+            "<Primitive Types>\n1 1\n</Primitive Types>\n"
+            "<Primitive Exponents>\n0.8 0.8\n</Primitive Exponents>\n"
+            "<Relativistic 4c and X2C Spinor Blocks>\n"
+            "<Relativistic Hamiltonian>\n4C-DC 137.0\n</Relativistic Hamiltonian>\n"
+            "<Small Component Primitive Count>\n2\n</Small Component Primitive Count>\n"
+            "</Relativistic 4c and X2C Spinor Blocks>\n"
+            "<Small Component Primitive Centers>\n1 2\n</Small Component Primitive Centers>\n"
+            "<Small Component Primitive Types>\n4 4\n</Small Component Primitive Types>\n"
+            "<Small Component Primitive Exponents>\n0.8 0.8\n</Small Component Primitive Exponents>\n"
+            "<Kramers Spinor Count>\n1\n</Kramers Spinor Count>\n"
+            "<Quaternion Kramers Spinor Basis>\n"
+            "<Spinor Number>\n1\n</Spinor Number>\n"
+            " 1 1 -0.5 1.0 -1\n"
+            "<Large Spinor AlphaRe AlphaIm BetaRe BetaIm>\n1 0 0 0  0 0.5 0 0\n</Large Spinor AlphaRe AlphaIm BetaRe BetaIm>\n"
+            "<Small Spinor AlphaRe AlphaIm BetaRe BetaIm>\n"
+            "0 0.005839416058394161 0 0  -0.0029197080291970805 0 0 0\n"
+            "</Small Spinor AlphaRe AlphaIm BetaRe BetaIm>\n"
+            "</Quaternion Kramers Spinor Basis>\n";
+
+        const char *bond_path = QTAIM_BINARY_DIR "/test_zero_ode_4c_bondj.wfx";
+        FILE *fp = fopen(bond_path, "wb");
+        if (!fp || fwrite(DHF_BOND_J2_WFX, 1, sizeof(DHF_BOND_J2_WFX) - 1u, fp) != sizeof(DHF_BOND_J2_WFX) - 1u) {
+            if (fp) fclose(fp);
+            fprintf(stderr, "FAIL: write 4c bond current fixture\n");
+            return 1;
+        }
+        fclose(fp);
+
+        int32_t st = 0;
+        qtaim_wfx_4c_density *dhf_bond = qtaim_wfx_4c_density_load_state(bond_path, 1, "DHF", &st);
+        if (!dhf_bond || st != QTAIM_OK) {
+            fprintf(stderr, "FAIL: load 4c bond current fixture (%d)\n", (int)st);
+            return 1;
+        }
+
+        qtaim_4c_ias_flux_result f_a, f_b;
+        if (qtaim_wfx_4c_ias_current_flux(ctx,     dhf_bond, 0, 1, 4.8, 8, 2, &f_a) != QTAIM_OK ||
+            qtaim_wfx_4c_ias_current_flux(ctx_alt, dhf_bond, 0, 1, 4.8, 8, 2, &f_b) != QTAIM_OK) {
+            fprintf(stderr, "FAIL: 4c bond current IAS failed\n");
+            return 1;
+        }
+        if (memcmp(&f_a, &f_b, sizeof(f_a)) != 0 || !(f_a.j_flux_ias > 0.1) ||
+            fabs(f_a.j_flux_ias - f_a.j_abs_flux_ias) > 1e-6 || f_a.geom.rms_zero_flux_cos > 5e-3) {
+            fprintf(stderr, "FAIL: 4c bond IAS j=%.6f |j|=%.6f cos=%.2e\n",
+                    f_a.j_flux_ias, f_a.j_abs_flux_ias, f_a.geom.rms_zero_flux_cos);
+            return 1;
+        }
+        qtaim_wfx_4c_density_destroy(dhf_bond);
+    }
+
     qtaim_ctx_destroy(ctx_alt);
     qtaim_wfn_destroy(w_hehp);
     qtaim_wfn_destroy(wfn_h);
