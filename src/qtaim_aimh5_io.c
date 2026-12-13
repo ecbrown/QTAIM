@@ -1204,7 +1204,8 @@ static int aimh5_h5_get_str_from_obj(hid_t obj, int is_attr, char *out, size_t c
             if (tmp) {
                 hid_t mtype = H5Tcopy(H5T_C_S1);
                 H5Tset_size(mtype, sz);
-                H5Tset_strpad(mtype, H5T_STR_NULLTERM);
+                H5Tset_cset(mtype, H5Tget_cset(ftype));
+                H5Tset_strpad(mtype, H5Tget_strpad(ftype));
                 herr_t st = is_attr ? H5Aread(obj, mtype, tmp)
                                     : H5Dread(obj, mtype, H5S_ALL, H5S_ALL, H5P_DEFAULT, tmp);
                 if (st >= 0) {
@@ -1467,11 +1468,16 @@ QTAIM_INTERNAL char *aimh5_h5_read_str_arr(hid_t loc, const char *name, size_t *
                 if (raw && out) {
                     hid_t mtype = H5Tcopy(H5T_C_S1);
                     H5Tset_size(mtype, sz);
-                    H5Tset_strpad(mtype, H5T_STR_NULLTERM);
+                    H5Tset_cset(mtype, H5Tget_cset(ftype));
+                    H5Tset_strpad(mtype, H5Tget_strpad(ftype));
                     if (H5Dread(did, mtype, H5S_ALL, H5S_ALL, H5P_DEFAULT, raw) >= 0) {
                         for (size_t i = 0; i < n; ++i) {
                             memcpy(out + i * stride, raw + i * sz, sz);
                             out[i * stride + sz] = '\0';
+                            size_t nl = strlen(out + i * stride);
+                            while (nl > 0 && isspace((unsigned char)out[i * stride + nl - 1u])) {
+                                out[i * stride + --nl] = '\0';
+                            }
                         }
                         *n_out = n;
                         *stride_out = stride;
