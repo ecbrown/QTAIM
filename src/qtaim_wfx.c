@@ -1728,7 +1728,7 @@ static qtaim_wfx_4c_density *qtaim_wfx_4c_parse_file(const char *buf, size_t len
         !qtaim_wfx_4c_read_int_tag(buf, "<Number of Electrons>", "</Number of Electrons>", &n_electrons) ||
         !qtaim_wfx_4c_read_int_tag(buf, "<Small Component Primitive Count>",
                                    "</Small Component Primitive Count>", &n_prim_s) ||
-        n_atoms < 1 || n_prim_l < 1 || n_prim_s < 1 || n_electrons < 1 ||
+        n_atoms < 1 || n_prim_l < 1 || n_prim_s < 0 || n_electrons < 1 ||
         (size_t)n_atoms > len || (size_t)n_prim_l > len || (size_t)n_prim_s > len ||
         (int64_t)n_prim_l + (int64_t)n_prim_s > INT32_MAX) {
         status = QTAIM_ERR_PARSE;
@@ -1761,13 +1761,17 @@ static qtaim_wfx_4c_density *qtaim_wfx_4c_parse_file(const char *buf, size_t len
                                      "</Nuclear Cartesian Coordinates>", n_xyz, 1) ||
         !qtaim_wfx_4c_validate_block(buf, "<Primitive Centers>", "</Primitive Centers>", (size_t)n_prim_l, 0) ||
         !qtaim_wfx_4c_validate_block(buf, "<Primitive Types>", "</Primitive Types>", (size_t)n_prim_l, 0) ||
-        !qtaim_wfx_4c_validate_block(buf, "<Primitive Exponents>", "</Primitive Exponents>", (size_t)n_prim_l, 1) ||
-        !qtaim_wfx_4c_validate_block(buf, "<Small Component Primitive Centers>",
-                                     "</Small Component Primitive Centers>", (size_t)n_prim_s, 0) ||
-        !qtaim_wfx_4c_validate_block(buf, "<Small Component Primitive Types>",
-                                     "</Small Component Primitive Types>", (size_t)n_prim_s, 0) ||
-        !qtaim_wfx_4c_validate_block(buf, "<Small Component Primitive Exponents>",
-                                     "</Small Component Primitive Exponents>", (size_t)n_prim_s, 1)) {
+        !qtaim_wfx_4c_validate_block(buf, "<Primitive Exponents>", "</Primitive Exponents>", (size_t)n_prim_l, 1)) {
+        status = QTAIM_ERR_PARSE;
+        goto cleanup;
+    }
+    if (n_prim_s > 0 &&
+        (!qtaim_wfx_4c_validate_block(buf, "<Small Component Primitive Centers>",
+                                      "</Small Component Primitive Centers>", (size_t)n_prim_s, 0) ||
+         !qtaim_wfx_4c_validate_block(buf, "<Small Component Primitive Types>",
+                                      "</Small Component Primitive Types>", (size_t)n_prim_s, 0) ||
+         !qtaim_wfx_4c_validate_block(buf, "<Small Component Primitive Exponents>",
+                                      "</Small Component Primitive Exponents>", (size_t)n_prim_s, 1))) {
         status = QTAIM_ERR_PARSE;
         goto cleanup;
     }
@@ -1786,9 +1790,9 @@ static qtaim_wfx_4c_density *qtaim_wfx_4c_parse_file(const char *buf, size_t len
     l_center = (int32_t *)calloc((size_t)n_prim_l, sizeof(int32_t));
     l_type = (int32_t *)calloc((size_t)n_prim_l, sizeof(int32_t));
     l_exp = (double *)calloc((size_t)n_prim_l, sizeof(double));
-    s_center = (int32_t *)calloc((size_t)n_prim_s, sizeof(int32_t));
-    s_type = (int32_t *)calloc((size_t)n_prim_s, sizeof(int32_t));
-    s_exp = (double *)calloc((size_t)n_prim_s, sizeof(double));
+    s_center = (int32_t *)calloc(n_prim_s > 0 ? (size_t)n_prim_s : 1u, sizeof(int32_t));
+    s_type = (int32_t *)calloc(n_prim_s > 0 ? (size_t)n_prim_s : 1u, sizeof(int32_t));
+    s_exp = (double *)calloc(n_prim_s > 0 ? (size_t)n_prim_s : 1u, sizeof(double));
     density->terms = (qtaim_prim_term *)calloc(n_basis, sizeof(qtaim_prim_term));
     density->l_re = (double *)calloc(n_lcoef, sizeof(double));
     density->l_im = (double *)calloc(n_lcoef, sizeof(double));
@@ -2176,6 +2180,27 @@ static int32_t qtaim_wfx_4c_density_kinetic_eval(
     const double *psi_im = psi_re + (size_t)density->n_spinors * 40;
     const double c = QTAIM_C_AU;
     double t_dirac = 0.0;
+
+    if (density->n_prim_s == 0) {
+        /* 2-component X2C: gradient kinetic density G_2c = 1/2 sum D_{pq} (grad psi_p^* . grad psi_q) */
+        for (int32_t p = 0; p < density->n_spinors; ++p) {
+            for (int32_t q = 0; q < density->n_spinors; ++q) {
+                size_t d = (size_t)p * (size_t)density->n_spinors + (size_t)q;
+                double d_re = density->d_re[d], d_im = density->d_im[d];
+                for (int32_t a = 0; a < 2; ++a) {
+                    for (int32_t axis = 1; axis <= 3; ++axis) {
+                        size_t pa = qtaim_wfx_4c_spinor_jet_index(p, a, axis);
+                        size_t qa = qtaim_wfx_4c_spinor_jet_index(q, a, axis);
+                        t_dirac += 0.5 * qtaim_wfx_4c_density_product(
+                            d_re, d_im, psi_re[pa], psi_im[pa], psi_re[qa], psi_im[qa]);
+                    }
+                }
+            }
+        }
+        *G_out = t_dirac;
+        *K_out = t_dirac;
+        return QTAIM_OK;
+    }
 
     for (int32_t p = 0; p < density->n_spinors; ++p) {
         for (int32_t q = 0; q < density->n_spinors; ++q) {
