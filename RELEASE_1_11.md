@@ -12,6 +12,10 @@ way the SCF checks read DIRAC input, and the website.
 - **Compiler launchers.** The C++17 check of the header now works when the C compiler is a launcher such as `zig cc`
   (the launcher's first argument was dropped, and `zig cc` rejects `-fsyntax-only`). The check compiles to the null
   device in that case. No library code changed.
+- **Selector registry (additive).** The public header gains `qtaim_selector_info`, `QTAIM_MARK_*`, `QTAIM_TIER_*` and
+  `qtaim_selector_count`, `_get`, `_find` and `_tier_of_marks`: a read-only table of the candidate selectors of the First
+  Principles page with their marks and tiers, generated from `site/first-principles/selectors.json`. It changes no
+  calculation. The release also carries the First Principles and Standard Model pages and the new Lean modules.
 - **Test coverage of this release.** The full suites (221 tests) passed at commit `2cec420` on Linux with gcc and clang
   and on macOS with Apple clang (with and without OpenMP), LLVM 23 and gcc 15. At the release commit the quick suite
   (168 tests) passed on Linux with gcc, clang, icx and `zig cc`, and on macOS with Apple clang and `zig cc`. On
