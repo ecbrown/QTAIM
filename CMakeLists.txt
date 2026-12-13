@@ -639,6 +639,14 @@ add_test(NAME stack1_batch_alloc COMMAND test_batch_alloc_c)
 # 23. The workers of the OS-thread backend: a context starts them once and every loop reuses them; a loop nested in a
 #     loop of the same context runs on the calling thread, and a loop from a second host thread on threads of its own.
 #     The test calls the internal qtaim_parallel_for, so it links the static library and has no amalgamated twin.
+add_executable(test_basin_flow_source_c tests/test_basin_flow_source.c)
+target_link_libraries(test_basin_flow_source_c PRIVATE qtaim_static)
+target_include_directories(test_basin_flow_source_c PRIVATE src)
+target_compile_definitions(test_basin_flow_source_c PRIVATE QTAIM_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
+qtaim_apply_c_flags(test_basin_flow_source_c FALSE)
+add_test(NAME stack1_basin_flow_source COMMAND test_basin_flow_source_c)
+set_tests_properties(stack1_basin_flow_source PROPERTIES LABELS "quick;stack1")
+
 add_executable(test_basin_guide_c tests/test_basin_guide.c)
 target_link_libraries(test_basin_guide_c PRIVATE qtaim_static)
 target_include_directories(test_basin_guide_c PRIVATE src)

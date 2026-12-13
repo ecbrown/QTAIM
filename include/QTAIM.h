@@ -1782,6 +1782,19 @@ QTAIM_API int32_t qtaim_integrate_density_basins_flow(
     qtaim_basin_flow_result *basins_out,   /* [max_basins] */
     qtaim_density_basins_report *report);
 
+/* Biegler-Koenig natural-flow integration on an arbitrary qtaim_density_source
+ * (e.g. four-component J^0 or two-component spinor densities). Density,
+ * dipole, and volume are integrated; kinetic/energy fields (G, K) are NaN
+ * unless a kinetic callback is supplied. */
+QTAIM_API int32_t qtaim_integrate_density_basins_flow_source(
+    qtaim_ctx *ctx,
+    const qtaim_density_source *source,
+    const qtaim_cp_search_options *cp_options,
+    const qtaim_basin_flow_options *flow_options,
+    int32_t max_basins,
+    qtaim_basin_flow_result *basins_out,   /* [max_basins] */
+    qtaim_density_basins_report *report);
+
 /* Explicit symmetry control for the BK path. C1 integrates every searched attractor with mirror sectors disabled.
  * MAXIMAL projects only when exact signed-coordinate operations are certified from the represented primitive basis,
  * occupied scalar/spinor channels, and EDF terms, and the complete attractor list forms matching orbits. Otherwise it
