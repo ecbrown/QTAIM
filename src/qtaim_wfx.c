@@ -2163,6 +2163,78 @@ int32_t qtaim_wfx_4c_density_as_source(
     return QTAIM_OK;
 }
 
+static int32_t qtaim_wfx_4c_density_kinetic_eval(
+    void *user, const double xyz[3], double *scratch, double *G_out, double *K_out)
+{
+    const qtaim_wfx_4c_density *density = (const qtaim_wfx_4c_density *)user;
+    if (!density || !xyz || !scratch || !G_out || !K_out) return QTAIM_ERR_ARG;
+    double rho = 0.0, grad[3] = {0.0, 0.0, 0.0};
+    int32_t status = qtaim_wfx_4c_density_eval_internal(density, xyz, 1, scratch, &rho, grad, NULL);
+    if (status != QTAIM_OK) return status;
+
+    const double *psi_re = scratch + (size_t)density->n_prims * 10;
+    const double *psi_im = psi_re + (size_t)density->n_spinors * 40;
+    const double c = QTAIM_C_AU;
+    double t_dirac = 0.0;
+
+    for (int32_t p = 0; p < density->n_spinors; ++p) {
+        for (int32_t q = 0; q < density->n_spinors; ++q) {
+            size_t d = (size_t)p * (size_t)density->n_spinors + (size_t)q;
+            double d_re = density->d_re[d], d_im = density->d_im[d];
+
+            /* -2 c^2 (psi_{p,S}^dagger psi_{q,S}) */
+            for (int32_t sc = 2; sc < 4; ++sc) {
+                size_t p0 = qtaim_wfx_4c_spinor_jet_index(p, sc, 0);
+                size_t q0 = qtaim_wfx_4c_spinor_jet_index(q, sc, 0);
+                t_dirac -= 2.0 * c * c * qtaim_wfx_4c_density_product(
+                    d_re, d_im, psi_re[p0], psi_im[p0], psi_re[q0], psi_im[q0]);
+            }
+
+            /* Re( -i c D_{pq} psi_p^dagger (alpha . grad psi_q) ) = c Im( D_{pq} psi_p^dagger (alpha . grad psi_q) ) */
+            for (int32_t half = 0; half < 2; ++half) {
+                int32_t bra_off = half * 2;
+                int32_t ket_off = (1 - half) * 2;
+                for (int32_t a = 0; a < 2; ++a) {
+                    size_t pa = qtaim_wfx_4c_spinor_jet_index(p, bra_off + a, 0);
+                    double p_re = psi_re[pa], p_im = psi_im[pa];
+                    /* (sigma . grad) psi_q component a:
+                     * a=0: (dx - i dy) psi_1 + dz psi_0
+                     * a=1: (dx + i dy) psi_0 - dz psi_1 */
+                    int32_t b_other = 1 - a;
+                    size_t qx = qtaim_wfx_4c_spinor_jet_index(q, ket_off + b_other, 1);
+                    size_t qy = qtaim_wfx_4c_spinor_jet_index(q, ket_off + b_other, 2);
+                    size_t qz = qtaim_wfx_4c_spinor_jet_index(q, ket_off + a, 3);
+                    double sgn_y = (a == 0) ? 1.0 : -1.0;
+                    double sgn_z = (a == 0) ? 1.0 : -1.0;
+                    double k_re = psi_re[qx] + sgn_y * psi_im[qy] + sgn_z * psi_re[qz];
+                    double k_im = psi_im[qx] - sgn_y * psi_re[qy] + sgn_z * psi_im[qz];
+                    /* psi_p^dagger * k = (p_re - i p_im)(k_re + i k_im) */
+                    double pk_re = p_re * k_re + p_im * k_im;
+                    double pk_im = p_re * k_im - p_im * k_re;
+                    /* Im( D_{pq} * pk ) = d_re * pk_im + d_im * pk_re */
+                    t_dirac += c * (d_re * pk_im + d_im * pk_re);
+                }
+            }
+        }
+    }
+    *G_out = t_dirac;
+    *K_out = t_dirac;
+    return QTAIM_OK;
+}
+
+int32_t qtaim_wfx_4c_density_as_kinetic_source(
+    const qtaim_wfx_4c_density *density, qtaim_kinetic_eval_fn *eval_out, qtaim_int *n_scratch_out)
+{
+    if (!density || !eval_out || !n_scratch_out) return QTAIM_ERR_ARG;
+    size_t scratch = 0;
+    if (!qtaim_wfx_4c_scratch_doubles(density, &scratch) || scratch > INT64_MAX) {
+        return QTAIM_ERR_RANGE;
+    }
+    *eval_out = qtaim_wfx_4c_density_kinetic_eval;
+    *n_scratch_out = (qtaim_int)scratch;
+    return QTAIM_OK;
+}
+
 /* Unfold contracted/spherical AOs into unnormalized Keith Cartesian primitives for Wide-WFN / WFX-3.0 export */
 static int32_t qtaim_unfold_raw_primitives(
     const qtaim_wfn *wfn,

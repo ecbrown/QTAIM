@@ -1805,6 +1805,11 @@ QTAIM_API int32_t qtaim_ctx_set_basin_kinetic(
     void *user,
     qtaim_int n_scratch);
 
+QTAIM_API int32_t qtaim_wfx_4c_density_as_kinetic_source(
+    const qtaim_wfx_4c_density *density,
+    qtaim_kinetic_eval_fn *eval_out,
+    qtaim_int *n_scratch_out);
+
 /* Explicit symmetry control for the BK path. C1 integrates every searched attractor with mirror sectors disabled.
  * MAXIMAL projects only when exact signed-coordinate operations are certified from the represented primitive basis,
  * occupied scalar/spinor channels, and EDF terms, and the complete attractor list forms matching orbits. Otherwise it
