@@ -579,4 +579,31 @@ QTAIM_INTERNAL int32_t qtaim_cps_refine_point(const qtaim_density_source *src, d
  * seeds and the mirror planes with their data, all finite. QTAIM_OK or QTAIM_ERR_ARG. */
 QTAIM_INTERNAL int32_t qtaim_cps_check_source(const qtaim_density_source *src);
 
+/* Critical-point search seeded with an already-built cartoon guide (danger-zone culled). Returns
+ * QTAIM_ERR_UNSUPPORTED if guide is not a compatible cartoon source, so the caller may use generic seeding. */
+QTAIM_INTERNAL int32_t qtaim_cartoon_search_guide(
+    qtaim_ctx *ctx,
+    const qtaim_density_source *source,
+    const qtaim_density_source *guide,
+    const qtaim_cp_search_options *options,
+    int32_t max_cps,
+    qtaim_cp *cps_out,
+    qtaim_cp_search_report *report);
+
+/* Combined 4c/2c source + T_Dirac kinetic fast path sharing one jet pass when both match qtaim_wfx_4c_density.
+ * Returns 1 if handled (with status in *rc_out), 0 if caller should use generic source->eval + kinetic_eval. */
+QTAIM_INTERNAL int qtaim_wfx_4c_try_eval_with_kinetic(
+    const qtaim_density_source *source,
+    qtaim_kinetic_eval_fn kinetic_eval,
+    void *kinetic_user,
+    const double xyz[3],
+    int32_t deriv_order,
+    double *scratch,
+    double *rho_out,
+    double grad_out[3],
+    double hess_out[9],
+    double *G_out,
+    double *K_out,
+    int32_t *rc_out);
+
 #endif /* QTAIM_INTERNAL_H */

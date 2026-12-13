@@ -97,29 +97,37 @@ static void qtaim_flow_fields(const qtaim_flow_state *state, const double xyz[3]
                               double gradient[3], double hessian[9], double *laplacian,
                               double *G, double *K)
 {
+    const int32_t need_order = (hessian || laplacian) ? 2 : (gradient ? 1 : 0);
     if (state->source) {
         double r = NAN;
         double g[3] = {NAN, NAN, NAN};
         double h[9] = {NAN, NAN, NAN, NAN, NAN, NAN, NAN, NAN, NAN};
-        if (state->source->eval(state->source->user, xyz, 2, state->scratch, &r, g, h) != QTAIM_OK) {
-            r = NAN;
+        double g_val = 0.0, k_val = 0.0;
+        int32_t rc = QTAIM_OK;
+        if ((G || K) && state->kinetic_eval) {
+            if (!qtaim_wfx_4c_try_eval_with_kinetic(
+                    state->source, state->kinetic_eval, state->kinetic_user, xyz, need_order,
+                    state->scratch, &r, g, h, &g_val, &k_val, &rc)) {
+                rc = state->source->eval(state->source->user, xyz, need_order, state->scratch, &r, g, h);
+                if (state->kinetic_eval(state->kinetic_user, xyz, state->kinetic_scratch, &g_val, &k_val) != QTAIM_OK) {
+                    g_val = NAN;
+                    k_val = NAN;
+                }
+            }
+        } else {
+            rc = state->source->eval(state->source->user, xyz, need_order, state->scratch, &r, g, h);
         }
+        if (rc != QTAIM_OK) r = NAN;
         if (rho) *rho = r;
         if (gradient) memcpy(gradient, g, sizeof(g));
         if (hessian) memcpy(hessian, h, sizeof(h));
         if (laplacian) *laplacian = h[0] + h[4] + h[8];
-        double g_val = 0.0, k_val = 0.0;
-        if (state->kinetic_eval) {
-            if (state->kinetic_eval(state->kinetic_user, xyz, state->kinetic_scratch, &g_val, &k_val) != QTAIM_OK) {
-                g_val = NAN;
-                k_val = NAN;
-            }
-        }
         if (G) *G = g_val;
         if (K) *K = k_val;
         return;
     }
-    qtaim_eval_density_point_buf(state->wfn, xyz, 2, state->scratch, rho, gradient, hessian,
+    const int32_t wfn_order = (hessian || laplacian || G || K) ? 2 : (gradient ? 1 : 0);
+    qtaim_eval_density_point_buf(state->wfn, xyz, wfn_order, state->scratch, rho, gradient, hessian,
                                  laplacian, G, K);
 }
 
@@ -1471,31 +1479,34 @@ static int32_t qtaim_integrate_density_basins_flow_mode(qtaim_ctx *ctx, const qt
     }
     int32_t search_status = QTAIM_OK;
     if (source && ctx && ctx->has_guide && ctx->guide.eval) {
-        qtaim_cp *guide_cps = (qtaim_cp *)calloc((size_t)max_cps, sizeof(*guide_cps));
-        qtaim_cp_search_report guide_rep;
-        memset(&guide_rep, 0, sizeof(guide_rep));
-        if (guide_cps &&
-            qtaim_search_critical_points_source(ctx, &ctx->guide, cp_options, max_cps, guide_cps, &guide_rep) == QTAIM_OK &&
-            guide_rep.n_written > 0) {
-            double *seeds = (double *)malloc(3u * (size_t)guide_rep.n_written * sizeof(double));
-            if (seeds) {
-                for (int32_t i = 0; i < guide_rep.n_written; ++i) {
-                    seeds[3 * i + 0] = guide_cps[i].xyz[0];
-                    seeds[3 * i + 1] = guide_cps[i].xyz[1];
-                    seeds[3 * i + 2] = guide_cps[i].xyz[2];
+        search_status = qtaim_cartoon_search_guide(ctx, source, &ctx->guide, cp_options, max_cps, cps, &report->search);
+        if (search_status == QTAIM_ERR_UNSUPPORTED) {
+            qtaim_cp *guide_cps = (qtaim_cp *)calloc((size_t)max_cps, sizeof(*guide_cps));
+            qtaim_cp_search_report guide_rep;
+            memset(&guide_rep, 0, sizeof(guide_rep));
+            if (guide_cps &&
+                qtaim_search_critical_points_source(ctx, &ctx->guide, cp_options, max_cps, guide_cps, &guide_rep) == QTAIM_OK &&
+                guide_rep.n_written > 0) {
+                double *seeds = (double *)malloc(3u * (size_t)guide_rep.n_written * sizeof(double));
+                if (seeds) {
+                    for (int32_t i = 0; i < guide_rep.n_written; ++i) {
+                        seeds[3 * i + 0] = guide_cps[i].xyz[0];
+                        seeds[3 * i + 1] = guide_cps[i].xyz[1];
+                        seeds[3 * i + 2] = guide_cps[i].xyz[2];
+                    }
+                    qtaim_density_source seeded = *source;
+                    seeded.n_extra_seeds = guide_rep.n_written;
+                    seeded.extra_seed_xyz = seeds;
+                    search_status = qtaim_search_critical_points_source(ctx, &seeded, cp_options, max_cps, cps, &report->search);
+                    free(seeds);
+                } else {
+                    search_status = qtaim_search_critical_points_source(ctx, source, cp_options, max_cps, cps, &report->search);
                 }
-                qtaim_density_source seeded = *source;
-                seeded.n_extra_seeds = guide_rep.n_written;
-                seeded.extra_seed_xyz = seeds;
-                search_status = qtaim_search_critical_points_source(ctx, &seeded, cp_options, max_cps, cps, &report->search);
-                free(seeds);
             } else {
                 search_status = qtaim_search_critical_points_source(ctx, source, cp_options, max_cps, cps, &report->search);
             }
-        } else {
-            search_status = qtaim_search_critical_points_source(ctx, source, cp_options, max_cps, cps, &report->search);
+            free(guide_cps);
         }
-        free(guide_cps);
     } else {
         search_status = source
             ? qtaim_search_critical_points_source(ctx, source, cp_options, max_cps, cps, &report->search)

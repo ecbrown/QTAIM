@@ -1286,6 +1286,119 @@ static void test_4c_dhf_and_ghost(void)
     }
 }
 
+static void test_4c_dhf_flow_and_guide(qtaim_ctx *ctx)
+{
+    const double norm_1s = pow(2.0 / 3.14159265358979323846, 0.75);
+    const double c_l = sqrt(0.8) * norm_1s;
+    const double c_s = sqrt(0.2) * norm_1s;
+    char wfx_buf[4096];
+    int nw = snprintf(
+        wfx_buf, sizeof(wfx_buf),
+        "<Number of Nuclei>\n2\n</Number of Nuclei>\n"
+        "<Number of Primitives>\n2\n</Number of Primitives>\n"
+        "<Number of Electrons>\n2\n</Number of Electrons>\n"
+        "<Nuclear Charges>\n1.0 1.0\n</Nuclear Charges>\n"
+        "<Nuclear Cartesian Coordinates>\n0.0 0.0 -1.5\n0.0 0.0 1.5\n</Nuclear Cartesian Coordinates>\n"
+        "<Primitive Centers>\n1 2\n</Primitive Centers>\n"
+        "<Primitive Types>\n1 1\n</Primitive Types>\n"
+        "<Primitive Exponents>\n1.0 1.0\n</Primitive Exponents>\n"
+        "<Relativistic 4c and X2C Spinor Blocks>\n"
+        "<Relativistic Hamiltonian>\n4C-DC 137.0\n</Relativistic Hamiltonian>\n"
+        "<Small Component Primitive Count>\n2\n</Small Component Primitive Count>\n"
+        "</Relativistic 4c and X2C Spinor Blocks>\n"
+        "<Small Component Primitive Centers>\n1 2\n</Small Component Primitive Centers>\n"
+        "<Small Component Primitive Types>\n1 1\n</Small Component Primitive Types>\n"
+        "<Small Component Primitive Exponents>\n1.0 1.0\n</Small Component Primitive Exponents>\n"
+        "<Kramers Spinor Count>\n2\n</Kramers Spinor Count>\n"
+        "<Quaternion Kramers Spinor Basis>\n"
+        "<Spinor Number>\n1\n</Spinor Number>\n"
+        " 1 1 -0.5 1.0 -1\n"
+        "<Large Spinor AlphaRe AlphaIm BetaRe BetaIm>\n%.17g 0 0 0  0 0 0 0\n</Large Spinor AlphaRe AlphaIm BetaRe BetaIm>\n"
+        "<Small Spinor AlphaRe AlphaIm BetaRe BetaIm>\n%.17g 0 0 0  0 0 0 0\n</Small Spinor AlphaRe AlphaIm BetaRe BetaIm>\n"
+        "<Spinor Number>\n2\n</Spinor Number>\n"
+        " 1 -1 -0.5 1.0 -1\n"
+        "<Large Spinor AlphaRe AlphaIm BetaRe BetaIm>\n0 0 0 0  0 0 %.17g 0\n</Large Spinor AlphaRe AlphaIm BetaRe BetaIm>\n"
+        "<Small Spinor AlphaRe AlphaIm BetaRe BetaIm>\n0 0 0 0  0 0 %.17g 0\n</Small Spinor AlphaRe AlphaIm BetaRe BetaIm>\n"
+        "</Quaternion Kramers Spinor Basis>\n",
+        c_l, c_s, c_l, c_s);
+    CHECK(nw > 0 && nw < (int)sizeof(wfx_buf), "format 4C DHF dimer fixture");
+
+    const char *path = QTAIM_BINARY_DIR "/test_loader_4c_dhf_dimer.wfx";
+    CHECK(write_text_file(path, wfx_buf) == QTAIM_OK, "write 4C DHF dimer fixture");
+
+    int32_t st = 0;
+    qtaim_wfx_4c_density *dhf = qtaim_wfx_4c_density_load_state(path, 1, "DHF", &st);
+    CHECK(dhf && st == QTAIM_OK, "load 4C DHF dimer (%d)", (int)st);
+    if (!dhf) return;
+
+    qtaim_density_source src;
+    memset(&src, 0, sizeof(src));
+    CHECK(qtaim_wfx_4c_density_as_source(dhf, &src) == QTAIM_OK && src.n_centers == 2,
+          "4C DHF dimer source (centers=%d)", (int)src.n_centers);
+
+    qtaim_kinetic_eval_fn keval = NULL;
+    qtaim_int kscratch = 0;
+    CHECK(qtaim_wfx_4c_density_as_kinetic_source(dhf, &keval, &kscratch) == QTAIM_OK && keval && kscratch > 0,
+          "4C DHF dimer kinetic source");
+    CHECK(qtaim_ctx_set_basin_kinetic(ctx, keval, dhf, kscratch) == QTAIM_OK, "set 4C kinetic callback");
+
+    qtaim_basin_flow_options fopts;
+    memset(&fopts, 0, sizeof(fopts));
+    fopts.density_cutoff = 1e-9;
+    fopts.flow_step_tolerance = 1e-6;
+    fopts.population_tolerance = 1e-4;
+    fopts.max_angular_patches = 64;
+    fopts.max_radial_panels = 512;
+
+    qtaim_basin_flow_result plain[4], guided[4];
+    qtaim_density_basins_report rep_plain, rep_guided;
+    memset(plain, 0, sizeof(plain));
+    memset(guided, 0, sizeof(guided));
+    memset(&rep_plain, 0, sizeof(rep_plain));
+    memset(&rep_guided, 0, sizeof(rep_guided));
+
+    CHECK(qtaim_ctx_set_basin_guide(ctx, NULL) == QTAIM_OK, "clear guide before plain 4C flow");
+    int32_t rc_plain = qtaim_integrate_density_basins_flow_source(ctx, &src, NULL, &fopts, 4, plain, &rep_plain);
+    CHECK(rc_plain == QTAIM_OK && rep_plain.n_basins == 2,
+          "plain 4C flow rc=%d basins=%d sum_N=%.9f", (int)rc_plain, (int)rep_plain.n_basins, rep_plain.sum_N);
+
+    qtaim_cartoon_options copts;
+    memset(&copts, 0, sizeof(copts));
+    copts.lmax = 2;
+    qtaim_cartoon *cart = qtaim_cartoon_build_source(ctx, &src, &copts, &st);
+    CHECK(cart != NULL && st == QTAIM_OK, "build 4C cartoon lmax=2 (st=%d)", (int)st);
+    if (cart) {
+        qtaim_density_source gsrc;
+        memset(&gsrc, 0, sizeof(gsrc));
+        CHECK(qtaim_cartoon_as_source(cart, &gsrc) == QTAIM_OK, "4C cartoon as source");
+        CHECK(qtaim_ctx_set_basin_guide(ctx, &gsrc) == QTAIM_OK, "set 4C basin guide");
+
+        int32_t rc_guided = qtaim_integrate_density_basins_flow_source(ctx, &src, NULL, &fopts, 4, guided, &rep_guided);
+        CHECK(rc_guided == QTAIM_OK && rep_guided.n_basins == 2,
+              "guided 4C flow rc=%d basins=%d sum_N=%.9f", (int)rc_guided, (int)rep_guided.n_basins, rep_guided.sum_N);
+        CHECK(fabs(rep_guided.sum_N - 2.0) < 1e-4, "4C guided sum_N=%.9f vs 2.0", rep_guided.sum_N);
+
+        for (int32_t i = 0; i < 2; ++i) {
+            CHECK(guided[i].status == QTAIM_OK && guided[i].converged == 1,
+                  "4C basin %d converged (st=%d conv=%d)", (int)i, (int)guided[i].status, (int)guided[i].converged);
+            CHECK(fabs(guided[i].N - 1.0) < 1e-4, "4C basin %d N=%.9f vs 1.0", (int)i, guided[i].N);
+            CHECK(isfinite(guided[i].G) && isfinite(guided[i].K) && fabs(guided[i].G - guided[i].K) < 1e-12,
+                  "4C basin %d G==K==T_Dirac (G=%.12g K=%.12g)", (int)i, guided[i].G, guided[i].K);
+            CHECK(fabs(guided[i].N - plain[i].N) <= 1e-5,
+                  "4C basin %d guided/plain N diff=%.3e", (int)i, fabs(guided[i].N - plain[i].N));
+            CHECK(fabs(guided[i].G - plain[i].G) <= 1e-5 && fabs(guided[i].K - plain[i].K) <= 1e-5,
+                  "4C basin %d guided/plain T_Dirac diff=(%.3e, %.3e)",
+                  (int)i, fabs(guided[i].G - plain[i].G), fabs(guided[i].K - plain[i].K));
+        }
+
+        CHECK(qtaim_ctx_set_basin_guide(ctx, NULL) == QTAIM_OK, "clear 4C basin guide");
+        qtaim_cartoon_destroy(cart);
+    }
+
+    CHECK(qtaim_ctx_set_basin_kinetic(ctx, NULL, NULL, 0) == QTAIM_OK, "clear 4C kinetic callback");
+    qtaim_wfx_4c_density_destroy(dhf);
+}
+
 int main(void)
 {
     qtaim_ctx *ctx = qtaim_ctx_create(QTAIM_EXEC_OSTHREAD, QTAIM_TEST_THREAD_COUNT);
@@ -1296,6 +1409,7 @@ int main(void)
     test_4c_imaginary_density_oracle();
     test_4c_selected_density();
     test_4c_dhf_and_ghost();
+    test_4c_dhf_flow_and_guide(ctx);
     qtaim_ctx_destroy(ctx);
     printf("test_loader: %d failure(s)\n", n_fail);
     return n_fail ? 1 : 0;

@@ -1683,10 +1683,10 @@ static void qtaim_cart_search_free(void **p, int n)
     for (int i = 0; i < n; ++i) free(p[i]);
 }
 
-static int32_t qtaim_cart_search(qtaim_ctx *ctx, const qtaim_density_source *source, const qtaim_wfn *wfn,
-                                 const qtaim_cp_search_options *options, const qtaim_cartoon_options *copts,
-                                 int32_t max_cps, qtaim_cp *cps_out, qtaim_cp_search_report *report,
-                                 qtaim_cartoon_report *crep_out)
+static int32_t qtaim_cart_search_with_cartoon(qtaim_ctx *ctx, const qtaim_density_source *source, const qtaim_wfn *wfn,
+                                              const qtaim_cartoon *existing_c, const qtaim_cp_search_options *options,
+                                              const qtaim_cartoon_options *copts, int32_t max_cps, qtaim_cp *cps_out,
+                                              qtaim_cp_search_report *report, qtaim_cartoon_report *crep_out)
 {
     qtaim_cartoon_report crep;
     memset(&crep, 0, sizeof(crep));
@@ -1694,21 +1694,25 @@ static int32_t qtaim_cart_search(qtaim_ctx *ctx, const qtaim_density_source *sou
     if (!report || max_cps < 0 || (max_cps > 0 && !cps_out)) return QTAIM_ERR_ARG;
     /* the arguments the exact search checks, checked once for both */
     if (wfn ? (wfn->n_atoms < 1) : (qtaim_cart_check_source(source) != QTAIM_OK)) return QTAIM_ERR_ARG;
-    if (!copts) {
+    if (!copts && !existing_c) {
         rc = qtaim_cart_exact_search(ctx, source, wfn, options, max_cps, cps_out, report, &crep.n_eval_fallback);
         crep.n_eval_total = crep.n_eval_fallback;
         if (crep_out) *crep_out = crep;
         return rc;
     }
-    qtaim_cart_spec sp;
-    rc = qtaim_cart_spec_from_options(copts, &sp);
-    if (rc != QTAIM_OK) return rc;
     /* the options of the search that the cartoon shares: the floor and the box */
     const double rho_floor = (options && options->rho_floor > 0.0) ? options->rho_floor : QTAIM_CART_RHO_FLOOR;
     const double margin = (options && options->box_margin > 0.0) ? options->box_margin : QTAIM_CART_BOX_MARGIN;
     if (!isfinite(rho_floor) || !isfinite(margin)) return QTAIM_ERR_ARG;
-    sp.rho_floor = rho_floor;
-    sp.margin = margin;
+
+    qtaim_cart_spec sp;
+    memset(&sp, 0, sizeof(sp));
+    if (!existing_c) {
+        rc = qtaim_cart_spec_from_options(copts, &sp);
+        if (rc != QTAIM_OK) return rc;
+        sp.rho_floor = rho_floor;
+        sp.margin = margin;
+    }
 
     qtaim_density_source wsrc;
     const qtaim_density_source *src = source;
@@ -1724,16 +1728,20 @@ static int32_t qtaim_cart_search(qtaim_ctx *ctx, const qtaim_density_source *sou
         wsrc.mirror_point = wfn->mirror_cbar;
         wsrc.mirror_normals = &wfn->mirror_normals[0][0];
         src = &wsrc;
-        r_min = (double *)malloc((size_t)wfn->n_atoms * sizeof(double));
-        if (!r_min) return QTAIM_ERR_NOMEM;
-        qtaim_cart_wfn_rmin(wfn, r_min);
-        sp.Z = wfn->atomic_Z;
-        sp.r_min = r_min;
+        if (!existing_c) {
+            r_min = (double *)malloc((size_t)wfn->n_atoms * sizeof(double));
+            if (!r_min) return QTAIM_ERR_NOMEM;
+            qtaim_cart_wfn_rmin(wfn, r_min);
+            sp.Z = wfn->atomic_Z;
+            sp.r_min = r_min;
+        }
     }
 
     int64_t n_eval_build = 0;
     int32_t src_status = 0, bst = QTAIM_OK;
-    qtaim_cartoon *c = qtaim_cart_build(ctx, src, &sp, &n_eval_build, &src_status, &bst);
+    int own_c = (existing_c == NULL);
+    qtaim_cartoon *c = own_c ? qtaim_cart_build(ctx, src, &sp, &n_eval_build, &src_status, &bst)
+                             : (qtaim_cartoon *)existing_c;
     free(r_min);
     if (!c) {
         crep.n_eval_build = n_eval_build;
@@ -2005,9 +2013,31 @@ finish:
     }
     qtaim_cart_valid_free(&val);
     qtaim_cart_graph_free(&gr);
-    qtaim_cartoon_destroy(c);
+    if (own_c) qtaim_cartoon_destroy(c);
     if (crep_out) *crep_out = crep;
     return result;
+}
+
+static int32_t qtaim_cart_search(qtaim_ctx *ctx, const qtaim_density_source *source, const qtaim_wfn *wfn,
+                                 const qtaim_cp_search_options *options, const qtaim_cartoon_options *copts,
+                                 int32_t max_cps, qtaim_cp *cps_out, qtaim_cp_search_report *report,
+                                 qtaim_cartoon_report *crep_out)
+{
+    return qtaim_cart_search_with_cartoon(ctx, source, wfn, NULL, options, copts, max_cps, cps_out, report, crep_out);
+}
+
+QTAIM_INTERNAL int32_t qtaim_cartoon_search_guide(qtaim_ctx *ctx, const qtaim_density_source *source,
+                                                  const qtaim_density_source *guide,
+                                                  const qtaim_cp_search_options *options, int32_t max_cps,
+                                                  qtaim_cp *cps_out, qtaim_cp_search_report *report)
+{
+    if (!source || !guide || guide->eval != qtaim_cart_source_eval || !guide->user) return QTAIM_ERR_UNSUPPORTED;
+    const qtaim_cartoon *c = (const qtaim_cartoon *)guide->user;
+    if (qtaim_cart_check_source(source) != QTAIM_OK || c->n_atoms != source->n_centers) return QTAIM_ERR_UNSUPPORTED;
+    for (int32_t i = 0; i < 3 * c->n_atoms; ++i) {
+        if (!(fabs(c->xyz[i] - source->center_xyz[i]) <= 1e-12)) return QTAIM_ERR_UNSUPPORTED;
+    }
+    return qtaim_cart_search_with_cartoon(ctx, source, NULL, c, options, NULL, max_cps, cps_out, report, NULL);
 }
 
 int32_t qtaim_search_critical_points_cartoon_source(qtaim_ctx *ctx, const qtaim_density_source *source,
