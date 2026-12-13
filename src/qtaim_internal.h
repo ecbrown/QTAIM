@@ -482,6 +482,8 @@ QTAIM_INTERNAL int     qtaim_inv3x3(const double M[9], double inv[9]);
 /* Newton step -H^{-1} g in the eigenbasis of H, with no absolute threshold on H: returns 0 if H vanishes */
 QTAIM_INTERNAL int     qtaim_newton_step3(const double H[9], const double g[3], double step[3]);
 QTAIM_INTERNAL void    qtaim_md_1d_gen(int la, int lb, double p, double PA, double PB, double kab, double E[7][7][14]);
+QTAIM_INTERNAL void    qtaim_hermite_seeded_R(
+    int L_top, double X_PC, double Y_PC, double Z_PC, const double *seed_n, double *R0_out);
 QTAIM_INTERNAL void    qtaim_hermite_coulomb_R0(int L_top, double p, double X_PC, double Y_PC, double Z_PC, double *R0_out);
 QTAIM_INTERNAL int32_t qtaim_wfn_rebuild_hermite(qtaim_wfn *wfn);
 QTAIM_INTERNAL void    qtaim_wfn_detect_mirror_planes(qtaim_wfn *wfn);
@@ -589,6 +591,80 @@ QTAIM_INTERNAL int32_t qtaim_cartoon_search_guide(
     int32_t max_cps,
     qtaim_cp *cps_out,
     qtaim_cp_search_report *report);
+
+/* Leaf quadrature sample emitter for Biegler-Koenig flow basins */
+typedef int32_t (*qtaim_flow_sample_sink_fn)(
+    int32_t basin_idx,
+    int32_t atom_idx,
+    int32_t tid,
+    qtaim_int n_pts,
+    const double *xyz_pts,
+    const double *weights,
+    void *user);
+
+QTAIM_INTERNAL int32_t qtaim_integrate_density_basins_flow_sampled(
+    qtaim_ctx *ctx,
+    const qtaim_density_source *source,
+    const qtaim_cp_search_options *cp_options,
+    const qtaim_basin_flow_options *flow_options,
+    int32_t max_basins,
+    qtaim_basin_flow_result *basins_out,
+    qtaim_density_basins_report *report,
+    qtaim_flow_sample_sink_fn sample_sink,
+    void *sample_user);
+
+struct qtaim_wfx_4c_density {
+    int32_t n_atoms;
+    int32_t real_n_atoms;
+    int32_t n_prims;
+    int32_t n_prim_l;
+    int32_t n_prim_s;
+    int32_t n_spinors;
+    int32_t n_active_spinors;
+    int32_t wfx_state;
+    int32_t source_root;
+    int32_t source_symmetry;
+    char density_kind[64];
+    double electron_count;
+    double rdm_trace;
+    double c_light;
+    int32_t xc_tier;
+    int32_t pair_unavailable;
+    int32_t has_active_2rdm;
+    int32_t n_k2_act;
+    double  rdm2_trace;
+    int32_t *k2_act_spinors;
+    double  *k2_re;
+    double  *k2_im;
+    double  *k2_cum_re;
+    double  *k2_cum_im;
+    double *atomic_Z;
+    double *real_atomic_Z;
+    double *atom_xyz;
+    double *real_atom_xyz;
+    qtaim_prim_term *terms;
+    double *l_re, *l_im;
+    double *s_re, *s_im;
+    double *d_re, *d_im;
+    int32_t *active_spinors;
+    int32_t *nz_ai_p, *nz_ai_q;
+    size_t *nz_c_off;
+    int32_t *nz_c_ai;
+    double *nz_c_re, *nz_c_im;
+    size_t n_nz;
+    int32_t *nz_p, *nz_q;
+    double *nz_re, *nz_im;
+    uint8_t *prim_comp_base;
+    int32_t n_shells;
+    size_t *shell_off;
+};
+
+QTAIM_INTERNAL int32_t qtaim_wfx_4c_eval_amplitudes(
+    const qtaim_wfx_4c_density *density,
+    const double xyz[3],
+    double *psi_re_out,
+    double *psi_im_out,
+    double *chi_buf);
 
 /* Combined 4c/2c source + T_Dirac kinetic fast path sharing one jet pass when both match qtaim_wfx_4c_density.
  * Returns 1 if handled (with status in *rc_out), 0 if caller should use generic source->eval + kinetic_eval. */

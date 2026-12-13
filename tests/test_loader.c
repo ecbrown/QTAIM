@@ -1399,6 +1399,371 @@ static void test_4c_dhf_flow_and_guide(qtaim_ctx *ctx)
     qtaim_wfx_4c_density_destroy(dhf);
 }
 
+static void test_4c_iqa_1e_self_interaction_and_complex(qtaim_ctx *ctx)
+{
+    /* Single complex 4c spinor on Z=1 atom (c=10.0), normalized across L (s, pz) and S (s, px, py). */
+    const double alpha = 1.25;
+    const double n_s = 1.0, n_pz = 0.3, s_s = 0.12, s_px = 0.18, s_py = 0.14;
+    const double s_fac = 1.0 / (4.0 * alpha);
+    const double g0 = pow(3.14159265358979323846 / (2.0 * alpha), 1.5);
+    const double norm = 1.0 / sqrt(g0 * ((n_s * n_s + s_s * s_s) + s_fac * (n_pz * n_pz + s_px * s_px + s_py * s_py)));
+    const double cLs_r = norm * n_s, cLpz_r = norm * 0.25, cLpz_i = norm * sqrt(n_pz * n_pz - 0.25 * 0.25);
+    const double cSs_i = norm * s_s, cSpx_r = norm * 0.10, cSpx_i = norm * sqrt(s_px * s_px - 0.01);
+    const double cSpy_i = norm * s_py;
+
+    char wfx[4096];
+    snprintf(wfx, sizeof(wfx),
+        "<Number of Nuclei>\n1\n</Number of Nuclei>\n"
+        "<Number of Primitives>\n4\n</Number of Primitives>\n"
+        "<Number of Electrons>\n1\n</Number of Electrons>\n"
+        "<Nuclear Charges>\n1.0\n</Nuclear Charges>\n"
+        "<Nuclear Cartesian Coordinates>\n0.0 0.0 0.0\n</Nuclear Cartesian Coordinates>\n"
+        "<Primitive Centers>\n1 1 1 1\n</Primitive Centers>\n"
+        "<Primitive Types>\n1 2 3 4\n</Primitive Types>\n"
+        "<Primitive Exponents>\n%.16e %.16e %.16e %.16e\n</Primitive Exponents>\n"
+        "<Relativistic 4c and X2C Spinor Blocks>\n"
+        "<Relativistic Hamiltonian>\n4C-DC 10.0\n</Relativistic Hamiltonian>\n"
+        "<Small Component Primitive Count>\n4\n</Small Component Primitive Count>\n"
+        "</Relativistic 4c and X2C Spinor Blocks>\n"
+        "<Small Component Primitive Centers>\n1 1 1 1\n</Small Component Primitive Centers>\n"
+        "<Small Component Primitive Types>\n1 2 3 4\n</Small Component Primitive Types>\n"
+        "<Small Component Primitive Exponents>\n%.16e %.16e %.16e %.16e\n</Small Component Primitive Exponents>\n"
+        "<Kramers Spinor Count>\n1\n</Kramers Spinor Count>\n"
+        "<Quaternion Kramers Spinor Basis>\n"
+        "<Spinor Number>\n1\n</Spinor Number>\n"
+        " 1 1 -0.5 1.0 -1\n"
+        "<Large Spinor AlphaRe AlphaIm BetaRe BetaIm>\n"
+        " %.16e 0.0  0.0 0.0  0.0 0.0  %.16e %.16e\n"
+        " 0.0 0.0  0.0 0.0  0.0 0.0  0.0 0.0\n"
+        "</Large Spinor AlphaRe AlphaIm BetaRe BetaIm>\n"
+        "<Small Spinor AlphaRe AlphaIm BetaRe BetaIm>\n"
+        " 0.0 %.16e  0.0 0.0  0.0 %.16e  0.0 0.0\n"
+        " 0.0 0.0  %.16e %.16e  0.0 0.0  0.0 0.0\n"
+        "</Small Spinor AlphaRe AlphaIm BetaRe BetaIm>\n"
+        "</Quaternion Kramers Spinor Basis>\n",
+        alpha, alpha, alpha, alpha, alpha, alpha, alpha, alpha,
+        cLs_r, cLpz_r, cLpz_i, cSs_i, cSpy_i, cSpx_r, cSpx_i);
+
+    const char *path = QTAIM_BINARY_DIR "/test_loader_4c_iqa_1e.wfx";
+    CHECK(write_text_file(path, wfx) == QTAIM_OK, "write 1e complex 4c fixture");
+    int32_t st = 0;
+    qtaim_wfx_4c_density *d = qtaim_wfx_4c_density_load_state(path, 1, "DHF", &st);
+    CHECK(d != NULL && st == QTAIM_OK, "load 1e complex 4c fixture (st=%d)", (int)st);
+    if (!d) return;
+
+    int32_t tier = -1; double res = -1.0, lamc = -1.0;
+    CHECK(qtaim_wfx_4c_density_xc_info(d, &tier, &res, &lamc) == QTAIM_OK &&
+          tier == QTAIM_XC_NONE && res == 0.0 && lamc == 0.0,
+          "1e xc_info tier=%d res=%.3g", (int)tier, res);
+
+    const double r1[9] = {0.1, -0.2, 0.3, -0.4, 0.15, -0.1, 0.0, 0.2, -0.35};
+    const double r2[9] = {-0.25, 0.35, -0.15, 0.2, -0.3, 0.4, 0.1, -0.2, 0.3};
+    double rho2[3], h2[3], xc2[3];
+    CHECK(qtaim_wfx_4c_density_eval_pair_density(d, 3, r1, r2, rho2, h2, xc2) == QTAIM_OK, "1e eval pair density");
+    for (int i = 0; i < 3; ++i) {
+        CHECK(h2[i] > 0.0 && fabs(rho2[i]) < 1e-14 && fabs(h2[i] + xc2[i]) < 1e-14,
+              "1e pair self-cancellation pt %d rho2=%.3e h=%.3e xc=%.3e", i, rho2[i], h2[i], xc2[i]);
+    }
+
+    qtaim_basin_flow_options fopts = {1e-12, 2e-8, 1e-6, 1024, 1024};
+    qtaim_4c_iqa_options iopts = {0, 0, QTAIM_SYM_C1, NULL, NULL, &fopts};
+    qtaim_4c_atom_iqa atom;
+    qtaim_4c_iqa_report rep;
+    CHECK(qtaim_wfx_4c_iqa(ctx, d, &iopts, 1, &atom, NULL, &rep) == QTAIM_OK, "1e 4c IQA");
+    CHECK(fabs(atom.N - 1.0) < 1e-6, "1e IQA N=%.9f", atom.N);
+    CHECK(atom.V_ee_coulomb_hartree > 0.1 && fabs(atom.V_ee_coulomb_total) < 1e-11,
+          "1e Coulomb H=%.9f total=%.3e", atom.V_ee_coulomb_hartree, atom.V_ee_coulomb_total);
+    CHECK(atom.V_ee_gaunt_hartree < -1e-4 && fabs(atom.V_ee_gaunt_total) < 1e-11,
+          "1e Gaunt H=%.9f total=%.3e", atom.V_ee_gaunt_hartree, atom.V_ee_gaunt_total);
+    CHECK(fabs(atom.V_ee_breit_retard_hartree) > 1e-6 && fabs(atom.V_ee_breit_retard_total) < 1e-11,
+          "1e Breit retard H=%.9e total=%.3e", atom.V_ee_breit_retard_hartree, atom.V_ee_breit_retard_total);
+    CHECK(fabs(atom.V_ee_breit_total) < 1e-11 && fabs(atom.lambda_loc - 1.0) < 1e-5,
+          "1e Breit tot=%.3e lambda=%.8f", atom.V_ee_breit_total, atom.lambda_loc);
+
+    qtaim_wfx_4c_density_destroy(d);
+}
+
+static void test_4c_iqa_closed_shell_2e_analytical_breit(qtaim_ctx *ctx)
+{
+    /* Exact closed-form WL15 oracle (task-3997): 2 Kramers electrons, alpha=1.5, c=10.0, Z=2.0 */
+    const double alpha = 1.5, kL = 1.0 / 3.0, kS1 = 0.25, kS2 = 1.0 / 6.0;
+    const double norm = 0.9480673409303200907;
+    char wfx[4096];
+    snprintf(wfx, sizeof(wfx),
+        "<Number of Nuclei>\n1\n</Number of Nuclei>\n"
+        "<Number of Primitives>\n4\n</Number of Primitives>\n"
+        "<Number of Electrons>\n2\n</Number of Electrons>\n"
+        "<Nuclear Charges>\n2.0\n</Nuclear Charges>\n"
+        "<Nuclear Cartesian Coordinates>\n0.0 0.0 0.0\n</Nuclear Cartesian Coordinates>\n"
+        "<Primitive Centers>\n1 1 1 1\n</Primitive Centers>\n"
+        "<Primitive Types>\n1 2 3 4\n</Primitive Types>\n"
+        "<Primitive Exponents>\n%.16e %.16e %.16e %.16e\n</Primitive Exponents>\n"
+        "<Relativistic 4c and X2C Spinor Blocks>\n"
+        "<Relativistic Hamiltonian>\n4C-DCB 10.0\n</Relativistic Hamiltonian>\n"
+        "<Small Component Primitive Count>\n4\n</Small Component Primitive Count>\n"
+        "</Relativistic 4c and X2C Spinor Blocks>\n"
+        "<Small Component Primitive Centers>\n1 1 1 1\n</Small Component Primitive Centers>\n"
+        "<Small Component Primitive Types>\n1 2 3 4\n</Small Component Primitive Types>\n"
+        "<Small Component Primitive Exponents>\n%.16e %.16e %.16e %.16e\n</Small Component Primitive Exponents>\n"
+        "<Kramers Spinor Count>\n2\n</Kramers Spinor Count>\n"
+        "<Quaternion Kramers Spinor Basis>\n"
+        "<Spinor Number>\n1\n</Spinor Number>\n"
+        " 1 1 -0.5 1.0 -1\n"
+        "<Large Spinor AlphaRe AlphaIm BetaRe BetaIm>\n"
+        " %.16e 0.0 0.0 0.0  0.0 0.0 0.0 0.0  0.0 0.0 0.0 0.0  %.16e 0.0 0.0 0.0\n"
+        "</Large Spinor AlphaRe AlphaIm BetaRe BetaIm>\n"
+        "<Small Spinor AlphaRe AlphaIm BetaRe BetaIm>\n"
+        " 0.0 0.0 0.0 0.0  0.0 0.0 0.0 %.16e  0.0 0.0 %.16e 0.0  0.0 %.16e 0.0 0.0\n"
+        "</Small Spinor AlphaRe AlphaIm BetaRe BetaIm>\n"
+        "<Spinor Number>\n2\n</Spinor Number>\n"
+        " 1 -1 -0.5 1.0 -1\n"
+        "<Large Spinor AlphaRe AlphaIm BetaRe BetaIm>\n"
+        " 0.0 0.0 %.16e 0.0  0.0 0.0 0.0 0.0  0.0 0.0 0.0 0.0  0.0 0.0 %.16e 0.0\n"
+        "</Large Spinor AlphaRe AlphaIm BetaRe BetaIm>\n"
+        "<Small Spinor AlphaRe AlphaIm BetaRe BetaIm>\n"
+        " 0.0 0.0 0.0 0.0  0.0 %.16e 0.0 0.0  %.16e 0.0 0.0 0.0  0.0 0.0 0.0 %.16e\n"
+        "</Small Spinor AlphaRe AlphaIm BetaRe BetaIm>\n"
+        "</Quaternion Kramers Spinor Basis>\n",
+        alpha, alpha, alpha, alpha, alpha, alpha, alpha, alpha,
+        norm, norm * kL, norm * kS2, -norm * kS2, norm * kS1,
+        norm, norm * kL, norm * kS2, norm * kS2, -norm * kS1);
+
+    const char *path = QTAIM_BINARY_DIR "/test_loader_4c_iqa_2e_breit.wfx";
+    CHECK(write_text_file(path, wfx) == QTAIM_OK, "write 2e DCB oracle fixture");
+    int32_t st = 0;
+    qtaim_wfx_4c_density *d = qtaim_wfx_4c_density_load_state(path, 1, "DHF", &st);
+    CHECK(d != NULL && st == QTAIM_OK, "load 2e DCB fixture");
+    if (!d) return;
+
+    int32_t tier = -1;
+    CHECK(qtaim_wfx_4c_density_xc_info(d, &tier, NULL, NULL) == QTAIM_OK && tier == QTAIM_XC_HF_EXCHANGE,
+          "2e xc_info HF_EXCHANGE (tier=%d)", (int)tier);
+
+    qtaim_basin_flow_options fopts = {1e-12, 2e-8, 1e-6, 1024, 1024};
+    qtaim_4c_iqa_options iopts = {0, 0, QTAIM_SYM_C1, NULL, NULL, &fopts};
+    qtaim_4c_atom_iqa atom;
+    qtaim_4c_iqa_report rep;
+    CHECK(qtaim_wfx_4c_iqa(ctx, d, &iopts, 1, &atom, NULL, &rep) == QTAIM_OK, "2e DCB 4c IQA");
+
+    const double ref_T = 3.656633221850613;
+    const double ref_Vne = -7.721771693127974;
+    const double ref_coul_h = 2.762129646004307;
+    const double ref_coul_x = -1.381064823002153;
+    const double ref_gaunt = 0.03534083073653016;
+    const double ref_ret = -0.001016019439526106;
+    const double ref_breit = 0.03432481129700405;
+
+    CHECK(fabs(atom.N - 2.0) < 1e-6, "2e N=%.9f vs 2.0", atom.N);
+    CHECK(fabs(atom.T_dirac - ref_T) < 1e-5, "2e T_Dirac=%.9f vs %.9f", atom.T_dirac, ref_T);
+    CHECK(fabs(atom.V_ne_self - ref_Vne) < 1e-5, "2e Vne=%.9f vs %.9f", atom.V_ne_self, ref_Vne);
+    CHECK(fabs(atom.V_ee_coulomb_hartree - ref_coul_h) < 1e-5 &&
+          fabs(atom.V_ee_coulomb_xc - ref_coul_x) < 1e-5 &&
+          fabs(atom.V_ee_coulomb_total - (ref_coul_h + ref_coul_x)) < 1e-5,
+          "2e Coul H=%.9f X=%.9f", atom.V_ee_coulomb_hartree, atom.V_ee_coulomb_xc);
+    CHECK(fabs(atom.V_ee_gaunt_hartree) < 1e-11 && fabs(atom.V_ee_gaunt_xc - ref_gaunt) < 1e-6,
+          "2e Gaunt H=%.3e X=%.9f vs %.9f", atom.V_ee_gaunt_hartree, atom.V_ee_gaunt_xc, ref_gaunt);
+    CHECK(fabs(atom.V_ee_breit_retard_hartree) < 1e-11 &&
+          fabs(atom.V_ee_breit_retard_xc - ref_ret) < 1e-6 &&
+          fabs(atom.V_ee_breit_total - ref_breit) < 1e-6,
+          "2e Retard X=%.9f vs %.9f, BreitTot=%.9f vs %.9f",
+          atom.V_ee_breit_retard_xc, ref_ret, atom.V_ee_breit_total, ref_breit);
+    CHECK(fabs(atom.lambda_loc - 2.0) < 1e-5, "2e lambda=%.8f vs 2.0", atom.lambda_loc);
+
+    qtaim_wfx_4c_density_destroy(d);
+}
+
+static void test_4c_iqa_correlated_k2rdm_and_unavailable(qtaim_ctx *ctx)
+{
+    /* 2-center H2-like correlated 2e CI |Psi> = c0 |0,0bar> + c1 |2,2bar>, Z=1 at z=+/-0.7, c=10.0 */
+    const double alpha = 2.0, kS = 0.2;
+    const double n0 = 0.78856415620452667, n1 = 0.90618277649267778;
+    const double c0 = sqrt(0.9), c1 = -sqrt(0.1), w0 = 0.9, w1 = 0.1, cross = c0 * c1;
+    double gam[256];
+    memset(gam, 0, sizeof(gam));
+    #define G4(p,q,r,s,v) gam[(((p)*4 + (q))*4 + (r))*4 + (s)] = (v)
+    G4(0,0,1,1, w0); G4(1,1,0,0, w0); G4(0,1,1,0, -w0); G4(1,0,0,1, -w0);
+    G4(2,2,3,3, w1); G4(3,3,2,2, w1); G4(2,3,3,2, -w1); G4(3,2,2,3, -w1);
+    G4(0,2,1,3, cross); G4(1,3,0,2, cross); G4(0,3,1,2, -cross); G4(1,2,0,3, -cross);
+    G4(2,0,3,1, cross); G4(3,1,2,0, cross); G4(2,1,3,0, -cross); G4(3,0,2,1, -cross);
+    #undef G4
+
+    char hdr[16384];
+    snprintf(hdr, sizeof(hdr),
+        "<Number of Nuclei>\n2\n</Number of Nuclei>\n"
+        "<Number of Primitives>\n8\n</Number of Primitives>\n"
+        "<Number of Electrons>\n2\n</Number of Electrons>\n"
+        "<Nuclear Charges>\n1.0 1.0\n</Nuclear Charges>\n"
+        "<Nuclear Cartesian Coordinates>\n0.0 0.0 -0.7\n0.0 0.0 0.7\n</Nuclear Cartesian Coordinates>\n"
+        "<Primitive Centers>\n1 1 1 1 2 2 2 2\n</Primitive Centers>\n"
+        "<Primitive Types>\n1 2 3 4 1 2 3 4\n</Primitive Types>\n"
+        "<Primitive Exponents>\n2.0 2.0 2.0 2.0 2.0 2.0 2.0 2.0\n</Primitive Exponents>\n"
+        "<Relativistic 4c and X2C Spinor Blocks>\n"
+        "<Relativistic Hamiltonian>\n4C-DCB 10.0\n</Relativistic Hamiltonian>\n"
+        "<Small Component Primitive Count>\n8\n</Small Component Primitive Count>\n"
+        "</Relativistic 4c and X2C Spinor Blocks>\n"
+        "<Small Component Primitive Centers>\n1 1 1 1 2 2 2 2\n</Small Component Primitive Centers>\n"
+        "<Small Component Primitive Types>\n1 2 3 4 1 2 3 4\n</Small Component Primitive Types>\n"
+        "<Small Component Primitive Exponents>\n2.0 2.0 2.0 2.0 2.0 2.0 2.0 2.0\n</Small Component Primitive Exponents>\n"
+        "<Kramers Spinor Count>\n4\n</Kramers Spinor Count>\n"
+        "<Quaternion Kramers Spinor Basis>\n"
+        "<Spinor Number>\n1\n</Spinor Number>\n 1 1 -0.5 0.9 -1\n"
+        "<Large Spinor AlphaRe AlphaIm BetaRe BetaIm>\n"
+        " %.16e 0 0 0  0 0 0 0  0 0 0 0  0 0 0 0  %.16e 0 0 0  0 0 0 0  0 0 0 0  0 0 0 0\n"
+        "</Large Spinor AlphaRe AlphaIm BetaRe BetaIm>\n"
+        "<Small Spinor AlphaRe AlphaIm BetaRe BetaIm>\n"
+        " 0 0 0 0  0 0 0 %.16e  0 0 %.16e 0  0 %.16e 0 0\n"
+        " 0 0 0 0  0 0 0 %.16e  0 0 %.16e 0  0 %.16e 0 0\n"
+        "</Small Spinor AlphaRe AlphaIm BetaRe BetaIm>\n"
+        "<Spinor Number>\n2\n</Spinor Number>\n 1 -1 -0.5 0.9 -1\n"
+        "<Large Spinor AlphaRe AlphaIm BetaRe BetaIm>\n"
+        " 0 0 %.16e 0  0 0 0 0  0 0 0 0  0 0 0 0  0 0 %.16e 0  0 0 0 0  0 0 0 0  0 0 0 0\n"
+        "</Large Spinor AlphaRe AlphaIm BetaRe BetaIm>\n"
+        "<Small Spinor AlphaRe AlphaIm BetaRe BetaIm>\n"
+        " 0 0 0 0  0 %.16e 0 0  %.16e 0 0 0  0 0 0 %.16e\n"
+        " 0 0 0 0  0 %.16e 0 0  %.16e 0 0 0  0 0 0 %.16e\n"
+        "</Small Spinor AlphaRe AlphaIm BetaRe BetaIm>\n"
+        "<Spinor Number>\n3\n</Spinor Number>\n 1 1 0.5 0.1 -1\n"
+        "<Large Spinor AlphaRe AlphaIm BetaRe BetaIm>\n"
+        " %.16e 0 0 0  0 0 0 0  0 0 0 0  0 0 0 0  %.16e 0 0 0  0 0 0 0  0 0 0 0  0 0 0 0\n"
+        "</Large Spinor AlphaRe AlphaIm BetaRe BetaIm>\n"
+        "<Small Spinor AlphaRe AlphaIm BetaRe BetaIm>\n"
+        " 0 0 0 0  0 0 0 %.16e  0 0 %.16e 0  0 %.16e 0 0\n"
+        " 0 0 0 0  0 0 0 %.16e  0 0 %.16e 0  0 %.16e 0 0\n"
+        "</Small Spinor AlphaRe AlphaIm BetaRe BetaIm>\n"
+        "<Spinor Number>\n4\n</Spinor Number>\n 1 -1 0.5 0.1 -1\n"
+        "<Large Spinor AlphaRe AlphaIm BetaRe BetaIm>\n"
+        " 0 0 %.16e 0  0 0 0 0  0 0 0 0  0 0 0 0  0 0 %.16e 0  0 0 0 0  0 0 0 0  0 0 0 0\n"
+        "</Large Spinor AlphaRe AlphaIm BetaRe BetaIm>\n"
+        "<Small Spinor AlphaRe AlphaIm BetaRe BetaIm>\n"
+        " 0 0 0 0  0 %.16e 0 0  %.16e 0 0 0  0 0 0 %.16e\n"
+        " 0 0 0 0  0 %.16e 0 0  %.16e 0 0 0  0 0 0 %.16e\n"
+        "</Small Spinor AlphaRe AlphaIm BetaRe BetaIm>\n"
+        "</Quaternion Kramers Spinor Basis>\n"
+        "<Kramers State Specific Spinor 1-RDMs>\n<KRDM Block>\n 1 CI_UNRELAXED 4\n"
+        "<Real Part>\n0.9 0 0 0  0 0.9 0 0  0 0 0.1 0  0 0 0 0.1\n</Real Part>\n"
+        "<Imag Part>\n0 0 0 0  0 0 0 0  0 0 0 0  0 0 0 0\n</Imag Part>\n"
+        "</KRDM Block>\n</Kramers State Specific Spinor 1-RDMs>\n",
+        n0, n0, n0 * kS, -n0 * kS, n0 * kS, n0 * kS, -n0 * kS, n0 * kS,
+        n0, n0, n0 * kS, n0 * kS, -n0 * kS, n0 * kS, n0 * kS, -n0 * kS,
+        n1, -n1, n1 * kS, -n1 * kS, n1 * kS, -n1 * kS, n1 * kS, -n1 * kS,
+        n1, -n1, n1 * kS, n1 * kS, -n1 * kS, -n1 * kS, -n1 * kS, n1 * kS);
+
+    const char *path_unavail = QTAIM_BINARY_DIR "/test_loader_4c_k2_unavail.wfx";
+    CHECK(write_text_file(path_unavail, hdr) == QTAIM_OK, "write fractional 1-RDM wfx");
+    int32_t st = 0;
+    qtaim_wfx_4c_density *du = qtaim_wfx_4c_density_load_state(path_unavail, 1, "CI_UNRELAXED", &st);
+    CHECK(du != NULL && st == QTAIM_OK, "load fractional 4c wfx without 2-RDM");
+    if (du) {
+        int32_t utier = -1; double rhot = 0.0;
+        CHECK(qtaim_wfx_4c_density_xc_info(du, &utier, NULL, NULL) == QTAIM_OK && utier == QTAIM_XC_UNAVAILABLE,
+              "fractional 1-RDM reports QTAIM_XC_UNAVAILABLE (%d)", (int)utier);
+        const double x0[3] = {0.2, -0.3, 0.45};
+        CHECK(qtaim_wfx_4c_density_eval_point(du, x0, 0, &rhot, NULL, NULL) == QTAIM_OK && rhot > 0.0,
+              "fractional 1-RDM point density stays available");
+        double r2v = 0.0;
+        CHECK(qtaim_wfx_4c_density_eval_pair_density(du, 1, x0, x0, &r2v, NULL, NULL) == QTAIM_ERR_UNSUPPORTED,
+              "fractional 1-RDM refuses pair density");
+        qtaim_4c_atom_iqa ua[2];
+        CHECK(qtaim_wfx_4c_iqa(ctx, du, NULL, 2, ua, NULL, NULL) == QTAIM_ERR_UNSUPPORTED,
+              "fractional 1-RDM refuses 4c IQA");
+        qtaim_wfx_4c_density_destroy(du);
+    }
+
+    char *full = (char *)malloc(strlen(hdr) + 8192);
+    CHECK(full != NULL, "alloc full K2RDM wfx");
+    strcpy(full, hdr);
+    strcat(full, "<Kramers State Specific Active 2-RDMs>\n 1 4 4\n<Active Spinor Map>\n 1 2 3 4\n</Active Spinor Map>\n"
+                 "<K2RDM Block>\n 1 CI_UNRELAXED_GAMMA_APRQ 4\n<Real Part>\n");
+    for (int i = 0; i < 256; ++i) {
+        char buf[64];
+        snprintf(buf, sizeof(buf), " %.16e%s", gam[i], (i % 8 == 7) ? "\n" : "");
+        strcat(full, buf);
+    }
+    strcat(full, "</Real Part>\n<Imag Part>\n");
+    for (int i = 0; i < 256; ++i) strcat(full, (i % 8 == 7) ? " 0\n" : " 0");
+    strcat(full, "</Imag Part>\n</K2RDM Block>\n</Kramers State Specific Active 2-RDMs>\n");
+
+    const char *path_k2 = QTAIM_BINARY_DIR "/test_loader_4c_k2rdm.wfx";
+    CHECK(write_text_file(path_k2, full) == QTAIM_OK, "write correlated K2RDM wfx");
+    free(full);
+
+    qtaim_wfx_4c_density *dk = qtaim_wfx_4c_density_load_state(path_k2, 1, "CI_UNRELAXED", &st);
+    CHECK(dk != NULL && st == QTAIM_OK, "load correlated K2RDM wfx (st=%d)", (int)st);
+    if (!dk) return;
+
+    int32_t ktier = -1;
+    CHECK(qtaim_wfx_4c_density_xc_info(dk, &ktier, NULL, NULL) == QTAIM_OK && ktier == QTAIM_XC_EXACT_2RDM,
+          "K2RDM xc_info EXACT_2RDM (tier=%d)", (int)ktier);
+
+    const double p1[3] = {0.2, -0.3, 0.45}, p2[3] = {-0.15, 0.25, -0.6};
+    double rho2 = 0.0, rho2_h = 0.0, rho2_xc = 0.0;
+    CHECK(qtaim_wfx_4c_density_eval_pair_density(dk, 1, p1, p2, &rho2, &rho2_h, &rho2_xc) == QTAIM_OK,
+          "K2RDM pair density eval");
+    /* Exact WL15 oracle: 2 |Psi(x1,x2)|^2 = 0.5069231980921238 */
+    CHECK(fabs(rho2 - 0.5069231980921238) < 1e-12, "K2RDM rho2=%.15f vs 0.5069231980921238", rho2);
+
+    qtaim_basin_flow_options fopts = {1e-12, 2e-8, 2e-5, 1024, 1024};
+    qtaim_4c_iqa_options iopts = {0, 0, QTAIM_SYM_C1, NULL, NULL, &fopts};
+    qtaim_4c_atom_iqa atoms[2];
+    double delta[4];
+    qtaim_4c_iqa_report rep;
+    CHECK(qtaim_wfx_4c_iqa(ctx, dk, &iopts, 2, atoms, delta, &rep) == QTAIM_OK, "correlated K2RDM 4c IQA");
+    CHECK(rep.n_atoms == 2 && rep.n_basins == 2 && fabs(rep.sum_N - 2.0) < 1e-4,
+          "K2RDM IQA sum_N=%.9f", rep.sum_N);
+    CHECK(fabs(atoms[0].N - 1.0) < 1e-4 && fabs(atoms[1].N - 1.0) < 1e-4,
+          "K2RDM IQA N=(%.6f, %.6f)", atoms[0].N, atoms[1].N);
+    CHECK(fabs(atoms[0].V_nn_half - 0.5 * 0.7142857142857143) < 1e-12 &&
+          fabs(rep.sum_V_nn - 0.7142857142857143) < 1e-12, "K2RDM V_nn=%.9f", rep.sum_V_nn);
+    CHECK(fabs(rep.sum_V_ee_gaunt) > 1e-5 && fabs(rep.sum_V_ee_breit_retard) > 1e-7 &&
+          fabs(atoms[0].V_ee_gaunt_hartree) < 1e-10,
+          "K2RDM Gaunt=%.6e Retard=%.6e H_gaunt=%.3e",
+          rep.sum_V_ee_gaunt, rep.sum_V_ee_breit_retard, atoms[0].V_ee_gaunt_hartree);
+    CHECK(delta[0] == 0.0 && delta[3] == 0.0 && delta[1] > 0.3 && fabs(delta[1] - delta[2]) < 1e-12,
+          "K2RDM delta(0,1)=%.9f", delta[1]);
+    CHECK(fabs(atoms[0].lambda_loc + 0.5 * delta[1] - atoms[0].N) < 1e-4 &&
+          fabs(rep.sum_lambda_plus_half_delta - rep.sum_N) < 1e-4,
+          "K2RDM AOM identity lambda+0.5*delta=%.9f vs N=%.9f",
+          atoms[0].lambda_loc + 0.5 * delta[1], atoms[0].N);
+
+    /* Guide-assisted 4c IQA matches unguided cleanly */
+    qtaim_4c_iqa_options gopts = {0, 0, QTAIM_SYM_C1, dk, NULL, &fopts};
+    qtaim_4c_atom_iqa gatoms[2];
+    qtaim_4c_iqa_report grep;
+    CHECK(qtaim_wfx_4c_iqa(ctx, dk, &gopts, 2, gatoms, NULL, &grep) == QTAIM_OK &&
+          fabs(gatoms[0].E_dcb - atoms[0].E_dcb) < 1e-5 &&
+          fabs(gatoms[0].N - atoms[0].N) < 1e-5,
+          "guided 4c K2RDM IQA matches unguided (dE=%.3e)", fabs(gatoms[0].E_dcb - atoms[0].E_dcb));
+
+    /* Corrupt-trace K2RDM block refuses pair density and IQA cleanly with QTAIM_XC_UNAVAILABLE */
+    char *badk2 = (char *)malloc(strlen(hdr) + 8192);
+    CHECK(badk2 != NULL, "alloc corrupt K2RDM wfx");
+    strcpy(badk2, hdr);
+    strcat(badk2, "<Kramers State Specific Active 2-RDMs>\n 1 4 4\n<Active Spinor Map>\n 1 2 3 4\n</Active Spinor Map>\n"
+                  "<K2RDM Block>\n 1 CI_UNRELAXED_GAMMA_APRQ 4\n<Real Part>\n");
+    gam[0] = 2.5;
+    for (int i = 0; i < 256; ++i) {
+        char buf[64];
+        snprintf(buf, sizeof(buf), " %.16e%s", gam[i], (i % 8 == 7) ? "\n" : "");
+        strcat(badk2, buf);
+    }
+    strcat(badk2, "</Real Part>\n<Imag Part>\n");
+    for (int i = 0; i < 256; ++i) strcat(badk2, (i % 8 == 7) ? " 0\n" : " 0");
+    strcat(badk2, "</Imag Part>\n</K2RDM Block>\n</Kramers State Specific Active 2-RDMs>\n");
+    const char *path_badk2 = QTAIM_BINARY_DIR "/test_loader_4c_k2_badtrace.wfx";
+    CHECK(write_text_file(path_badk2, badk2) == QTAIM_OK, "write corrupt-trace K2RDM wfx");
+    free(badk2);
+    qtaim_wfx_4c_density *dkbad = qtaim_wfx_4c_density_load_state(path_badk2, 1, "CI_UNRELAXED", &st);
+    int32_t btier = -1;
+    CHECK(dkbad != NULL && st == QTAIM_OK &&
+          qtaim_wfx_4c_density_xc_info(dkbad, &btier, NULL, NULL) == QTAIM_OK && btier == QTAIM_XC_UNAVAILABLE &&
+          qtaim_wfx_4c_density_eval_pair_density(dkbad, 1, p1, p2, &rho2, NULL, NULL) == QTAIM_ERR_UNSUPPORTED &&
+          qtaim_wfx_4c_iqa(ctx, dkbad, NULL, 2, atoms, NULL, NULL) == QTAIM_ERR_UNSUPPORTED,
+          "corrupt-trace K2RDM reports QTAIM_XC_UNAVAILABLE (%d) and refuses IQA", (int)btier);
+    qtaim_wfx_4c_density_destroy(dkbad);
+    (void)alpha; (void)rho2_h; (void)rho2_xc;
+    qtaim_wfx_4c_density_destroy(dk);
+}
+
 int main(void)
 {
     qtaim_ctx *ctx = qtaim_ctx_create(QTAIM_EXEC_OSTHREAD, QTAIM_TEST_THREAD_COUNT);
@@ -1410,6 +1775,9 @@ int main(void)
     test_4c_selected_density();
     test_4c_dhf_and_ghost();
     test_4c_dhf_flow_and_guide(ctx);
+    test_4c_iqa_1e_self_interaction_and_complex(ctx);
+    test_4c_iqa_closed_shell_2e_analytical_breit(ctx);
+    test_4c_iqa_correlated_k2rdm_and_unavailable(ctx);
     qtaim_ctx_destroy(ctx);
     printf("test_loader: %d failure(s)\n", n_fail);
     return n_fail ? 1 : 0;

@@ -603,19 +603,13 @@ int32_t qtaim_boys_batch(int32_t m_max, qtaim_int n_pts, const double *T_arr, do
     return QTAIM_OK;
 }
 
-QTAIM_INTERNAL void qtaim_hermite_coulomb_R0(
-    int L_top, double p, double X_PC, double Y_PC, double Z_PC, double *R0_out)
+QTAIM_INTERNAL void qtaim_hermite_seeded_R(
+    int L_top, double X_PC, double Y_PC, double Z_PC, const double *seed_n, double *R0_out)
 {
-    double F[QTAIM_MAX_LPAIR + 3];
-    double R2 = X_PC * X_PC + Y_PC * Y_PC + Z_PC * Z_PC;
-    qtaim_boys_vec(L_top, p * R2, F);
-
+    if (L_top < 0 || L_top > QTAIM_MAX_LPAIR + 1 || !seed_n || !R0_out) return;
     double Rz[QTAIM_MAX_LPAIR + 2][QTAIM_MAX_LPAIR + 2];
-    double pref = QTAIM_TWO_PI / p;
-    double m2p = 1.0;
     for (int n = 0; n <= L_top; ++n) {
-        Rz[n][0] = pref * m2p * F[n];
-        m2p *= (-2.0 * p);
+        Rz[n][0] = seed_n[n];
     }
     for (int v = 0; v < L_top; ++v) {
         for (int n = 0; n <= L_top - v - 1; ++n) {
@@ -656,6 +650,22 @@ QTAIM_INTERNAL void qtaim_hermite_coulomb_R0(
             }
         }
     }
+}
+
+QTAIM_INTERNAL void qtaim_hermite_coulomb_R0(
+    int L_top, double p, double X_PC, double Y_PC, double Z_PC, double *R0_out)
+{
+    double F[QTAIM_MAX_LPAIR + 3];
+    double seed[QTAIM_MAX_LPAIR + 3];
+    double R2 = X_PC * X_PC + Y_PC * Y_PC + Z_PC * Z_PC;
+    qtaim_boys_vec(L_top, p * R2, F);
+    double pref = QTAIM_TWO_PI / p;
+    double m2p = 1.0;
+    for (int n = 0; n <= L_top; ++n) {
+        seed[n] = pref * m2p * F[n];
+        m2p *= (-2.0 * p);
+    }
+    qtaim_hermite_seeded_R(L_top, X_PC, Y_PC, Z_PC, seed, R0_out);
 }
 
 QTAIM_INTERNAL void qtaim_md_1d_gen(

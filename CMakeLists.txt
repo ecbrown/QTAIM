@@ -120,6 +120,7 @@ set(QTAIM_MODULE_RELPATHS
   "src/qtaim_basin_flow.c"
   "src/qtaim_ints_md.c"
   "src/qtaim_wfx.c"
+  "src/qtaim_wfx_4c_iqa.c"
   "src/qtaim_sym_crystal.c"
   "src/qtaim_ga44_plugin.c"
   "src/qtaim_zero_ode.c"

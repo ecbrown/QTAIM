@@ -484,6 +484,21 @@ QTAIM_API int32_t qtaim_wfx_4c_density_get_rdm(
     double *re_out,  /* nullable together with im_out: [n * n] */
     double *im_out); /* nullable together with re_out: [n * n] */
 
+QTAIM_API int32_t qtaim_wfx_4c_density_xc_info(
+    const qtaim_wfx_4c_density *density,
+    int32_t *xc_tier_out,
+    double *trunc_residual_out,
+    double *lambda_c_out);
+
+QTAIM_API int32_t qtaim_wfx_4c_density_eval_pair_density(
+    const qtaim_wfx_4c_density *density,
+    qtaim_int n_pts,
+    const double *r1_xyz_bohr,
+    const double *r2_xyz_bohr,
+    double *rho2_out,
+    double *rho2_hartree_out,
+    double *rho2_xc_out);
+
 /* -------------------------------------------------------------------------
  * State checks: an exported state against the source program's own data
  * ------------------------------------------------------------------------- */
@@ -1976,6 +1991,81 @@ QTAIM_API int32_t qtaim_wfx_4c_ias_current_flux(
     int32_t n_cheb,
     int32_t m_fourier,
     qtaim_4c_ias_flux_result *res_out);
+
+enum qtaim_4c_iqa_flags {
+    QTAIM_4C_IQA_COULOMB = 1u << 0,
+    QTAIM_4C_IQA_GAUNT   = 1u << 1,
+    QTAIM_4C_IQA_BREIT   = 1u << 2,
+    QTAIM_4C_IQA_AOM     = 1u << 3
+};
+
+typedef struct qtaim_4c_iqa_options {
+    uint32_t flags;
+    int32_t  horizon_mode;
+    int32_t  sym_mode;
+    const qtaim_wfx_4c_density *guide;
+    const qtaim_cp_search_options *cp_options;
+    const qtaim_basin_flow_options *flow_options;
+} qtaim_4c_iqa_options;
+
+typedef struct qtaim_4c_atom_iqa {
+    int32_t atom_index;
+    int32_t converged;
+    double  nuclear_charge;
+    double  center[3];
+    double  N;
+    double  q;
+    double  dipole[3];
+    double  volume;
+    double  T_dirac;
+    double  V_ne_self;
+    double  V_ne_other;
+    double  V_ne_total;
+    double  V_nn_half;
+    double  V_ee_coulomb_hartree;
+    double  V_ee_coulomb_xc;
+    double  V_ee_coulomb_total;
+    double  V_ee_gaunt_hartree;
+    double  V_ee_gaunt_xc;
+    double  V_ee_gaunt_total;
+    double  V_ee_breit_retard_hartree;
+    double  V_ee_breit_retard_xc;
+    double  V_ee_breit_retard_total;
+    double  V_ee_breit_total;
+    double  E_coulomb;
+    double  E_dcg;
+    double  E_dcb;
+    double  lambda_loc;
+} qtaim_4c_atom_iqa;
+
+typedef struct qtaim_4c_iqa_report {
+    int32_t xc_tier;
+    int32_t n_atoms;
+    int32_t n_basins;
+    int32_t n_unconverged_basins;
+    int32_t n_sample_points;
+    double  sum_N;
+    double  sum_T_dirac;
+    double  sum_V_ne;
+    double  sum_V_nn;
+    double  sum_V_ee_coulomb;
+    double  sum_V_ee_gaunt;
+    double  sum_V_ee_breit_retard;
+    double  sum_V_ee_breit_total;
+    double  sum_E_coulomb;
+    double  sum_E_dcg;
+    double  sum_E_dcb;
+    double  sum_lambda_plus_half_delta;
+} qtaim_4c_iqa_report;
+
+QTAIM_API int32_t qtaim_wfx_4c_iqa(
+    qtaim_ctx *ctx,
+    const qtaim_wfx_4c_density *density,
+    const qtaim_4c_iqa_options *options,
+    int32_t max_atoms,
+    qtaim_4c_atom_iqa *atoms_out,
+    double *delta_ab_out,
+    qtaim_4c_iqa_report *report_out);
 
 /* Compatibility basin entry point. Despite its historical name it is NOT trajectory-free: it returns the results
  * of qtaim_integrate_basins. (Its earlier Becke-grid V_IQA is gone: the ray integrator now covers all of space.) */

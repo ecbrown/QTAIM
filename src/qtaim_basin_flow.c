@@ -33,7 +33,15 @@ typedef struct qtaim_flow_stream {
     double parameter;
     int32_t status;
     int32_t steps;
+    int32_t sink_status;
 } qtaim_flow_stream;
+
+typedef struct qtaim_flow_sample_vec {
+    double *xyz;
+    double *wts;
+    size_t  len;
+    size_t  cap;
+} qtaim_flow_sample_vec;
 
 typedef struct qtaim_flow_patch {
     double lo[2];
@@ -67,6 +75,10 @@ typedef struct qtaim_flow_eval_job {
     double radial_tolerance;
     int32_t max_radial_panels;
     uint8_t mirror_axes;
+    int32_t basin_idx;
+    int32_t atom_idx;
+    qtaim_flow_sample_sink_fn sample_sink;
+    void *sample_user;
     const qtaim_flow_patch *patches;
     const size_t *indices;
     size_t patch_count;
@@ -189,31 +201,67 @@ static int qtaim_flow_rhs(const void *data, const double y[QTAIM_FLOW_DIM],
     return 1;
 }
 
+static int qtaim_flow_sample_push(qtaim_flow_sample_vec *vec, const double xyz[3], double weight)
+{
+    if (!vec) return 0;
+    if (vec->len == vec->cap) {
+        size_t next = vec->cap > 0 ? vec->cap * 2u : 256u;
+        if (next < vec->cap || next > SIZE_MAX / (3u * sizeof(double))) return 0;
+        double *nxyz = (double *)realloc(vec->xyz, next * 3u * sizeof(double));
+        if (!nxyz) return 0;
+        vec->xyz = nxyz;
+        double *nwts = (double *)realloc(vec->wts, next * sizeof(double));
+        if (!nwts) return 0;
+        vec->wts = nwts;
+        vec->cap = next;
+    }
+    vec->xyz[3u * vec->len + 0u] = xyz[0];
+    vec->xyz[3u * vec->len + 1u] = xyz[1];
+    vec->xyz[3u * vec->len + 2u] = xyz[2];
+    vec->wts[vec->len] = weight;
+    ++vec->len;
+    return 1;
+}
+
+static const double qtaim_flow_dopri_a[6][6] = {
+    {1.0 / 5.0},
+    {3.0 / 40.0, 9.0 / 40.0},
+    {44.0 / 45.0, -56.0 / 15.0, 32.0 / 9.0},
+    {19372.0 / 6561.0, -25360.0 / 2187.0, 64448.0 / 6561.0, -212.0 / 729.0},
+    {9017.0 / 3168.0, -355.0 / 33.0, 46732.0 / 5247.0, 49.0 / 176.0, -5103.0 / 18656.0},
+    {35.0 / 384.0, 0.0, 500.0 / 1113.0, 125.0 / 192.0, -2187.0 / 6784.0, 11.0 / 84.0}
+};
+
 /* Dormand–Prince 5(4), fixed-size workspace: no VLAs and no hidden state. */
 static int qtaim_flow_dopri(const qtaim_flow_state *state, const double y[QTAIM_FLOW_DIM],
                             const double start_derivative[QTAIM_FLOW_DIM], double h,
                             double fine[QTAIM_FLOW_DIM], double coarse[QTAIM_FLOW_DIM],
-                            double end_derivative[QTAIM_FLOW_DIM])
+                            double end_derivative[QTAIM_FLOW_DIM],
+                            double stage_xyz_out[6][3], double stage_ljac_out[6])
 {
-    static const double a[6][6] = {
-        {1.0 / 5.0},
-        {3.0 / 40.0, 9.0 / 40.0},
-        {44.0 / 45.0, -56.0 / 15.0, 32.0 / 9.0},
-        {19372.0 / 6561.0, -25360.0 / 2187.0, 64448.0 / 6561.0, -212.0 / 729.0},
-        {9017.0 / 3168.0, -355.0 / 33.0, 46732.0 / 5247.0, 49.0 / 176.0, -5103.0 / 18656.0},
-        {35.0 / 384.0, 0.0, 500.0 / 1113.0, 125.0 / 192.0, -2187.0 / 6784.0, 11.0 / 84.0}
-    };
     static const double b4[7] = {
         5179.0 / 57600.0, 0.0, 7571.0 / 16695.0, 393.0 / 640.0,
         -92097.0 / 339200.0, 187.0 / 2100.0, 1.0 / 40.0
     };
     double k[7][QTAIM_FLOW_DIM], stage[QTAIM_FLOW_DIM];
     memcpy(k[0], start_derivative, sizeof(k[0]));
+    if (stage_xyz_out && stage_ljac_out) {
+        stage_xyz_out[0][0] = y[0];
+        stage_xyz_out[0][1] = y[1];
+        stage_xyz_out[0][2] = y[2];
+        stage_ljac_out[0] = y[3];
+    }
     for (int32_t i = 1; i <= 6; ++i) {
         for (int32_t j = 0; j < QTAIM_FLOW_DIM; ++j) {
             double sum = 0.0;
-            for (int32_t l = 0; l < i; ++l) sum += a[i - 1][l] * k[l][j];
+            for (int32_t l = 0; l < i; ++l) sum += qtaim_flow_dopri_a[i - 1][l] * k[l][j];
             stage[j] = y[j] + h * sum;
+        }
+        if (stage_xyz_out && stage_ljac_out && i < 6) {
+            stage_xyz_out[i][0] = stage[0];
+            stage_xyz_out[i][1] = stage[1];
+            stage_xyz_out[i][2] = stage[2];
+            stage_ljac_out[i] = stage[3];
         }
         if ((i < 6 || coarse || end_derivative) && !qtaim_flow_rhs(state, stage, k[i])) return 0;
     }
@@ -229,17 +277,18 @@ static int qtaim_flow_dopri(const qtaim_flow_state *state, const double y[QTAIM_
     return 1;
 }
 
+static const double qtaim_flow_core_node[8] = {
+    0.99145537112081263921, 0.94910791234275852453, 0.86486442335976907279, 0.74153118559939443986,
+    0.58608723546769113029, 0.40584515137739716691, 0.20778495500789846760, 0.0
+};
+static const double qtaim_flow_core_kweight[8] = {
+    0.02293532201052922496, 0.06309209262997855329, 0.10479001032225018384, 0.14065325971552591875,
+    0.16900472663926790283, 0.19035057806478540991, 0.20443294007529889241, 0.20948214108472782801
+};
+
 static void qtaim_flow_core_rule(const qtaim_flow_state *state, const double center[3], const double normal[3],
                                  double lo, double hi, qtaim_flow_radial_panel *panel)
 {
-    static const double node[8] = {
-        0.99145537112081263921, 0.94910791234275852453, 0.86486442335976907279, 0.74153118559939443986,
-        0.58608723546769113029, 0.40584515137739716691, 0.20778495500789846760, 0.0
-    };
-    static const double kronrod_weight[8] = {
-        0.02293532201052922496, 0.06309209262997855329, 0.10479001032225018384, 0.14065325971552591875,
-        0.16900472663926790283, 0.19035057806478540991, 0.20443294007529889241, 0.20948214108472782801
-    };
     static const double gauss_weight[8] = {
         0.0, 0.12948496616886969327, 0.0, 0.27970539148927666790,
         0.0, 0.38183005050511894495, 0.0, 0.41795918367346938776
@@ -253,14 +302,14 @@ static void qtaim_flow_core_rule(const qtaim_flow_state *state, const double cen
     for (int32_t i = 0; i < 8; ++i) {
         const int32_t n_sign = i == 7 ? 1 : 2;
         for (int32_t side = 0; side < n_sign; ++side) {
-            const double r = midpoint + (side == 0 ? -1.0 : 1.0) * halfwidth * node[i];
+            const double r = midpoint + (side == 0 ? -1.0 : 1.0) * halfwidth * qtaim_flow_core_node[i];
             double xyz[3], rho = 0.0, G = 0.0, K = 0.0, value[QTAIM_FLOW_PROPERTIES];
             for (int32_t axis = 0; axis < 3; ++axis) xyz[axis] = center[axis] + r * normal[axis];
             qtaim_flow_fields(state, xyz, &rho, NULL, NULL, NULL, &G, &K);
             qtaim_flow_properties(state, xyz, rho, G, K, value);
             const double radial_measure = halfwidth * r * r;
             for (int32_t k = 0; k < QTAIM_FLOW_PROPERTIES; ++k) {
-                panel->value[k] += radial_measure * kronrod_weight[i] * value[k];
+                panel->value[k] += radial_measure * qtaim_flow_core_kweight[i] * value[k];
                 if (gauss_weight[i] > 0.0) gauss[k] += radial_measure * gauss_weight[i] * value[k];
             }
         }
@@ -271,7 +320,7 @@ static void qtaim_flow_core_rule(const qtaim_flow_state *state, const double cen
 static int qtaim_flow_integrate_core(const qtaim_flow_state *state, const double center[3],
                                      const double normal[3], double beta, double tolerance,
                                      int32_t max_panels, qtaim_flow_radial_panel *panel,
-                                     qtaim_flow_stream *stream)
+                                     qtaim_flow_stream *stream, qtaim_flow_sample_vec *sample_vec)
 {
     static const double boundary[8] = {0.0, 1.0 / 64.0, 1.0 / 32.0, 1.0 / 16.0,
                                        1.0 / 8.0, 1.0 / 4.0, 1.0 / 2.0, 1.0};
@@ -314,6 +363,25 @@ static int qtaim_flow_integrate_core(const qtaim_flow_state *state, const double
         panel[worst] = left;
         panel[n_panel++] = right;
     }
+    if (sample_vec) {
+        for (size_t ip = 0; ip < n_panel; ++ip) {
+            const double midpoint = 0.5 * (panel[ip].lo + panel[ip].hi);
+            const double halfwidth = 0.5 * (panel[ip].hi - panel[ip].lo);
+            for (int32_t i = 0; i < 8; ++i) {
+                const int32_t n_sign = i == 7 ? 1 : 2;
+                for (int32_t side = 0; side < n_sign; ++side) {
+                    const double r = midpoint + (side == 0 ? -1.0 : 1.0) * halfwidth * qtaim_flow_core_node[i];
+                    const double w = halfwidth * r * r * qtaim_flow_core_kweight[i];
+                    double xyz[3];
+                    for (int32_t axis = 0; axis < 3; ++axis) xyz[axis] = center[axis] + r * normal[axis];
+                    if (!qtaim_flow_sample_push(sample_vec, xyz, w)) {
+                        stream->sink_status = QTAIM_ERR_NOMEM;
+                        return 10;
+                    }
+                }
+            }
+        }
+    }
     for (int32_t k = 0; k < QTAIM_FLOW_PROPERTIES; ++k) {
         stream->value[k] += total[k];
         stream->radial_error[k] = error[k];
@@ -322,7 +390,7 @@ static int qtaim_flow_integrate_core(const qtaim_flow_state *state, const double
 }
 
 static int qtaim_flow_trace(const qtaim_flow_state *state, double y[QTAIM_FLOW_DIM], double cutoff,
-                            double tolerance, qtaim_flow_stream *stream)
+                            double tolerance, qtaim_flow_stream *stream, qtaim_flow_sample_vec *sample_vec)
 {
     double h = 0.02;
     double rho = qtaim_flow_density(state, y);
@@ -338,7 +406,9 @@ static int qtaim_flow_trace(const qtaim_flow_state *state, double y[QTAIM_FLOW_D
             return 8;
         }
         double fine[QTAIM_FLOW_DIM], coarse[QTAIM_FLOW_DIM], end_derivative[QTAIM_FLOW_DIM];
-        if (!qtaim_flow_dopri(state, y, start_derivative, h, fine, coarse, end_derivative)) {
+        double stage_xyz[6][3], stage_ljac[6];
+        if (!qtaim_flow_dopri(state, y, start_derivative, h, fine, coarse, end_derivative,
+                              sample_vec ? stage_xyz : NULL, sample_vec ? stage_ljac : NULL)) {
             h *= 0.5;
         } else {
             double error = 0.0;
@@ -357,15 +427,37 @@ static int qtaim_flow_trace(const qtaim_flow_state *state, double y[QTAIM_FLOW_D
                     double lo = 0.0, hi = h;
                     for (int32_t it = 0; it < 64 && hi - lo > 1e-8; ++it) {
                         const double mid = 0.5 * (lo + hi);
-                        if (!qtaim_flow_dopri(state, y, start_derivative, mid, fine, NULL, NULL)) return 6;
+                        if (!qtaim_flow_dopri(state, y, start_derivative, mid, fine, NULL, NULL, NULL, NULL)) return 6;
                         if (qtaim_flow_density(state, fine) > cutoff) lo = mid;
                         else hi = mid;
                     }
-                    if (!qtaim_flow_dopri(state, y, start_derivative, 0.5 * (lo + hi), fine, NULL, NULL)) return 6;
+                    const double h_end = 0.5 * (lo + hi);
+                    if (!qtaim_flow_dopri(state, y, start_derivative, h_end, fine, NULL, NULL,
+                                          sample_vec ? stage_xyz : NULL, sample_vec ? stage_ljac : NULL)) return 6;
+                    if (sample_vec) {
+                        for (int32_t l = 0; l < 6; ++l) {
+                            const double b5 = qtaim_flow_dopri_a[5][l];
+                            if (b5 == 0.0) continue;
+                            if (!qtaim_flow_sample_push(sample_vec, stage_xyz[l], h_end * b5 * exp(stage_ljac[l]))) {
+                                stream->sink_status = QTAIM_ERR_NOMEM;
+                                return 10;
+                            }
+                        }
+                    }
                     for (int32_t i = 0; i < QTAIM_FLOW_PROPERTIES; ++i) stream->value[i] += fine[4 + i];
-                    stream->parameter += 0.5 * (lo + hi);
+                    stream->parameter += h_end;
                     ++stream->steps;
                     return 0;
+                }
+                if (sample_vec) {
+                    for (int32_t l = 0; l < 6; ++l) {
+                        const double b5 = qtaim_flow_dopri_a[5][l];
+                        if (b5 == 0.0) continue;
+                        if (!qtaim_flow_sample_push(sample_vec, stage_xyz[l], h * b5 * exp(stage_ljac[l]))) {
+                            stream->sink_status = QTAIM_ERR_NOMEM;
+                            return 10;
+                        }
+                    }
                 }
                 if (end >= rho && ++stalls > 30) return 5;
                 if (end < rho) stalls = 0;
@@ -445,11 +537,11 @@ static int qtaim_flow_integrate_spherical(const qtaim_wfn *wfn, const double cen
             status = 2;
         } else {
             y[3] = log(beta * beta * stream.launch_outward);
-            status = qtaim_flow_trace(&state, y, cutoff, step_tolerance, &stream);
+            status = qtaim_flow_trace(&state, y, cutoff, step_tolerance, &stream, NULL);
             if (!status) {
                 const double radial_tolerance = population_tolerance / (16.0 * QTAIM_PI);
                 status = qtaim_flow_integrate_core(&state, center, normal, beta, radial_tolerance,
-                                                    max_radial_panels, panels, &stream);
+                                                    max_radial_panels, panels, &stream, NULL);
             }
         }
     }
@@ -579,6 +671,9 @@ static void qtaim_flow_eval_range(qtaim_int begin, qtaim_int end, int32_t tid, v
     }
     qtaim_flow_state state = {job->wfn, job->source, job->kinetic_eval, job->kinetic_user, kinetic_scratch,
                               job->origin, scratch, job->mirror_axes};
+    qtaim_flow_sample_vec ray_vec = {NULL, NULL, 0, 0};
+    qtaim_flow_sample_vec sym_vec = {NULL, NULL, 0, 0};
+    const int32_t n_mirror = qtaim_flow_mirror_count(job->mirror_axes);
     const size_t rays_per_patch = QTAIM_FLOW_ANGULAR_ORDER * QTAIM_FLOW_ANGULAR_ORDER;
     for (qtaim_int index = begin; index < end; ++index) {
         qtaim_flow_stream *stream = &job->streams[index];
@@ -604,19 +699,62 @@ static void qtaim_flow_eval_range(qtaim_int begin, qtaim_int end, int32_t tid, v
         for (int32_t j = 0; j < 3; ++j) stream->launch_outward += derivative[j] * normal[j];
         if (!(stream->launch_outward > 0.0)) { stream->status = 2; continue; }
         flow_y[3] = log(job->beta * job->beta * stream->launch_outward);
-        stream->status = qtaim_flow_trace(&state, flow_y, job->cutoff, job->step_tolerance, stream);
+        if (job->sample_sink) ray_vec.len = 0;
+        stream->status = qtaim_flow_trace(&state, flow_y, job->cutoff, job->step_tolerance, stream,
+                                          job->sample_sink ? &ray_vec : NULL);
         if (!stream->status) {
             stream->status = qtaim_flow_integrate_core(&state, job->center, normal, job->beta,
                                                         job->radial_tolerance, job->max_radial_panels,
-                                                        radial_panels, stream);
+                                                        radial_panels, stream, job->sample_sink ? &ray_vec : NULL);
             if (stream->status) continue;
             const double angular_jacobian = 8.0 * t * t2;
             for (int32_t m = 0; m < QTAIM_FLOW_PROPERTIES; ++m) {
                 stream->value[m] *= angular_jacobian;
                 stream->radial_error[m] *= angular_jacobian;
             }
+            if (job->sample_sink && ray_vec.len > 0) {
+                const double base_measure = 0.25 * (patch->hi[0] - patch->lo[0]) * (patch->hi[1] - patch->lo[1]);
+                const double ray_unit_w = base_measure * qtaim_flow_angular_k[polar_node] *
+                                          qtaim_flow_angular_k[azimuth_node] * angular_jacobian;
+                for (size_t u = 0; u < ray_vec.len; ++u) ray_vec.wts[u] *= ray_unit_w;
+                if (n_mirror == 0) {
+                    int32_t rc = job->sample_sink(job->basin_idx, job->atom_idx, tid, (qtaim_int)ray_vec.len,
+                                                  ray_vec.xyz, ray_vec.wts, job->sample_user);
+                    if (rc != QTAIM_OK) stream->sink_status = rc;
+                } else {
+                    const uint32_t n_images = 1u << (uint32_t)n_mirror;
+                    int32_t mir_axes[3] = {0, 0, 0};
+                    int32_t mi = 0;
+                    for (int32_t ax = 0; ax < 3; ++ax) {
+                        if (job->mirror_axes & (uint8_t)(1u << ax)) mir_axes[mi++] = ax;
+                    }
+                    sym_vec.len = 0;
+                    for (uint32_t mask = 0; mask < n_images; ++mask) {
+                        for (size_t u = 0; u < ray_vec.len; ++u) {
+                            double pt[3] = {ray_vec.xyz[3u * u + 0u], ray_vec.xyz[3u * u + 1u], ray_vec.xyz[3u * u + 2u]};
+                            for (int32_t m = 0; m < n_mirror; ++m) {
+                                if (mask & (1u << (uint32_t)m)) pt[mir_axes[m]] = -pt[mir_axes[m]];
+                            }
+                            if (!qtaim_flow_sample_push(&sym_vec, pt, ray_vec.wts[u])) {
+                                stream->sink_status = QTAIM_ERR_NOMEM;
+                                break;
+                            }
+                        }
+                        if (stream->sink_status != QTAIM_OK) break;
+                    }
+                    if (stream->sink_status == QTAIM_OK && sym_vec.len > 0) {
+                        int32_t rc = job->sample_sink(job->basin_idx, job->atom_idx, tid, (qtaim_int)sym_vec.len,
+                                                      sym_vec.xyz, sym_vec.wts, job->sample_user);
+                        if (rc != QTAIM_OK) stream->sink_status = rc;
+                    }
+                }
+            }
         }
     }
+    free(sym_vec.xyz);
+    free(sym_vec.wts);
+    free(ray_vec.xyz);
+    free(ray_vec.wts);
     free(radial_panels);
     free(kinetic_scratch);
     free(scratch);
@@ -627,7 +765,8 @@ static int qtaim_flow_evaluate_patches(qtaim_ctx *ctx, const qtaim_wfn *wfn,
                                        const double center[3], const double origin[3], double beta,
                                        double rotation, const double chart_direction[3], double cutoff,
                                        double step_tolerance, double radial_tolerance, int32_t max_radial_panels,
-                                       uint8_t mirror_axes,
+                                       uint8_t mirror_axes, int32_t basin_idx, int32_t atom_idx,
+                                       qtaim_flow_sample_sink_fn sample_sink, void *sample_user,
                                        qtaim_flow_patch *patches, size_t patch_count, const size_t *indices,
                                        double counts[4])
 {
@@ -651,6 +790,10 @@ static int qtaim_flow_evaluate_patches(qtaim_ctx *ctx, const qtaim_wfn *wfn,
     job.rotation = rotation; job.cutoff = cutoff; job.step_tolerance = step_tolerance;
     job.radial_tolerance = radial_tolerance;
     job.mirror_axes = mirror_axes;
+    job.basin_idx = basin_idx;
+    job.atom_idx = atom_idx;
+    job.sample_sink = sample_sink;
+    job.sample_user = sample_user;
     job.max_radial_panels = max_radial_panels;
     job.patches = patches; job.indices = indices; job.patch_count = patch_count; job.streams = streams;
     const int32_t n_mirror = qtaim_flow_mirror_count(mirror_axes);
@@ -706,6 +849,12 @@ static int qtaim_flow_evaluate_patches(qtaim_ctx *ctx, const qtaim_wfn *wfn,
     }
 
     qtaim_parallel_for(ctx, (qtaim_int)stream_count, qtaim_flow_eval_range, &job);
+    int32_t sink_err = QTAIM_OK;
+    for (size_t i = 0; i < stream_count; ++i) {
+        if (streams[i].sink_status != QTAIM_OK) { sink_err = streams[i].sink_status; break; }
+    }
+    if (sink_err != QTAIM_OK) { free(streams); return sink_err; }
+    if (sample_sink) { free(streams); return QTAIM_OK; }
     for (size_t i = 0; i < patch_count; ++i) {
         qtaim_flow_patch *patch = &patches[indices[i]];
         double embedded[2][QTAIM_FLOW_PROPERTIES] = {{0.0}};
@@ -866,7 +1015,8 @@ static void qtaim_flow_guide_prerefine(qtaim_ctx *ctx, const double center[3], c
     double gcounts[4] = {0.0, 0.0, 1.0, 0.0};
     int status = qtaim_flow_evaluate_patches(ctx, NULL, &ctx->guide, center, origin, beta, 0.0, chart,
                                              cutoff, guide_step, guide_radial, guide_radial_panels,
-                                             mirror_axes, patches, *patch_count_io, init_indices, gcounts);
+                                             mirror_axes, 0, -1, NULL, NULL,
+                                             patches, *patch_count_io, init_indices, gcounts);
     while (status == QTAIM_OK) {
         double value[QTAIM_FLOW_PROPERTIES], error[QTAIM_FLOW_PROPERTIES];
         double angular_error[QTAIM_FLOW_PROPERTIES], radial_error[QTAIM_FLOW_PROPERTIES];
@@ -885,7 +1035,8 @@ static void qtaim_flow_guide_prerefine(qtaim_ctx *ctx, const double center[3], c
         if (status != QTAIM_OK) break;
         status = qtaim_flow_evaluate_patches(ctx, NULL, &ctx->guide, center, origin, beta, 0.0, chart,
                                              cutoff, guide_step, guide_radial, guide_radial_panels,
-                                             mirror_axes, patches, 2u * batch, indices, gcounts);
+                                             mirror_axes, 0, -1, NULL, NULL,
+                                             patches, 2u * batch, indices, gcounts);
     }
     qtaim_flow_init_uniform_patches(initial_polar_patches, initial_azimuth_patches, mirror_axes,
                                     patches, patch_count_io);
@@ -896,7 +1047,8 @@ static int qtaim_flow_integrate_one(qtaim_ctx *ctx, const qtaim_wfn *wfn,
                                     const double center[3], const double origin[3], double beta,
                                     const double chart_direction[3], double cutoff, double step_tolerance,
                                     double population_tolerance, int32_t max_patches, int32_t max_radial_panels,
-                                    uint8_t mirror_axes,
+                                    uint8_t mirror_axes, int32_t basin_idx,
+                                    qtaim_flow_sample_sink_fn sample_sink, void *sample_user,
                                     qtaim_basin_flow_result *result)
 {
     enum { NUCLEAR_POLAR_PATCHES = 4, NONNUCLEAR_POLAR_PATCHES = 32, INITIAL_AZIMUTH_PATCHES = 8 };
@@ -908,7 +1060,7 @@ static int qtaim_flow_integrate_one(qtaim_ctx *ctx, const qtaim_wfn *wfn,
     if (max_patches > 4096 || !(beta > 0.0) || !(cutoff > 0.0) ||
         !(step_tolerance > 0.0) || !(population_tolerance > 0.0)) return QTAIM_ERR_ARG;
     if (max_patches < initial_count) return QTAIM_ERR_CONVERGE;
-    if (!source && result->atom_index == 0 && qtaim_flow_has_spherical_density(wfn, center) &&
+    if (!source && !sample_sink && result->atom_index == 0 && qtaim_flow_has_spherical_density(wfn, center) &&
         origin[0] == center[0] && origin[1] == center[1] && origin[2] == center[2]) {
         return qtaim_flow_integrate_spherical(wfn, center, origin, beta, cutoff, step_tolerance,
                                                population_tolerance, max_radial_panels, result);
@@ -954,7 +1106,7 @@ static int qtaim_flow_integrate_one(qtaim_ctx *ctx, const qtaim_wfn *wfn,
     for (size_t i = 0; i < patch_count; ++i) initial_indices[i] = i;
     int status = qtaim_flow_evaluate_patches(ctx, wfn, source, center, origin, beta, 0.0, chart,
                                               cutoff, step_tolerance, radial_tolerance, max_radial_panels,
-                                              mirror_axes,
+                                              mirror_axes, basin_idx, result->atom_index, NULL, NULL,
                                               patches, patch_count,
                                               initial_indices, counts);
     const int32_t has_kinetic = !source || (ctx && ctx->kinetic_eval);
@@ -986,7 +1138,7 @@ static int qtaim_flow_integrate_one(qtaim_ctx *ctx, const qtaim_wfn *wfn,
             for (size_t i = 0; i < patch_count; ++i) reevaluate_indices[i] = i;
             status = qtaim_flow_evaluate_patches(ctx, wfn, source, center, origin, beta, 0.0, chart,
                                                   cutoff, step_tolerance, radial_tolerance, max_radial_panels,
-                                                  mirror_axes,
+                                                  mirror_axes, basin_idx, result->atom_index, NULL, NULL,
                                                   patches, patch_count,
                                                   reevaluate_indices, counts);
             continue;
@@ -1000,8 +1152,22 @@ static int qtaim_flow_integrate_one(qtaim_ctx *ctx, const qtaim_wfn *wfn,
         if (status != QTAIM_OK) break;
         status = qtaim_flow_evaluate_patches(ctx, wfn, source, center, origin, beta, 0.0, chart,
                                               cutoff, step_tolerance, radial_tolerance, max_radial_panels,
-                                              mirror_axes,
+                                              mirror_axes, basin_idx, result->atom_index, NULL, NULL,
                                               patches, 2 * batch, indices, counts);
+    }
+    if (sample_sink && (status == QTAIM_OK || status == QTAIM_ERR_CONVERGE)) {
+        size_t leaf_indices[4096];
+        double leaf_counts[4] = {0.0, 0.0, 1.0, 0.0};
+        for (size_t i = 0; i < patch_count; ++i) leaf_indices[i] = i;
+        int sink_rc = qtaim_flow_evaluate_patches(ctx, wfn, source, center, origin, beta, 0.0, chart,
+                                                  cutoff, step_tolerance, radial_tolerance, max_radial_panels,
+                                                  mirror_axes, basin_idx, result->atom_index, sample_sink, sample_user,
+                                                  patches, patch_count, leaf_indices, leaf_counts);
+        if (sink_rc != QTAIM_OK) {
+            free(rank);
+            free(patches);
+            return sink_rc;
+        }
     }
     memset(result->estimated_error, 0, sizeof(result->estimated_error));
     memset(result->estimated_angular_error, 0, sizeof(result->estimated_angular_error));
@@ -1442,10 +1608,13 @@ static int32_t qtaim_integrate_density_basins_flow_mode(qtaim_ctx *ctx, const qt
                                                         int32_t sym_mode, int32_t max_basins,
                                                         qtaim_basin_flow_result *basins_out,
                                                         qtaim_density_basins_report *report,
-                                                        int32_t *n_unique_computed_out)
+                                                        int32_t *n_unique_computed_out,
+                                                        qtaim_flow_sample_sink_fn sample_sink,
+                                                        void *sample_user)
 {
     if (n_unique_computed_out) *n_unique_computed_out = 0;
     if (sym_mode != QTAIM_SYM_C1 && sym_mode != QTAIM_SYM_MAXIMAL) return QTAIM_ERR_ARG;
+    const int32_t sym_mode_use = sample_sink ? QTAIM_SYM_C1 : sym_mode;
     if ((!wfn && !source) || (wfn && source) || max_basins < 1 || !basins_out || !report) return QTAIM_ERR_ARG;
     const int32_t n_centers = source ? source->n_centers : wfn->n_atoms;
     if (n_centers < 1) return QTAIM_ERR_ARG;
@@ -1577,7 +1746,7 @@ static int32_t qtaim_integrate_density_basins_flow_mode(qtaim_ctx *ctx, const qt
         }
     } else {
         orbit_status = qtaim_flow_signed_permutation_orbits(
-            wfn, cps, order, nucleus, n_attractors, sym_mode == QTAIM_SYM_MAXIMAL,
+            wfn, cps, order, nucleus, n_attractors, sym_mode_use == QTAIM_SYM_MAXIMAL,
             representative, operation_index, fixed_planes, plane_axes, &n_orbit_representatives, &symmetry_enabled);
     }
     if (orbit_status != QTAIM_OK) {
@@ -1640,6 +1809,7 @@ static int32_t qtaim_integrate_density_basins_flow_mode(qtaim_ctx *ctx, const qt
                                                        ? qtaim_flow_fixed_sector_axes(fixed_planes[a], n_planes,
                                                                                       plane_axes)
                                                        : 0,
+                                                   a, sample_sink, sample_user,
                                                    result);
         if (rc != QTAIM_OK) {
             result->status = rc;
@@ -1688,7 +1858,7 @@ int32_t qtaim_integrate_density_basins_flow(qtaim_ctx *ctx, const qtaim_wfn *wfn
                                             qtaim_density_basins_report *report)
 {
     return qtaim_integrate_density_basins_flow_mode(ctx, wfn, NULL, cp_options, flow_options, QTAIM_SYM_C1,
-                                                    max_basins, basins_out, report, NULL);
+                                                    max_basins, basins_out, report, NULL, NULL, NULL);
 }
 
 int32_t qtaim_integrate_density_basins_flow_source(qtaim_ctx *ctx, const qtaim_density_source *source,
@@ -1698,7 +1868,7 @@ int32_t qtaim_integrate_density_basins_flow_source(qtaim_ctx *ctx, const qtaim_d
                                                    qtaim_density_basins_report *report)
 {
     return qtaim_integrate_density_basins_flow_mode(ctx, NULL, source, cp_options, flow_options, QTAIM_SYM_C1,
-                                                    max_basins, basins_out, report, NULL);
+                                                    max_basins, basins_out, report, NULL, NULL, NULL);
 }
 
 int32_t qtaim_integrate_density_basins_flow_sym(qtaim_ctx *ctx, const qtaim_wfn *wfn,
@@ -1710,5 +1880,21 @@ int32_t qtaim_integrate_density_basins_flow_sym(qtaim_ctx *ctx, const qtaim_wfn 
                                                 int32_t *n_unique_computed_out)
 {
     return qtaim_integrate_density_basins_flow_mode(ctx, wfn, NULL, cp_options, flow_options, sym_mode, max_basins,
-                                                    basins_out, report, n_unique_computed_out);
+                                                    basins_out, report, n_unique_computed_out, NULL, NULL);
+}
+
+QTAIM_INTERNAL int32_t qtaim_integrate_density_basins_flow_sampled(
+    qtaim_ctx *ctx,
+    const qtaim_density_source *source,
+    const qtaim_cp_search_options *cp_options,
+    const qtaim_basin_flow_options *flow_options,
+    int32_t max_basins,
+    qtaim_basin_flow_result *basins_out,
+    qtaim_density_basins_report *report,
+    qtaim_flow_sample_sink_fn sample_sink,
+    void *sample_user)
+{
+    if (!source || !sample_sink) return QTAIM_ERR_ARG;
+    return qtaim_integrate_density_basins_flow_mode(ctx, NULL, source, cp_options, flow_options, QTAIM_SYM_C1,
+                                                    max_basins, basins_out, report, NULL, sample_sink, sample_user);
 }
