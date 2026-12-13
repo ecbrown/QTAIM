@@ -2,7 +2,7 @@
  * test_basin_flow_source.c - verify qtaim_integrate_density_basins_flow_source against qtaim_integrate_density_basins_flow.
  * SPDX-License-Identifier: MIT
  */
-#include "QTAIM.h"
+#include "qtaim.h"
 #include "qtaim_internal.h"
 #include <math.h>
 #include <stdio.h>

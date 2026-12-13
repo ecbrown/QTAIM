@@ -6,7 +6,7 @@
  * symmetry zeros, not flagged; core densities, far points and points that are not finite.
  * SPDX-License-Identifier: MIT
  */
-#include "QTAIM.h"
+#include "qtaim.h"
 #include <float.h>
 #include <math.h>
 #include <stdio.h>

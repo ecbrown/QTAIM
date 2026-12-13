@@ -5,7 +5,7 @@
  * bound, and doubling its occupation doubles each of them bit for bit; orders 0 to 2 are the batch's bits.
  * SPDX-License-Identifier: MIT
  */
-#include "QTAIM.h"
+#include "qtaim.h"
 #include <math.h>
 #include <stdio.h>
 #include <string.h>

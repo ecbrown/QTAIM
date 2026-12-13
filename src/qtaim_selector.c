@@ -10,7 +10,7 @@
  * SPDX-License-Identifier: MIT
  */
 
-#include "QTAIM.h"
+#include "qtaim.h"
 #include "qtaim_internal.h"
 
 static const qtaim_selector_info qtaim_selector_table[] = {

@@ -3,7 +3,7 @@
  * qtaim_integrate_basins_zero_ode against critic2's bisection integration on a 120 x 180 angular grid, to 3e-4 e.
  * SPDX-License-Identifier: MIT
  */
-#include "QTAIM.h"
+#include "qtaim.h"
 #include "qtaim_test_threads.h"
 
 #include <math.h>

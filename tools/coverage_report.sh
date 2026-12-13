@@ -17,7 +17,7 @@ grep -q '^QTAIM_ENABLE_COVERAGE:BOOL=ON' CMakeCache.txt || { echo "$B is not a c
 ls coverage/*.profraw >/dev/null 2>&1 || { echo "no profiles in $B/coverage: run ctest first" >&2; exit 1; }
 
 # The library, then every test executable linked against it; the amalgamated twins carry their own copy of the
-# library (build/amalgamation/QTAIM.c), so they are left out of the coverage of src/.
+# library (build/amalgamation/qtaim.c), so they are left out of the coverage of src/.
 lib=$(ls libqtaim.so.*.*.* libqtaim.*.*.*.dylib 2>/dev/null | head -n 1)
 objects=""
 for f in test_*_c example_*_c; do

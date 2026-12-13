@@ -2,7 +2,7 @@
  * qtaim_internal.h — Shared Private Structures & Cross-Module Declarations
  *
  * Included by all modular src/ C17 files (with hidden symbol visibility) and
- * once at the top of the single-file amalgamated QTAIM.c (with static linkage).
+ * once at the top of the single-file amalgamated qtaim.c (with static linkage).
  *
  * SPDX-License-Identifier: MIT
  */
@@ -25,7 +25,7 @@
 #  define _DARWIN_C_SOURCE 1
 #endif
 
-#include "QTAIM.h"
+#include "qtaim.h"
 
 #include <ctype.h>
 #include <fenv.h>
@@ -799,10 +799,92 @@ QTAIM_INTERNAL int32_t qtaim_ias_solve_patch_source(
 QTAIM_INTERNAL void qtaim_ias_patch_geometry_free(qtaim_ias_patch_geometry *geom);
 
 QTAIM_INTERNAL char *qtaim_wfx_read_file_buf(const char *path, size_t *len_out, int32_t *status_out);
+QTAIM_INTERNAL char *qtaim_wfx_read_raw_file_buf(const char *path, size_t *len_out, int32_t *status_out);
 QTAIM_INTERNAL double qtaim_wfx_strtod_fortran(const char *s, char **endptr);
 QTAIM_INTERNAL qtaim_wfn *qtaim_wfx_load_wfn_buffer_internal(
     const char *buf,
     size_t len,
     int32_t *status_out);
+#ifdef QTAIM_HAVE_HDF5
+QTAIM_INTERNAL int32_t qtaim_wfx_unfold_raw_primitives_internal(
+    const qtaim_wfn *wfn,
+    int32_t **ctr_out,
+    int32_t **typ_out,
+    int32_t **lxyz_out,
+    double **exp_out,
+    double **mo_prim_re_out,
+    double **mo_prim_im_out);
+#endif
+QTAIM_INTERNAL int qtaim_aimh5_buf_has_magic(const char *buf, size_t len);
+QTAIM_INTERNAL int qtaim_aimh5_file_has_magic(const char *path);
+QTAIM_INTERNAL char *qtaim_aimh5_read_as_wfx_buf(const char *aimh5_path, size_t *len_out, int32_t *status_out);
+
+/* Cross-module helpers exposed from modular QTAIM core splits */
+QTAIM_INTERNAL void qtaim_eval_maxwell_point(
+    const qtaim_wfn *wfn,
+    const double *pt,
+    int32_t punctured_atom_A,
+    const int idx_xp1[560],
+    const int idx_yp1[560],
+    const int idx_zp1[560],
+    double *mode_scratch,
+    double *phi_tot_p,
+    double *E_tot_p,
+    double *phi_e_p,
+    double *E_e_p,
+    double *u_iqa_p);
+
+#define QTAIM_MAD_LMAX_MAX    8
+#define QTAIM_MAD_EXPS        9     /* exponents 0..8 of a monomial */
+#define QTAIM_MAD_NPOLY       (QTAIM_MAD_EXPS * QTAIM_MAD_EXPS * QTAIM_MAD_EXPS)
+#define QTAIM_MAD_NMON_MAX    165   /* monomials of degree <= 8 */
+
+struct qtaim_multipole_approx_density {
+    int32_t    n_atoms, lmax, nlm, nmon, nterm;
+    double    *xyz;       /* [3 n_atoms] */
+    int32_t   *n_node;    /* [n_atoms] nodes in t, t[0] = 0 */
+    qtaim_int *t_off;     /* [n_atoms + 1] offsets into t */
+    double    *t;         /* node abscissae t = r^2 */
+    double    *coef;      /* [4 nlm t_off[n_atoms]]: atom A, channel lm, node i, then 4 spline coefficients */
+    double    *kappa;     /* [n_atoms] decay rate in t beyond the last node */
+    int32_t   *mon;       /* [3 nmon] exponents of the monomials */
+    int32_t   *ptr;       /* [10 nlm + 1] CSR rows: S, Sx, Sy, Sz, Sxx, Sxy, Sxz, Syy, Syz, Szz of each lm */
+    int32_t   *mi;        /* [nterm] */
+    double    *cf;        /* [nterm] */
+    int32_t    n_angular; /* points of the angular rule of the build */
+};
+
+QTAIM_INTERNAL int32_t qtaim_mad_check_source(const qtaim_density_source *src);
+QTAIM_INTERNAL int32_t qtaim_mad_wfn_eval(
+    void *user, const double xyz[3], int32_t deriv_order, double *scratch,
+    double *rho, double grad[3], double hess[9]);
+QTAIM_INTERNAL int32_t qtaim_mad_uf_find(int32_t *parent, int32_t a);
+QTAIM_INTERNAL void qtaim_mad_sort_idx(int32_t *idx, int32_t n, const double *v, int descending);
+
+#ifdef QTAIM_HAVE_HDF5
+QTAIM_INTERNAL int32_t qtaim_mad_export_raw(
+    const qtaim_multipole_approx_density *approx,
+    int32_t *n_atoms_out,
+    int32_t *lmax_out,
+    int32_t *nlm_out,
+    int32_t *n_angular_out,
+    const double **xyz_out,
+    const int32_t **n_node_out,
+    const qtaim_int **t_off_out,
+    const double **t_out,
+    const double **coef_out,
+    const double **kappa_out);
+QTAIM_INTERNAL qtaim_multipole_approx_density *qtaim_mad_import_raw(
+    int32_t n_atoms,
+    int32_t lmax,
+    int32_t n_angular,
+    const double *xyz,
+    const int32_t *n_node,
+    const qtaim_int *t_off,
+    const double *t,
+    const double *coef,
+    const double *kappa,
+    int32_t *status_out);
+#endif
 
 #endif /* QTAIM_INTERNAL_H */

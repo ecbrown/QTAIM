@@ -5,7 +5,7 @@
  * plugin loaded at run time (not in the amalgamated build).
  * SPDX-License-Identifier: MIT
  */
-#include "QTAIM.h"
+#include "qtaim.h"
 #include "qtaim_test_threads.h"
 
 #include <math.h>

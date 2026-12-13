@@ -3,16 +3,16 @@
  * QTAIMC.wl — Stack 3: Wolfram Language 15 ForeignFunctionLoad C17 Bridge
  *
  * Calls the compiled ISO C17 library libqtaim.{so,dylib,dll} directly through
- * the public include/QTAIM.h ABI using fixed-width CInt32 / CInt64 / CDouble
+ * the public include/qtaim.h ABI using fixed-width CInt32 / CInt64 / CDouble
  * FFI descriptors (cross-platform across Windows x64, Linux, macOS, and BSD).
- * Zero Wolfram SDK headers exist inside QTAIM.c.
+ * Zero Wolfram SDK headers exist inside qtaim.c.
  *
  * SPDX-License-Identifier: MIT
  *)
 
 BeginPackage["QTAIMC`"];
 
-qtaimCLoadLibrary::usage = "qtaimCLoadLibrary[libPath] binds all public QTAIM.h C17 functions via ForeignFunctionLoad.";
+qtaimCLoadLibrary::usage = "qtaimCLoadLibrary[libPath] binds all public qtaim.h C17 functions via ForeignFunctionLoad.";
 qtaimCEvalWFXDensityBatch::usage = "qtaimCEvalWFXDensityBatch[path, stateOrdinal, densityKind, pts, derivOrder, needKin, backend, nThreads] loads, evaluates, and releases an explicitly selected WFX state. densityKind is 1 or \"CI_UNRELAXED\" (1), or 2 or \"ZVEC_RELAXED\" (2); the result reports the selected file-local state identity.";
 qtaimCEvalWFX4CDensityBatch::usage = "qtaimCEvalWFX4CDensityBatch[path, stateOrdinal, densityKind, pts, derivOrder] loads the exact four-component WFX <KRDM Block> selected by its positive file-local ordinal and case-sensitive densityKind token, evaluates J^0 and requested analytic Cartesian jets at pts in bohr, and releases the handle. The result reports the selected identity and any matching native COSCI provenance.";
 qtaimCWFX4CDensityGetRDM::usage = "qtaimCWFX4CDensityGetRDM[path, stateOrdinal, densityKind] loads the four-component WFX state selected as in qtaimCEvalWFX4CDensityBatch, queries n and copies the state's spinor 1-RDM with qtaim_wfx_4c_density_get_rdm, and releases the handle. The result reports the selected identity and gives nSpinors and the matrices re and im (n x n, element (i, j) of the file's <Real Part> and <Imag Part> at row i, column j, spinors in the file's order).";
@@ -66,6 +66,26 @@ qtaimCSetActive2RDM::usage = "qtaimCSetActive2RDM[handle, <|\"nInact\", \"inactI
 qtaimCSetXCMetadata::usage = "qtaimCSetXCMetadata[handle, tier, truncResidual, lambdaC] calls qtaim_wfn_set_xc_metadata and gives its status.";
 qtaimCWriteWideWfn::usage = "qtaimCWriteWideWfn[source, path] calls qtaim_wfn_write_wide_wfn and gives its status.";
 qtaimCWriteWFX3::usage = "qtaimCWriteWFX3[source, path] calls qtaim_wfn_write_wfx3 and gives its status.";
+qtaimCHasHDF5::usage = "qtaimCHasHDF5[] returns True if libqtaim was built with HDF5 support (aimh5 v1.0), False otherwise.";
+qtaimCIsAimH5File::usage = "qtaimCIsAimH5File[path] returns True if path is a valid aimh5 HDF5 file, False otherwise.";
+qtaimCWfxToAimH5::usage = "qtaimCWfxToAimH5[wfxPath, aimh5Path] converts a .wfx/.wfn file into the 0-based aimh5 v1.0 HDF5 format.";
+qtaimCAimH5ToWfx::usage = "qtaimCAimH5ToWfx[aimh5Path, wfxPath] converts an aimh5 v1.0 HDF5 file back to QTAIM-WFX-3.0.";
+qtaimCAimH5PopulateMDIntegrals::usage = "qtaimCAimH5PopulateMDIntegrals[source, aimh5Path, include2e, asSparseCOO, tau] writes exact 1e/2e McMurchie-Davidson integrals into /integrals of an .aimh5 file.";
+qtaimCAimH5ReadCoreEnergy::usage = "qtaimCAimH5ReadCoreEnergy[aimh5Path] reads /integrals/core_energy_hartree from an .aimh5 file.";
+qtaimCAimH5ReadInt1eMatrix::usage = "qtaimCAimH5ReadInt1eMatrix[aimh5Path, name] reads a 1e integral matrix/tensor from /integrals/one_electron (or /integrals/relativistic).";
+qtaimCAimH5ReadERIDense::usage = "qtaimCAimH5ReadERIDense[aimh5Path] reads /integrals/two_electron (dense, sparse_coo, or cholesky_df) as a rank-4 chemist-order array.";
+qtaimCAimH5ReadTopology::usage = "qtaimCAimH5ReadTopology[aimh5Path] reads /qtaim/topology (critical points and Poincare-Hopf report) from an .aimh5 file.";
+qtaimCAimH5ReadBasins::usage = "qtaimCAimH5ReadBasins[aimh5Path] reads /qtaim/basins (atoms, hasIQA, and basin errors) from an .aimh5 file.";
+qtaimCAimH5RunProject::usage = "qtaimCAimH5RunProject[aimh5Path, computeIQA, populateIntegrals, backend, nThreads] runs CP search + adaptive basin integration (+ optional IQA & MD integrals) directly on an .aimh5 file and saves results in /qtaim and /integrals.";
+qtaimCAimH5SetLibver::usage = "qtaimCAimH5SetLibver[low, high] sets HDF5 libver bounds (1=V18, 2=V110, 3=V112, 4=V114, 5=LATEST) via qtaim_aimh5_set_libver.";
+qtaimCAimH5GetFileLibver::usage = "qtaimCAimH5GetFileLibver[aimh5Path] reads the HDF5 libver bounds {low, high} of an existing .aimh5 file.";
+qtaimCAimH5ProjectCreate::usage = "qtaimCAimH5ProjectCreate[aimh5Path, title] creates a multi-molecule aimh5 v1.0 project container.";
+qtaimCAimH5AddWfxMolecule::usage = "qtaimCAimH5AddWfxMolecule[aimh5Path, molId, wfxPath] imports a .wfx/.wfn file as /molecules/<molId> inside an .aimh5 project container.";
+qtaimCAimH5ListMolecules::usage = "qtaimCAimH5ListMolecules[aimh5Path] returns the ordered list of molecule IDs in a multi-molecule .aimh5 project container.";
+qtaimCAimH5RunAllMolecules::usage = "qtaimCAimH5RunAllMolecules[aimh5Path, computeIQA, populateIntegrals, backend, nThreads] runs CP search + basin integration across all molecules in a multi-molecule .aimh5 project container.";
+qtaimCAimH5BuildAndStoreApproxDensity::usage = "qtaimCAimH5BuildAndStoreApproxDensity[aimh5Spec, lmax, options, backend, nThreads] builds and stores the Becke multipole /approx_density cartoon in an .h5/.aimh5 file or path#molId target.";
+qtaimCAimH5EvalApproxDensity::usage = "qtaimCAimH5EvalApproxDensity[aimh5Spec, pts, derivOrder] loads the persisted /approx_density cartoon from an .h5/.aimh5 file or path#molId target and evaluates it at pts.";
+qtaimCAimH5ReadTracedPaths::usage = "qtaimCAimH5ReadTracedPaths[aimh5Spec] reads /qtaim/debug/traced_paths (BCP bond branches and diagnostic rays) from an .h5/.aimh5 file or path#molId target.";
 qtaimCTraceBondPath::usage = "qtaimCTraceBondPath[source, bcpXYZ, dirSign, stepBohr, maxSteps] calls qtaim_trace_bond_path from the bond point bcpXYZ (dirSign negative: the other way) and gives the path, at most maxSteps points, and the 0-based atom where it ends (-1: none). maxSteps runs from 2, the least that C takes, to 10^7.";
 qtaimCIntegrateBasinsSym::usage = "qtaimCIntegrateBasinsSym[source, nTheta, nPhi, nRad, computeIQA, symMode, unfold, backend, nThreads] calls qtaim_integrate_basins_sym and gives the status, the atoms and the sums. Since libqtaim 1.7.1 every atom is integrated and written, whatever symMode (1 maximal, 0 C1, the only values) and unfold are: both are passed on and have no effect, and nUniqueComputed is the number of atoms. nThreads defaults to $ProcessorCount.";
 qtaimCIntegrateBasinsTol::usage = "qtaimCIntegrateBasinsTol[source, nTheta, nPhi, tolN, tolL, computeIQA, backend, nThreads] calls qtaim_integrate_basins_tol and gives the status, the atoms (as qtaimCIntegrateBasinsSym) and, for each atom, the fields of qtaim_basin_error: the radial errors of N and L, the number of points and the number of unconverged panels. nThreads defaults to $ProcessorCount.";
@@ -138,7 +158,7 @@ stateSpectralReportKeys = {"n_negative_occupations", "occupations_admissible", "
   "occupation_min", "occupation_max", "negative_occupation_l1", "residual_max", "residual_frobenius",
   "residual_bound", "negative_weight_sum"};
 
-(* qtaim_atom_result and qtaim_basin_error, with the members in the order of include/QTAIM.h. A record of the first
+(* qtaim_atom_result and qtaim_basin_error, with the members in the order of include/qtaim.h. A record of the first
    starts with an int32 and then holds doubles, so a gap follows the int32 and the FFI, which lays records out by the
    platform ABI as the C compiler does, supplies it. *)
 atomResultFFIType = Join[{"CInt", "CDouble", ConstantArray["CDouble", 3], "CDouble", "CDouble",
@@ -146,6 +166,8 @@ atomResultFFIType = Join[{"CInt", "CDouble", ConstantArray["CDouble", 3], "CDoub
 basinErrorFFIType = {"CDouble", "CDouble", "Integer64", "CInt"};
 ptrAtomResultType = "RawPointer"::[atomResultFFIType];
 ptrBasinErrorType = "RawPointer"::[basinErrorFFIType];
+tracedPathMetaFFIType = Join[ConstantArray["CInt", 8], ConstantArray["CDouble", 3]];
+ptrTracedPathMetaType = "RawPointer"::[tracedPathMetaFFIType];
 
 zeroFFIField["CDouble"] := 0.0;
 zeroFFIField[_String] := 0;
@@ -213,6 +235,33 @@ $ffiSigs = <|
   "wfnSetActRef" -> {"qtaim_wfn_set_active_2rdm", {"OpaqueRawPointer", "CInt", ptrInt32Type, "CInt", ptrInt32Type, ptrDoubleType, ptrDoubleType, ptrDoubleType} -> "CInt"},
   "wfnWriteWide" -> {"qtaim_wfn_write_wide_wfn", {"OpaqueRawPointer", ptrByteType} -> "CInt"},
   "wfnWriteWFX3" -> {"qtaim_wfn_write_wfx3", {"OpaqueRawPointer", ptrByteType} -> "CInt"},
+  "hasHDF5"      -> {"qtaim_has_hdf5", {} -> "CInt"},
+  "isAimH5"      -> {"qtaim_is_aimh5_file", {ptrByteType} -> "CInt"},
+  "wfxToAimH5"   -> {"qtaim_wfx_to_aimh5", {ptrByteType, ptrByteType} -> "CInt"},
+  "aimH5ToWfx"   -> {"qtaim_aimh5_to_wfx", {ptrByteType, ptrByteType} -> "CInt"},
+  "aimH5PopMD"   -> {"qtaim_aimh5_populate_md_integrals", {"OpaqueRawPointer", "OpaqueRawPointer", ptrByteType, "CInt", "CInt", "CDouble"} -> "CInt"},
+  "aimH5CoreE"   -> {"qtaim_aimh5_read_core_energy", {ptrByteType, ptrDoubleType} -> "CInt"},
+  "aimH5Int1e"   -> {"qtaim_aimh5_read_int1e_matrix", {ptrByteType, ptrByteType, ptrInt32Type, ptrInt32Type, ptrInt32Type, "Integer64", "OpaqueRawPointer"} -> "CInt"},
+  "aimH5Int1eW"  -> {"qtaim_aimh5_read_int1e_matrix", {ptrByteType, ptrByteType, ptrInt32Type, ptrInt32Type, ptrInt32Type, "Integer64", ptrDoubleType} -> "CInt"},
+  "aimH5ERI"     -> {"qtaim_aimh5_read_eri_dense", {ptrByteType, ptrInt32Type, "Integer64", "OpaqueRawPointer"} -> "CInt"},
+  "aimH5ERIW"    -> {"qtaim_aimh5_read_eri_dense", {ptrByteType, ptrInt32Type, "Integer64", ptrDoubleType} -> "CInt"},
+  "aimH5ReadTop" -> {"qtaim_aimh5_read_topology", {ptrByteType, ptrInt32Type, "CInt", "OpaqueRawPointer", ptrCPSearchReportType} -> "CInt"},
+  "aimH5ReadTopW" -> {"qtaim_aimh5_read_topology", {ptrByteType, ptrInt32Type, "CInt", ptrCPType, ptrCPSearchReportType} -> "CInt"},
+  "aimH5ReadBas" -> {"qtaim_aimh5_read_basins", {ptrByteType, ptrInt32Type, ptrInt32Type, "CInt", "OpaqueRawPointer", "OpaqueRawPointer"} -> "CInt"},
+  "aimH5ReadBasW" -> {"qtaim_aimh5_read_basins", {ptrByteType, ptrInt32Type, ptrInt32Type, "CInt", ptrAtomResultType, ptrBasinErrorType} -> "CInt"},
+  "aimH5RunProj" -> {"qtaim_aimh5_run_project", {"OpaqueRawPointer", ptrByteType, "CInt", "CInt", ptrInt32Type, ptrInt32Type} -> "CInt"},
+  "aimH5SetLibver" -> {"qtaim_aimh5_set_libver", {"CInt", "CInt"} -> "CInt"},
+  "aimH5GetLibver" -> {"qtaim_aimh5_get_libver", {ptrInt32Type, ptrInt32Type} -> "CInt"},
+  "aimH5FileLibver" -> {"qtaim_aimh5_get_file_libver", {ptrByteType, ptrInt32Type, ptrInt32Type} -> "CInt"},
+  "aimH5ProjCreate" -> {"qtaim_aimh5_project_create", {ptrByteType, ptrByteType} -> "CInt"},
+  "aimH5MolCount" -> {"qtaim_aimh5_molecule_count", {ptrByteType, ptrInt32Type} -> "CInt"},
+  "aimH5MolId" -> {"qtaim_aimh5_molecule_id", {ptrByteType, "CInt", "CInt", ptrByteType} -> "CInt"},
+  "aimH5AddWfxMol" -> {"qtaim_aimh5_add_wfx_molecule", {ptrByteType, ptrByteType, ptrByteType} -> "CInt"},
+  "aimH5RunAllMol" -> {"qtaim_aimh5_run_all_molecules", {"OpaqueRawPointer", ptrByteType, "CInt", "CInt", ptrInt32Type} -> "CInt"},
+  "aimH5BuildApprox" -> {"qtaim_aimh5_build_and_store_approx_density", {"OpaqueRawPointer", ptrByteType, ptrMultipoleApproxOptionsType} -> "CInt"},
+  "aimH5LoadApprox" -> {"qtaim_aimh5_load_approx_density", {ptrByteType, "OpaqueRawPointer", ptrInt32Type} -> "OpaqueRawPointer"},
+  "aimH5ReadPaths" -> {"qtaim_aimh5_read_traced_paths", {ptrByteType, ptrInt32Type, ptrInt32Type, "CInt", "OpaqueRawPointer", "Integer64", "OpaqueRawPointer", "OpaqueRawPointer", "OpaqueRawPointer"} -> "CInt"},
+  "aimH5ReadPathsW" -> {"qtaim_aimh5_read_traced_paths", {ptrByteType, ptrInt32Type, ptrInt32Type, "CInt", ptrTracedPathMetaType, "Integer64", ptrDoubleType, ptrDoubleType, ptrDoubleType} -> "CInt"},
   "traceBondPath" -> {"qtaim_trace_bond_path", {"OpaqueRawPointer", ptrDoubleType, "CInt", "CDouble", "CInt", ptrDoubleType, ptrInt32Type} -> "CInt"},
   "basinsSym"    -> {"qtaim_integrate_basins_sym", {"OpaqueRawPointer", "OpaqueRawPointer", "CInt", "CInt", "CInt", "CInt", "CInt", "CInt",
       ptrAtomResultType, ptrInt32Type, ptrDoubleType, ptrDoubleType} -> "CInt"},
@@ -717,6 +766,17 @@ int32Q[x_] := IntegerQ[x] && -2147483648 <= x <= 2147483647;
 (* a C string: UTF-8 bytes and the terminating zero; a path with an embedded zero would be cut short, so it is refused *)
 cPathQ[s_] := StringQ[s] && s =!= "" && !StringContainsQ[s, FromCharacterCode[0]];
 cStringPtr[s_String] := RawMemoryExport[Join[ToCharacterCode[s, "UTF-8"], {0}], "UnsignedInteger8"];
+expandAimH5Spec[s_String] := Module[{pos = StringPosition[s, "#"], k, pfx, sfx},
+  If[pos === {}, ExpandFileName[s],
+    k = Last[pos][[1]];
+    pfx = If[k > 1, StringTake[s, k - 1], ""];
+    sfx = StringDrop[s, k];
+    If[pfx =!= "" && sfx =!= "" && (StringMatchQ[pfx, ___ ~~ (".aimh5" | ".h5"), IgnoreCase -> True] || FileExistsQ[pfx]),
+      ExpandFileName[pfx] <> "#" <> sfx,
+      ExpandFileName[s]
+    ]
+  ]
+];
 
 (* the first shape fault of a spec, as a string; None if there is none. Values (finiteness, exponent range, 1*^6 bohr) are judged by C or below *)
 specFault[spec_Association] := Module[{z, xyz, sh, cart, occ, c, nao, modes},
@@ -819,7 +879,7 @@ qtaimCCreateWfn[spec_Association] := Module[{ptr = newCWfn[spec]},
     registerHandle[ptr, <|"geometry" -> <|"atomicZ" -> N[spec["atomicZ"]], "atomXYZ" -> N[spec["atomXYZ"]]|>|>]]
 ];
 
-$formatNames = {"Unknown", "WFNClassic", "WideWFN", "WFX10", "PGAWFX20", "QTAIMWFX3"};
+$formatNames = {"Unknown", "WFNClassic", "WideWFN", "WFX10", "PGAWFX20", "QTAIMWFX3", "AIMH5"};
 
 qtaimCLoadWfn[path_String] := Module[{pFmt, pErr, pPerm, pSt, ptr, st, fmt},
   If[!cPathQ[path], Return[Failure["InvalidPath", <|"Path" -> path|>], Module]];
@@ -827,7 +887,7 @@ qtaimCLoadWfn[path_String] := Module[{pFmt, pErr, pPerm, pSt, ptr, st, fmt},
   pErr = allocZeroDouble[1];
   pPerm = allocZeroInt32[1];
   pSt = allocZeroInt32[1];
-  ptr = ffi["wfnLoadFile"][cStringPtr[ExpandFileName[path]], pFmt, pErr, pPerm, pSt];
+  ptr = ffi["wfnLoadFile"][cStringPtr[expandAimH5Spec[path]], pFmt, pErr, pPerm, pSt];
   st = First[RawMemoryImport[pSt, {"List", 1}]];
   (* C returns NULL with the status when a load fails; a handle that came with an error status would not be kept *)
   If[!nullPtrQ[ptr] && st != 0, ffi["wfnDestroy"][ptr]];
@@ -963,6 +1023,250 @@ writeWfn[key_String, source_, path_String] :=
     withCWfn[source, Function[{p}, ffi[key][p, cStringPtr[ExpandFileName[path]]]]]];
 qtaimCWriteWideWfn[source_, path_String] := writeWfn["wfnWriteWide", source, path];
 qtaimCWriteWFX3[source_, path_String] := writeWfn["wfnWriteWFX3", source, path];
+qtaimCHasHDF5[] := TrueQ[ffi["hasHDF5"][] != 0];
+qtaimCIsAimH5File[path_String] := If[!cPathQ[path], False, TrueQ[ffi["isAimH5"][cStringPtr[expandAimH5Spec[path]]] != 0]];
+qtaimCWfxToAimH5[wfxPath_String, aimh5Path_String] :=
+  If[!cPathQ[wfxPath] || !cPathQ[aimh5Path], Failure["InvalidPath", <|"WfxPath" -> wfxPath, "AimH5Path" -> aimh5Path|>],
+    ffi["wfxToAimH5"][cStringPtr[ExpandFileName[wfxPath]], cStringPtr[expandAimH5Spec[aimh5Path]]]];
+qtaimCAimH5ToWfx[aimh5Path_String, wfxPath_String] :=
+  If[!cPathQ[aimh5Path] || !cPathQ[wfxPath], Failure["InvalidPath", <|"AimH5Path" -> aimh5Path, "WfxPath" -> wfxPath|>],
+    ffi["aimH5ToWfx"][cStringPtr[expandAimH5Spec[aimh5Path]], cStringPtr[ExpandFileName[wfxPath]]]];
+qtaimCAimH5PopulateMDIntegrals[source_, aimh5Path_String, include2e_Integer: 1, asSparseCOO_Integer: 1, tau_: 1.*^-13,
+  backend_Integer: 2, nThreads_Integer: $ProcessorCount] := Module[{nt, ctx, rc},
+  If[!cPathQ[aimh5Path] || !realQ[tau], Return[Failure["InvalidArgument", <|"Function" -> "qtaimCAimH5PopulateMDIntegrals"|>], Module]];
+  nt = Replace[nThreads, Automatic :> $ProcessorCount];
+  withCWfn[source, Function[{p},
+    ctx = newCtx[backend, nt];
+    If[FailureQ[ctx], ctx,
+      rc = ffi["aimH5PopMD"][ctx, p, cStringPtr[expandAimH5Spec[aimh5Path]], include2e, asSparseCOO, N[tau]];
+      ffi["ctxDestroy"][ctx];
+      rc
+    ]
+  ]]
+];
+qtaimCAimH5ReadCoreEnergy[aimh5Path_String] := Module[{pOut, rc},
+  If[!cPathQ[aimh5Path], Return[Failure["InvalidPath", <|"AimH5Path" -> aimh5Path|>], Module]];
+  pOut = allocZeroDouble[1];
+  rc = ffi["aimH5CoreE"][cStringPtr[expandAimH5Spec[aimh5Path]], pOut];
+  If[rc != 0, Return[Failure["CAimH5Error", <|"Code" -> rc|>], Module]];
+  First[RawMemoryImport[pOut, {"List", 1}]]
+];
+qtaimCAimH5ReadInt1eMatrix[aimh5Path_String, name_String] := Module[{pC, pR, pK, rc, nc, nr, nk, cap, pBuf, flat, ep},
+  If[!cPathQ[aimh5Path] || name === "", Return[Failure["InvalidArgument", <|"Function" -> "qtaimCAimH5ReadInt1eMatrix"|>], Module]];
+  ep = expandAimH5Spec[aimh5Path];
+  pC = allocZeroInt32[1]; pR = allocZeroInt32[1]; pK = allocZeroInt32[1];
+  rc = ffi["aimH5Int1e"][cStringPtr[ep], cStringPtr[name], pC, pR, pK, 0, OpaqueRawPointer[0]];
+  If[rc != 0, Return[Failure["CAimH5Error", <|"Code" -> rc|>], Module]];
+  nc = First[RawMemoryImport[pC, {"List", 1}]];
+  nr = First[RawMemoryImport[pR, {"List", 1}]];
+  nk = First[RawMemoryImport[pK, {"List", 1}]];
+  cap = nc * nr * nk;
+  pBuf = allocZeroDouble[cap];
+  rc = ffi["aimH5Int1eW"][cStringPtr[ep], cStringPtr[name], pC, pR, pK, cap, pBuf];
+  If[rc != 0, Return[Failure["CAimH5Error", <|"Code" -> rc|>], Module]];
+  flat = RawMemoryImport[pBuf, {"List", cap}];
+  If[nc == 1, ArrayReshape[flat, {nr, nk}], ArrayReshape[flat, {nc, nr, nk}]]
+];
+qtaimCAimH5ReadERIDense[aimh5Path_String] := Module[{pN, rc, n, cap, pBuf, flat, ep},
+  If[!cPathQ[aimh5Path], Return[Failure["InvalidPath", <|"AimH5Path" -> aimh5Path|>], Module]];
+  ep = expandAimH5Spec[aimh5Path];
+  pN = allocZeroInt32[1];
+  rc = ffi["aimH5ERI"][cStringPtr[ep], pN, 0, OpaqueRawPointer[0]];
+  If[rc != 0, Return[Failure["CAimH5Error", <|"Code" -> rc|>], Module]];
+  n = First[RawMemoryImport[pN, {"List", 1}]];
+  cap = n^4;
+  pBuf = allocZeroDouble[cap];
+  rc = ffi["aimH5ERIW"][cStringPtr[ep], pN, cap, pBuf];
+  If[rc != 0, Return[Failure["CAimH5Error", <|"Code" -> rc|>], Module]];
+  flat = RawMemoryImport[pBuf, {"List", cap}];
+  ArrayReshape[flat, {n, n, n, n}]
+];
+qtaimCAimH5ReadTopology[aimh5Path_String] := Module[{pN, pRep, rc, n, rep, pCPs, cps, ep},
+  If[!cPathQ[aimh5Path], Return[Failure["InvalidPath", <|"AimH5Path" -> aimh5Path|>], Module]];
+  ep = expandAimH5Spec[aimh5Path];
+  pN = allocZeroInt32[1];
+  pRep = RawMemoryExport[{zeroFFIStruct[cpSearchReportFFIType]}, cpSearchReportFFIType];
+  rc = ffi["aimH5ReadTop"][cStringPtr[ep], pN, 0, OpaqueRawPointer[0], pRep];
+  If[rc != 0, Return[Failure["CAimH5Error", <|"Code" -> rc|>], Module]];
+  n = First[RawMemoryImport[pN, {"List", 1}]];
+  rep = Flatten[RawMemoryRead[pRep]];
+  cps = If[n > 0,
+    pCPs = RawMemoryExport[ConstantArray[zeroFFIStruct[cpFFIType], n], cpFFIType];
+    rc = ffi["aimH5ReadTopW"][cStringPtr[ep], pN, n, pCPs, pRep];
+    If[rc != 0, Return[Failure["CAimH5Error", <|"Code" -> rc|>], Module]];
+    Table[With[{b = Flatten[RawMemoryRead[pCPs, i - 1]]},
+      <|"xyz" -> b[[1 ;; 3]], "rho" -> b[[4]], "gradNorm" -> b[[5]], "hessEig" -> b[[6 ;; 8]], "laplacian" -> b[[9]],
+        "krawczykRadius" -> b[[10]], "rank" -> Round[b[[11]]], "signature" -> Round[b[[12]]], "type" -> Round[b[[13]]],
+        "localTestPassed" -> Round[b[[14]]]|>], {i, n}],
+    {}];
+  <|"nCPs" -> n,
+    "poincareHopf" -> Round[rep[[8]]],
+    "counts" -> Round[rep[[4 ;; 7]]],
+    "criticalPoints" -> cps|>
+];
+qtaimCAimH5ReadBasins[aimh5Path_String] := Module[{pN, pIqa, rc, n, hasIqa, pAt, pErr, ep},
+  If[!cPathQ[aimh5Path], Return[Failure["InvalidPath", <|"AimH5Path" -> aimh5Path|>], Module]];
+  ep = expandAimH5Spec[aimh5Path];
+  pN = allocZeroInt32[1]; pIqa = allocZeroInt32[1];
+  rc = ffi["aimH5ReadBas"][cStringPtr[ep], pN, pIqa, 0, OpaqueRawPointer[0], OpaqueRawPointer[0]];
+  If[rc != 0, Return[Failure["CAimH5Error", <|"Code" -> rc|>], Module]];
+  n = First[RawMemoryImport[pN, {"List", 1}]];
+  hasIqa = First[RawMemoryImport[pIqa, {"List", 1}]];
+  pAt = RawMemoryExport[ConstantArray[zeroFFIStruct[atomResultFFIType], n], atomResultFFIType];
+  pErr = RawMemoryExport[ConstantArray[zeroFFIStruct[basinErrorFFIType], n], basinErrorFFIType];
+  rc = ffi["aimH5ReadBasW"][cStringPtr[ep], pN, pIqa, n, pAt, pErr];
+  If[rc != 0, Return[Failure["CAimH5Error", <|"Code" -> rc|>], Module]];
+  <|"nAtoms" -> n, "hasIQA" -> (hasIqa != 0),
+    "atoms" -> atomStructC /@ readRecords[pAt, n],
+    "errors" -> basinErrorC /@ readRecords[pErr, n]|>
+];
+qtaimCAimH5RunProject[aimh5Path_String, computeIQA_Integer: 1, populateIntegrals_Integer: 1,
+  backend_Integer: 2, nThreads_Integer: $ProcessorCount] := Module[{ctx, pNCP, pNAt, rc, ncp, nat},
+  If[!cPathQ[aimh5Path], Return[Failure["InvalidPath", <|"AimH5Path" -> aimh5Path|>], Module]];
+  If[!(int32Q[computeIQA] && int32Q[populateIntegrals]),
+    Return[Failure["InvalidArgument", <|"Function" -> "qtaimCAimH5RunProject"|>], Module]];
+  ctx = newCtx[backend, nThreads];
+  If[FailureQ[ctx], Return[ctx, Module]];
+  pNCP = allocZeroInt32[1]; pNAt = allocZeroInt32[1];
+  rc = ffi["aimH5RunProj"][ctx, cStringPtr[expandAimH5Spec[aimh5Path]], computeIQA, populateIntegrals, pNCP, pNAt];
+  ncp = First[RawMemoryImport[pNCP, {"List", 1}]];
+  nat = First[RawMemoryImport[pNAt, {"List", 1}]];
+  ffi["ctxDestroy"][ctx];
+  If[!MemberQ[{0, -6}, rc], Return[Failure["CAimH5Error", <|"Code" -> rc|>], Module]];
+  <|"status" -> rc, "nCPs" -> ncp, "nAtoms" -> nat|>
+];
+qtaimCAimH5SetLibver[low_Integer, high_Integer] := (
+  If[!(int32Q[low] && int32Q[high]), Return[Failure["InvalidArgument", <|"Function" -> "qtaimCAimH5SetLibver"|>]]];
+  ffi["aimH5SetLibver"][low, high]
+);
+qtaimCAimH5GetFileLibver[aimh5Path_String] := Module[{pLow, pHigh, rc},
+  If[!cPathQ[aimh5Path], Return[Failure["InvalidPath", <|"AimH5Path" -> aimh5Path|>], Module]];
+  pLow = allocZeroInt32[1]; pHigh = allocZeroInt32[1];
+  rc = ffi["aimH5FileLibver"][cStringPtr[expandAimH5Spec[aimh5Path]], pLow, pHigh];
+  If[rc != 0, Return[Failure["CAimH5Error", <|"Code" -> rc|>], Module]];
+  {First[RawMemoryImport[pLow, {"List", 1}]], First[RawMemoryImport[pHigh, {"List", 1}]]}
+];
+qtaimCAimH5ProjectCreate[aimh5Path_String, title_String: "QTAIM Project"] := (
+  If[!cPathQ[aimh5Path] || !StringQ[title], Return[Failure["InvalidPath", <|"AimH5Path" -> aimh5Path|>]]];
+  ffi["aimH5ProjCreate"][cStringPtr[ExpandFileName[aimh5Path]], cStringPtr[title]]
+);
+qtaimCAimH5AddWfxMolecule[aimh5Path_String, molId_String, wfxPath_String] := (
+  If[!cPathQ[aimh5Path] || !cPathQ[molId] || !cPathQ[wfxPath],
+    Return[Failure["InvalidArgument", <|"Function" -> "qtaimCAimH5AddWfxMolecule"|>]]];
+  ffi["aimH5AddWfxMol"][cStringPtr[ExpandFileName[aimh5Path]], cStringPtr[molId], cStringPtr[ExpandFileName[wfxPath]]]
+);
+qtaimCAimH5ListMolecules[aimh5Path_String] := Module[{ep, pCnt, rc, cnt, cap = 260, pBuf, bytes},
+  If[!cPathQ[aimh5Path], Return[Failure["InvalidPath", <|"AimH5Path" -> aimh5Path|>], Module]];
+  ep = ExpandFileName[aimh5Path];
+  pCnt = allocZeroInt32[1];
+  rc = ffi["aimH5MolCount"][cStringPtr[ep], pCnt];
+  If[rc != 0, Return[Failure["CAimH5Error", <|"Code" -> rc|>], Module]];
+  cnt = First[RawMemoryImport[pCnt, {"List", 1}]];
+  Table[
+    pBuf = RawMemoryExport[ConstantArray[0, cap], "UnsignedInteger8"];
+    rc = ffi["aimH5MolId"][cStringPtr[ep], i - 1, cap, pBuf];
+    If[rc != 0, Return[Failure["CAimH5Error", <|"Code" -> rc|>], Module]];
+    bytes = RawMemoryImport[pBuf, {"List", cap}];
+    FromCharacterCode[TakeWhile[bytes, # != 0 &], "UTF-8"],
+    {i, cnt}
+  ]
+];
+qtaimCAimH5RunAllMolecules[aimh5Path_String, computeIQA_Integer: 1, populateIntegrals_Integer: 1,
+  backend_Integer: 2, nThreads_Integer: $ProcessorCount] := Module[{ctx, pNDone, rc, nd},
+  If[!cPathQ[aimh5Path], Return[Failure["InvalidPath", <|"AimH5Path" -> aimh5Path|>], Module]];
+  If[!(int32Q[computeIQA] && int32Q[populateIntegrals]),
+    Return[Failure["InvalidArgument", <|"Function" -> "qtaimCAimH5RunAllMolecules"|>], Module]];
+  ctx = newCtx[backend, nThreads];
+  If[FailureQ[ctx], Return[ctx, Module]];
+  pNDone = allocZeroInt32[1];
+  rc = ffi["aimH5RunAllMol"][ctx, cStringPtr[ExpandFileName[aimh5Path]], computeIQA, populateIntegrals, pNDone];
+  nd = First[RawMemoryImport[pNDone, {"List", 1}]];
+  ffi["ctxDestroy"][ctx];
+  If[!MemberQ[{0, -6}, rc], Return[Failure["CAimH5Error", <|"Code" -> rc|>], Module]];
+  <|"status" -> rc, "nDone" -> nd|>
+];
+qtaimCAimH5BuildAndStoreApproxDensity[aimh5Spec_String, lmax_Integer: 2, options_Association: <||>,
+  backend_Integer: 2, nThreads_Integer: $ProcessorCount] := Module[{vals, ctx, pOpt, rc},
+  If[!cPathQ[aimh5Spec], Return[Failure["InvalidPath", <|"AimH5Spec" -> aimh5Spec|>], Module]];
+  vals = {lmax, 0, N[Lookup[options, "rhoFloor", 0.]], N[Lookup[options, "boxMargin", 0.]], N[Lookup[options, "ratio", 0.]]};
+  If[!(AllTrue[Take[vals, {3, 5}], NumericQ[#] && Element[#, Reals] &] && int32Q[lmax]),
+    Return[Failure["InvalidMultipoleApproxDensityInput", <|"lmax" -> lmax, "options" -> options|>], Module]];
+  ctx = newCtx[backend, nThreads];
+  If[FailureQ[ctx], Return[ctx, Module]];
+  pOpt = RawMemoryExport[{vals}, multipoleApproxOptionsFFIType];
+  rc = ffi["aimH5BuildApprox"][ctx, cStringPtr[expandAimH5Spec[aimh5Spec]], pOpt];
+  ffi["ctxDestroy"][ctx];
+  rc
+];
+qtaimCAimH5EvalApproxDensity[aimh5Spec_String, pts_List, derivOrder_Integer: 2] := Module[
+  {pSt, mad, st, nPts, pPts, pRho, pGrad, pHess, rc, rhoL, gradL, hessL},
+  If[!cPathQ[aimh5Spec] || !MemberQ[{0, 1, 2}, derivOrder] ||
+      !MatchQ[pts, {{_?NumericQ, _?NumericQ, _?NumericQ} ...}],
+    Return[Failure["InvalidMultipoleApproxDensityInput", <|"aimh5Spec" -> aimh5Spec, "derivOrder" -> derivOrder|>], Module]];
+  pSt = allocZeroInt32[1];
+  mad = ffi["aimH5LoadApprox"][cStringPtr[expandAimH5Spec[aimh5Spec]], OpaqueRawPointer[0], pSt];
+  st = First[RawMemoryImport[pSt, {"List", 1}]];
+  If[NullRawPointerQ[mad], Return[Failure["CAimH5Error", <|"Code" -> st|>], Module]];
+  nPts = Length[pts];
+  pPts = allocDouble[pts];
+  pRho = allocZeroDouble[nPts];
+  pGrad = allocZeroDouble[3 nPts];
+  pHess = allocZeroDouble[9 nPts];
+  rc = ffi["multipoleApproxEval"][mad, nPts, pPts, derivOrder, pRho, pGrad, pHess];
+  rhoL = RawMemoryImport[pRho, {"List", nPts}];
+  gradL = Partition[RawMemoryImport[pGrad, {"List", 3 nPts}], 3];
+  hessL = Map[Partition[#, 3] &, Partition[RawMemoryImport[pHess, {"List", 9 nPts}], 9]];
+  ffi["multipoleApproxDestroy"][mad];
+  If[rc != 0, Return[Failure["CMultipoleApproxDensityEvalError", <|"Code" -> rc|>], Module]];
+  Table[<|"rho" -> rhoL[[i]], "grad" -> If[derivOrder >= 1, gradL[[i]], Missing["NotComputed"]],
+    "hess" -> If[derivOrder >= 2, hessL[[i]], Missing["NotComputed"]]|>, {i, nPts}]
+];
+qtaimCAimH5ReadTracedPaths[aimh5Spec_String] := Module[
+  {ep, pNP, pNPts, rc, nPaths, nPts, pMeta, pXYZ, pRho, pGr, xyzFlat, rhoFlat, grFlat, paths},
+  If[!cPathQ[aimh5Spec], Return[Failure["InvalidPath", <|"AimH5Spec" -> aimh5Spec|>], Module]];
+  ep = expandAimH5Spec[aimh5Spec];
+  pNP = allocZeroInt32[1]; pNPts = allocZeroInt32[1];
+  rc = ffi["aimH5ReadPaths"][cStringPtr[ep], pNP, pNPts, 0, OpaqueRawPointer[0], 0,
+    OpaqueRawPointer[0], OpaqueRawPointer[0], OpaqueRawPointer[0]];
+  If[rc != 0, Return[Failure["CAimH5Error", <|"Code" -> rc|>], Module]];
+  nPaths = First[RawMemoryImport[pNP, {"List", 1}]];
+  nPts   = First[RawMemoryImport[pNPts, {"List", 1}]];
+  If[nPaths == 0 || nPts == 0,
+    Return[<|"nPaths" -> nPaths, "totalPoints" -> nPts, "paths" -> {}|>, Module]];
+  pMeta = RawMemoryExport[ConstantArray[zeroFFIStruct[tracedPathMetaFFIType], nPaths], tracedPathMetaFFIType];
+  pXYZ  = allocZeroDouble[3 nPts];
+  pRho  = allocZeroDouble[nPts];
+  pGr   = allocZeroDouble[nPts];
+  rc = ffi["aimH5ReadPathsW"][cStringPtr[ep], pNP, pNPts, nPaths, pMeta, nPts, pXYZ, pRho, pGr];
+  If[rc != 0, Return[Failure["CAimH5Error", <|"Code" -> rc|>], Module]];
+  xyzFlat = Partition[RawMemoryImport[pXYZ, {"List", 3 nPts}], 3];
+  rhoFlat = RawMemoryImport[pRho, {"List", nPts}];
+  grFlat  = RawMemoryImport[pGr, {"List", nPts}];
+  paths = Table[
+    With[{m = Flatten[RawMemoryRead[pMeta, i - 1]]},
+      With[{np = Round[m[[6]]], off = Round[m[[7]]]},
+        <|
+          "pathKind"          -> Round[m[[1]]],
+          "sourceCPIndex"     -> Round[m[[2]]],
+          "branchSign"        -> Round[m[[3]]],
+          "terminusAtomIndex" -> Round[m[[4]]],
+          "terminusCPIndex"   -> Round[m[[5]]],
+          "nPoints"           -> np,
+          "pointOffset"       -> off,
+          "converged"         -> Round[m[[8]]],
+          "arcLengthBohr"     -> m[[9]],
+          "minRho"            -> m[[10]],
+          "maxRho"            -> m[[11]],
+          "pointsXYZ"         -> xyzFlat[[off + 1 ;; off + np]],
+          "rho"               -> rhoFlat[[off + 1 ;; off + np]],
+          "gradNorm"          -> grFlat[[off + 1 ;; off + np]]
+        |>
+      ]
+    ],
+    {i, nPaths}
+  ];
+  <|"nPaths" -> nPaths, "totalPoints" -> nPts, "paths" -> paths|>
+];
 
 (* the C path buffer holds 3 max_steps doubles, 24 bytes a step; 1e7 steps are 240 MB, far beyond a bond path *)
 qtaimCTraceBondPath[source : _Association | _qtaimCWfnHandle, bcpXYZ_?vec3Q, dirSign_Integer, stepBohr_: 0.02,

@@ -1,4 +1,4 @@
-#include "QTAIM.h"
+#include "qtaim.h"
 
 #include <float.h>
 #include <inttypes.h>

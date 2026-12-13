@@ -10,7 +10,7 @@
  * SPDX-License-Identifier: MIT
  */
 
-#include "QTAIM.h"
+#include "qtaim.h"
 #include "qtaim_internal.h"
 
 static int qtaim_sc_finite(const double *a, size_t n)

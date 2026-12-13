@@ -2,7 +2,7 @@
 #ifndef QTAIM_TEST_INTS_REFERENCE_H
 #define QTAIM_TEST_INTS_REFERENCE_H
 
-#include "QTAIM.h"
+#include "qtaim.h"
 #include <math.h>
 #include <stdio.h>
 #include <stdlib.h>

@@ -29,6 +29,7 @@ option(QTAIM_ENABLE_OPENMP "Enable OpenMP parallel backend alongside native OS t
 option(QTAIM_USE_SYSTEM_BLAS "Tier 1: Use system BLAS and LAPACK when available" ON)
 option(QTAIM_FETCH_LAPACK "Tier 2: Fetch Reference-LAPACK when system BLAS/LAPACK is absent" OFF)
 option(QTAIM_ENABLE_WOLFRAM "Enable Wolfram Language 15 native, FFI, and out-of-source .nb targets" ON)
+option(QTAIM_ENABLE_HDF5 "Enable aimh5 v1.0 HDF5 storage support when libhdf5 is available" ON)
 option(QTAIM_ENABLE_COVERAGE "Instrument the library and the tests for Clang source-based coverage" OFF)
 
 # Coverage: every target is instrumented, and each test writes its own profile (see the CTest labels at the end);
@@ -80,6 +81,27 @@ if(NOT QTAIM_LINALG_DEFS)
   message(STATUS "QTAIM Linear Algebra: Tier 3 (Built-in pure-C17 mathlib)")
 endif()
 
+set(QTAIM_HDF5_LIBS "")
+set(QTAIM_HDF5_INCS "")
+set(QTAIM_HDF5_FOUND OFF)
+if(QTAIM_ENABLE_HDF5)
+  find_package(HDF5 QUIET COMPONENTS C)
+  if(HDF5_FOUND)
+    set(QTAIM_HDF5_FOUND ON)
+    if(TARGET HDF5::HDF5)
+      set(QTAIM_HDF5_LIBS HDF5::HDF5)
+    else()
+      set(QTAIM_HDF5_LIBS ${HDF5_C_LIBRARIES} ${HDF5_LIBRARIES})
+      set(QTAIM_HDF5_INCS ${HDF5_INCLUDE_DIRS})
+    endif()
+    message(STATUS "QTAIM aimh5 Storage: enabled (HDF5 found)")
+  else()
+    message(STATUS "QTAIM aimh5 Storage: disabled (libhdf5 not found; .wfx / text fallback active)")
+  endif()
+else()
+  message(STATUS "QTAIM aimh5 Storage: disabled via QTAIM_ENABLE_HDF5=OFF (.wfx / text fallback active)")
+endif()
+
 function(qtaim_apply_c_flags tgt use_ext_linalg)
   if(MSVC)
     target_compile_options(${tgt} PRIVATE /W4 /WX)
@@ -111,15 +133,32 @@ function(qtaim_apply_c_flags tgt use_ext_linalg)
     target_compile_definitions(${tgt} PRIVATE ${QTAIM_LINALG_DEFS})
     target_link_libraries(${tgt} PRIVATE ${QTAIM_LINALG_LIBS})
   endif()
+  if(QTAIM_HDF5_FOUND)
+    target_compile_definitions(${tgt} PRIVATE QTAIM_HAVE_HDF5=1)
+    if(QTAIM_HDF5_INCS)
+      target_include_directories(${tgt} SYSTEM PRIVATE ${QTAIM_HDF5_INCS})
+    endif()
+    target_link_libraries(${tgt} PRIVATE ${QTAIM_HDF5_LIBS})
+  endif()
 endfunction()
 
 set(QTAIM_MODULE_RELPATHS
   "src/qtaim_linalg.c"
-  "src/QTAIM.c"
+  "src/qtaim_ctx.c"
+  "src/qtaim_wfn_core.c"
+  "src/qtaim_jet_maxwell.c"
+  "src/qtaim_basin_ray.c"
   "src/qtaim_basin.c"
   "src/qtaim_basin_flow.c"
   "src/qtaim_ints_md.c"
-  "src/qtaim_wfx.c"
+  "src/qtaim_wfx_parse.c"
+  "src/qtaim_wfx_4c.c"
+  "src/qtaim_wfx_write.c"
+  "src/qtaim_wfx_em_frames.c"
+  "src/qtaim_aimh5_io.c"
+  "src/qtaim_aimh5_wfx.c"
+  "src/qtaim_aimh5_project.c"
+  "src/qtaim_wfx_4c_engine.c"
   "src/qtaim_wfx_4c_iqa.c"
   "src/qtaim_mc.c"
   "src/qtaim_sym_crystal.c"
@@ -127,7 +166,8 @@ set(QTAIM_MODULE_RELPATHS
   "src/qtaim_zero_ode.c"
   "src/qtaim_h2p_lchem.c"
   "src/qtaim_cps.c"
-  "src/qtaim_multipole_approx_density.c"
+  "src/qtaim_approx_density_build.c"
+  "src/qtaim_approx_density_persistence.c"
   "src/qtaim_inertia.c"
   "src/qtaim_state_check.c"
   "src/qtaim_selector.c"
@@ -158,11 +198,13 @@ target_include_directories(qtaim_static
 set_target_properties(qtaim_static PROPERTIES OUTPUT_NAME qtaim_static POSITION_INDEPENDENT_CODE ON)
 qtaim_apply_c_flags(qtaim_static TRUE)
 
-# 3. Single-File Drop-In Amalgamation Target (build/amalgamation/{QTAIM.h,QTAIM.c})
+# 3. Single-File Drop-In Amalgamation Target (build/amalgamation/{qtaim.h,qtaim.c})
 set(QTAIM_AMALG_DIR "${CMAKE_CURRENT_BINARY_DIR}/amalgamation")
-set(QTAIM_AMALG_H   "${QTAIM_AMALG_DIR}/QTAIM.h")
-set(QTAIM_AMALG_C   "${QTAIM_AMALG_DIR}/QTAIM.c")
+set(QTAIM_AMALG_H   "${QTAIM_AMALG_DIR}/qtaim.h")
+set(QTAIM_AMALG_C   "${QTAIM_AMALG_DIR}/qtaim.c")
 string(REPLACE ";" "," QTAIM_MODS_CSV "${QTAIM_MODULE_RELPATHS}")
+
+file(GLOB QTAIM_PUBLIC_SUBHEADERS CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/include/qtaim/*.h")
 
 add_custom_command(
   OUTPUT "${QTAIM_AMALG_H}" "${QTAIM_AMALG_C}"
@@ -171,8 +213,12 @@ add_custom_command(
           "-DOUT_DIR=${QTAIM_AMALG_DIR}"
           "-DMODULE_FILES=${QTAIM_MODS_CSV}"
           -P "${CMAKE_CURRENT_SOURCE_DIR}/tools/amalgamate_qtaim.cmake"
-  DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/include/QTAIM.h"
+  DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/include/qtaim.h"
+          ${QTAIM_PUBLIC_SUBHEADERS}
           "${CMAKE_CURRENT_SOURCE_DIR}/src/qtaim_internal.h"
+          "${CMAKE_CURRENT_SOURCE_DIR}/src/qtaim_4c_internal.h"
+          "${CMAKE_CURRENT_SOURCE_DIR}/src/qtaim_wfx_internal.h"
+          "${CMAKE_CURRENT_SOURCE_DIR}/src/qtaim_aimh5_internal.h"
           "${CMAKE_CURRENT_SOURCE_DIR}/tools/amalgamate_qtaim.cmake"
           ${QTAIM_MODULE_RELPATHS}
   COMMENT "Generating single-file ISO C17 amalgamation ${QTAIM_AMALG_C}"
@@ -255,6 +301,7 @@ qtaim_add_c_test_pair(stack1_linalg linalg)
 qtaim_add_c_test_pair(stack1_basis basis)
 qtaim_add_c_test_pair(stack1_integrals_h2p integrals_h2p)
 qtaim_add_c_test_pair(stack1_wfn_formats wfn_formats LOCK wfn_formats_scratch)
+qtaim_add_c_test_pair(stack1_aimh5 aimh5 LOCK aimh5_scratch)
 qtaim_add_c_test_pair(stack1_auto_scf auto_scf)
 qtaim_add_c_test_pair(stack1_state_checks state_checks LOCK state_checks_scratch CASES accessor rdm spectral scf scf_gauge scf_ties scf_input)
 qtaim_add_c_test_pair(stack1_selector selector)
@@ -415,22 +462,22 @@ endif()
 set(QTAIM_HOST_ROOT "${CMAKE_CURRENT_SOURCE_DIR}/..")
 add_custom_target(sync_host_amalgamation
   COMMAND "${CMAKE_COMMAND}" -E make_directory "${QTAIM_HOST_ROOT}/dirac/src/qtaim"
-  COMMAND "${CMAKE_COMMAND}" -E copy_if_different "${QTAIM_AMALG_H}" "${QTAIM_HOST_ROOT}/dirac/src/qtaim/QTAIM.h"
-  COMMAND "${CMAKE_COMMAND}" -E copy_if_different "${QTAIM_AMALG_C}" "${QTAIM_HOST_ROOT}/dirac/src/qtaim/QTAIM.c"
+  COMMAND "${CMAKE_COMMAND}" -E copy_if_different "${QTAIM_AMALG_H}" "${QTAIM_HOST_ROOT}/dirac/src/qtaim/qtaim.h"
+  COMMAND "${CMAKE_COMMAND}" -E copy_if_different "${QTAIM_AMALG_C}" "${QTAIM_HOST_ROOT}/dirac/src/qtaim/qtaim.c"
   COMMAND "${CMAKE_COMMAND}" -E make_directory "${QTAIM_HOST_ROOT}/dalton/DALTON/aim"
-  COMMAND "${CMAKE_COMMAND}" -E copy_if_different "${QTAIM_AMALG_H}" "${QTAIM_HOST_ROOT}/dalton/DALTON/aim/QTAIM.h"
-  COMMAND "${CMAKE_COMMAND}" -E copy_if_different "${QTAIM_AMALG_C}" "${QTAIM_HOST_ROOT}/dalton/DALTON/aim/QTAIM.c"
+  COMMAND "${CMAKE_COMMAND}" -E copy_if_different "${QTAIM_AMALG_H}" "${QTAIM_HOST_ROOT}/dalton/DALTON/aim/qtaim.h"
+  COMMAND "${CMAKE_COMMAND}" -E copy_if_different "${QTAIM_AMALG_C}" "${QTAIM_HOST_ROOT}/dalton/DALTON/aim/qtaim.c"
   COMMAND "${CMAKE_COMMAND}" -E make_directory "${QTAIM_HOST_ROOT}/OpenMolcas/src/qtaim_util"
-  COMMAND "${CMAKE_COMMAND}" -E copy_if_different "${QTAIM_AMALG_H}" "${QTAIM_HOST_ROOT}/OpenMolcas/src/qtaim_util/QTAIM.h"
-  COMMAND "${CMAKE_COMMAND}" -E copy_if_different "${QTAIM_AMALG_C}" "${QTAIM_HOST_ROOT}/OpenMolcas/src/qtaim_util/QTAIM.c"
+  COMMAND "${CMAKE_COMMAND}" -E copy_if_different "${QTAIM_AMALG_H}" "${QTAIM_HOST_ROOT}/OpenMolcas/src/qtaim_util/qtaim.h"
+  COMMAND "${CMAKE_COMMAND}" -E copy_if_different "${QTAIM_AMALG_C}" "${QTAIM_HOST_ROOT}/OpenMolcas/src/qtaim_util/qtaim.c"
   COMMAND "${CMAKE_COMMAND}" -E make_directory "${QTAIM_HOST_ROOT}/pyscf/pyscf/lib/qtaim"
-  COMMAND "${CMAKE_COMMAND}" -E copy_if_different "${QTAIM_AMALG_H}" "${QTAIM_HOST_ROOT}/pyscf/pyscf/lib/qtaim/QTAIM.h"
-  COMMAND "${CMAKE_COMMAND}" -E copy_if_different "${QTAIM_AMALG_C}" "${QTAIM_HOST_ROOT}/pyscf/pyscf/lib/qtaim/QTAIM.c"
+  COMMAND "${CMAKE_COMMAND}" -E copy_if_different "${QTAIM_AMALG_H}" "${QTAIM_HOST_ROOT}/pyscf/pyscf/lib/qtaim/qtaim.h"
+  COMMAND "${CMAKE_COMMAND}" -E copy_if_different "${QTAIM_AMALG_C}" "${QTAIM_HOST_ROOT}/pyscf/pyscf/lib/qtaim/qtaim.c"
   COMMAND "${CMAKE_COMMAND}" -E make_directory "${QTAIM_HOST_ROOT}/cp2k/src/qtaim"
-  COMMAND "${CMAKE_COMMAND}" -E copy_if_different "${QTAIM_AMALG_H}" "${QTAIM_HOST_ROOT}/cp2k/src/qtaim/QTAIM.h"
-  COMMAND "${CMAKE_COMMAND}" -E copy_if_different "${QTAIM_AMALG_C}" "${QTAIM_HOST_ROOT}/cp2k/src/qtaim/QTAIM.c"
+  COMMAND "${CMAKE_COMMAND}" -E copy_if_different "${QTAIM_AMALG_H}" "${QTAIM_HOST_ROOT}/cp2k/src/qtaim/qtaim.h"
+  COMMAND "${CMAKE_COMMAND}" -E copy_if_different "${QTAIM_AMALG_C}" "${QTAIM_HOST_ROOT}/cp2k/src/qtaim/qtaim.c"
   DEPENDS qtaim_amalgamation
-  COMMENT "Synchronizing amalgamated QTAIM.h + QTAIM.c into DIRAC, Dalton, OpenMolcas, PySCF, and CP2K"
+  COMMENT "Synchronizing amalgamated qtaim.h + qtaim.c into DIRAC, Dalton, OpenMolcas, PySCF, and CP2K"
   VERBATIM
 )
 
@@ -618,7 +665,12 @@ elseif(CMAKE_C_COMPILER_ID STREQUAL "GNU")
   endif()
 endif()
 if(QTAIM_HEADER_CXX_CMD)
-  add_test(NAME stack1_header_cxx17 COMMAND ${QTAIM_HEADER_CXX_CMD} "${CMAKE_CURRENT_SOURCE_DIR}/include/QTAIM.h")
+  if(MSVC)
+    set(_qtaim_cxx_inc "/I${CMAKE_CURRENT_SOURCE_DIR}/include")
+  else()
+    set(_qtaim_cxx_inc "-I${CMAKE_CURRENT_SOURCE_DIR}/include")
+  endif()
+  add_test(NAME stack1_header_cxx17 COMMAND ${QTAIM_HEADER_CXX_CMD} "${_qtaim_cxx_inc}" "${CMAKE_CURRENT_SOURCE_DIR}/include/qtaim.h")
   add_test(NAME stack1_header_cxx17_amalgamated COMMAND ${QTAIM_HEADER_CXX_CMD} "${QTAIM_AMALG_H}")
 else()
   message(STATUS "No C++ front end found: the C++17 header tests are not registered")

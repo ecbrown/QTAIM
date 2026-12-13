@@ -3,7 +3,7 @@
  * their basin integrals against reference values.
  * SPDX-License-Identifier: MIT
  */
-#include "QTAIM.h"
+#include "qtaim.h"
 
 #include <math.h>
 #include <stdio.h>

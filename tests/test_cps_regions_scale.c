@@ -15,7 +15,7 @@
  * address space holds is refused with QTAIM_ERR_NOMEM before it is called.
  * SPDX-License-Identifier: MIT
  */
-#include "QTAIM.h"
+#include "qtaim.h"
 
 #include <math.h>
 #include <stdint.h>

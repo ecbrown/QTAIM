@@ -2,7 +2,7 @@
 (* TestQTAIMStateChecks.wls - the native Wolfram state checks (QTAIM.wl) against libqtaim called through QTAIMC.wl.
 
    qtaimStateCheckRDM and qtaimStateCheckSpectral compute the reports of qtaim_state_check_rdm and
-   qtaim_state_check_spectral from the definitions in include/QTAIM.h with whole-matrix operations; the C functions
+   qtaim_state_check_spectral from the definitions in include/qtaim.h with whole-matrix operations; the C functions
    use loops and no complex type. The test compares the two on the inputs of tests/test_state_checks.c and on random
    complex Hermitian, generic, unitary and Kramers-pair data. Counts and 0/1 verdicts must agree exactly; the other
    fields to 1e-14 relative, with an absolute floor where the quantity is roundoff of a sum: 1e-14 for the traces and
@@ -52,7 +52,7 @@ loadInfo = qtaimCLoadLibrary[libPath];
 assertTrue[AssociationQ[loadInfo] && loadInfo["status"] === "loaded", "ForeignFunctionLoad libqtaim"];
 
 (* ------------------------------------------------------------------------------------------------------------ *)
-(* Report fields, in the order of the C structs in include/QTAIM.h                                               *)
+(* Report fields, in the order of the C structs in include/qtaim.h                                               *)
 (* ------------------------------------------------------------------------------------------------------------ *)
 
 rdmIntFields = {"n_spinors", "matches", "control_supplied", "control_rejected"};

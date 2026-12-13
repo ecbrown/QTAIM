@@ -212,6 +212,134 @@ class ResultIOTest(unittest.TestCase):
             with self.assertRaisesRegex(rio.ResultFormatError, "external or soft links"):
                 rio.validate_hdf5(rio.read_json(manifest), manifest)
 
+    def test_pack_into_and_load_from_aimh5_round_trip(self) -> None:
+        try:
+            import h5py
+        except ImportError:
+            self.skipTest("optional h5py dependency is not installed")
+
+        original = sample_document()
+        original["metadata"].update({
+            "note": "aimh5 project test",
+            "state_1rdm": {
+                "wfx_state": 1, "root": 1, "symmetry": 17,
+                "kind": "COSCI_GOSCIP_UNRELAXED",
+            },
+            "cosci_trdm_density": {
+                "source_program": "PAMGOS", "density_kind": "COSCI_GOSCIP_UNRELAXED",
+                "state_root": 1, "state_symmetry": 17, "wfx_state": 1,
+                "symmetry_label": "1u", "source_wfx_sha256": original["provenance"]["input_sha256"],
+            },
+            "state_identity": {
+                "schema": "qtaim.state_identity.v1",
+                "native_state": {
+                    "root": 1, "symmetry_index": 17, "symmetry_index_role": "source_symmetry_index",
+                    "wfx_ordinal": 1, "density_kind": "COSCI_GOSCIP_UNRELAXED",
+                },
+                "wfx": {
+                    "sha256": original["provenance"]["input_sha256"], "container_1rdm_kind": "CI_UNRELAXED",
+                    "kramers_1rdm_kind": "COSCI_GOSCIP_UNRELAXED", "ensemble_label": "COSCI_1u_R1",
+                },
+                "source": {
+                    "program": "PAMGOS", "artifact_kind": "PAMGOS_COSCI_HDF5",
+                    "checkpoint_basename": "F-cosci.h5", "checkpoint_sha256": "b" * 64,
+                    "checkpoint_file_sha256_verified": True,
+                    "receipt": {
+                        "kind": "PAMGOS_COSCI_ROOT_MANIFEST", "sha256": "c" * 64,
+                        "checkpoint_sha256": "b" * 64,
+                        "selected_record": {
+                            "source_root": 1, "source_symmetry_index": 17, "source_symmetry_label": "1u",
+                            "wfx_sha256": original["provenance"]["input_sha256"], "wfx_source_program": "PAMGOS",
+                            "ci_vector_record_sha256": "d" * 64,
+                            "determinant_record_sha256": "e" * 64,
+                            "hdf5_active_dm1_record_sha256": "f" * 64,
+                            "mdtriv_file_sha256": "0" * 64,
+                        },
+                    },
+                    "native_1rdm_comparison": {
+                        "dimension": 20, "max_abs_difference": 0.0,
+                        "absolute_tolerance": 1.0e-12, "wfx_ordinal": 1,
+                    },
+                },
+            },
+        })
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            aimh5_path = root / "project.aimh5"
+            with h5py.File(aimh5_path, "w") as h5:
+                h5.create_group("geometry")
+                h5.create_group("qtaim")
+            packed = rio.pack_into_aimh5(original, aimh5_path)
+            self.assertEqual(packed["arrays"]["rho"]["storage"], {
+                "format": "hdf5",
+                "file": "project.aimh5",
+                "dataset": "/qtaim/arrays/rho",
+            })
+            restored = rio.load_from_aimh5(aimh5_path)
+            self.assertEqual(restored, original)
+            with self.assertRaises(FileExistsError):
+                rio.pack_into_aimh5(original, aimh5_path, overwrite=False)
+
+    def test_pack_hdf5_libver_and_multi_molecule_aimh5_round_trip(self) -> None:
+        try:
+            import h5py
+        except ImportError:
+            self.skipTest("optional h5py dependency is not installed")
+
+        doc_a = sample_document()
+        doc_b = sample_document()
+        doc_b["metadata"]["note"] = "molecule B"
+        doc_b["quantities"]["electron_count"]["value"] = 4.0
+        doc_b["arrays"]["rho"] = rio.inline_array([2.0, 1.0, 0.5, 0.25], [2, 2], "electron/bohr^3")
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            manifest = root / "libver.json"
+            rio.pack_hdf5(doc_a, manifest, "libver.h5")
+            with h5py.File(root / "libver.h5", "r") as h5_lv:
+                self.assertEqual(h5_lv.attrs.get("hdf5_libver"), "v110")
+
+            multi = root / "multi.aimh5"
+            with h5py.File(multi, "w", libver=("v110", "v110")) as h5:
+                proj = h5.create_group("project")
+                proj.attrs["active_molecule"] = "mol_a"
+                mols = h5.create_group("molecules")
+                for mid in ("mol_a", "mol_b"):
+                    gm = mols.create_group(mid)
+                    gm.create_group("geometry")
+                    gm.create_group("qtaim")
+
+            packed_a = rio.pack_into_aimh5(doc_a, multi, molecule="mol_a")
+            packed_b = rio.pack_into_aimh5(doc_b, f"{multi}#mol_b")
+            self.assertEqual(packed_a["arrays"]["rho"]["storage"]["dataset"], "/molecules/mol_a/qtaim/arrays/rho")
+            self.assertEqual(packed_b["arrays"]["rho"]["storage"]["dataset"], "/molecules/mol_b/qtaim/arrays/rho")
+            self.assertEqual(rio.load_from_aimh5(f"{multi}#mol_a"), doc_a)
+            self.assertEqual(rio.load_from_aimh5(multi, molecule="mol_b"), doc_b)
+            # Active molecule resolution without explicit suffix resolves mol_a
+            self.assertEqual(rio.load_from_aimh5(multi), doc_a)
+
+            # Default .h5 extension for AIM HDF5 multi-molecule container (dirac-tests.h5)
+            dirac_h5 = root / "dirac-tests.h5"
+            with h5py.File(dirac_h5, "w", libver=("v110", "v110")) as h5:
+                h5.attrs["format"] = "aimh5"
+                h5.attrs["format_name"] = "AIM HDF5"
+                proj = h5.create_group("project")
+                proj.attrs["active_molecule"] = "h2p_asym"
+                mols = h5.create_group("molecules")
+                gm = mols.create_group("h2p_asym")
+                gm.create_group("geometry")
+                gm.create_group("qtaim")
+            packed_dirac = rio.pack_into_aimh5(doc_a, dirac_h5, molecule="h2p_asym")
+            self.assertEqual(packed_dirac["arrays"]["rho"]["storage"], {
+                "format": "hdf5",
+                "file": "dirac-tests.h5",
+                "dataset": "/molecules/h2p_asym/qtaim/arrays/rho",
+            })
+            manifest_h5 = root / "dirac_manifest.json"
+            rio.write_json(packed_dirac, manifest_h5)
+            rio.validate_hdf5(rio.read_json(manifest_h5), manifest_h5)
+            self.assertEqual(rio.load_from_aimh5(f"{dirac_h5}#h2p_asym"), doc_a)
+
 
 if __name__ == "__main__":
     unittest.main()

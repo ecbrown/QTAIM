@@ -5,7 +5,7 @@
  * the flat interface; and refusal of a QED Bethe-log request outside the published range.
  * SPDX-License-Identifier: MIT
  */
-#include "QTAIM.h"
+#include "qtaim.h"
 
 #include <math.h>
 #include <stdio.h>

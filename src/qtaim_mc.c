@@ -630,18 +630,18 @@ int32_t qtaim_mc_state_attach_electrons_source(
     return qtaim_mc_rebuild_centers(mc);
 }
 
-int32_t qtaim_mc_state_add_species_gto(
+static int32_t qtaim_mc_add_species_gto_ex(
     qtaim_mc_state *mc, const char *symbol, double mass_me, double charge, double spin,
     int32_t statistics, double n_particles, int32_t n_prims, const double *center_xyz,
-    const int32_t *prim_type, const double *prim_exp, int32_t n_orb,
-    const double *mo_occ, const double *mo_C, const double *gamma_prim)
+    const int32_t *prim_type, const int32_t *prim_lxyz_explicit, const double *prim_exp,
+    int32_t n_orb, const double *mo_occ, const double *mo_C, const double *gamma_prim)
 {
     if (!mc || !symbol || !symbol[0] || !isfinite(mass_me) || !(mass_me > 0.0) ||
         !isfinite(charge) || !isfinite(spin) || spin < 0.0 ||
         (statistics != QTAIM_MC_FERMION && statistics != QTAIM_MC_BOSON &&
          statistics != QTAIM_MC_DISTINGUISHABLE) ||
         !isfinite(n_particles) || n_particles < 0.0 ||
-        n_prims <= 0 || !center_xyz || !prim_type || !prim_exp) {
+        n_prims <= 0 || !center_xyz || (!prim_type && !prim_lxyz_explicit) || !prim_exp) {
         return QTAIM_ERR_ARG;
     }
     int have_mo = (n_orb > 0 && mo_occ && mo_C);
@@ -694,12 +694,27 @@ int32_t qtaim_mc_state_add_species_gto(
     }
 
     memcpy(sp.center_xyz, center_xyz, n_ctr3 * sizeof(double));
-    memcpy(sp.prim_type, prim_type, np * sizeof(int32_t));
     memcpy(sp.prim_exp, prim_exp, np * sizeof(double));
     for (int32_t mu = 0; mu < n_prims; ++mu) {
-        if (qtaim_keith_type_to_lxyz(prim_type[mu], sp.prim_lxyz + 3 * mu) != QTAIM_OK) {
-            qtaim_mc_species_free(&sp);
-            return QTAIM_ERR_PARSE;
+        if (prim_lxyz_explicit) {
+            int32_t lx = prim_lxyz_explicit[3 * mu + 0];
+            int32_t ly = prim_lxyz_explicit[3 * mu + 1];
+            int32_t lz = prim_lxyz_explicit[3 * mu + 2];
+            if (lx < 0 || ly < 0 || lz < 0) {
+                qtaim_mc_species_free(&sp);
+                return QTAIM_ERR_PARSE;
+            }
+            sp.prim_lxyz[3 * mu + 0] = lx;
+            sp.prim_lxyz[3 * mu + 1] = ly;
+            sp.prim_lxyz[3 * mu + 2] = lz;
+            int32_t kt = prim_type ? prim_type[mu] : qtaim_lxyz_to_keith_type(lx, ly, lz);
+            sp.prim_type[mu] = kt > 0 ? kt : 1;
+        } else {
+            sp.prim_type[mu] = prim_type[mu];
+            if (qtaim_keith_type_to_lxyz(prim_type[mu], sp.prim_lxyz + 3 * mu) != QTAIM_OK) {
+                qtaim_mc_species_free(&sp);
+                return QTAIM_ERR_PARSE;
+            }
         }
     }
 
@@ -743,6 +758,17 @@ int32_t qtaim_mc_state_add_species_gto(
     mc->species[mc->n_species++] = sp;
     qtaim_mc_update_scratch_size(mc);
     return qtaim_mc_rebuild_centers(mc);
+}
+
+int32_t qtaim_mc_state_add_species_gto(
+    qtaim_mc_state *mc, const char *symbol, double mass_me, double charge, double spin,
+    int32_t statistics, double n_particles, int32_t n_prims, const double *center_xyz,
+    const int32_t *prim_type, const double *prim_exp, int32_t n_orb,
+    const double *mo_occ, const double *mo_C, const double *gamma_prim)
+{
+    return qtaim_mc_add_species_gto_ex(
+        mc, symbol, mass_me, charge, spin, statistics, n_particles,
+        n_prims, center_xyz, prim_type, NULL, prim_exp, n_orb, mo_occ, mo_C, gamma_prim);
 }
 
 int32_t qtaim_mc_state_add_species_source(
@@ -1054,6 +1080,7 @@ qtaim_mc_state *qtaim_mc_state_load_buffer(const char *buf, size_t len, int32_t 
         }
         double *ctr = (double *)malloc(n_ctr3 * sizeof(double));
         int32_t *ptyp = (int32_t *)malloc(np * sizeof(int32_t));
+        int32_t *plxyz = NULL;
         double *pexp = (double *)malloc(np * sizeof(double));
         if (!ctr || !ptyp || !pexp) {
             free(ctr); free(ptyp); free(pexp);
@@ -1061,10 +1088,23 @@ qtaim_mc_state *qtaim_mc_state_load_buffer(const char *buf, size_t len, int32_t 
             if (status_out) *status_out = QTAIM_ERR_NOMEM;
             return NULL;
         }
+        int has_sp_lxyz = (qtaim_mc_find_tag_in_span(sp_body, sp_close, "<Species Primitive Exponents Lx Ly Lz>") != NULL);
+        if (has_sp_lxyz) {
+            plxyz = (int32_t *)malloc(n_ctr3 * sizeof(int32_t));
+            if (!plxyz) {
+                free(ctr); free(ptyp); free(pexp);
+                qtaim_mc_state_destroy(mc);
+                if (status_out) *status_out = QTAIM_ERR_NOMEM;
+                return NULL;
+            }
+        }
         if (!qtaim_mc_block_reals_span(sp_body, sp_close, "<Species Primitive Centers>", "</Species Primitive Centers>", n_ctr3, ctr) ||
             !qtaim_mc_block_ints_span(sp_body, sp_close, "<Species Primitive Types>", "</Species Primitive Types>", np, ptyp) ||
-            !qtaim_mc_block_reals_span(sp_body, sp_close, "<Species Primitive Exponents>", "</Species Primitive Exponents>", np, pexp)) {
-            free(ctr); free(ptyp); free(pexp);
+            !qtaim_mc_block_reals_span(sp_body, sp_close, "<Species Primitive Exponents>", "</Species Primitive Exponents>", np, pexp) ||
+            (has_sp_lxyz &&
+             !qtaim_mc_block_ints_span(sp_body, sp_close, "<Species Primitive Exponents Lx Ly Lz>",
+                                       "</Species Primitive Exponents Lx Ly Lz>", n_ctr3, plxyz))) {
+            free(ctr); free(ptyp); free(plxyz); free(pexp);
             qtaim_mc_state_destroy(mc);
             if (status_out) *status_out = QTAIM_ERR_PARSE;
             return NULL;
@@ -1085,9 +1125,9 @@ qtaim_mc_state *qtaim_mc_state_load_buffer(const char *buf, size_t len, int32_t 
                         add_rc = QTAIM_ERR_NOMEM;
                     } else if (qtaim_mc_block_reals_span(sp_body, sp_close, "<Species Natural Orbital Occupations>", "</Species Natural Orbital Occupations>", (size_t)n_orb, occ) &&
                                qtaim_mc_block_reals_span(sp_body, sp_close, "<Species Natural Orbital Coefficients>", "</Species Natural Orbital Coefficients>", norb_np, moc)) {
-                        add_rc = qtaim_mc_state_add_species_gto(
+                        add_rc = qtaim_mc_add_species_gto_ex(
                             mc, sym_tok, mass_me, charge, spin, stats, n_part,
-                            n_prims, ctr, ptyp, pexp, n_orb, occ, moc, NULL);
+                            n_prims, ctr, ptyp, plxyz, pexp, n_orb, occ, moc, NULL);
                     }
                     free(occ); free(moc);
                 }
@@ -1097,13 +1137,13 @@ qtaim_mc_state *qtaim_mc_state_load_buffer(const char *buf, size_t len, int32_t 
             if (!gp) {
                 add_rc = QTAIM_ERR_NOMEM;
             } else if (qtaim_mc_block_reals_span(sp_body, sp_close, "<Species Primitive 1-RDM>", "</Species Primitive 1-RDM>", np2, gp)) {
-                add_rc = qtaim_mc_state_add_species_gto(
+                add_rc = qtaim_mc_add_species_gto_ex(
                     mc, sym_tok, mass_me, charge, spin, stats, n_part,
-                    n_prims, ctr, ptyp, pexp, 0, NULL, NULL, gp);
+                    n_prims, ctr, ptyp, plxyz, pexp, 0, NULL, NULL, gp);
             }
             free(gp);
         }
-        free(ctr); free(ptyp); free(pexp);
+        free(ctr); free(ptyp); free(plxyz); free(pexp);
         if (add_rc != QTAIM_OK) {
             qtaim_mc_state_destroy(mc);
             if (status_out) *status_out = add_rc;

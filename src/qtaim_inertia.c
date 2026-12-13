@@ -10,7 +10,7 @@
  * SPDX-License-Identifier: MIT
  */
 
-#include "QTAIM.h"
+#include "qtaim.h"
 #include "qtaim_internal.h"
 
 #define QTAIM_INERTIA_TOL   1e-10

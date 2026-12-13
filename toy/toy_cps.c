@@ -7,7 +7,7 @@
  * usage: toy_cps [-j threads] [-o reproducer_dir] [n_random [seed]] | repro FILE...
  * SPDX-License-Identifier: MIT
  */
-#include "QTAIM.h"
+#include "qtaim.h"
 #include "toy_field.h"
 
 #include <time.h>

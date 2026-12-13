@@ -3,7 +3,7 @@
  * the local test of its bond critical point.
  * SPDX-License-Identifier: MIT
  */
-#include "QTAIM.h"
+#include "qtaim.h"
 #include "qtaim_test_threads.h"
 
 #include <stdio.h>

@@ -178,7 +178,7 @@ eqDisplayCell = Cell[
 
 nbExpr = Notebook[{
   Cell["QTAIM Triple-Stack Verified Reference Notebook", "Title", CellTags -> "QTAIM_Top"],
-  Cell["Generated and evaluated out-of-source in the CMake build directory from CONVENTIONS.md, QTAIM.h / QTAIM.c (ISO C17 + OpenMP + native OS threads), QTAIM.wl (WL15 Native), and QTAIMC.wl (WL15 ForeignFunctionLoad).", "Subtitle"],
+  Cell["Generated and evaluated out-of-source in the CMake build directory from CONVENTIONS.md, qtaim.h / qtaim.c (ISO C17 + OpenMP + native OS threads), QTAIM.wl (WL15 Native), and QTAIMC.wl (WL15 ForeignFunctionLoad).", "Subtitle"],
   Cell["1. Initialization & ForeignFunctionLoad Binding", "Section", CellTags -> "Sec_Init"],
   cell1,
   Cell["2. Authoritative Conventions Contract (qtaim.conventions.v1)", "Section", CellTags -> "Sec_Conventions"],

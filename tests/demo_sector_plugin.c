@@ -8,7 +8,7 @@
  * SPDX-License-Identifier: MIT
  */
 
-#include "QTAIM.h"
+#include "qtaim.h"
 #include <math.h>
 #include <stdlib.h>
 

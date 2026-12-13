@@ -7,7 +7,7 @@
  * maximum between its nuclei (Li2), and the crystal models refuse cells whose lattice sums would be cut short.
  * SPDX-License-Identifier: MIT
  */
-#include "QTAIM.h"
+#include "qtaim.h"
 #include "qtaim_test_threads.h"
 #include <math.h>
 #include <stdio.h>

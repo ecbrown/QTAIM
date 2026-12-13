@@ -4,7 +4,7 @@
  * -lap/4 at a point, and the density gradient and electric field against central differences.
  * SPDX-License-Identifier: MIT
  */
-#include "QTAIM.h"
+#include "qtaim.h"
 #include "qtaim_test_threads.h"
 
 #include <math.h>

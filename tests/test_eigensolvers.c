@@ -13,7 +13,7 @@
  * embedding) or sqrt(2/(3n + 1)) (4n x 4n), which by a count of the residuals still yields n eigenvectors (see
  * src/qtaim_linalg.c). Matrices built from random unitaries, with repeated and nearly repeated eigenvalues, are checked
  * in both solvers as well; the selection of 1.7.0 decomposed them only to about 1e-9. */
-#include "QTAIM.h"
+#include "qtaim.h"
 #include <math.h>
 #include <stdint.h>
 #include <stdio.h>

@@ -4,7 +4,7 @@
  * nested region; and a loop that a second host thread asks for while the pool is busy runs on threads of its own.
  * The test calls qtaim_parallel_for, an internal function, so it links the static library and has no amalgamated twin.
  */
-#include "QTAIM.h"
+#include "qtaim.h"
 #include "qtaim_internal.h"
 #include "qtaim_test_threads.h"
 

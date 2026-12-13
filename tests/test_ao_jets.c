@@ -6,7 +6,7 @@
  * polynomial recursion P' - 2 a x P.
  * SPDX-License-Identifier: MIT
  */
-#include "QTAIM.h"
+#include "qtaim.h"
 #include <math.h>
 #include <stdio.h>
 #include <stdlib.h>

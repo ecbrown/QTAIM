@@ -55,12 +55,12 @@ qtaim_manual_figure(moving-surface)
 qtaim_manual_figure(launch-radii)
 
 set(_api "${_out}/public-api.adoc")
-set(_header "${CMAKE_CURRENT_SOURCE_DIR}/include/QTAIM.h")
+set(_header "${CMAKE_CURRENT_BINARY_DIR}/amalgamation/qtaim.h")
 set(_api_script "${CMAKE_CURRENT_LIST_DIR}/qtaim_manual_api.cmake")
 add_custom_command(
   OUTPUT "${_api}"
   COMMAND "${CMAKE_COMMAND}" "-DHEADER=${_header}" "-DOUTPUT=${_api}" -P "${_api_script}"
-  DEPENDS "${_header}" "${_api_script}"
+  DEPENDS qtaim_amalgamation "${_header}" "${_api_script}"
   COMMENT "Extracting documented C ABI signatures"
   VERBATIM)
 

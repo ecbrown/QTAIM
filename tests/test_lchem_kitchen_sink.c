@@ -8,7 +8,7 @@
  *   4. Non-BO <Non-BO Quantum Species> multicomponent Gamma_MC closure on HD+
  * SPDX-License-Identifier: MIT
  */
-#include "QTAIM.h"
+#include "qtaim.h"
 #include "qtaim_test_threads.h"
 
 #include <math.h>

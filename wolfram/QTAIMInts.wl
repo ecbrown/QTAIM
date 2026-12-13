@@ -1,7 +1,7 @@
 (* ::Package:: *)
 (*
  * QTAIMInts.wl — Stack 2: native Wolfram Language 15 McMurchie-Davidson integrals, mirroring section 4 of
- * include/QTAIM.h. Wavefunctions are the Associations of QTAIM`qtaimCreateGTOWfn. Everything is unscreened and
+ * include/qtaim.h. Wavefunctions are the Associations of QTAIM`qtaimCreateGTOWfn. Everything is unscreened and
  * written for clarity and cross-checking, not speed. Not mirrored natively: screening, threading, the shell handle
  * bookkeeping and the geometry-only HF SCF. The ForeignFunctionLoad bridge exposes it as
  * qtaimCIntsFromGeometry; its default net charge and multiplicity select neutral lowest-spin Auto mode.

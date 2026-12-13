@@ -38,16 +38,16 @@ ctest --test-dir build -C Release -L quick --output-on-failure
 |Target |Use
 |`qtaim` |Shared library. In a CMake superproject, link your caller to `qtaim` with `target_link_libraries`.
 |`qtaim_static` |Static library for a caller linking QTAIM into its executable.
-|`qtaim_amalgamation` |Generates `amalgamation/QTAIM.h` and `amalgamation/QTAIM.c` under the build directory for embedding in a host.
+|`qtaim_amalgamation` |Generates `amalgamation/qtaim.h` and `amalgamation/qtaim.c` under the build directory for embedding in a host.
 |===
 
-Include `QTAIM.h`. The header is the contract for pointer ownership, array dimensions, allocation responsibilities, and the meaning of each return value. Use `qtaim_version_major`, `qtaim_version_minor`, and `qtaim_version_patch` to identify the library you actually loaded. A host can select its execution backend when it creates the context and query the active backend and thread count. The `qtaim_ctx_set_custom_executor` hook allows a host to use its own worker pool.
+Include `qtaim.h`. The header is the contract for pointer ownership, array dimensions, allocation responsibilities, and the meaning of each return value. Use `qtaim_version_major`, `qtaim_version_minor`, and `qtaim_version_patch` to identify the library you actually loaded. A host can select its execution backend when it creates the context and query the active backend and thread count. The `qtaim_ctx_set_custom_executor` hook allows a host to use its own worker pool.
 
 For a library-only baseline, configure a fresh build using `cmake/qtaim_c_only.cmake` with `cmake -C cmake/qtaim_c_only.cmake -S . -B build-c`. The normal build keeps the available OpenMP and BLAS libraries enabled.
 
 === Core calling signatures
 
-The build takes these declarations from `include/QTAIM.h`.
+The build takes these declarations from `include/qtaim.h`.
 
 ifdef::qtaim-api-reference[]
 include::{qtaim-api-reference}[]
@@ -263,4 +263,4 @@ Use `qtaim_manual_latex` to obtain `qtaim-manual.tex` and its `figures/*.pdf` as
 
 The `qtaim_manual_context_source` target emits `qtaim-manual-context.tex` and its vector assets from the same DocBook intermediate, with a native MetaPost proof plate. When CMake finds ConTeXt, `qtaim_manual_context` builds the PDF as well. You can set `QTAIM_CONTEXT` to a private ConTeXt executable.
 
-Refresh the affected manual section, example or drawing when the documented interface, field convention, file layout or diagnostic changes. Use `include/QTAIM.h` to resolve any API ambiguity. Keep the derivation, source record and rendering parameters alongside new illustrations so readers can reconstruct the view from the numerical or analytic object.
+Refresh the affected manual section, example or drawing when the documented interface, field convention, file layout or diagnostic changes. Use `include/qtaim.h` to resolve any API ambiguity. Keep the derivation, source record and rendering parameters alongside new illustrations so readers can reconstruct the view from the numerical or analytic object.

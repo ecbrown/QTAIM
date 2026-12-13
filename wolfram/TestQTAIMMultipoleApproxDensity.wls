@@ -1,7 +1,7 @@
 #!/usr/bin/env wolframscript
 (* TestQTAIMMultipoleApproxDensity.wls - the native Wolfram multipole approximate density of a density (QTAIM.wl) against libqtaim called through QTAIMC.wl.
 
-   qtaimMultipoleApproxDensityBuild and qtaimMultipoleApproxDensityEval compute the multipole approximate density from the definitions in include/QTAIM.h: the real solid
+   qtaimMultipoleApproxDensityBuild and qtaimMultipoleApproxDensityEval compute the multipole approximate density from the definitions in include/qtaim.h: the real solid
    harmonics from the recurrence for r^l P_l^m / sin^m as symbolic polynomials, their derivatives by D, each cubic
    spline as the solution of the linear system of its own conditions, the density from the native evaluator of
    qtaimEvalDensityBatch. libqtaim builds and evaluates the same multipole approximate density in C, with the harmonics as sparse tables,

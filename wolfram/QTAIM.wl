@@ -2,7 +2,7 @@
 (*
  * QTAIM.wl — Stack 2: Wolfram Language 15 Mathematical Reference & 50-Digit Oracle
  *
- * Mirrors include/QTAIM.h 1-to-1 under the authoritative specification in CONVENTIONS.md.
+ * Mirrors include/qtaim.h 1-to-1 under the authoritative specification in CONVENTIONS.md.
  * Zero external package dependencies; supports both hardware float and arbitrary-precision
  * (WorkingPrecision -> 50) evaluation.
  *
@@ -16,6 +16,7 @@ qtaimLoadConventions::usage = "qtaimLoadConventions[] parses and returns the aut
 qtaimShellNComp::usage = "qtaimShellNComp[l, cart] returns the number of basis components for angular momentum l (0..6) in Spherical (cart=0) or Cartesian (cart=1) mode.";
 qtaimKeithTypeToLXYZ::usage = "qtaimKeithTypeToLXYZ[ptype] maps Keith WFX primitive type 1..84 (s..i) to {lx, ly, lz}.";
 qtaimLXYZToKeithType::usage = "qtaimLXYZToKeithType[{lx, ly, lz}] maps Cartesian exponents to Keith WFX primitive type 1..84.";
+qtaimIsAimH5File::usage = "qtaimIsAimH5File[path] checks whether path begins with the 8-byte HDF5 magic signature and carries aimh5 metadata when inspected natively.";
 qtaimSolidHarmonicTable::usage = "qtaimSolidHarmonicTable[l, cart] returns the list of {coeff, {lx, ly, lz}} terms defining unit-norm angular polynomials relative to axial norm N_l(alpha).";
 qtaimBoysF::usage = "qtaimBoysF[m, t] evaluates the Boys function F_m(t) = Integrate[u^(2m) Exp[-t u^2], {u, 0, 1}] cleanly at machine or arbitrary precision.";
 qtaimBoysBatch::usage = "qtaimBoysBatch[mMax, tList] evaluates F_0..F_mMax across a list of arguments tList.";
@@ -3429,7 +3430,7 @@ h2pLChemFull[paramsAssoc_Association] := Module[
 (* -------------------------------------------------------------------------
    State checks: an exported state against the source program's own data
    qtaimStateCheckRDM, qtaimStateCheckSpectral and qtaimStateCheckSCF mirror qtaim_state_check_rdm,
-   qtaim_state_check_spectral and qtaim_state_check_scf from the definitions in include/QTAIM.h. They use whole-matrix
+   qtaim_state_check_spectral and qtaim_state_check_scf from the definitions in include/qtaim.h. They use whole-matrix
    operations in machine precision (Tr, ConjugateTranspose, KroneckerProduct, Dot, Total, Norm) and not the C loops,
    so that an index slip in one stack is not repeated in the other.
    ------------------------------------------------------------------------- *)
@@ -3573,7 +3574,7 @@ qtaimStateCheckSpectral[n_, nSupport_, dRe_, dIm_, vRe_, vIm_, occupations_, occ
 
 (* -------------------------------------------------------------------------
    The multipole approximate density
-   qtaimMultipoleApproxDensityBuild and qtaimMultipoleApproxDensityEval mirror qtaim_multipole_approx_density_build_wfn and qtaim_multipole_approx_density_eval of include/QTAIM.h:
+   qtaimMultipoleApproxDensityBuild and qtaimMultipoleApproxDensityEval mirror qtaim_multipole_approx_density_build_wfn and qtaim_multipole_approx_density_eval of include/qtaim.h:
    rho~(x) = Sum_A Sum_{l <= lmax, m} g_{A,lm}(t) S_lm(x - R_A), t = |x - R_A|^2, with the real orthonormal solid
    harmonics S_lm = r^l Y_lm and cubic splines (not-a-knot) in t on nodes 0, r_min q^i, built from the density's
    values on a Gauss-Legendre by equally spaced rule about each center, weighted by Becke's partition of unity.
@@ -3898,6 +3899,17 @@ qtaimStateCheckSCF[nPairs_, nLarge_, nSmall_, nProbes_, wfxOccupations_, nativeO
       "wfx_electrons" -> N[Total[occW]], "native_electrons" -> N[Total[occN]]
     |>
   ];
+
+qtaimIsAimH5File[path_String] := Module[{hdr, attrs},
+  If[!FileExistsQ[path], Return[False, Module]];
+  hdr = Quiet[Check[BinaryReadList[path, "UnsignedInteger8", 8], $Failed]];
+  If[hdr =!= {137, 72, 68, 70, 13, 10, 26, 10}, Return[False, Module]];
+  attrs = Quiet[Check[Import[path, {"HDF5", "Attributes"}], <||>]];
+  If[AssociationQ[attrs] && KeyExistsQ[attrs, "format"],
+    StringQ[attrs["format"]] && StringStartsQ[attrs["format"], "aimh5"],
+    True
+  ]
+];
 
 End[];
 EndPackage[];

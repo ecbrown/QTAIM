@@ -166,6 +166,66 @@ assertTrue[FailureQ[qtaimCWriteWideWfn[specH2p, ""]] && FailureQ[qtaimCWriteWFX3
   Module[{c = qtaimCWriteWFX3[specH2p, FileNameJoin[{$TemporaryDirectory, "no_such_dir_qtaim", "x.wfx"}]]}, IntegerQ[c] && c < 0],
   "writers: an empty path, a path with an embedded zero and a missing directory are refused"];
 
+If[qtaimCHasHDF5[],
+  Module[{wfxTmp = newTempFile[], h5Tmp = newTempFile[], wfxRtTmp = newTempFile[], sMat, eriT, md1},
+    assertTrue[qtaimCWriteWFX3[specOff, wfxTmp] === 0 &&
+      qtaimCWfxToAimH5[wfxTmp, h5Tmp] === 0 &&
+      qtaimCIsAimH5File[h5Tmp] && qtaimIsAimH5File[h5Tmp],
+      "aimh5 v1.0 write & detection"];
+    qtaimCWithWfn[h5Tmp, Function[{hH5},
+      With[{infoH5 = qtaimCWfnInfo[hH5], dH5 = qtaimCEvalDensityBatch[hH5, ptsRT, 2, 1, 2, $ProcessorCount]},
+        assertTrue[infoH5["formatName"] === "AIMH5" && infoH5["nAtoms"] == 2 &&
+          Max[Abs[dH5[[1, "rho"]] - N[refRT[[1, "rho"]]]]] < 1.*^-13,
+          "aimh5 direct load and density match"]
+      ];
+      assertTrue[qtaimCAimH5PopulateMDIntegrals[hH5, h5Tmp, 1, 1, 1.*^-13] === 0, "aimh5 /integrals populate"];
+      sMat = qtaimCAimH5ReadInt1eMatrix[h5Tmp, "overlap"];
+      eriT = qtaimCAimH5ReadERIDense[h5Tmp];
+      md1 = qtaimCMDInt1e[hH5];
+      assertTrue[Abs[qtaimCAimH5ReadCoreEnergy[h5Tmp] - 0.5] < 1.*^-13 &&
+        Max[Abs[sMat - md1["S"]]] < 1.*^-13 &&
+        Dimensions[eriT] === {2, 2, 2, 2} &&
+        Abs[eriT[[1, 1, 1, 1]] - N[Pi^(5/2) / (4.0 * al^(5/2))]] < 1.*^-12 &&
+        Max[Abs[eriT - Transpose[eriT, {2, 1, 3, 4}]]] < 1.*^-13 &&
+        Max[Abs[eriT - Transpose[eriT, {3, 4, 1, 2}]]] < 1.*^-13,
+        "aimh5 /integrals S, Vnn, and 8-fold COO ERI parity"];
+    ]];
+    assertTrue[qtaimCAimH5GetFileLibver[h5Tmp] === {2, 2}, "aimh5 default libver is V110"];
+    With[{projRes = qtaimCAimH5RunProject[h5Tmp, 0, 1]},
+      assertTrue[AssociationQ[projRes] && projRes["status"] == 0 && projRes["nCPs"] == 3 && projRes["nAtoms"] == 2,
+        "aimh5 /qtaim run project"];
+      With[{top = qtaimCAimH5ReadTopology[h5Tmp], bas = qtaimCAimH5ReadBasins[h5Tmp], tp = qtaimCAimH5ReadTracedPaths[h5Tmp]},
+        assertTrue[AssociationQ[top] && top["nCPs"] == 3 && top["poincareHopf"] == 1 &&
+          AssociationQ[bas] && bas["nAtoms"] == 2 && Abs[Total[Lookup[bas["atoms"], "N"]] - 1.] < 1.*^-3 &&
+          AssociationQ[tp] && tp["nPaths"] >= 2 &&
+          AllTrue[Select[tp["paths"], #["pathKind"] == 1 &], #["converged"] == 1 && Length[#["pointsXYZ"]] >= 2 &],
+          "aimh5 /qtaim topology, debug traced paths, & basins persistence"]
+      ]
+    ];
+    Module[{projTmp = newTempFile[], projDotH5, evalDirect, evalH5, evalH5Root},
+      projDotH5 = projTmp <> ".h5";
+      assertTrue[qtaimCAimH5ProjectCreate[projTmp, "WL15Multi"] === 0 &&
+        qtaimCAimH5AddWfxMolecule[projTmp, "h2p_off", wfxTmp] === 0 &&
+        qtaimCAimH5ListMolecules[projTmp] === {"h2p_off"} &&
+        qtaimCAimH5BuildAndStoreApproxDensity[projTmp <> "#h2p_off", 2] === 0 &&
+        qtaimCAimH5BuildAndStoreApproxDensity[h5Tmp, 2] === 0 &&
+        qtaimCAimH5ProjectCreate[projDotH5, "WL15DotH5"] === 0 &&
+        qtaimCAimH5AddWfxMolecule[projDotH5, "h2p_off", wfxTmp] === 0 &&
+        qtaimCAimH5RunProject[projDotH5 <> "#h2p_off", 0, 0]["nCPs"] == 3 &&
+        Length[qtaimCAimH5ReadTracedPaths[projDotH5 <> "#h2p_off"]["paths"]] >= 2,
+        "aimh5 multi-molecule container (.h5 & extensionless) + /approx_density + debug traced paths"];
+      evalDirect = qtaimCMultipoleApproxDensityEval[specOff, 2, ptsRT, 2];
+      evalH5 = qtaimCAimH5EvalApproxDensity[projTmp <> "#h2p_off", ptsRT, 2];
+      evalH5Root = qtaimCAimH5EvalApproxDensity[h5Tmp, ptsRT, 2];
+      assertTrue[evalH5 === evalH5Root &&
+        Max[Abs[Flatten[Values /@ evalDirect] - Flatten[Values /@ evalH5]]] < 1.*^-13,
+        "aimh5 reloaded /approx_density cartoon matches bit-for-bit across containers and <1e-13 vs specOff"];
+      Quiet[DeleteFile[{projTmp, projDotH5}]]
+    ];
+    assertTrue[qtaimCAimH5ToWfx[h5Tmp, wfxRtTmp] === 0 && !qtaimCIsAimH5File[wfxRtTmp], "aimh5 -> wfx"];
+  ]
+];
+
 (* the handle of a spec keeps the nuclei exactly, and a handle is released by qtaimCDestroyWfn only *)
 hSpec = qtaimCCreateWfn[specOff];
 infoSpec = qtaimCWfnInfo[hSpec];

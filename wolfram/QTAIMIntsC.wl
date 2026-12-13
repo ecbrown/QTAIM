@@ -1,6 +1,6 @@
 (* ::Package:: *)
 (*
- * QTAIMIntsC.wl — Stack 3: ForeignFunctionLoad bridge for the integrals routines of include/QTAIM.h (section 4).
+ * QTAIMIntsC.wl — Stack 3: ForeignFunctionLoad bridge for the integrals routines of include/qtaim.h (section 4).
  * Every function takes the wavefunction specification of QTAIM`qtaimCreateGTOWfn and creates and releases the C
  * handles itself. Load a library first with qtaimCIntsLoad[libPath]. AO and shell indices are 1-based here.
  *

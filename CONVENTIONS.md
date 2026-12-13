@@ -6,16 +6,16 @@ Every C17 translation unit, public header, Wolfram Language 15 package, out-of-s
 
 ## 1. Triple-Stack Architecture & Three-Tier Linear Algebra
 
-1. **Stack 1 — Portable ISO C17 (`include/QTAIM.h`, modular `src/*.c`, and amalgamated `build/amalgamation/{QTAIM.h,QTAIM.c}`):**
+1. **Stack 1 — Portable ISO C17 (`include/qtaim.h` + `include/qtaim/*.h`, modular `src/*.c`, and amalgamated `build/amalgamation/{qtaim.h,qtaim.c}`):**
    - Compiled strictly under `-std=c17 -Werror=vla` on `gcc`, `clang`, `AppleClang`, and `icx`, and `/std:c17` on `MSVC` across Windows, Linux, macOS, FreeBSD, OpenBSD, and NetBSD.
-   - Zero variable-length arrays (`VLA`), zero C99 `_Complex` / `<complex.h>`, zero C11 `<threads.h>`, and zero mutable global or file-scope state.
-   - Modular source files in `src/` compile into `libqtaim` (`SHARED`) and `libqtaim_static` (`STATIC`), while a pure-CMake amalgamation target (`tools/amalgamate_qtaim.cmake`) emits a single drop-in `QTAIM.h` + `QTAIM.c` pair inside `${CMAKE_BINARY_DIR}/amalgamation/` for one-file embedding into external quantum-chemistry codes.
+   - Zero variable-length arrays (`VLA`), zero C99 `_Complex` / `<complex.h>`, zero C11 `<threads.h>`, and zero mutable global or file-scope state. Source and header filenames in `include/`, `src/`, `tests/`, and `examples/` are strictly lowercase with zero case-insensitive filename collisions.
+   - Modular source files in `src/` compile into `libqtaim` (`SHARED`) and `libqtaim_static` (`STATIC`), while a pure-CMake amalgamation target (`tools/amalgamate_qtaim.cmake`) emits a single drop-in `qtaim.h` + `qtaim.c` pair inside `${CMAKE_BINARY_DIR}/amalgamation/` for one-file embedding into external quantum-chemistry codes.
    - Parallel execution supports four backends via opaque `qtaim_ctx`: `QTAIM_EXEC_SERIAL` (`0`), `QTAIM_EXEC_OPENMP` (`1`), `QTAIM_EXEC_OSTHREAD` (`2`, `_WIN32` threads on Windows and `pthread` on POSIX), and `QTAIM_EXEC_CUSTOM` (`3`, caller-provided `qtaim_executor_fn` callback, which calls the body for disjoint ranges within `[0, n_items)` that together cover every item once and returns after all of them have returned; the library does not check the ranges). A worker of `qtaim_eval_density_batch` or `qtaim_eval_maxwell_fields_batch` that cannot allocate its scratch makes the call return `QTAIM_ERR_NOMEM`, never `QTAIM_OK` with points left unwritten; `qtaim_ias_gauss_maxwell_zero_ode` passes that status on from each of its requests.
 2. **Stack 2 — Wolfram Language 15 Native (`wolfram/QTAIM.wl`):**
-   - Pointer-free mathematical reference implementation and arbitrary-precision (`WorkingPrecision -> 50`) oracle mirroring `QTAIM.h` function for function.
+   - Pointer-free mathematical reference implementation and arbitrary-precision (`WorkingPrecision -> 50`) oracle mirroring `qtaim.h` function for function.
    - Enforces the 4-seat `WolframKernel` license cap via CTest `RESOURCE_GROUPS` (`wolfram_seats:1`) and `wolfram/run_seat_guarded_wolfram.sh`.
 3. **Stack 3 — Wolfram Language 15 Calling C (`wolfram/QTAIMC.wl` & Out-of-Source `.nb`):**
-   - Binds `libqtaim` directly via WL15 `ForeignFunctionLoad` against the public `QTAIM.h` ABI with zero Wolfram SDK headers inside C sources.
+   - Binds `libqtaim` directly via WL15 `ForeignFunctionLoad` against the public `qtaim.h` ABI with zero Wolfram SDK headers inside C sources.
    - Generates, evaluates, and verifies `${CMAKE_BINARY_DIR}/notebooks/QTAIM_TripleStack.nb` strictly in the out-of-source CMake build directory (**never** in git source folders).
 4. **Strict Language Gate & Approved Host Adapters:**
    - Official library code, bindings, tests, and examples inside `QTAIM` use **only** ISO C17 and Wolfram Language 15 (`C17`, `WL15 Native`, `WL15 Calling C`). No other programming languages may be introduced into `QTAIM` library implementations, bindings, tests, or examples without explicit maintainer approval.
@@ -26,11 +26,11 @@ Every C17 translation unit, public header, Wolfram Language 15 package, out-of-s
    - **Approved exceptions (maintainer, 2026-12-04):** (a) Lean proofs, in `lean/` only, under `lean/STANDARD.md`; they
      are never part of the library, its bindings, examples or build. (b) Python scripts under `tools/` that generate
      reference values for tests; superseded on 2026-12-11 by the rule above, so the existing ones are ported too.
-   - **Approved External Host Quantum-Chemistry Integrations (`sync_host_amalgamation`):** Four external quantum-chemistry packages embed and link the CMake-generated single-file amalgamation (`QTAIM.h` + `QTAIM.c`) directly in-process via thin host input adapters (`qtaim_wfn_create_raw_prims` / `qtaim_wfn_create_gto` / `qtaim_crystal_*`), eliminating mandatory disk I/O while maintaining exact bit-parity with `QTAIM-WFX-3.0` file interchange:
-     1. **`DIRAC`** (`src/qtaim/{QTAIM.h,QTAIM.c}` + `iso_c_binding` `src/prp/qtaim_dirac_bridge.F90`, invoked via `.QTAIM` under `**PROPERTIES` alongside `.WFX`);
-     2. **`Dalton`** (`DALTON/aim/{QTAIM.h,QTAIM.c}` + `iso_c_binding` inside `**AIM` via `.QTAIM` / `.IQA3D` even when `.NOWFX` is active, alongside `.WFX`);
-     3. **`OpenMolcas`** (`src/qtaim_util/{QTAIM.h,QTAIM.c,qtaim_molcas_bridge.F90}`, invoked in-memory from `RASSCF` `KR-SA-GASSCF` via `KRQTaim` and `RASSI` via `QTAIM` / `MOLCAS_QTAIM`, alongside `KRWFx` / `WFXExport`);
-     4. **`PySCF`** (`pyscf/lib/qtaim/{QTAIM.h,QTAIM.c}` built into `libqtaim.so` + `pyscf.qtaim` supporting raw `Mole`/`Cell` geometry Auto-mode calls, `SCF`, `FCI`, `CASSCF`/`KRGASSCF`, `X2C`/`4c`, and `pyscf.pbc` solids, alongside `pyscf.tools.wfx_format`).
+   - **Approved External Host Quantum-Chemistry Integrations (`sync_host_amalgamation`):** Four external quantum-chemistry packages embed and link the CMake-generated single-file amalgamation (`qtaim.h` + `qtaim.c`) directly in-process via thin host input adapters (`qtaim_wfn_create_raw_prims` / `qtaim_wfn_create_gto` / `qtaim_crystal_*`), eliminating mandatory disk I/O while maintaining exact bit-parity with `QTAIM-WFX-3.0` file interchange:
+     1. **`DIRAC`** (`src/qtaim/{qtaim.h,qtaim.c}` + `iso_c_binding` `src/prp/qtaim_dirac_bridge.F90`, invoked via `.QTAIM` under `**PROPERTIES` alongside `.WFX`);
+     2. **`Dalton`** (`DALTON/aim/{qtaim.h,qtaim.c}` + `iso_c_binding` inside `**AIM` via `.QTAIM` / `.IQA3D` even when `.NOWFX` is active, alongside `.WFX`);
+     3. **`OpenMolcas`** (`src/qtaim_util/{qtaim.h,qtaim.c,qtaim_molcas_bridge.F90}`, invoked in-memory from `RASSCF` `KR-SA-GASSCF` via `KRQTaim` and `RASSI` via `QTAIM` / `MOLCAS_QTAIM`, alongside `KRWFx` / `WFXExport`);
+     4. **`PySCF`** (`pyscf/lib/qtaim/{qtaim.h,qtaim.c}` built into `libqtaim.so` + `pyscf.qtaim` supporting raw `Mole`/`Cell` geometry Auto-mode calls, `SCF`, `FCI`, `CASSCF`/`KRGASSCF`, `X2C`/`4c`, and `pyscf.pbc` solids, alongside `pyscf.tools.wfx_format`).
 5. **Three-Tier BLAS / LAPACK `#ifdef` Contract (`src/qtaim_linalg.c`):**
    - **Tier 1 (`QTAIM_LINALG_SYSTEM`, `-DQTAIM_USE_SYSTEM_BLAS=ON`):** Links host `OpenBLAS`, `Intel MKL`, `Apple Accelerate`, or system `BLAS`/`LAPACK`, clamping inner BLAS threads to `1` inside outer `QTAIM` parallel regions so zero oversubscription occurs.
    - **Tier 2 (`QTAIM_LINALG_FETCH`, `-DQTAIM_FETCH_LAPACK=ON`):** Optional CMake `FetchContent` build of `Reference-LAPACK` when a Fortran compiler is available (falling back cleanly to Tier 3 on pure-C toolchains such as `MSVC`).
@@ -223,6 +223,35 @@ to prove exact occupied-density identity for any reused export. A periodic produ
 on Bloch orbitals, plane waves, or an augmented basis can keep the native field or a labeled grid and bind it to
 the same result provenance. Record sampling, k-point weights and core treatment for that field.
 
+### 4.8 AIM HDF5 Format (`aimh5 v1.0`, Default `.h5`, `.aimh5` Permitted)
+
+The canonical binary storage format of `QTAIM` is the **AIM HDF5 format** (shortname **`aimh5 v1.0`**; default file extension **`.h5`**, with **`.aimh5`** also permitted and auto-detected; root HDF5 attributes `format="aimh5"`, `format_name="AIM HDF5"`, `format_version="1.0.0"`, `units="hartree_atomic_units"`, `index_base=0`), designed for compact, bit-exact, zero-based hierarchical storage across relativistic, correlated, and multicomponent quantum-chemistry packages while preserving 1-to-1 interoperability with `.wfx` / `QTAIM-WFX-3.0`:
+
+1. **Zero-Based Indexing & Units:** All `center_index`, orbital, spinor, active-space, and frame indices inside AIM HDF5 datasets are **0-based** (`int32` / `int64`), and all physical quantities use Gaussian Hartree atomic units (`CONVENTIONS.md` Section 3).
+2. **Optional-Dependency Binary Codec, `libver` Bounds, & Thread-Safe Serialized HDF5 I/O:** `QTAIM` enables HDF5 automatically when `libhdf5` is available (`QTAIM_ENABLE_HDF5=ON`, defining `QTAIM_HAVE_HDF5=1` privately in library sources). Public headers (`include/qtaim.h`, `include/qtaim/*.h`) never include `<hdf5.h>`. All AIM HDF5 file creation/open uses explicit HDF5 format bounds (`H5Pset_libver_bounds`, default `V110..V110`, configurable via `qtaim_aimh5_set_libver`), tracked creation-order indices, and a process-wide recursive mutex (`qtaim_aimh5_io_lock`/`unlock`, never held across parallel compute kernels) so one thread accesses `libhdf5` at a time. Builds without HDF5 compile identically and return `QTAIM_ERR_UNSUPPORTED` when attempting to read/write AIM HDF5 files, falling back cleanly to `.wfx`, `.wfn`, or structured text.
+3. **Fourteen Per-Molecule Groups & Multi-Molecule Project Containers (`/project` + `/molecules/<mol_id>`):** An AIM HDF5 file may store either a standalone single molecule at root (`/`) or a multi-molecule project (`/project` + `/molecules/<mol_id>/...`, addressed cleanly via `"file.h5#mol_id"` or `"file.aimh5#mol_id"` or explicit project APIs). Each molecule contains 14 canonical groups:
+   1. `/geometry`, `/system`, `/basis`, `/orbitals`, `/rdm`, `/fields`, `/multicomponent`, `/integrals`,
+   9. `/approx_density` ("cartoon" `qtaim_multipole_approx_density` Becke solid-harmonic radial cubic-spline surrogate: `centers_bohr`, `n_nodes`, `t_offsets`, `t_nodes`, `spline_coeffs`, `tail_kappa`, plus optional `cartoon_cps/` and superlevel `persistence/` merge tree),
+   10. `/qtaim` (self-contained calculation project container holding `status`, `engine_version`, `wall_time_sec`, `has_topology`, `has_basins`, `has_iqa`, `has_debug`, `has_result_v1`, plus subgroups `topology/`, `basins/`, `iqa/`, `debug/{traced_paths,cp_search,basin_integration}`, `contours/`, `arrays/`, `result_v1/`),
+   11. `/metadata`, 12. `/trajectory`, 13. `/response`, 14. `/wfx_passthrough`.
+   *(See details for groups 1–8 below:)*
+   1. `/geometry` (`n_atoms`, `atomic_numbers`, `nuclear_charges`, `coordinates_bohr`, optional `nuclear_gaussian_exponents`, `nuclear_velocities_au`, `real_*` for ghost/BQ separation).
+   2. `/system` (`net_charge`, `n_electrons`, `n_alpha_electrons`, `n_beta_electrons`, `multiplicity`, `energy_hartree`, `virial_ratio`, `keywords`, `model`, `is_four_component`, `is_spinor`, `is_spin_free`, `c_au`, `xc_tier`, `xc_trunc_residual`, `horizon_lambda_c`, `pair_density_unavailable`, `no_exchange`).
+   3. `/basis` with dual basis representation per electronic/auxiliary sector (`electronic_scalar`, or `electronic_large` + `electronic_small` for 4c/X2C, plus optional `edf`):
+      - `unrolled_primitives` (**required** in `v1.0`: `n_primitives`, 0-based `center_index` `[N_p]`, explicit 1D `lx` `[N_p]`, `ly` `[N_p]`, `lz` `[N_p]`, and `exponents` `[N_p]`, plus `coefficients` `[N_edf]` for `edf`; **no** Keith integer type codes or 2D `lmn` arrays inside `.aimh5`, so high-$\ell$ Keith ordering is unfurled strictly at `.wfx` import/export boundaries), consumed directly by existing GTO/Hermite kernels;
+      - `contracted_shells` (**optional** in `v1.0`: `n_shells`, `harmonics`, 0-based `center_index`, `angular_momentum`, `n_primitives_per_shell`, `n_contracted_per_shell`, `exponents`, `contraction_coefficients`, offsets, and optional AO-to-primitive map), populated by contracted hosts (e.g., DIRAC `/input/aobasis/{3,4}`).
+   4. `/orbitals` (scalar/2c `mo_count`, `occupations`, `energies_hartree`, `spin_types`, `prim_coeffs_re`, optional `prim_coeffs_im`, `extended_*`; 4c `n_spinors`, `n_kramers_pairs`, `spinor_basis/` with `pair_index`, `kramers_partner`, `energies_hartree`, `occupations`, `shell_class`, `large_alpha_beta_re_im`, `small_alpha_beta_re_im`, optional `kramers_quaternion/`).
+   5. `/rdm` (`state_ensemble`, `state_specific_1rdm`, `active_2rdm`, `kramers_1rdm`, `kramers_transition_1rdm`, `kramers_active_2rdm`, and solver provenance subgroups).
+   6. `/fields` (static/time-dependent external E/B/A fields, gauge origin, London GIAO flag, time step/frame, `pulse_modes`, `freq_response_1rdm`, `freq_response_2rdm`).
+   7. `/multicomponent` (`<Non-BO Quantum Species>`: `coordinate_frame`, `rdm_norm`, `n_species`, `species_<k>` using explicit 1D `lx`, `ly`, `lz`, `coordinates_bohr`, `exponents`).
+   8. `/integrals` (`has_integrals`, `basis_space`, `n_basis`, `eri_notation="chemist_pq_rs"`, optional `core_energy_hartree`, `provider`, plus subgroups `one_electron/` for `overlap`, `kinetic`, `nuclear_attraction`, `ecp`, `core_hamiltonian`, `fock`, `multipole_origin_bohr`, `dipole`, `quadrupole`, `linear_momentum`, `angular_momentum`; `two_electron/` supporting `"dense"`, 0-based `"sparse_coo"` (`symmetry_fold` `1` or `8`), `"cholesky_df"`, and optional `gaunt/` & `breit/`; `relativistic/` for `overlap_large`, `overlap_small`, `linear_momentum_ls`, X2C matrices; and `atomic_overlap/` for basin AOMs).
+   9. `/qtaim` (self-contained calculation project container holding `status`, `engine_version`, `wall_time_sec`, `has_topology`, `has_basins`, `has_iqa`, `has_result_v1`, plus subgroups `topology/` for CPs, Hessian eigenvalues & Poincaré–Hopf report; `basins/` for per-atom properties & adaptive error tables; `iqa/` for scalar and 4c DC/DCG/DCB `e_intra`, `e_inter_matrix`, Gaunt/Breit channels & closure reports; optional `contours/`, `arrays/`, and `result_v1/` for embedded `qtaim.result.v1` manifests).
+   10. `/metadata` (`producer`, host package/version, timestamps, checksums).
+   11. `/trajectory` (optional multi-frame time-series snapshots).
+   12. `/response` (optional linear/magnetic response tensors and relativistic density invariants).
+   13. `/wfx_passthrough` (optional UTF-8 raw byte preservation for vendor-specific extension tags).
+4. **Magic-Byte Auto-Detection & Lossless Conversion:** Loaders inspect the 8-byte HDF5 signature (`\x89HDF\r\n\x1a\n`); `qtaim_wfn_load_file` reports `QTAIM_FMT_AIMH5`, and `qtaim_wfx_to_aimh5` / `qtaim_aimh5_to_wfx` convert losslessly to IEEE-754 double precision (`max |Δρ| < 1e-13`).
+
 ---
 
 ## 5. Periodic Crystal Topology & Symmetry-Guaranteed Zero-Flux Surfaces
@@ -316,6 +345,7 @@ All automated verifiers (`tests/test_conventions.c`, `wolfram/QTAIM.wl`, and `to
     "patch": 1
   },
   "wfx_standard_version": "QTAIM-WFX-3.0",
+  "aimh5_standard_version": "1.0.0",
   "super_clifford_algebra": {
     "signature": "G_{4+M_F,4+M_F,0|M_B,M_B}",
     "base_algebra": "G_{4,4,0}",
@@ -358,8 +388,8 @@ All automated verifiers (`tests/test_conventions.c`, `wolfram/QTAIM.wl`, and `to
     "forbid_c_complex": true,
     "forbid_c_threads_h": true,
     "forbid_mutable_globals": true,
-    "amalgamation_relpath_h": "amalgamation/QTAIM.h",
-    "amalgamation_relpath_c": "amalgamation/QTAIM.c",
+    "amalgamation_relpath_h": "amalgamation/qtaim.h",
+    "amalgamation_relpath_c": "amalgamation/qtaim.c",
     "parallel_backends": [
       "serial",
       "openmp",
@@ -421,7 +451,8 @@ All automated verifiers (`tests/test_conventions.c`, `wolfram/QTAIM.wl`, and `to
       "wide_wfn_freeform",
       "wfx_keith_1_0",
       "pga_wfx_2_0",
-      "qtaim_wfx_3_0"
+      "qtaim_wfx_3_0",
+      "aimh5_v1_0"
     ]
   },
   "topology": {

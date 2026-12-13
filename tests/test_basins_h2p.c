@@ -4,7 +4,7 @@
  * energy within 5e-5 hartree.
  * SPDX-License-Identifier: MIT
  */
-#include "QTAIM.h"
+#include "qtaim.h"
 #include "qtaim_test_threads.h"
 
 #include <math.h>

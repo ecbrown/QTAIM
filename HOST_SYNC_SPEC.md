@@ -17,7 +17,7 @@
 | Multiwfn | Molecular WFN/WFX topology, bond paths, atomic basins and integrated properties. Match the input field and refine tolerances for timing comparisons. [Multiwfn quick start](https://sobereva.com/multiwfn/misc/Multiwfn%20quick%20start.pdf) |
 | critic2 | Molecular and periodic critical points, basins and integration, with multiple comparison algorithms and native Elk support. [critic2 manual](https://aoterodelaroza.github.io/critic2/manual/) |
 
-For a molecular state, preserve the Hamiltonian, basis, root and symmetry, and archive the verified WFX with the AIM HDF5.
+For a molecular state, preserve the Hamiltonian, basis, root and symmetry, and archive the verified `.aimh5` (`aimh5 v1.0`, containing geometry, orbitals/spinors, RDMs, `/integrals`, and `/qtaim` results) alongside its lossless `.wfx` companion.
 A one-particle density supplies topology and basin populations. Correlated pair observables such as IQA require a matching
 pair density or 2-RDM. A moving boundary or full current balance also needs the relevant time dependence and flux data.
 For a crystal, preserve the cell, boundary conditions, density representation, core treatment and k-point sampling.
@@ -40,7 +40,7 @@ geometries. For a degenerate block, preserve the block and record the state, pro
    observable depends on them. For a proven import alias, record the occupied-field identity without claiming virtual-orbital identity.
 3. Preserve a matching pair density or 2-RDM for correlated pair properties. Preserve time dependence and current
    or stress data when the result requires a moving-surface balance. Report which observables the supplied data determine.
-4. Store the WFX or other validated field representation with `qtaim.result.v1` JSON and HDF5. Bind the solver
+4. Store the `.aimh5` project container and/or validated field representation with `qtaim.result.v1` JSON and HDF5 (including `/qtaim/result_v1` + `/qtaim/arrays`). Bind the solver
    checkpoint, state identity, exported field, AIM library, and raw numerical evidence by digest. Archive QTAIM's
    topology and integration diagnostics separately from the state-export checks.
 5. A successful solver run and agreement with an energy reference prove that the requested calculation ran.
@@ -83,7 +83,7 @@ and merge the new release into `qtaim` so downstream changes can be compared aga
 State 2026-12-04: DIRAC, Dalton, OpenMolcas, PySCF carry amalgamation v1.4.0 (branch ecbrown, clean, level with the
 maintainer's remotes); CP2K carries v1.5.0, one local commit not pushed.
 Do after fix2 and ints are merged, the version is 1.6.0 and all tests pass:
-1. cmake target sync_host_amalgamation (copies QTAIM.h/QTAIM.c into the five hosts).
+1. cmake target sync_host_amalgamation (copies qtaim.h/qtaim.c into the five hosts).
 2. Check each host's bridge against API and behaviour changes (basin integration, IQA, caveman SCF may return NULL,
    new integrals symbols; zero_ode no longer trajectory-free; summit routine outputs NaN for removed terms).
 3. OpenMolcas: src/qtaim_util/QTAIM.{h,c} must stay 7-bit ASCII with its 10-line LGPL v2.1 banner (verify after copy);

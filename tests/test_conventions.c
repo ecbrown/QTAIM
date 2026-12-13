@@ -3,8 +3,10 @@
  *
  * Parses CONVENTIONS.md directly in portable ISO C17 and asserts:
  *   1. Version, physical constants, signs, Keith 1..84 table, and Spherical/Cartesian
- *      shell sizes (s..i, l = 0..6) in QTAIM.h match qtaim.conventions.v1;
- *   2. Zero Wolfram Notebook (.nb) files exist anywhere in source directories;
+ *      shell sizes (s..i, l = 0..6) in qtaim.h match qtaim.conventions.v1;
+ *   2. Zero Wolfram Notebook (.nb) files exist anywhere in source directories,
+ *      all C/header filenames in include/src/tests/examples are lowercase without case collisions,
+ *      and CONVENTIONS.md specifies amalgamation/qtaim.{h,c};
  *   3. Principle 1: QTAIM_SYM_MAXIMAL matches explicit QTAIM_SYM_C1 ("dumb way") on homonuclear H2+; in 1.7.1,
  *      with symmetry shortcuts off until they can be proven, both integrate the 2 atoms;
  *   4. Principle 4: 1-thread serial, OpenMP, native OS threads (_WIN32/pthread), and
@@ -15,8 +17,10 @@
 #  define _POSIX_C_SOURCE 200809L
 #endif
 
-#include "QTAIM.h"
+#include "qtaim.h"
 #include "qtaim_test_threads.h"
+
+#include <ctype.h>
 
 #include <math.h>
 #include <stdio.h>
@@ -86,6 +90,69 @@ static int check_no_nb_recursive(const char *dir_path)
 #endif
 }
 
+static int check_lowercase_c_headers_and_collisions(const char *dir_path)
+{
+#if defined(_WIN32)
+    (void)dir_path;
+    return 0;
+#else
+    DIR *dp = opendir(dir_path);
+    if (!dp) return 0;
+    int bad = 0;
+    size_t cap = 64, n_names = 0;
+    char **names = (char **)calloc(cap, sizeof(char *));
+    struct dirent *ent;
+    while ((ent = readdir(dp)) != NULL) {
+        if (strcmp(ent->d_name, ".") == 0 || strcmp(ent->d_name, "..") == 0) continue;
+        char sub[1024];
+        int pn = snprintf(sub, sizeof(sub), "%s/%s", dir_path, ent->d_name);
+        if (pn < 0 || (size_t)pn >= sizeof(sub)) {
+            fprintf(stderr, "FAIL: path too long to check: %s/%s\n", dir_path, ent->d_name);
+            ++bad;
+            continue;
+        }
+        size_t dlen = strlen(ent->d_name);
+        char *lower = (char *)malloc(dlen + 1u);
+        if (!lower) { ++bad; continue; }
+        for (size_t i = 0; i <= dlen; ++i) lower[i] = (char)tolower((unsigned char)ent->d_name[i]);
+        for (size_t k = 0; k < n_names; ++k) {
+            if (strcmp(names[k], lower) == 0) {
+                fprintf(stderr, "FAIL: case-insensitive filename collision in %s: %s\n", dir_path, ent->d_name);
+                ++bad;
+            }
+        }
+        if (n_names == cap) {
+            cap *= 2u;
+            char **nn = (char **)realloc(names, cap * sizeof(char *));
+            if (nn) names = nn;
+        }
+        if (n_names < cap) names[n_names++] = lower;
+        else free(lower);
+
+        struct stat st;
+        if (stat(sub, &st) == 0 && S_ISDIR(st.st_mode)) {
+            bad += check_lowercase_c_headers_and_collisions(sub);
+        } else {
+            int is_ch = (dlen >= 2 && strcmp(ent->d_name + dlen - 2, ".c") == 0) ||
+                        (dlen >= 2 && strcmp(ent->d_name + dlen - 2, ".h") == 0);
+            if (is_ch) {
+                for (size_t i = 0; i < dlen; ++i) {
+                    if (ent->d_name[i] >= 'A' && ent->d_name[i] <= 'Z') {
+                        fprintf(stderr, "FAIL: non-lowercase C/header filename: %s\n", sub);
+                        ++bad;
+                        break;
+                    }
+                }
+            }
+        }
+    }
+    for (size_t k = 0; k < n_names; ++k) free(names[k]);
+    free(names);
+    closedir(dp);
+    return bad;
+#endif
+}
+
 static double extract_json_number(const char *json, const char *key, int *ok)
 {
     char pat[128];
@@ -132,7 +199,8 @@ int main(void)
     const char *jbeg = strstr(raw, "<!-- QTAIM_CONVENTIONS_JSON_BEGIN -->");
     const char *jend = strstr(raw, "<!-- QTAIM_CONVENTIONS_JSON_END -->");
     if (!jbeg || !jend || jend <= jbeg || !strstr(jbeg, "\"qtaim.conventions.v1\"") ||
-        !strstr(jbeg, "\"QTAIM-WFX-3.0\"")) {
+        !strstr(jbeg, "\"QTAIM-WFX-3.0\"") ||
+        !strstr(jbeg, "\"amalgamation/qtaim.h\"") || !strstr(jbeg, "\"amalgamation/qtaim.c\"")) {
         fprintf(stderr, "FAIL: missing or invalid JSON block in CONVENTIONS.md\n");
         free(raw);
         return 1;
@@ -167,6 +235,12 @@ int main(void)
         char dpath[1024];
         snprintf(dpath, sizeof(dpath), "%s/%s", QTAIM_SOURCE_DIR, src_dirs[i]);
         if (check_no_nb_recursive(dpath) != 0) return 1;
+    }
+    static const char *const c_dirs[4] = {"include", "src", "tests", "examples"};
+    for (int i = 0; i < 4; ++i) {
+        char dpath[1024];
+        snprintf(dpath, sizeof(dpath), "%s/%s", QTAIM_SOURCE_DIR, c_dirs[i]);
+        if (check_lowercase_c_headers_and_collisions(dpath) != 0) return 1;
     }
 
     /* Verify Principle 1 (Maximal Symmetry vs C1) and Principle 4 (4-backend bit-determinism) */

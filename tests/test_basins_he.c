@@ -3,7 +3,7 @@
  * each basin holds two electrons, with and without IQA.
  * SPDX-License-Identifier: MIT
  */
-#include "QTAIM.h"
+#include "qtaim.h"
 #include "qtaim_test_threads.h"
 
 #include <math.h>

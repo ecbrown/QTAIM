@@ -4,7 +4,7 @@
  * characteristic on the 3-torus, and cell integrations under full symmetry against C1.
  * SPDX-License-Identifier: MIT
  */
-#include "QTAIM.h"
+#include "qtaim.h"
 #include "qtaim_test_threads.h"
 
 #include <math.h>

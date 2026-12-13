@@ -3,7 +3,7 @@
  * eigensolvers, which need no _Complex. The PASS line reports the tier in use.
  * SPDX-License-Identifier: MIT
  */
-#include "QTAIM.h"
+#include "qtaim.h"
 
 #include <math.h>
 #include <stdio.h>

@@ -16,7 +16,7 @@
  * SPDX-License-Identifier: MIT
  */
 
-#include "QTAIM.h"
+#include "qtaim.h"
 #include "qtaim_internal.h"
 
 #define QTAIM_CPS_RHO_FLOOR     1e-10  /* default density below which no point is reported */
