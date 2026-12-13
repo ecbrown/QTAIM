@@ -16,6 +16,7 @@
 #include <math.h>
 #include <stdint.h>
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 
 #define CHECK(cond, ...)                      \
@@ -83,6 +84,16 @@ static int test_accessor(void)
     for (int k = 0; k < 4; ++k) {
         CHECK(re[k] == want_re[k] && im[k] == want_im[k], "element %d: %.17g %+.17g i", k, re[k], im[k]);
     }
+    qtaim_kinetic_eval_fn k_eval = NULL;
+    qtaim_int k_nscratch = 0;
+    CHECK(qtaim_wfx_4c_density_as_kinetic_source(density, &k_eval, &k_nscratch) == QTAIM_OK && k_eval != NULL,
+          "4c kinetic source");
+    double *k_scratch = (double *)malloc((size_t)k_nscratch * sizeof(double));
+    CHECK(k_scratch != NULL, "alloc kinetic scratch");
+    double G = NAN, K = NAN;
+    const double pt[3] = {0.1, 0.2, 0.3};
+    CHECK(k_eval(density, pt, k_scratch, &G, &K) == QTAIM_OK && isfinite(G) && G == K, "eval 4c kinetic");
+    free(k_scratch);
     qtaim_wfx_4c_density_destroy(density);
     CHECK(qtaim_wfx_4c_density_get_rdm(NULL, &n, 4, re, im) == QTAIM_ERR_ARG, "null handle");
     return 0;
