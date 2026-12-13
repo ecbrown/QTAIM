@@ -4752,11 +4752,18 @@ branch).
 
 This is the thread the site's action and selector pages and the manual's selector-first retelling carry.
 
-## Part 12: The 1.12.0 plan
+## Part 12: The 1.12 series plan (`1.12.0` -> `1.12.1` -> `1.12.2` -> `1.12.3`)
 
-Adopted by the maintainer on 2026-12-11 ("add those recommendations to 1.12") from an independent review of the
+*Schedule updated 2026-12-13 (maintainer):*
+- **`1.12.0` (`dev-1.12.0`):** `QTAIM-WFX-3.0` static/pulsed EM fields & response RDMs, 4c pair density & Coulomb+Gaunt+Breit IQA (`1e/2e` split, adaptive KD compression, `BK`/kinetic closures), `multipole_approx_density` / `superbasin_maximum`, `MC-QTAIM` prototype (`src/qtaim_mc.c`), `RUN_SERIAL` CTest stabilization, and cross-compiler/cross-OS build fixes (`gcc`, `clang`, `icx`, `MinGW64`, `tcc`, `zig`, `C++17` headers).
+- **`1.12.1`:** DIRAC QTAIM integration & test suite (`qtaim_asym_density`, `qtaim_restart`, `qtaim_kitchen_sink`, `test_dirac_wfx.py`, `uo2_native_4c_iqa`), aesthetic Standard + Molecule-Specific `.QTAIM` output with host/timing, and templated DIRAC Zoo updates.
+- **`1.12.2`:** Performance, bug-hunting, and algorithmic optimization track (`UO2` `prep+BK`/Pass 2 speedups, `LiH` natural flow, guide tuning) + moved-back Part 12 items (`1`–`19` below not already landed in `1.12.0`), running independently alongside `dev-1.13.0` (`MC-QTAIM` + DIRAC spectroscopy) and `dev-1.14.0` (`Elk`).
+- **`1.12.3`:** Cross-architecture (`x86_64`, `ARM64`, `RISC-V`), SIMD, `-O3`, full platform runtime CTests, `BuildEvaluatedNotebook.wls` non-`build/` path policy, and CMake cross-`g++` / `zig` wrapper fixes.
+- **End of `1.12.*` series:** Five-host `QTAIM.{h,c}` amalgamation sync (`PySCF`, `CP2K`, `OpenMolcas`, `Dalton`, `DIRAC`) once `1.12.1`–`1.12.3` complete.
+
+Originally adopted by the maintainer on 2026-12-11 ("add those recommendations to 1.12") from an independent review of the
 candidate plan by the Wolfram AI (LLMSynthesize through Wolfram AI Access; the record and its inputs are in
-`build/review-packages/plan-1.12/`, which git ignores). In order, best first; items 1, 2 and 3 can run in parallel.
+`build/review-packages/plan-1.12/`, which git ignores). Remaining non-DIRAC items below move back to `1.12.2+` / `1.13.0+`; best first, items 1, 2 and 3 can run in parallel.
 
 1. **State identification beyond DIRAC.** OpenMolcas, Dalton, LSDalton, PySCF and CP2K first, then the rest of the
    order in STATE.md and QC_INTEGRATION_ROADMAP.md, in parallel by program. Each verifier writes a receipt and checks

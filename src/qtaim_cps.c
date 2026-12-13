@@ -113,7 +113,7 @@ QTAIM_INTERNAL int qtaim_newton_step3(const double H[9], const double g[3], doub
 }
 
 /* The scratch of a caller holds n_scratch doubles of the source and, after them, a count of its calls. Only calls through
- * qtaim_cps_jet are counted there; where the callback is called directly (the build and the validation of the cartoon,
+ * qtaim_cps_jet are counted there; where the callback is called directly (the build and the validation of the multipole approximate density,
  * which are not searches) the worker that calls it counts its own calls. */
 #define QTAIM_CPS_NCALL(src) ((size_t)((src)->n_scratch > 0 ? (src)->n_scratch : 1))
 
@@ -1379,7 +1379,7 @@ int32_t qtaim_find_critical_points(
     return rep.n_written;
 }
 
-/* Newton on the density from one seed, as the search runs it, for the cartoon-seeded search */
+/* Newton on the density from one seed, as the search runs it, for the multipole-approximate-density-seeded search */
 QTAIM_INTERNAL int32_t qtaim_cps_refine_point(const qtaim_density_source *src, double rho_floor, const double lo[3],
                                               const double hi[3], const double seed[3], double *scratch,
                                               double xyz_out[3], int64_t *n_eval, int32_t *source_status)
@@ -1405,4 +1405,522 @@ QTAIM_INTERNAL int32_t qtaim_cps_refine_point(const qtaim_density_source *src, d
         return 1;
     }
     return 0;
+}
+
+/* -------------------------------------------------------------------------
+ * 4D Spacetime Critical Points (grad_4 rho = 0, H_(4), continuity residual)
+ * ------------------------------------------------------------------------- */
+
+typedef struct qtaim_st_traj {
+    int32_t                         n_frames;
+    int32_t                         is_4c;
+    const qtaim_wfn * const        *frames_wfn;
+    const qtaim_wfx_4c_density * const *frames_4c;
+    const double                   *times_au;
+    double                         *t_owned;
+    double                         *buf_vals;   /* [10 * n_frames] */
+    double                         *buf_coef;   /* [10 * 4 * n_frames] */
+    double                         *buf_cur;    /* [4 * n_frames] = jx, jy, jz, div_j */
+    double                         *ao_scratch; /* shared scratch per thread */
+} qtaim_st_traj;
+
+static void qtaim_st_traj_free(qtaim_st_traj *tr)
+{
+    if (!tr) return;
+    free(tr->t_owned);
+    free(tr->buf_vals);
+    free(tr->buf_coef);
+    free(tr->buf_cur);
+    free(tr->ao_scratch);
+    memset(tr, 0, sizeof(*tr));
+}
+
+static int32_t qtaim_st_traj_init(
+    qtaim_st_traj *tr,
+    int32_t n_frames,
+    int32_t is_4c,
+    const qtaim_wfn * const *frames_wfn,
+    const qtaim_wfx_4c_density * const *frames_4c,
+    const double *times_au)
+{
+    memset(tr, 0, sizeof(*tr));
+    if (n_frames < 2 || (!is_4c && !frames_wfn) || (is_4c && !frames_4c)) return QTAIM_ERR_ARG;
+    tr->n_frames = n_frames;
+    tr->is_4c = is_4c;
+    tr->frames_wfn = frames_wfn;
+    tr->frames_4c = frames_4c;
+    tr->t_owned = (double *)malloc((size_t)n_frames * sizeof(double));
+    tr->buf_vals = (double *)malloc(10u * (size_t)n_frames * sizeof(double));
+    tr->buf_coef = (double *)malloc(40u * (size_t)n_frames * sizeof(double));
+    tr->buf_cur = (double *)malloc(4u * (size_t)n_frames * sizeof(double));
+    if (!tr->t_owned || !tr->buf_vals || !tr->buf_coef || !tr->buf_cur) {
+        qtaim_st_traj_free(tr);
+        return QTAIM_ERR_NOMEM;
+    }
+
+    size_t max_scr = 1u;
+    for (int32_t k = 0; k < n_frames; ++k) {
+        if (!is_4c) {
+            if (!frames_wfn[k] || frames_wfn[k]->n_atoms < 1) {
+                qtaim_st_traj_free(tr);
+                return QTAIM_ERR_ARG;
+            }
+            size_t need = 10u * (size_t)(frames_wfn[k]->nao > 0 ? frames_wfn[k]->nao : 1);
+            if (need > max_scr) max_scr = need;
+            if (times_au) {
+                tr->t_owned[k] = times_au[k];
+            } else {
+                qtaim_wfx_frame_meta meta;
+                if (qtaim_wfn_get_frame_meta(frames_wfn[k], &meta, NULL) != QTAIM_OK) {
+                    qtaim_st_traj_free(tr);
+                    return QTAIM_ERR_ARG;
+                }
+                tr->t_owned[k] = meta.time_au;
+            }
+        } else {
+            if (!frames_4c[k] || frames_4c[k]->n_atoms < 1) {
+                qtaim_st_traj_free(tr);
+                return QTAIM_ERR_ARG;
+            }
+            qtaim_density_source src4;
+            if (qtaim_wfx_4c_density_as_source(frames_4c[k], &src4) != QTAIM_OK) {
+                qtaim_st_traj_free(tr);
+                return QTAIM_ERR_ARG;
+            }
+            size_t need = (size_t)(src4.n_scratch > 0 ? src4.n_scratch : 1);
+            if (need > max_scr) max_scr = need;
+            tr->t_owned[k] = times_au ? times_au[k] : (double)k;
+        }
+        if (!isfinite(tr->t_owned[k]) || (k > 0 && !(tr->t_owned[k] > tr->t_owned[k - 1]))) {
+            qtaim_st_traj_free(tr);
+            return QTAIM_ERR_ARG;
+        }
+    }
+    tr->times_au = tr->t_owned;
+    tr->ao_scratch = (double *)malloc(max_scr * sizeof(double));
+    if (!tr->ao_scratch) {
+        qtaim_st_traj_free(tr);
+        return QTAIM_ERR_NOMEM;
+    }
+    return QTAIM_OK;
+}
+
+static int32_t qtaim_st_eval_tx(
+    qtaim_st_traj *tr,
+    const double tx[4],
+    double eig_tol,
+    int with_current,
+    qtaim_spacetime_cp *out)
+{
+    const int32_t K = tr->n_frames;
+    const double t = tx[0];
+    const double xyz[3] = {tx[1], tx[2], tx[3]};
+    if (!qtaim_all_finite(tx, 4) || !qtaim_coords_ok(xyz, 3)) return QTAIM_ERR_ARG;
+
+    for (int32_t k = 0; k < K; ++k) {
+        double rho = 0.0, g[3] = {0.0, 0.0, 0.0}, H[9] = {0.0};
+        if (!tr->is_4c) {
+            qtaim_eval_density_point_buf(tr->frames_wfn[k], xyz, 2, tr->ao_scratch, &rho, g, H, NULL, NULL, NULL);
+        } else {
+            qtaim_density_source src4;
+            int32_t rc = qtaim_wfx_4c_density_as_source(tr->frames_4c[k], &src4);
+            if (rc != QTAIM_OK) return rc;
+            rc = src4.eval(src4.user, xyz, 2, tr->ao_scratch, &rho, g, H);
+            if (rc != QTAIM_OK) return rc;
+        }
+        if (!isfinite(rho) || !qtaim_all_finite(g, 3) || !qtaim_all_finite(H, 9)) return QTAIM_ERR_RANGE;
+        tr->buf_vals[0 * K + k] = rho;
+        tr->buf_vals[1 * K + k] = g[0];
+        tr->buf_vals[2 * K + k] = g[1];
+        tr->buf_vals[3 * K + k] = g[2];
+        tr->buf_vals[4 * K + k] = H[0];
+        tr->buf_vals[5 * K + k] = H[1];
+        tr->buf_vals[6 * K + k] = H[2];
+        tr->buf_vals[7 * K + k] = H[4];
+        tr->buf_vals[8 * K + k] = H[5];
+        tr->buf_vals[9 * K + k] = H[8];
+    }
+
+    double val[10], d1[10], d2[10];
+    for (int ch = 0; ch < 10; ++ch) {
+        int32_t rc = qtaim_spline1d_fit(K, tr->times_au, tr->buf_vals + ch * K, tr->buf_coef + 4 * ch * K);
+        if (rc != QTAIM_OK) return rc;
+        qtaim_spline1d_eval(K, tr->times_au, tr->buf_coef + 4 * ch * K, t, &val[ch], &d1[ch], &d2[ch]);
+    }
+
+    memset(out, 0, sizeof(*out));
+    for (int i = 0; i < 4; ++i) out->tx[i] = tx[i];
+    out->rho = val[0];
+    out->grad4[0] = d1[0];
+    out->grad4[1] = val[1];
+    out->grad4[2] = val[2];
+    out->grad4[3] = val[3];
+    out->hess4[0]  = d2[0];
+    out->hess4[1]  = out->hess4[4]  = d1[1];
+    out->hess4[2]  = out->hess4[8]  = d1[2];
+    out->hess4[3]  = out->hess4[12] = d1[3];
+    out->hess4[5]  = val[4];
+    out->hess4[6]  = out->hess4[9]  = val[5];
+    out->hess4[7]  = out->hess4[13] = val[6];
+    out->hess4[10] = val[7];
+    out->hess4[11] = out->hess4[14] = val[8];
+    out->hess4[15] = val[9];
+
+    qtaim_jacobi_sym(4, out->hess4, out->eig4, NULL);
+    int32_t rank_sig[2] = {0, 0};
+    int32_t s_rc = qtaim_spacetime_sylvester_4d(out->hess4, eig_tol, rank_sig);
+    out->rank = rank_sig[0];
+    out->signature = rank_sig[1];
+    if (s_rc == QTAIM_OK && out->rank == 4) {
+        if (out->signature == -4) out->type = QTAIM_STCP_MAXIMUM;
+        else if (out->signature == -2) out->type = QTAIM_STCP_SADDLE_1;
+        else if (out->signature == 0) out->type = QTAIM_STCP_SADDLE_2;
+        else if (out->signature == 2) out->type = QTAIM_STCP_SADDLE_3;
+        else if (out->signature == 4) out->type = QTAIM_STCP_MINIMUM;
+        else out->type = QTAIM_STCP_DEGENERATE;
+    } else {
+        out->type = QTAIM_STCP_DEGENERATE;
+    }
+
+    if (with_current) {
+        for (int32_t k = 0; k < K; ++k) {
+            double j3[3] = {0.0, 0.0, 0.0}, dj = 0.0;
+            int32_t rc = tr->is_4c
+                ? qtaim_wfx_4c_density_eval_current_div(tr->frames_4c[k], xyz, j3, &dj)
+                : qtaim_eval_wfn_current_point(tr->frames_wfn[k], tr->times_au[k], xyz, tr->ao_scratch,
+                                               NULL, NULL, j3, &dj);
+            if (rc != QTAIM_OK) return rc;
+            tr->buf_cur[0 * K + k] = j3[0];
+            tr->buf_cur[1 * K + k] = j3[1];
+            tr->buf_cur[2 * K + k] = j3[2];
+            tr->buf_cur[3 * K + k] = dj;
+        }
+        double cvals[4];
+        for (int ch = 0; ch < 4; ++ch) {
+            int32_t rc = qtaim_spline1d_fit(K, tr->times_au, tr->buf_cur + ch * K, tr->buf_coef + 4 * ch * K);
+            if (rc != QTAIM_OK) return rc;
+            qtaim_spline1d_eval(K, tr->times_au, tr->buf_coef + 4 * ch * K, t, &cvals[ch], NULL, NULL);
+        }
+        out->current3[0] = cvals[0];
+        out->current3[1] = cvals[1];
+        out->current3[2] = cvals[2];
+        out->div_current = cvals[3];
+        out->continuity_residual = out->grad4[0] + out->div_current;
+    }
+    return QTAIM_OK;
+}
+
+static int qtaim_st_newton(
+    qtaim_st_traj *tr,
+    const double seed_tx[4],
+    double rho_floor,
+    double grad4_tol,
+    double step_tol,
+    double eig_tol,
+    int32_t max_newton,
+    const double lo4[4],
+    const double hi4[4],
+    int32_t n_centers,
+    const double *center_xyz,
+    qtaim_spacetime_cp *out)
+{
+    double tx[4] = {seed_tx[0], seed_tx[1], seed_tx[2], seed_tx[3]};
+    qtaim_spacetime_cp cur;
+    const double t_span = hi4[0] - lo4[0];
+    int n_small = 0;
+    for (int32_t it = 0; it < max_newton; ++it) {
+        if (qtaim_st_eval_tx(tr, tx, eig_tol, 0, &cur) != QTAIM_OK) return 0;
+        if (it == 0 && !(cur.rho >= 0.1 * rho_floor)) return 0;
+        if (!(cur.rho >= 1e-2 * rho_floor)) return 0;
+        double gnorm = 0.0;
+        for (int i = 0; i < 4; ++i) gnorm = fmax(gnorm, fabs(cur.grad4[i]));
+        if (gnorm <= grad4_tol && n_small >= 1) {
+            if (cur.rho < rho_floor) return 0;
+            return (qtaim_st_eval_tx(tr, tx, eig_tol, 1, out) == QTAIM_OK) ? 1 : 0;
+        }
+        double rhs[4] = {-cur.grad4[0], -cur.grad4[1], -cur.grad4[2], -cur.grad4[3]};
+        double s[4] = {0.0, 0.0, 0.0, 0.0};
+        if (!qtaim_solve_linear4x4(cur.hess4, rhs, s)) {
+            double H_reg[16];
+            memcpy(H_reg, cur.hess4, sizeof(H_reg));
+            for (int d = 0; d < 4; ++d) {
+                double mag = fabs(H_reg[5 * d]);
+                H_reg[5 * d] += (mag > 0.0 ? 1e-4 * mag : 1e-4) * (H_reg[5 * d] >= 0.0 ? 1.0 : -1.0);
+            }
+            if (!qtaim_solve_linear4x4(H_reg, rhs, s)) return 0;
+        }
+        double s_len3 = sqrt(s[1] * s[1] + s[2] * s[2] + s[3] * s[3]);
+        double s_max = fmax(fabs(s[0]), s_len3);
+        if (!isfinite(s_max)) return 0;
+        if (s_max <= step_tol && gnorm <= fmax(10.0 * grad4_tol, 1e-7)) {
+            n_small++;
+        } else {
+            n_small = 0;
+        }
+        double dn = 1e30;
+        for (int32_t a = 0; a < n_centers; ++a) {
+            const double *R = center_xyz + 3 * a;
+            double d = sqrt((tx[1] - R[0]) * (tx[1] - R[0]) + (tx[2] - R[1]) * (tx[2] - R[1]) +
+                            (tx[3] - R[2]) * (tx[3] - R[2]));
+            if (d < dn) dn = d;
+        }
+        double trust_r = fmin(0.35, fmax(0.015, 0.4 * dn));
+        double scale = 1.0;
+        if (s_len3 > trust_r) scale = fmin(scale, trust_r / s_len3);
+        if (fabs(s[0]) > 0.35 * t_span && t_span > 0.0) scale = fmin(scale, (0.35 * t_span) / fabs(s[0]));
+        for (int i = 0; i < 4; ++i) {
+            tx[i] += scale * s[i];
+            if (i == 0) {
+                if (tx[0] < lo4[0] - 0.1 * t_span || tx[0] > hi4[0] + 0.1 * t_span) return 0;
+                if (tx[0] < lo4[0]) tx[0] = lo4[0];
+                if (tx[0] > hi4[0]) tx[0] = hi4[0];
+            } else if (tx[i] < lo4[i] || tx[i] > hi4[i]) {
+                return 0;
+            }
+        }
+        if (n_small >= 2 && gnorm <= grad4_tol) {
+            if (cur.rho < rho_floor) return 0;
+            return (qtaim_st_eval_tx(tr, tx, eig_tol, 1, out) == QTAIM_OK) ? 1 : 0;
+        }
+    }
+    if (qtaim_st_eval_tx(tr, tx, eig_tol, 0, &cur) == QTAIM_OK) {
+        double gnorm = 0.0;
+        for (int i = 0; i < 4; ++i) gnorm = fmax(gnorm, fabs(cur.grad4[i]));
+        if (gnorm <= grad4_tol && cur.rho >= rho_floor) {
+            return (qtaim_st_eval_tx(tr, tx, eig_tol, 1, out) == QTAIM_OK) ? 1 : 0;
+        }
+    }
+    return 0;
+}
+
+static int32_t qtaim_st_search_traj(
+    qtaim_ctx *ctx,
+    qtaim_st_traj *tr,
+    const qtaim_spacetime_options *options,
+    int32_t max_cps,
+    qtaim_spacetime_cp *cps_out,
+    int32_t *n_found_out)
+{
+    if (!tr || !n_found_out || max_cps < 0 || (max_cps > 0 && !cps_out)) return QTAIM_ERR_ARG;
+    *n_found_out = 0;
+    const double rho_floor = (options && options->rho_floor > 0.0) ? options->rho_floor : 1e-8;
+    const double grad4_tol = (options && options->grad4_tol > 0.0) ? options->grad4_tol : 1e-8;
+    const double step_tol = (options && options->step_tol > 0.0) ? options->step_tol : 1e-9;
+    const double eig_tol = (options && options->eig_tol > 0.0) ? options->eig_tol : 1e-10;
+    const double dup_tol = (options && options->dup_tol > 0.0) ? options->dup_tol : 1e-3;
+    const double margin = (options && options->box_margin > 0.0) ? options->box_margin : 12.0;
+    const int32_t max_newton = (options && options->max_newton > 0) ? options->max_newton : 60;
+    const int32_t n_sub = (options && options->n_time_substeps > 0) ? options->n_time_substeps : 3;
+
+    const int32_t K = tr->n_frames;
+    const int32_t n_centers = tr->is_4c ? tr->frames_4c[0]->n_atoms : tr->frames_wfn[0]->n_atoms;
+    const double *c0 = tr->is_4c ? tr->frames_4c[0]->atom_xyz : tr->frames_wfn[0]->atom_xyz;
+    double lo4[4] = {tr->times_au[0], c0[0], c0[1], c0[2]};
+    double hi4[4] = {tr->times_au[K - 1], c0[0], c0[1], c0[2]};
+    for (int32_t k = 0; k < K; ++k) {
+        const int32_t nc = tr->is_4c ? tr->frames_4c[k]->n_atoms : tr->frames_wfn[k]->n_atoms;
+        const double *ck = tr->is_4c ? tr->frames_4c[k]->atom_xyz : tr->frames_wfn[k]->atom_xyz;
+        for (int32_t a = 0; a < nc; ++a) {
+            for (int d = 0; d < 3; ++d) {
+                lo4[1 + d] = fmin(lo4[1 + d], ck[3 * a + d]);
+                hi4[1 + d] = fmax(hi4[1 + d], ck[3 * a + d]);
+            }
+        }
+    }
+    for (int d = 1; d < 4; ++d) { lo4[d] -= margin; hi4[d] += margin; }
+
+    /* Collect time slices + spatial CP seeds from endpoint/midpoint frames + nuclear/midpoint/Halton 4D seeds */
+    const int32_t n_ts = (K - 1) * (n_sub + 1) + 1;
+    double *ts = (double *)malloc((size_t)n_ts * sizeof(double));
+    if (!ts) return QTAIM_ERR_NOMEM;
+    int32_t ti = 0;
+    for (int32_t k = 0; k < K - 1; ++k) {
+        for (int32_t s = 0; s <= n_sub; ++s) {
+            double u = (double)s / (double)(n_sub + 1);
+            ts[ti++] = (1.0 - u) * tr->times_au[k] + u * tr->times_au[k + 1];
+        }
+    }
+    ts[ti++] = tr->times_au[K - 1];
+
+    /* Sampled spatial CP points from representative frames (0, K/2, K-1) */
+    const int32_t ref_frames[3] = {0, K / 2, K - 1};
+    const int32_t max_spatial = 128;
+    double *xseeds = (double *)malloc((size_t)(3 * max_spatial * 3 + 3 * n_centers + 3 * 64 + 600) * sizeof(double));
+    if (!xseeds) { free(ts); return QTAIM_ERR_NOMEM; }
+    int32_t nx = 0;
+    for (int32_t a = 0; a < n_centers; ++a) {
+        xseeds[3 * nx + 0] = c0[3 * a + 0];
+        xseeds[3 * nx + 1] = c0[3 * a + 1];
+        xseeds[3 * nx + 2] = c0[3 * a + 2];
+        ++nx;
+        for (int32_t b = a + 1; b < n_centers && nx < n_centers + 64; ++b) {
+            xseeds[3 * nx + 0] = 0.5 * (c0[3 * a + 0] + c0[3 * b + 0]);
+            xseeds[3 * nx + 1] = 0.5 * (c0[3 * a + 1] + c0[3 * b + 1]);
+            xseeds[3 * nx + 2] = 0.5 * (c0[3 * a + 2] + c0[3 * b + 2]);
+            ++nx;
+        }
+    }
+    qtaim_cp *tmp_cp = (qtaim_cp *)malloc((size_t)max_spatial * sizeof(qtaim_cp));
+    if (tmp_cp) {
+        qtaim_cp_search_options copt;
+        memset(&copt, 0, sizeof(copt));
+        copt.rho_floor = rho_floor;
+        copt.box_margin = margin;
+        for (int rf = 0; rf < 3; ++rf) {
+            int32_t kf = ref_frames[rf];
+            if (rf > 0 && kf == ref_frames[rf - 1]) continue;
+            qtaim_cp_search_report crep;
+            memset(&crep, 0, sizeof(crep));
+            int32_t src_rc = QTAIM_ERR_UNSUPPORTED;
+            if (!tr->is_4c) {
+                src_rc = qtaim_search_critical_points(ctx, tr->frames_wfn[kf], &copt, max_spatial, tmp_cp, &crep);
+            } else {
+                qtaim_density_source s4;
+                if (qtaim_wfx_4c_density_as_source(tr->frames_4c[kf], &s4) == QTAIM_OK) {
+                    src_rc = qtaim_search_critical_points_source(ctx, &s4, &copt, max_spatial, tmp_cp, &crep);
+                }
+            }
+            if (src_rc == QTAIM_OK || src_rc == QTAIM_ERR_CONVERGE || src_rc == QTAIM_ERR_RANGE) {
+                for (int32_t j = 0; j < crep.n_written && nx < 3 * max_spatial + n_centers + 64; ++j) {
+                    xseeds[3 * nx + 0] = tmp_cp[j].xyz[0];
+                    xseeds[3 * nx + 1] = tmp_cp[j].xyz[1];
+                    xseeds[3 * nx + 2] = tmp_cp[j].xyz[2];
+                    ++nx;
+                }
+            }
+        }
+        free(tmp_cp);
+    }
+    /* Local spatial Halton seeds around molecular box */
+    double box_lo[3] = {c0[0], c0[1], c0[2]}, box_hi[3] = {c0[0], c0[1], c0[2]};
+    for (int32_t a = 1; a < n_centers; ++a) {
+        for (int d = 0; d < 3; ++d) {
+            box_lo[d] = fmin(box_lo[d], c0[3 * a + d]);
+            box_hi[d] = fmax(box_hi[d], c0[3 * a + d]);
+        }
+    }
+    for (int d = 0; d < 3; ++d) { box_lo[d] -= 2.5; box_hi[d] += 2.5; }
+    for (int32_t h = 1; h <= 64; ++h) {
+        xseeds[3 * nx + 0] = box_lo[0] + (box_hi[0] - box_lo[0]) * qtaim_cps_halton(h, 2);
+        xseeds[3 * nx + 1] = box_lo[1] + (box_hi[1] - box_lo[1]) * qtaim_cps_halton(h, 3);
+        xseeds[3 * nx + 2] = box_lo[2] + (box_hi[2] - box_lo[2]) * qtaim_cps_halton(h, 5);
+        ++nx;
+    }
+
+    int32_t cap = max_cps > 32 ? max_cps : 32;
+    qtaim_spacetime_cp *found = (qtaim_spacetime_cp *)malloc((size_t)cap * sizeof(qtaim_spacetime_cp));
+    if (!found) { free(ts); free(xseeds); return QTAIM_ERR_NOMEM; }
+    int32_t n_found = 0;
+
+    for (int32_t s = 0; s < n_ts; ++s) {
+        for (int32_t ix = 0; ix < nx; ++ix) {
+            double seed4[4] = {ts[s], xseeds[3 * ix + 0], xseeds[3 * ix + 1], xseeds[3 * ix + 2]};
+            qtaim_spacetime_cp cand;
+            if (!qtaim_st_newton(tr, seed4, rho_floor, grad4_tol, step_tol, eig_tol,
+                                 max_newton, lo4, hi4, n_centers, c0, &cand)) {
+                continue;
+            }
+            int dup = 0;
+            for (int32_t j = 0; j < n_found; ++j) {
+                double d2 = 0.0;
+                for (int q = 0; q < 4; ++q) {
+                    double dv = found[j].tx[q] - cand.tx[q];
+                    d2 += dv * dv;
+                }
+                if (d2 <= dup_tol * dup_tol) { dup = 1; break; }
+            }
+            if (!dup) {
+                if (n_found == cap) {
+                    int32_t ncap = cap * 2;
+                    qtaim_spacetime_cp *nf = (qtaim_spacetime_cp *)realloc(found, (size_t)ncap * sizeof(*found));
+                    if (!nf) { free(found); free(ts); free(xseeds); return QTAIM_ERR_NOMEM; }
+                    found = nf;
+                    cap = ncap;
+                }
+                found[n_found++] = cand;
+            }
+        }
+    }
+
+    int32_t n_write = (n_found < max_cps) ? n_found : max_cps;
+    if (n_write > 0 && cps_out) memcpy(cps_out, found, (size_t)n_write * sizeof(qtaim_spacetime_cp));
+    *n_found_out = n_found;
+    free(found);
+    free(ts);
+    free(xseeds);
+    return (n_write < n_found) ? QTAIM_ERR_RANGE : QTAIM_OK;
+}
+
+int32_t qtaim_spacetime_eval_frames(
+    qtaim_ctx *ctx,
+    int32_t n_frames,
+    const qtaim_wfn * const *frames,
+    const double *times_au,
+    const double tx[4],
+    double eig_tol,
+    qtaim_spacetime_cp *out)
+{
+    (void)ctx;
+    if (!out || !tx) return QTAIM_ERR_ARG;
+    qtaim_st_traj tr;
+    int32_t rc = qtaim_st_traj_init(&tr, n_frames, 0, frames, NULL, times_au);
+    if (rc != QTAIM_OK) return rc;
+    rc = qtaim_st_eval_tx(&tr, tx, eig_tol, 1, out);
+    qtaim_st_traj_free(&tr);
+    return rc;
+}
+
+int32_t qtaim_search_spacetime_critical_points(
+    qtaim_ctx *ctx,
+    int32_t n_frames,
+    const qtaim_wfn * const *frames,
+    const double *times_au,
+    const qtaim_spacetime_options *options,
+    int32_t max_cps,
+    qtaim_spacetime_cp *cps_out,
+    int32_t *n_found_out)
+{
+    qtaim_st_traj tr;
+    int32_t rc = qtaim_st_traj_init(&tr, n_frames, 0, frames, NULL, times_au);
+    if (rc != QTAIM_OK) return rc;
+    rc = qtaim_st_search_traj(ctx, &tr, options, max_cps, cps_out, n_found_out);
+    qtaim_st_traj_free(&tr);
+    return rc;
+}
+
+int32_t qtaim_spacetime_eval_4c_frames(
+    qtaim_ctx *ctx,
+    int32_t n_frames,
+    const qtaim_wfx_4c_density * const *frames,
+    const double *times_au,
+    const double tx[4],
+    double eig_tol,
+    qtaim_spacetime_cp *out)
+{
+    (void)ctx;
+    if (!out || !tx) return QTAIM_ERR_ARG;
+    qtaim_st_traj tr;
+    int32_t rc = qtaim_st_traj_init(&tr, n_frames, 1, NULL, frames, times_au);
+    if (rc != QTAIM_OK) return rc;
+    rc = qtaim_st_eval_tx(&tr, tx, eig_tol, 1, out);
+    qtaim_st_traj_free(&tr);
+    return rc;
+}
+
+int32_t qtaim_search_spacetime_4c_critical_points(
+    qtaim_ctx *ctx,
+    int32_t n_frames,
+    const qtaim_wfx_4c_density * const *frames,
+    const double *times_au,
+    const qtaim_spacetime_options *options,
+    int32_t max_cps,
+    qtaim_spacetime_cp *cps_out,
+    int32_t *n_found_out)
+{
+    qtaim_st_traj tr;
+    int32_t rc = qtaim_st_traj_init(&tr, n_frames, 1, NULL, frames, times_au);
+    if (rc != QTAIM_OK) return rc;
+    rc = qtaim_st_search_traj(ctx, &tr, options, max_cps, cps_out, n_found_out);
+    qtaim_st_traj_free(&tr);
+    return rc;
 }

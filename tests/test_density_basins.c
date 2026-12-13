@@ -51,7 +51,7 @@ static qtaim_wfn *load(const char *name)
  * radial probes adjacent to the intervening Li interval reach H. */
 static int test_lih_grazing_ray(void)
 {
-    qtaim_wfn *w = load("lih_rhf_def2tzvp.wfn");
+    qtaim_wfn *w = load("lih_rhf_def2tzvp.wfx");
     CHECK(w, "LiH grazing-ray wavefunction");
     const double theta = 0.69975, phi = 0.35;
     double dir[3] = {sin(theta) * cos(phi), sin(theta) * sin(phi), -cos(theta)};
@@ -65,7 +65,7 @@ static int test_lih_grazing_ray(void)
 
 static int test_li2(qtaim_ctx *other, qtaim_ctx *threaded)
 {
-    qtaim_wfn *w = load("li2_rhf_def2tzvp.wfn");
+    qtaim_wfn *w = load("li2_rhf_def2tzvp.wfx");
     CHECK(w, "cannot load Li2");
     qtaim_atom_result b[3], b1[3];
     qtaim_basin_report r[3];
@@ -141,7 +141,7 @@ static int test_li2(qtaim_ctx *other, qtaim_ctx *threaded)
 
 static int test_h2o(qtaim_ctx *threaded)
 {
-    qtaim_wfn *w = load("h2o_rhf_631gs.wfn");
+    qtaim_wfn *w = load("h2o_rhf_631gs.wfx");
     CHECK(w, "cannot load H2O");
     qtaim_atom_result b[3], a;
     qtaim_basin_report r[3], ra;
@@ -323,16 +323,16 @@ int main(int argc, char **argv)
     CASE("lih_grazing_ray", test_lih_grazing_ray());
     CASE("li2", test_li2(other, threaded));
     CASE("h2o", test_h2o(threaded));
-    CASE("pitchfork_0.0003", test_pitchfork(threaded, "toy_nna_0.0003.wfn", 0.010062, 1.5556248));
-    CASE("pitchfork_0.002", test_pitchfork(threaded, "toy_nna_0.002.wfn", 0.025977, 1.5575830));
+    CASE("pitchfork_0.0003", test_pitchfork(threaded, "toy_nna_0.0003.wfx", 0.010062, 1.5556248));
+    CASE("pitchfork_0.002", test_pitchfork(threaded, "toy_nna_0.002.wfx", 0.025977, 1.5575830));
     CASE("pitchfork_near", test_pitchfork_near(threaded));
-    CASE("tail_lif_631gd", test_tail(threaded, "lif_rhf_631gd.wfn", 5.5e-4, 2e-5, 1));
-    CASE("tail_lih_631gs", test_tail(threaded, "lih_rhf_631gs.wfn", 8.84e-5, 5e-6, -1));
-    CASE("tail_lih_def2tzvp", test_tail(threaded, "lih_rhf_def2tzvp.wfn", 1.71e-5, 2e-6, -1));
-    CASE("separated_he2_8bohr", test_separated(threaded, "he2_8bohr_631g.wfn", 2, QTAIM_OK));
+    CASE("tail_lif_631gd", test_tail(threaded, "lif_rhf_631gd.wfx", 5.5e-4, 2e-5, 1));
+    CASE("tail_lih_631gs", test_tail(threaded, "lih_rhf_631gs.wfx", 8.84e-5, 5e-6, -1));
+    CASE("tail_lih_def2tzvp", test_tail(threaded, "lih_rhf_def2tzvp.wfx", 1.71e-5, 2e-6, -1));
+    CASE("separated_he2_8bohr", test_separated(threaded, "he2_8bohr_631g.wfx", 2, QTAIM_OK));
     /* far apart the search finds no bond point, and the status says so */
-    CASE("separated_he2_34bohr", test_separated(threaded, "he2_34bohr_631g.wfn", 2, QTAIM_ERR_CONVERGE));
-    CASE("separated_he3_far", test_separated(threaded, "he3_far_631g.wfn", 3, QTAIM_ERR_CONVERGE));
+    CASE("separated_he2_34bohr", test_separated(threaded, "he2_34bohr_631g.wfx", 2, QTAIM_ERR_CONVERGE));
+    CASE("separated_he3_far", test_separated(threaded, "he3_far_631g.wfx", 3, QTAIM_ERR_CONVERGE));
 #undef CASE
     qtaim_ctx_destroy(other);
     qtaim_ctx_destroy(threaded);

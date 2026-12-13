@@ -121,12 +121,13 @@ set(QTAIM_MODULE_RELPATHS
   "src/qtaim_ints_md.c"
   "src/qtaim_wfx.c"
   "src/qtaim_wfx_4c_iqa.c"
+  "src/qtaim_mc.c"
   "src/qtaim_sym_crystal.c"
   "src/qtaim_ga44_plugin.c"
   "src/qtaim_zero_ode.c"
   "src/qtaim_h2p_lchem.c"
   "src/qtaim_cps.c"
-  "src/qtaim_cartoon.c"
+  "src/qtaim_multipole_approx_density.c"
   "src/qtaim_inertia.c"
   "src/qtaim_state_check.c"
   "src/qtaim_selector.c"
@@ -260,8 +261,10 @@ qtaim_add_c_test_pair(stack1_selector selector)
 add_test(NAME selector_registry_generated COMMAND python3 ${CMAKE_CURRENT_SOURCE_DIR}/tools/gen_selector_registry.py --check)
 set_tests_properties(selector_registry_generated PROPERTIES LABELS quick)
 qtaim_add_c_test_pair(stack1_crystals crystals)
+qtaim_add_c_test_pair(stack1_mc_qtaim mc_qtaim)
 qtaim_add_c_test_pair(stack1_ga44 ga44 PLUGIN)
 qtaim_add_c_test_pair(stack1_h2p_lchem h2p_lchem)
+qtaim_add_c_test_pair(stack1_lchem_kitchen_sink lchem_kitchen_sink LOCK lchem_kitchen_sink_scratch)
 qtaim_add_c_test_pair(stack1_basins_h2p basins_h2p)
 qtaim_add_c_test_pair(stack1_basins_h2o basins_h2o)
 qtaim_add_c_test_pair(stack1_basins_lih basins_lih)
@@ -366,14 +369,14 @@ if(QTAIM_ENABLE_WOLFRAM)
     endforeach()
 
     add_test(
-      NAME stack3_wolfram_cartoon
+      NAME stack3_wolfram_multipole_approx_density
       COMMAND "${CMAKE_CURRENT_SOURCE_DIR}/wolfram/run_seat_guarded_wolfram.sh"
               "${WOLFRAM_CLI}"
-              "${CMAKE_CURRENT_SOURCE_DIR}/wolfram/TestQTAIMCartoon.wls"
+              "${CMAKE_CURRENT_SOURCE_DIR}/wolfram/TestQTAIMMultipoleApproxDensity.wls"
               "${CMAKE_CURRENT_SOURCE_DIR}"
               "$<TARGET_FILE:qtaim>"
     )
-    set_tests_properties(stack3_wolfram_cartoon PROPERTIES TIMEOUT 1800 RESOURCE_GROUPS "wolfram_seats:1" RESOURCE_LOCK "wolfram_ffi")
+    set_tests_properties(stack3_wolfram_multipole_approx_density PROPERTIES TIMEOUT 1800 RESOURCE_GROUPS "wolfram_seats:1" RESOURCE_LOCK "wolfram_ffi")
 
     add_test(
       NAME stack3_wolfram_files_handles
@@ -483,14 +486,14 @@ qtaim_add_c_test_pair(stack1_density_basins density_basins CASES
   lih_grazing_ray li2 h2o pitchfork_0.0003 pitchfork_0.002 pitchfork_near tail_lif_631gd tail_lih_631gs tail_lih_def2tzvp
   separated_he2_8bohr separated_he2_34bohr separated_he3_far)
 
-# 11b. The cartoon of a density and the critical-point search it seeds (C17 modules and the amalgamation), one test per
-#      case: the cartoon against analytic and numerical derivatives, and the seeded search against the exact search on
+# 11b. The multipole approximate density and the critical-point search it seeds (C17 modules and the amalgamation), one test per
+#      case: the multipole approximate density against analytic and numerical derivatives, and the seeded search against the exact search on
 #      every wavefunction file of tests/data
-qtaim_add_c_test_pair(stack1_cartoon cartoon CASES
+qtaim_add_c_test_pair(stack1_multipole_approx_density multipole_approx_density CASES
   analytic derivatives ethane h2co h2o he2_8bohr he2_34bohr he2_34bohr_floor he3_far he3_far_floor li2 lif lih_631gs
   lih_def2tzvp tetrahedrane zone_toy_0.0003 zone_toy_0.002 lih_631gs_lmax2 lih_def2tzvp_lmax2 h2o_lmax3
   tetrahedrane_lmax1 he3_far_floor_lmax1 fallback_floor determinism args counts source failures invalid_source nodal box
-  huge bragg local_flag hidden_bump pair_fallback tail random)
+  huge bragg local_flag hidden_bump pair_fallback tail persistence_superbasins superbasin_pair_op random)
 
 add_executable(test_basin_flow_symmetry_c tests/test_basin_flow_symmetry.c)
 target_link_libraries(test_basin_flow_symmetry_c PRIVATE qtaim)
@@ -695,14 +698,17 @@ foreach(t IN LISTS QTAIM_ALL_TESTS)
   string(REGEX REPLACE "_amalgamated$" "" t_pair "${t}")
   if(t MATCHES "^stack[23]_")
     set_property(TEST ${t} APPEND PROPERTY LABELS wolfram)
-  elseif(t_pair IN_LIST QTAIM_SLOW_TESTS)
-    set_property(TEST ${t} APPEND PROPERTY LABELS slow)
-    get_test_property(${t} TIMEOUT t_timeout)
-    if(NOT t_timeout)
-      set_tests_properties(${t} PROPERTIES TIMEOUT 10800)
-    endif()
   else()
-    set_property(TEST ${t} APPEND PROPERTY LABELS quick)
+    set_tests_properties(${t} PROPERTIES RUN_SERIAL TRUE)
+    if(t_pair IN_LIST QTAIM_SLOW_TESTS)
+      set_property(TEST ${t} APPEND PROPERTY LABELS slow)
+      get_test_property(${t} TIMEOUT t_timeout)
+      if(NOT t_timeout)
+        set_tests_properties(${t} PROPERTIES TIMEOUT 10800)
+      endif()
+    else()
+      set_property(TEST ${t} APPEND PROPERTY LABELS quick)
+    endif()
   endif()
   if(t MATCHES "_amalgamated$")
     set_property(TEST ${t} APPEND PROPERTY LABELS amalgamated)

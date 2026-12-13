@@ -24,7 +24,7 @@ int main(void)
         double oerr = 1.0;
         qtaim_atom_result li, nna;
         qtaim_basin_report r1, r2;
-        snprintf(path, sizeof(path), "%s/tests/data/li2_rhf_def2tzvp.wfn", QTAIM_SOURCE_DIR);
+        snprintf(path, sizeof(path), "%s/tests/data/li2_rhf_def2tzvp.wfx", QTAIM_SOURCE_DIR);
         qtaim_wfn *w = qtaim_wfn_load_file(path, &fmt, &oerr, &rep, &st);
         if (!w || qtaim_integrate_attractor_basin(ctx, w, 3, att, 0, 48, 48, 5e-5, 400000, &li, &r1) != QTAIM_OK ||
             qtaim_integrate_attractor_basin(ctx, w, 3, att, 2, 48, 48, 5e-5, 400000, &nna, &r2) != QTAIM_OK) {
@@ -63,7 +63,7 @@ int main(void)
         qtaim_basin_report r;
         memset(&ar, 0, sizeof(ar));
         memset(&r, 0, sizeof(r));
-        snprintf(path, sizeof(path), "%s/tests/data/li2_rhf_def2tzvp.wfn", QTAIM_SOURCE_DIR);
+        snprintf(path, sizeof(path), "%s/tests/data/li2_rhf_def2tzvp.wfx", QTAIM_SOURCE_DIR);
         qtaim_wfn *w = qtaim_wfn_load_file(path, &fmt, &oerr, &rep, &st);
         if (!w || qtaim_integrate_atom_adaptive(ctx, w, 0, 24, 48, 5e-5, 3e-3, 0, 0, &ar, &r) != QTAIM_OK ||
             r.converged || r.n_unconverged_panels == 0) {

@@ -255,7 +255,7 @@ int main(void)
         char path[1024];
         int32_t fmt = 0, rep = 0, st = 0;
         double oerr = 1.0, e = 0.0;
-        snprintf(path, sizeof(path), "%s/tests/data/li2_rhf_def2tzvp.wfn", QTAIM_SOURCE_DIR);
+        snprintf(path, sizeof(path), "%s/tests/data/li2_rhf_def2tzvp.wfx", QTAIM_SOURCE_DIR);
         qtaim_wfn *w[3];
         w[0] = qtaim_wfn_load_file(path, &fmt, &oerr, &rep, &st);
         const double Z[2] = {3.0, 3.0}, x0[6] = {0.0, 0.0, -2.525, 0.0, 0.0, 2.525}, x1[6] = {0.0, 0.0, -2.525, 1e-3, 0.0, 2.525};

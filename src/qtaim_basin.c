@@ -921,7 +921,7 @@ static void qtaim_ray_narrow(qtaim_ray_scan *s, double theta, const qtaim_ray_hi
     qtaim_ray_check_bracket(s, lo, hi, fmax(lo.r, a - scout_width), fmin(hi.r, b + scout_width), 0);
 }
 
-/* The guide (1.12.0): an optional cheap approximation of the density (the cartoon). The interval (lo, hi) holds one
+/* The guide (1.12.0): an optional cheap approximation of the density (the multipole approximate density). The interval (lo, hi) holds one
  * change of owner. The bisection runs on the guide with the same midpoints that the exact bisection would use, down to
  * a width at which the guide is trusted; the exact density then checks the two ends of that interval with the fine
  * ascent, and only if they are lo's owner and hi's owner are they entered as probes, so that the exact bisection goes

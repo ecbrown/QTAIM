@@ -1,17 +1,17 @@
 /*
- * test_cartoon.c -- the cartoon of a density, and the critical-point search it seeds
+ * test_multipole_approx_density.c -- the multipole approximate density, and the critical-point search it seeds
  *
- * The cartoon is checked against densities that it should and should not reproduce: an analytic density with angular
+ * The multipole approximate density is checked against densities that it should and should not reproduce: an analytic density with angular
  * content up to l = 2 (exact derivatives), and its own derivatives against finite differences of its values. The
  * seeded search is checked against the exact search on every wavefunction file of tests/data: the same points (type,
  * rank, signature, position, density; the count of degenerate zeros that the sampling reaches may differ, and only
  * its being zero or not is compared), and the number of density calls of each recorded in the output. Two files
- * (the three-Gaussian models of toy_nna_*.wfn) have a pair of non-nuclear points that the cartoon at lmax 0 does not
+ * (the three-Gaussian models of toy_nna_*.wfn) have a pair of non-nuclear points that the multipole approximate density at lmax 0 does not
  * contain, persistence 4e-10 and 2e-8: the danger zone has to find them. Two others (He2 at 34 bohr and He3, default
  * floor) have a Poincare-Hopf sum of 2 and 3 because their bond points lie below the floor: the seeded search has to
  * give up and return the exact search's result, bit for bit.
  *
- * Each case is its own CTest test, stack1_cartoon_<case>, with the case named on the command line.
+ * Each case is its own CTest test, stack1_multipole_approx_density_<case>, with the case named on the command line.
  *
  * SPDX-License-Identifier: MIT
  */
@@ -25,10 +25,10 @@
 #include <stdlib.h>
 #include <string.h>
 
-/* the layouts that wolfram/QTAIMC.wl assumes for the report of the cartoon and for a critical point */
-_Static_assert(sizeof(qtaim_cartoon_report) == 160 && offsetof(qtaim_cartoon_report, n_eval_build) == 48 &&
-                   offsetof(qtaim_cartoon_report, error_rho) == 112,
-               "qtaim_cartoon_report: twelve int32, eight int64, six doubles");
+/* the layouts that wolfram/QTAIMC.wl assumes for the report of the multipole approximate density and for a critical point */
+_Static_assert(sizeof(qtaim_multipole_approx_density_report) == 160 && offsetof(qtaim_multipole_approx_density_report, n_eval_build) == 48 &&
+                   offsetof(qtaim_multipole_approx_density_report, error_rho) == 112,
+               "qtaim_multipole_approx_density_report: twelve int32, eight int64, six doubles");
 _Static_assert(sizeof(qtaim_cp) == 96 && offsetof(qtaim_cp, rank) == 80 && offsetof(qtaim_cp, type) == 88,
                "qtaim_cp: ten doubles, then four int32");
 
@@ -133,15 +133,15 @@ static int test_analytic(void)
     static const double tol_grad[5] = {-1.0, -1.0, 5e-4, 5e-4, 5e-4};
     static const double tol_hess[5] = {-1.0, -1.0, 1e-2, 1e-2, 1e-2};
     for (int lmax = 0; lmax <= 4; ++lmax) {
-        qtaim_cartoon_options o = {lmax, 0, 0.0, 0.0, 0.0};
+        qtaim_multipole_approx_density_options o = {lmax, 0, 0.0, 0.0, 0.0};
         int32_t st = -99;
-        qtaim_cartoon *c = qtaim_cartoon_build_source(ctx, &src, &o, &st);
+        qtaim_multipole_approx_density *c = qtaim_multipole_approx_density_build_source(ctx, &src, &o, &st);
         CHECK(c && st == QTAIM_OK, "analytic: build at lmax %d: status %d", lmax, (int)st);
         double e0 = 0.0, e1 = 0.0, e2 = 0.0;
         for (int i = 0; i < N; ++i) {
             double rho, g[3], H[9], rc, gc[3], Hc[9];
             quad_eval((void *)&QUAD, &xyz[3 * i], 2, NULL, &rho, g, H);
-            CHECK(qtaim_cartoon_eval(c, 1, &xyz[3 * i], 2, &rc, gc, Hc) == QTAIM_OK, "analytic: evaluation");
+            CHECK(qtaim_multipole_approx_density_eval(c, 1, &xyz[3 * i], 2, &rc, gc, Hc) == QTAIM_OK, "analytic: evaluation");
             ACCUM(e0, fabs(rho - rc), "analytic: the error of the value");
             for (int k = 0; k < 3; ++k) ACCUM(e1, fabs(g[k] - gc[k]), "analytic: the error of the gradient");
             for (int k = 0; k < 9; ++k) ACCUM(e2, fabs(H[k] - Hc[k]), "analytic: the error of the Hessian");
@@ -154,18 +154,18 @@ static int test_analytic(void)
         } else {
             CHECK(e0 > 0.05, "analytic: lmax %d cannot reproduce the l = 1 and 2 content (error %.2e)", lmax, e0);
         }
-        qtaim_cartoon_destroy(c);
+        qtaim_multipole_approx_density_destroy(c);
     }
     qtaim_ctx_destroy(ctx);
     return 0;
 }
 
-/* the derivatives of the cartoon against central differences of its own values and gradients (water), and its
+/* the derivatives of the multipole approximate density against central differences of its own values and gradients (water), and its
  * values and gradients against the density of the wavefunction: the error falls with lmax, as the density's angular
  * structure is taken up, and the bounds are those the points of the sequence show with some margin */
 static int test_derivatives(qtaim_ctx *ctx)
 {
-    qtaim_wfn *w = load("h2o_rhf_631gs.wfn");
+    qtaim_wfn *w = load("h2o_rhf_631gs.wfx");
     CHECK(w, "derivatives: no wavefunction");
     enum { N = 150 };
     static double xyz[3 * N];
@@ -179,13 +179,13 @@ static int test_derivatives(qtaim_ctx *ctx)
     CHECK(qtaim_eval_density_batch(ctx, w, N, xyz, 1, 0, rho_exact, grad_exact, NULL, NULL, NULL, NULL) == QTAIM_OK, "derivatives: density");
     double previous = 1e300;
     for (int lmax = 0; lmax <= 3; ++lmax) {
-        qtaim_cartoon_options o = {lmax, 0, 0.0, 0.0, 0.0};
-        qtaim_cartoon *c = qtaim_cartoon_build_wfn(ctx, w, &o, NULL);
+        qtaim_multipole_approx_density_options o = {lmax, 0, 0.0, 0.0, 0.0};
+        qtaim_multipole_approx_density *c = qtaim_multipole_approx_density_build_wfn(ctx, w, &o, NULL);
         CHECK(c, "derivatives: build at lmax %d", lmax);
         double er = 0.0, egrad = 0.0;
         for (int i = 0; i < N; ++i) {
             double rc, gc[3];
-            CHECK(qtaim_cartoon_eval(c, 1, &xyz[3 * i], 1, &rc, gc, NULL) == QTAIM_OK, "derivatives: evaluation");
+            CHECK(qtaim_multipole_approx_density_eval(c, 1, &xyz[3 * i], 1, &rc, gc, NULL) == QTAIM_OK, "derivatives: evaluation");
             ACCUM(er, fabs(rc - rho_exact[i]), "derivatives: the error of the value");
             for (int k = 0; k < 3; ++k) ACCUM(egrad, fabs(gc[k] - grad_exact[3 * i + k]), "derivatives: the error of the gradient");
         }
@@ -198,14 +198,14 @@ static int test_derivatives(qtaim_ctx *ctx)
         const double h = 1e-5;
         for (int i = 0; i < N; ++i) {
             double rho, g[3], H[9];
-            CHECK(qtaim_cartoon_eval(c, 1, &xyz[3 * i], 2, &rho, g, H) == QTAIM_OK, "derivatives: evaluation");
+            CHECK(qtaim_multipole_approx_density_eval(c, 1, &xyz[3 * i], 2, &rho, g, H) == QTAIM_OK, "derivatives: evaluation");
             for (int k = 0; k < 3; ++k) {
                 double xp[3] = {xyz[3 * i], xyz[3 * i + 1], xyz[3 * i + 2]}, xm[3] = {xp[0], xp[1], xp[2]};
                 xp[k] += h;
                 xm[k] -= h;
                 double rp, rm, gp[3], gm[3];
-                qtaim_cartoon_eval(c, 1, xp, 1, &rp, gp, NULL);
-                qtaim_cartoon_eval(c, 1, xm, 1, &rm, gm, NULL);
+                qtaim_multipole_approx_density_eval(c, 1, xp, 1, &rp, gp, NULL);
+                qtaim_multipole_approx_density_eval(c, 1, xm, 1, &rm, gm, NULL);
                 ACCUM(eg, fabs((rp - rm) / (2 * h) - g[k]) / fmax(1e-3, fabs(g[k])), "derivatives: the difference of the gradient");
                 for (int j = 0; j < 3; ++j) {
                     ACCUM(eh, fabs((gp[j] - gm[j]) / (2 * h) - H[3 * j + k]) / fmax(1e-3, fabs(H[3 * j + k])),
@@ -215,7 +215,7 @@ static int test_derivatives(qtaim_ctx *ctx)
         }
         printf("derivatives lmax %d: relative difference from central differences: gradient %.1e, Hessian %.1e\n", lmax, eg, eh);
         CHECK(eg < 1e-5 && eh < 1e-4, "derivatives: lmax %d gradient %.1e Hessian %.1e", lmax, eg, eh);
-        qtaim_cartoon_destroy(c);
+        qtaim_multipole_approx_density_destroy(c);
     }
     qtaim_wfn_destroy(w);
     return 0;
@@ -244,7 +244,7 @@ static int same_inventory(const qtaim_cp *a, int32_t na, const qtaim_cp *b, int3
     return 1;
 }
 
-static void print_counts(const char *name, const qtaim_cartoon_report *e, const qtaim_cartoon_report *s)
+static void print_counts(const char *name, const qtaim_multipole_approx_density_report *e, const qtaim_multipole_approx_density_report *s)
 {
     printf("%-26s density calls: exact search %lld; seeded %lld (build %lld, validation %lld, refinement %lld, zone %lld, fallback %lld)"
            " = %.2fx; candidates %d refined %d, found by the zone %d, pairs %d guaranteed %d matched %d, seeds refused %lld, face points refused %lld\n",
@@ -256,8 +256,8 @@ static void print_counts(const char *name, const qtaim_cartoon_report *e, const 
 }
 
 /* The seeded search of one file at degree lmax. expect_reason: the fallback it must take (or
- * QTAIM_CARTOON_FALLBACK_NONE); min_zone: the least number of points that the zone search, not a candidate, must find;
- * saving: whether it must use fewer density calls than the exact search (not asked of the degrees whose cartoons are
+ * QTAIM_MULTIPOLE_APPROX_DENSITY_FALLBACK_NONE); min_zone: the least number of points that the zone search, not a candidate, must find;
+ * saving: whether it must use fewer density calls than the exact search (not asked of the degrees whose multipole approximate densities are
  * dearer to build and sample, which save little where the density's tail is what the search spends its calls on) */
 static int search_case(qtaim_ctx *ctx, const char *file, double rho_floor, int32_t lmax, int32_t expect_reason, int32_t min_zone,
                        int saving)
@@ -266,26 +266,26 @@ static int search_case(qtaim_ctx *ctx, const char *file, double rho_floor, int32
     CHECK(w, "%s: no wavefunction", file);
     static qtaim_cp ex[MAXCP], ex2[MAXCP], sd[MAXCP];
     qtaim_cp_search_report rex, rex2, rsd;
-    qtaim_cartoon_report cex, csd;
+    qtaim_multipole_approx_density_report cex, csd;
     const qtaim_cp_search_options so = {rho_floor, 0.0, 0, 0};
     const int32_t rc_ex = qtaim_search_critical_points(ctx, w, &so, MAXCP, ex, &rex);
-    /* without cartoon options the same search, and the count of its density calls */
-    const int32_t rc_ex2 = qtaim_search_critical_points_cartoon(ctx, w, &so, NULL, MAXCP, ex2, &rex2, &cex);
+    /* without multipole approximate density options the same search, and the count of its density calls */
+    const int32_t rc_ex2 = qtaim_search_critical_points_multipole_approx_density(ctx, w, &so, NULL, MAXCP, ex2, &rex2, &cex);
     CHECK(rc_ex2 == rc_ex && memcmp(&rex, &rex2, sizeof(rex)) == 0 && memcmp(ex, ex2, sizeof(qtaim_cp) * (size_t)rex.n_written) == 0,
-          "%s: no cartoon options must be the exact search (rc %d, %d)", file, (int)rc_ex, (int)rc_ex2);
+          "%s: no multipole approximate density options must be the exact search (rc %d, %d)", file, (int)rc_ex, (int)rc_ex2);
     CHECK(cex.used == 0 && cex.fallback == 0 && cex.n_eval_total > 0 && cex.n_eval_total == cex.n_eval_fallback,
           "%s: report of the exact search alone", file);
-    const qtaim_cartoon_options co = {lmax, 0, 0.0, 0.0, 0.0};
-    const int32_t rc_sd = qtaim_search_critical_points_cartoon(ctx, w, &so, &co, MAXCP, sd, &rsd, &csd);
+    const qtaim_multipole_approx_density_options co = {lmax, 0, 0.0, 0.0, 0.0};
+    const int32_t rc_sd = qtaim_search_critical_points_multipole_approx_density(ctx, w, &so, &co, MAXCP, sd, &rsd, &csd);
     printf("lmax %d: ", (int)lmax);
     print_counts(file, &cex, &csd);
     CHECK(rc_sd == rc_ex, "%s: status %d against %d of the exact search", file, (int)rc_sd, (int)rc_ex);
-    CHECK(csd.fallback_reason == expect_reason && csd.fallback == (expect_reason != QTAIM_CARTOON_FALLBACK_NONE) &&
-              csd.used == (expect_reason == QTAIM_CARTOON_FALLBACK_NONE),
+    CHECK(csd.fallback_reason == expect_reason && csd.fallback == (expect_reason != QTAIM_MULTIPOLE_APPROX_DENSITY_FALLBACK_NONE) &&
+              csd.used == (expect_reason == QTAIM_MULTIPOLE_APPROX_DENSITY_FALLBACK_NONE),
           "%s: fallback %d reason %d, expected reason %d", file, (int)csd.fallback, (int)csd.fallback_reason, (int)expect_reason);
     CHECK(csd.n_eval_total == csd.n_eval_build + csd.n_eval_validation + csd.n_eval_refine + csd.n_eval_zone + csd.n_eval_fallback,
           "%s: the counts of the phases do not add up", file);
-    if (expect_reason != QTAIM_CARTOON_FALLBACK_NONE) {
+    if (expect_reason != QTAIM_MULTIPOLE_APPROX_DENSITY_FALLBACK_NONE) {
         /* the exact search ran: its result, bit for bit, and its count */
         CHECK(memcmp(&rex, &rsd, sizeof(rex)) == 0 && memcmp(ex, sd, sizeof(qtaim_cp) * (size_t)rex.n_written) == 0,
               "%s: the fallback is not the exact search", file);
@@ -313,7 +313,7 @@ static int search_case(qtaim_ctx *ctx, const char *file, double rho_floor, int32
         CHECK(!saving || csd.n_eval_total < cex.n_eval_total, "%s: %lld density calls, not fewer than the %lld of the exact search", file,
               (long long)csd.n_eval_total, (long long)cex.n_eval_total);
     }
-    CHECK(csd.lmax == lmax && csd.n_candidates >= 1 && csd.error_rho > 0.0 && csd.zone_length > 0.0, "%s: report of the cartoon", file);
+    CHECK(csd.lmax == lmax && csd.n_candidates >= 1 && csd.error_rho > 0.0 && csd.zone_length > 0.0, "%s: report of the multipole approximate density", file);
     qtaim_wfn_destroy(w);
     return 0;
 }
@@ -322,51 +322,51 @@ static int search_case(qtaim_ctx *ctx, const char *file, double rho_floor, int32
  * exact search is 2, so the seeded one gives up, and says why */
 static int test_fallback_floor(qtaim_ctx *ctx)
 {
-    return search_case(ctx, "lih_rhf_631gs.wfn", 2e-7, 0, QTAIM_CARTOON_FALLBACK_SUM, 0, 0);
+    return search_case(ctx, "lih_rhf_631gs.wfx", 2e-7, 0, QTAIM_MULTIPOLE_APPROX_DENSITY_FALLBACK_SUM, 0, 0);
 }
 
 /* the same result, bit for bit, for every backend and thread count (1 against the processor count and one fewer) */
 static int test_determinism(void)
 {
-    qtaim_wfn *w = load("h2o_rhf_631gs.wfn");
+    qtaim_wfn *w = load("h2o_rhf_631gs.wfx");
     CHECK(w, "determinism: no wavefunction");
     static const int32_t backend[3] = {QTAIM_EXEC_SERIAL, QTAIM_EXEC_OSTHREAD, QTAIM_EXEC_OPENMP};
     static const int32_t threads[3] = {1, QTAIM_TEST_THREAD_COUNT, QTAIM_TEST_THREAD_COUNT_ALT};
     static qtaim_cp cps[3][MAXCP];
     qtaim_cp_search_report rep[3];
-    qtaim_cartoon_report crep[3];
-    const qtaim_cartoon_options co = {1, 0, 0.0, 0.0, 0.0};
+    qtaim_multipole_approx_density_report crep[3];
+    const qtaim_multipole_approx_density_options co = {1, 0, 0.0, 0.0, 0.0};
     for (int k = 0; k < 3; ++k) {
         qtaim_ctx *ctx = qtaim_ctx_create(backend[k], threads[k]);
         memset(cps[k], 0, sizeof(cps[k]));
         memset(&rep[k], 0, sizeof(rep[k]));
         memset(&crep[k], 0, sizeof(crep[k]));
-        const int32_t rc = qtaim_search_critical_points_cartoon(ctx, w, NULL, &co, MAXCP, cps[k], &rep[k], &crep[k]);
+        const int32_t rc = qtaim_search_critical_points_multipole_approx_density(ctx, w, NULL, &co, MAXCP, cps[k], &rep[k], &crep[k]);
         qtaim_ctx_destroy(ctx);
         CHECK(rc == QTAIM_OK && crep[k].used == 1, "determinism: backend %d: rc %d", (int)backend[k], (int)rc);
     }
     for (int k = 1; k < 3; ++k) {
         CHECK(memcmp(&rep[0], &rep[k], sizeof(rep[0])) == 0 && memcmp(cps[0], cps[k], sizeof(cps[0])) == 0,
               "determinism: points or report differ with %d threads", (int)threads[k]);
-        CHECK(memcmp(&crep[0], &crep[k], sizeof(crep[0])) == 0, "determinism: the report of the cartoon differs with %d threads",
+        CHECK(memcmp(&crep[0], &crep[k], sizeof(crep[0])) == 0, "determinism: the report of the multipole approximate density differs with %d threads",
               (int)threads[k]);
     }
-    /* the cartoon itself */
-    qtaim_cartoon *c[3];
+    /* the multipole approximate density itself */
+    qtaim_multipole_approx_density *c[3];
     static double v[3][40], g[3][3 * 40], H[3][9 * 40];
     double x[3 * 40];
     points(40, x);
     for (int k = 0; k < 3; ++k) {
         qtaim_ctx *ctx = qtaim_ctx_create(backend[k], threads[k]);
-        c[k] = qtaim_cartoon_build_wfn(ctx, w, &co, NULL);
+        c[k] = qtaim_multipole_approx_density_build_wfn(ctx, w, &co, NULL);
         qtaim_ctx_destroy(ctx);
         CHECK(c[k], "determinism: build");
-        CHECK(qtaim_cartoon_eval(c[k], 40, x, 2, v[k], g[k], H[k]) == QTAIM_OK, "determinism: evaluation");
-        qtaim_cartoon_destroy(c[k]);
+        CHECK(qtaim_multipole_approx_density_eval(c[k], 40, x, 2, v[k], g[k], H[k]) == QTAIM_OK, "determinism: evaluation");
+        qtaim_multipole_approx_density_destroy(c[k]);
     }
     for (int k = 1; k < 3; ++k) {
         CHECK(memcmp(v[0], v[k], sizeof(v[0])) == 0 && memcmp(g[0], g[k], sizeof(g[0])) == 0 && memcmp(H[0], H[k], sizeof(H[0])) == 0,
-              "determinism: the values, gradients or Hessians of the cartoon depend on the thread count (%d)", (int)threads[k]);
+              "determinism: the values, gradients or Hessians of the multipole approximate density depend on the thread count (%d)", (int)threads[k]);
     }
     qtaim_wfn_destroy(w);
     return 0;
@@ -374,44 +374,44 @@ static int test_determinism(void)
 
 static int test_args(qtaim_ctx *ctx)
 {
-    qtaim_wfn *w = load("h2o_rhf_631gs.wfn");
+    qtaim_wfn *w = load("h2o_rhf_631gs.wfx");
     CHECK(w, "args: no wavefunction");
     qtaim_cp cps[MAXCP];
     qtaim_cp_search_report rep;
-    qtaim_cartoon_report crep;
-    qtaim_cartoon_options co = {0, 0, 0.0, 0.0, 0.0};
+    qtaim_multipole_approx_density_report crep;
+    qtaim_multipole_approx_density_options co = {0, 0, 0.0, 0.0, 0.0};
     int32_t st = 0;
     co.lmax = 9;
-    CHECK(qtaim_search_critical_points_cartoon(ctx, w, NULL, &co, MAXCP, cps, &rep, &crep) == QTAIM_ERR_ARG, "args: lmax 9");
-    CHECK(qtaim_cartoon_build_wfn(ctx, w, &co, &st) == NULL && st == QTAIM_ERR_ARG, "args: build, lmax 9");
+    CHECK(qtaim_search_critical_points_multipole_approx_density(ctx, w, NULL, &co, MAXCP, cps, &rep, &crep) == QTAIM_ERR_ARG, "args: lmax 9");
+    CHECK(qtaim_multipole_approx_density_build_wfn(ctx, w, &co, &st) == NULL && st == QTAIM_ERR_ARG, "args: build, lmax 9");
     co.lmax = 0;
     co.radial_ratio = 0.5;
-    CHECK(qtaim_cartoon_build_wfn(ctx, w, &co, &st) == NULL && st == QTAIM_ERR_ARG, "args: ratio 0.5");
+    CHECK(qtaim_multipole_approx_density_build_wfn(ctx, w, &co, &st) == NULL && st == QTAIM_ERR_ARG, "args: ratio 0.5");
     co.radial_ratio = 5.0;
-    CHECK(qtaim_cartoon_build_wfn(ctx, w, &co, &st) == NULL && st == QTAIM_ERR_ARG, "args: ratio 5");
+    CHECK(qtaim_multipole_approx_density_build_wfn(ctx, w, &co, &st) == NULL && st == QTAIM_ERR_ARG, "args: ratio 5");
     co.radial_ratio = 0.0;
-    CHECK(qtaim_cartoon_build_wfn(ctx, NULL, &co, &st) == NULL && st == QTAIM_ERR_ARG, "args: no wavefunction");
-    CHECK(qtaim_search_critical_points_cartoon(ctx, NULL, NULL, &co, MAXCP, cps, &rep, &crep) == QTAIM_ERR_ARG, "args: search, no wavefunction");
-    CHECK(qtaim_search_critical_points_cartoon(ctx, w, NULL, &co, MAXCP, cps, NULL, &crep) == QTAIM_ERR_ARG, "args: no report");
-    CHECK(qtaim_search_critical_points_cartoon(ctx, w, NULL, &co, MAXCP, NULL, &rep, &crep) == QTAIM_ERR_ARG, "args: no output");
-    CHECK(qtaim_search_critical_points_cartoon(ctx, w, NULL, &co, -1, cps, &rep, &crep) == QTAIM_ERR_ARG, "args: negative size");
+    CHECK(qtaim_multipole_approx_density_build_wfn(ctx, NULL, &co, &st) == NULL && st == QTAIM_ERR_ARG, "args: no wavefunction");
+    CHECK(qtaim_search_critical_points_multipole_approx_density(ctx, NULL, NULL, &co, MAXCP, cps, &rep, &crep) == QTAIM_ERR_ARG, "args: search, no wavefunction");
+    CHECK(qtaim_search_critical_points_multipole_approx_density(ctx, w, NULL, &co, MAXCP, cps, NULL, &crep) == QTAIM_ERR_ARG, "args: no report");
+    CHECK(qtaim_search_critical_points_multipole_approx_density(ctx, w, NULL, &co, MAXCP, NULL, &rep, &crep) == QTAIM_ERR_ARG, "args: no output");
+    CHECK(qtaim_search_critical_points_multipole_approx_density(ctx, w, NULL, &co, -1, cps, &rep, &crep) == QTAIM_ERR_ARG, "args: negative size");
     qtaim_density_source src;
     memset(&src, 0, sizeof(src));
-    CHECK(qtaim_search_critical_points_cartoon_source(ctx, &src, NULL, &co, MAXCP, cps, &rep, &crep) == QTAIM_ERR_ARG, "args: empty source");
-    CHECK(qtaim_cartoon_build_source(ctx, &src, &co, &st) == NULL && st == QTAIM_ERR_ARG, "args: build, empty source");
-    CHECK(qtaim_cartoon_eval(NULL, 1, cps[0].xyz, 0, &rep.rho_floor, NULL, NULL) == QTAIM_ERR_ARG, "args: evaluation, no cartoon");
-    qtaim_cartoon *c = qtaim_cartoon_build_wfn(ctx, w, NULL, &st);
+    CHECK(qtaim_search_critical_points_multipole_approx_density_source(ctx, &src, NULL, &co, MAXCP, cps, &rep, &crep) == QTAIM_ERR_ARG, "args: empty source");
+    CHECK(qtaim_multipole_approx_density_build_source(ctx, &src, &co, &st) == NULL && st == QTAIM_ERR_ARG, "args: build, empty source");
+    CHECK(qtaim_multipole_approx_density_eval(NULL, 1, cps[0].xyz, 0, &rep.rho_floor, NULL, NULL) == QTAIM_ERR_ARG, "args: evaluation, no multipole approximate density");
+    qtaim_multipole_approx_density *c = qtaim_multipole_approx_density_build_wfn(ctx, w, NULL, &st);
     CHECK(c && st == QTAIM_OK, "args: default options");
     double x[3] = {0.0, 0.0, 1.0}, rho, g[3], H[9];
-    CHECK(qtaim_cartoon_eval(c, 1, x, 3, &rho, g, H) == QTAIM_ERR_ARG, "args: order 3");
-    CHECK(qtaim_cartoon_eval(c, 1, x, 1, &rho, NULL, NULL) == QTAIM_ERR_ARG, "args: no gradient array");
-    CHECK(qtaim_cartoon_eval(c, 1, x, 2, &rho, g, NULL) == QTAIM_ERR_ARG, "args: no Hessian array");
+    CHECK(qtaim_multipole_approx_density_eval(c, 1, x, 3, &rho, g, H) == QTAIM_ERR_ARG, "args: order 3");
+    CHECK(qtaim_multipole_approx_density_eval(c, 1, x, 1, &rho, NULL, NULL) == QTAIM_ERR_ARG, "args: no gradient array");
+    CHECK(qtaim_multipole_approx_density_eval(c, 1, x, 2, &rho, g, NULL) == QTAIM_ERR_ARG, "args: no Hessian array");
     x[1] = NAN;
-    CHECK(qtaim_cartoon_eval(c, 1, x, 0, &rho, NULL, NULL) == QTAIM_ERR_ARG, "args: point that is not a number");
-    CHECK(qtaim_cartoon_eval(c, 0, NULL, 0, NULL, NULL, NULL) == QTAIM_OK, "args: no points");
-    CHECK(qtaim_cartoon_as_source(c, NULL) == QTAIM_ERR_ARG, "args: no source");
-    qtaim_cartoon_destroy(c);
-    qtaim_cartoon_destroy(NULL);
+    CHECK(qtaim_multipole_approx_density_eval(c, 1, x, 0, &rho, NULL, NULL) == QTAIM_ERR_ARG, "args: point that is not a number");
+    CHECK(qtaim_multipole_approx_density_eval(c, 0, NULL, 0, NULL, NULL, NULL) == QTAIM_OK, "args: no points");
+    CHECK(qtaim_multipole_approx_density_as_source(c, NULL) == QTAIM_ERR_ARG, "args: no source");
+    qtaim_multipole_approx_density_destroy(c);
+    qtaim_multipole_approx_density_destroy(NULL);
     qtaim_wfn_destroy(w);
     return 0;
 }
@@ -501,16 +501,16 @@ static int test_counts(void)
     m.count = 1;
     static qtaim_cp ex[MAXCP], sd[MAXCP];
     qtaim_cp_search_report rex, rsd;
-    qtaim_cartoon_report cex, csd;
+    qtaim_multipole_approx_density_report cex, csd;
     /* the exact search alone */
     m.calls = 0;
-    int32_t rc = qtaim_search_critical_points_cartoon_source(ctx, &src, NULL, NULL, MAXCP, ex, &rex, &cex);
+    int32_t rc = qtaim_search_critical_points_multipole_approx_density_source(ctx, &src, NULL, NULL, MAXCP, ex, &rex, &cex);
     CHECK(rc == QTAIM_OK && rex.n_written == 27 && rex.euler == 1, "counts: exact search: rc %d, %d points", (int)rc, (int)rex.n_written);
     CHECK(cex.n_eval_total == m.calls, "counts: exact search counted %lld, callback called %ld", (long long)cex.n_eval_total, m.calls);
     /* the seeded search */
-    const qtaim_cartoon_options co = {0, 0, 0.0, 0.0, 0.0};
+    const qtaim_multipole_approx_density_options co = {0, 0, 0.0, 0.0, 0.0};
     m.calls = 0;
-    rc = qtaim_search_critical_points_cartoon_source(ctx, &src, NULL, &co, MAXCP, sd, &rsd, &csd);
+    rc = qtaim_search_critical_points_multipole_approx_density_source(ctx, &src, NULL, &co, MAXCP, sd, &rsd, &csd);
     print_counts("cube of Gaussians", &cex, &csd);
     CHECK(rc == QTAIM_OK && csd.n_eval_total == m.calls, "counts: seeded search counted %lld, callback called %ld", (long long)csd.n_eval_total, m.calls);
     CHECK(csd.fallback == 0 && csd.used == 1 && same_inventory(ex, rex.n_written, sd, rsd.n_written), "counts: seeded search: fallback %d, other points", (int)csd.fallback);
@@ -519,14 +519,14 @@ static int test_counts(void)
      * the calls of both are in the count */
     const qtaim_cp_search_options high = {0.3, 0.0, 0, 0};
     m.calls = 0;
-    rc = qtaim_search_critical_points_cartoon_source(ctx, &src, &high, &co, MAXCP, sd, &rsd, &csd);
-    CHECK(rc == QTAIM_ERR_CONVERGE && csd.fallback == 1 && csd.fallback_reason == QTAIM_CARTOON_FALLBACK_SUM,
+    rc = qtaim_search_critical_points_multipole_approx_density_source(ctx, &src, &high, &co, MAXCP, sd, &rsd, &csd);
+    CHECK(rc == QTAIM_ERR_CONVERGE && csd.fallback == 1 && csd.fallback_reason == QTAIM_MULTIPOLE_APPROX_DENSITY_FALLBACK_SUM,
           "counts: high floor: rc %d fallback %d reason %d", (int)rc, (int)csd.fallback, (int)csd.fallback_reason);
     CHECK(csd.n_eval_total == m.calls && csd.n_eval_fallback > 0 && csd.n_eval_zone > 0,
           "counts: high floor: counted %lld, callback called %ld", (long long)csd.n_eval_total, m.calls);
     /* a callback that fails: the status, and the flag of a failed source, as the exact search gives them */
     m.mode = CUBE_FAIL_ALL;
-    rc = qtaim_search_critical_points_cartoon_source(ctx, &src, NULL, &co, MAXCP, sd, &rsd, &csd);
+    rc = qtaim_search_critical_points_multipole_approx_density_source(ctx, &src, NULL, &co, MAXCP, sd, &rsd, &csd);
     CHECK(rc == QTAIM_ERR_RANGE && rsd.status_flags == QTAIM_CPS_SOURCE_FAILED && rsd.source_status == QTAIM_ERR_RANGE &&
               rsd.n_written == 0,
           "counts: failing callback: rc %d flags %d status %d", (int)rc, (int)rsd.status_flags, (int)rsd.source_status);
@@ -542,44 +542,44 @@ static int test_source(qtaim_ctx *ctx)
     cube_setup(&m, &src);
     static qtaim_cp ex[MAXCP], sd[MAXCP];
     qtaim_cp_search_report rex, rsd;
-    qtaim_cartoon_report csd;
+    qtaim_multipole_approx_density_report csd;
     CHECK(qtaim_search_critical_points_source(ctx, &src, NULL, MAXCP, ex, &rex) == QTAIM_OK, "source: exact search");
     for (int lmax = 0; lmax <= 3; ++lmax) {
-        const qtaim_cartoon_options co = {lmax, 0, 0.0, 0.0, 0.0};
-        const int32_t rc = qtaim_search_critical_points_cartoon_source(ctx, &src, NULL, &co, MAXCP, sd, &rsd, &csd);
+        const qtaim_multipole_approx_density_options co = {lmax, 0, 0.0, 0.0, 0.0};
+        const int32_t rc = qtaim_search_critical_points_multipole_approx_density_source(ctx, &src, NULL, &co, MAXCP, sd, &rsd, &csd);
         printf("cube of Gaussians, lmax %d: %lld density calls, fallback %d, pairs %d guaranteed %d\n", lmax,
                (long long)csd.n_eval_total, (int)csd.fallback, (int)csd.n_pairs, (int)csd.n_pairs_guaranteed);
         CHECK(rc == QTAIM_OK && rsd.n_written == 27 && same_inventory(ex, rex.n_written, sd, rsd.n_written),
               "source: lmax %d: rc %d, %d points", lmax, (int)rc, (int)rsd.n_written);
         CHECK(csd.lmax == lmax, "source: lmax %d reported as %d", lmax, (int)csd.lmax);
     }
-    /* the cartoon of the cube as a density source of its own: the same evaluation, and a search that finds the 27 points of
-     * the cube (the cartoon of eight equal Gaussians at lmax 0 has them all) */
+    /* the multipole approximate density of the cube as a density source of its own: the same evaluation, and a search that finds the 27 points of
+     * the cube (the multipole approximate density of eight equal Gaussians at lmax 0 has them all) */
     {
-        const qtaim_cartoon_options co1 = {0, 0, 0.0, 0.0, 0.0};
+        const qtaim_multipole_approx_density_options co1 = {0, 0, 0.0, 0.0, 0.0};
         int32_t st = -99;
-        qtaim_cartoon *cart = qtaim_cartoon_build_source(ctx, &src, &co1, &st);
-        CHECK(cart && st == QTAIM_OK, "source: cartoon of the cube: status %d", (int)st);
+        qtaim_multipole_approx_density *mad = qtaim_multipole_approx_density_build_source(ctx, &src, &co1, &st);
+        CHECK(mad && st == QTAIM_OK, "source: multipole approximate density of the cube: status %d", (int)st);
         qtaim_density_source csrc;
-        CHECK(qtaim_cartoon_as_source(cart, &csrc) == QTAIM_OK && csrc.n_centers == 8 && csrc.eval != NULL, "source: as a source");
+        CHECK(qtaim_multipole_approx_density_as_source(mad, &csrc) == QTAIM_OK && csrc.n_centers == 8 && csrc.eval != NULL, "source: as a source");
         const double probe[3] = {0.4, -0.9, 1.1};
         double rho_a, g_a[3], H_a[9], rho_b, g_b[3], H_b[9];
         CHECK(csrc.eval(csrc.user, probe, 2, NULL, &rho_a, g_a, H_a) == QTAIM_OK &&
-                  qtaim_cartoon_eval(cart, 1, probe, 2, &rho_b, g_b, H_b) == QTAIM_OK && rho_a == rho_b &&
+                  qtaim_multipole_approx_density_eval(mad, 1, probe, 2, &rho_b, g_b, H_b) == QTAIM_OK && rho_a == rho_b &&
                   memcmp(g_a, g_b, sizeof(g_a)) == 0 && memcmp(H_a, H_b, sizeof(H_a)) == 0,
-              "source: the source and qtaim_cartoon_eval give different values");
+              "source: the source and qtaim_multipole_approx_density_eval give different values");
         qtaim_cp cps[MAXCP];
         qtaim_cp_search_report rep;
         const int32_t rc = qtaim_search_critical_points_source(ctx, &csrc, NULL, MAXCP, cps, &rep);
-        CHECK(rc == QTAIM_OK && rep.n_written == 27 && rep.euler == 1, "source: the cartoon's own critical points: rc %d, %d points", (int)rc,
+        CHECK(rc == QTAIM_OK && rep.n_written == 27 && rep.euler == 1, "source: the multipole approximate density's own critical points: rc %d, %d points", (int)rc,
               (int)rep.n_written);
-        qtaim_cartoon_destroy(cart);
+        qtaim_multipole_approx_density_destroy(mad);
     }
     /* a list that max_cps cuts off is the exact search's list cut off, with the status of a truncation */
-    const qtaim_cartoon_options co0 = {0, 0, 0.0, 0.0, 0.0};
+    const qtaim_multipole_approx_density_options co0 = {0, 0, 0.0, 0.0, 0.0};
     qtaim_cp few[5];
     qtaim_cp_search_report rfew;
-    const int32_t rc = qtaim_search_critical_points_cartoon_source(ctx, &src, NULL, &co0, 5, few, &rfew, &csd);
+    const int32_t rc = qtaim_search_critical_points_multipole_approx_density_source(ctx, &src, NULL, &co0, 5, few, &rfew, &csd);
     CHECK(rc == QTAIM_ERR_RANGE && (rfew.status_flags & QTAIM_CPS_TRUNCATED) && rfew.n_written == 5 && rfew.n_found == 27 &&
               rfew.euler == 1,
           "source: truncation: rc %d written %d found %d", (int)rc, (int)rfew.n_written, (int)rfew.n_found);
@@ -602,17 +602,17 @@ static int test_source(qtaim_ctx *ctx)
  * calls counted are the calls made, whichever phase failed and whatever the callback returned (a callback may return
  * QTAIM_ERR_NOMEM: that is its status, not an allocation of the library) */
 static int failure_case(qtaim_ctx *ctx, cube_model *m, const qtaim_density_source *src, const char *label, int mode,
-                        int32_t code, const qtaim_cartoon_options *co)
+                        int32_t code, const qtaim_multipole_approx_density_options *co)
 {
     static qtaim_cp cps[MAXCP];
     qtaim_cp_search_report rep;
-    qtaim_cartoon_report crep;
+    qtaim_multipole_approx_density_report crep;
     memset(&rep, 0, sizeof(rep));
     memset(&crep, 0, sizeof(crep));
     m->mode = mode;
     m->code = code;
     m->calls = 0;
-    const int32_t rc = qtaim_search_critical_points_cartoon_source(ctx, src, NULL, co, MAXCP, cps, &rep, &crep);
+    const int32_t rc = qtaim_search_critical_points_multipole_approx_density_source(ctx, src, NULL, co, MAXCP, cps, &rep, &crep);
     m->mode = 0;
     const int32_t want = (code < 0) ? code : QTAIM_ERR_ARG;
     CHECK(rc == want, "failures: %s, status %d: returned %d, not %d", label, (int)code, (int)rc, (int)want);
@@ -621,7 +621,7 @@ static int failure_case(qtaim_ctx *ctx, cube_model *m, const qtaim_density_sourc
           (int)rep.source_status, (int)rep.n_written);
     CHECK(crep.n_eval_total == m->calls, "failures: %s, status %d: counted %lld calls, the callback made %ld", label, (int)code,
           (long long)crep.n_eval_total, m->calls);
-    CHECK(crep.used == 0, "failures: %s: the report says that the cartoon was used", label);
+    CHECK(crep.used == 0, "failures: %s: the report says that the multipole approximate density was used", label);
     return 0;
 }
 
@@ -632,20 +632,20 @@ static int test_failures(void)
     qtaim_density_source src;
     cube_setup(&m, &src);
     m.count = 1;
-    const qtaim_cartoon_options co = {0, 0, 0.0, 0.0, 0.0};
-    /* the first point of the cartoon's own critical points: the refinement of the first candidate fails there */
+    const qtaim_multipole_approx_density_options co = {0, 0, 0.0, 0.0, 0.0};
+    /* the first point of the multipole approximate density's own critical points: the refinement of the first candidate fails there */
     {
         int32_t st = 0;
-        qtaim_cartoon *cart = qtaim_cartoon_build_source(ctx, &src, &co, &st);
-        CHECK(cart && st == QTAIM_OK, "failures: cartoon");
+        qtaim_multipole_approx_density *mad = qtaim_multipole_approx_density_build_source(ctx, &src, &co, &st);
+        CHECK(mad && st == QTAIM_OK, "failures: multipole approximate density");
         qtaim_density_source csrc;
-        CHECK(qtaim_cartoon_as_source(cart, &csrc) == QTAIM_OK, "failures: as a source");
+        CHECK(qtaim_multipole_approx_density_as_source(mad, &csrc) == QTAIM_OK, "failures: as a source");
         qtaim_cp cps[MAXCP];
         qtaim_cp_search_report rep;
         CHECK(qtaim_search_critical_points_source(ctx, &csrc, NULL, MAXCP, cps, &rep) == QTAIM_OK && rep.n_written >= 2,
-              "failures: critical points of the cartoon");
+              "failures: critical points of the multipole approximate density");
         memcpy(m.fail_xyz, cps[0].xyz, sizeof(m.fail_xyz));
-        qtaim_cartoon_destroy(cart);
+        qtaim_multipole_approx_density_destroy(mad);
     }
     static const int32_t codes[3] = {QTAIM_ERR_RANGE, QTAIM_ERR_NOMEM, 7};
     for (int k = 0; k < 3; ++k) {
@@ -663,8 +663,8 @@ static int test_failures(void)
     m.calls = 0;
     qtaim_cp cps[MAXCP];
     qtaim_cp_search_report rep;
-    qtaim_cartoon_report crep;
-    CHECK(qtaim_search_critical_points_cartoon_source(ctx, &src, NULL, &co, MAXCP, cps, &rep, &crep) == QTAIM_ERR_RANGE &&
+    qtaim_multipole_approx_density_report crep;
+    CHECK(qtaim_search_critical_points_multipole_approx_density_source(ctx, &src, NULL, &co, MAXCP, cps, &rep, &crep) == QTAIM_ERR_RANGE &&
               (rep.status_flags & QTAIM_CPS_SOURCE_FAILED) && rep.source_status == QTAIM_ERR_RANGE && crep.n_eval_total == m.calls,
           "failures: a value that is not a number: flags %d, counted %lld, called %ld", (int)rep.status_flags, (long long)crep.n_eval_total,
           m.calls);
@@ -673,15 +673,15 @@ static int test_failures(void)
 }
 
 /* ---------------------------------------------------------------------------------------------------------------- *
- * Arguments of the source that the exact search refuses, and that the cartoon must refuse as well                    *
+ * Arguments of the source that the exact search refuses, and that the multipole approximate density must refuse as well                    *
  * ---------------------------------------------------------------------------------------------------------------- */
 
 static int test_invalid_source(qtaim_ctx *ctx)
 {
     qtaim_cp cps[MAXCP];
     qtaim_cp_search_report rep;
-    qtaim_cartoon_report crep;
-    const qtaim_cartoon_options co = {0, 0, 0.0, 0.0, 0.0};
+    qtaim_multipole_approx_density_report crep;
+    const qtaim_multipole_approx_density_options co = {0, 0, 0.0, 0.0, 0.0};
     for (int k = 0; k < 5; ++k) {
         cube_model m;
         qtaim_density_source src;
@@ -696,11 +696,11 @@ static int test_invalid_source(qtaim_ctx *ctx)
         }
         int32_t st = 0;
         CHECK(qtaim_search_critical_points_source(ctx, &src, NULL, MAXCP, cps, &rep) == QTAIM_ERR_ARG, "invalid source %d: exact search", k);
-        CHECK(qtaim_search_critical_points_cartoon_source(ctx, &src, NULL, NULL, MAXCP, cps, &rep, &crep) == QTAIM_ERR_ARG,
-              "invalid source %d: no cartoon options", k);
-        CHECK(qtaim_search_critical_points_cartoon_source(ctx, &src, NULL, &co, MAXCP, cps, &rep, &crep) == QTAIM_ERR_ARG,
+        CHECK(qtaim_search_critical_points_multipole_approx_density_source(ctx, &src, NULL, NULL, MAXCP, cps, &rep, &crep) == QTAIM_ERR_ARG,
+              "invalid source %d: no multipole approximate density options", k);
+        CHECK(qtaim_search_critical_points_multipole_approx_density_source(ctx, &src, NULL, &co, MAXCP, cps, &rep, &crep) == QTAIM_ERR_ARG,
               "invalid source %d: seeded search", k);
-        CHECK(qtaim_cartoon_build_source(ctx, &src, &co, &st) == NULL && st == QTAIM_ERR_ARG, "invalid source %d: build", k);
+        CHECK(qtaim_multipole_approx_density_build_source(ctx, &src, &co, &st) == NULL && st == QTAIM_ERR_ARG, "invalid source %d: build", k);
     }
     return 0;
 }
@@ -730,7 +730,7 @@ static int32_t node_eval(void *user, const double x[3], int32_t order, double *s
     return QTAIM_OK;
 }
 
-/* the density at the center is zero: no cartoon is built (a ratio to it is meaningless), and the search says so and
+/* the density at the center is zero: no multipole approximate density is built (a ratio to it is meaningless), and the search says so and
  * gives the result of the exact search */
 static int test_nodal(qtaim_ctx *ctx)
 {
@@ -742,15 +742,15 @@ static int test_nodal(qtaim_ctx *ctx)
     src.center_xyz = ctr;
     int32_t st = 0;
     for (int lmax = 0; lmax <= 2; lmax += 2) {
-        const qtaim_cartoon_options co = {lmax, 0, 0.0, 0.0, 0.0};
-        CHECK(qtaim_cartoon_build_source(ctx, &src, &co, &st) == NULL && st == QTAIM_ERR_RANGE, "nodal: lmax %d: build status %d", lmax,
+        const qtaim_multipole_approx_density_options co = {lmax, 0, 0.0, 0.0, 0.0};
+        CHECK(qtaim_multipole_approx_density_build_source(ctx, &src, &co, &st) == NULL && st == QTAIM_ERR_RANGE, "nodal: lmax %d: build status %d", lmax,
               (int)st);
         static qtaim_cp ex[MAXCP], sd[MAXCP];
         qtaim_cp_search_report rex, rsd;
-        qtaim_cartoon_report csd;
+        qtaim_multipole_approx_density_report csd;
         const int32_t rc_ex = qtaim_search_critical_points_source(ctx, &src, NULL, MAXCP, ex, &rex);
-        const int32_t rc_sd = qtaim_search_critical_points_cartoon_source(ctx, &src, NULL, &co, MAXCP, sd, &rsd, &csd);
-        CHECK(rc_sd == rc_ex && csd.fallback == 1 && csd.fallback_reason == QTAIM_CARTOON_FALLBACK_BUILD && csd.used == 0 &&
+        const int32_t rc_sd = qtaim_search_critical_points_multipole_approx_density_source(ctx, &src, NULL, &co, MAXCP, sd, &rsd, &csd);
+        CHECK(rc_sd == rc_ex && csd.fallback == 1 && csd.fallback_reason == QTAIM_MULTIPOLE_APPROX_DENSITY_FALLBACK_BUILD && csd.used == 0 &&
                   memcmp(&rex, &rsd, sizeof(rex)) == 0 && memcmp(ex, sd, sizeof(qtaim_cp) * (size_t)rex.n_written) == 0,
               "nodal: lmax %d: the search did not fall back to the exact one (status %d, %d, reason %d)", lmax, (int)rc_sd, (int)rc_ex,
               (int)csd.fallback_reason);
@@ -795,41 +795,41 @@ static int test_box(void)
     for (int k = 0; k < 3; ++k) {
         for (int lmax = 0; lmax <= 4; lmax += 4) {
             m.seen = 0.0;
-            const qtaim_cartoon_options co = {lmax, 0, 0.0, margin[k], 0.0};
+            const qtaim_multipole_approx_density_options co = {lmax, 0, 0.0, margin[k], 0.0};
             int32_t st = 0;
-            qtaim_cartoon *c = qtaim_cartoon_build_source(ctx, &src, &co, &st);
+            qtaim_multipole_approx_density *c = qtaim_multipole_approx_density_build_source(ctx, &src, &co, &st);
             const double box = (k == 0) ? 12.0 : margin[k];
             if (k < 2) {
                 CHECK(c && st == QTAIM_OK, "box: margin %g, lmax %d: status %d", box, lmax, (int)st);
                 CHECK(m.seen <= box, "box: margin %g, lmax %d: the density was asked for at %.17g, beyond the box", box, lmax, m.seen);
                 double rho, g[3], H[9];
                 const double p[3] = {0.5 * box, 0.1 * box, -0.2 * box};
-                CHECK(qtaim_cartoon_eval(c, 1, p, 2, &rho, g, H) == QTAIM_OK && rho > 0.0 && isfinite(g[0]) && isfinite(H[0]),
+                CHECK(qtaim_multipole_approx_density_eval(c, 1, p, 2, &rho, g, H) == QTAIM_OK && rho > 0.0 && isfinite(g[0]) && isfinite(H[0]),
                       "box: margin %g, lmax %d: evaluation", box, lmax);
             } else {
                 CHECK(c == NULL && st == QTAIM_ERR_RANGE, "box: margin %g is smaller than the innermost shell: status %d", box, (int)st);
             }
-            qtaim_cartoon_destroy(c);
+            qtaim_multipole_approx_density_destroy(c);
         }
     }
     /* a box whose face lies a hair beyond a node (the ratio is 2 and the innermost radius 1e-3, so that 0.032 is a node): the
-     * last shell of the build is then a hair from the one before, and the cartoon is still the cartoon of the box of 0.032 */
+     * last shell of the build is then a hair from the one before, and the multipole approximate density is still the multipole approximate density of the box of 0.032 */
     {
-        const qtaim_cartoon_options base = {0, 0, 0.0, 0.032, 2.0}, near = {0, 0, 0.0, 0.032 * (1.0 + 1.4e-10), 2.0};
+        const qtaim_multipole_approx_density_options base = {0, 0, 0.0, 0.032, 2.0}, near = {0, 0, 0.0, 0.032 * (1.0 + 1.4e-10), 2.0};
         int32_t st0 = 0, st1 = 0;
-        qtaim_cartoon *c0 = qtaim_cartoon_build_source(ctx, &src, &base, &st0), *c1 = qtaim_cartoon_build_source(ctx, &src, &near, &st1);
+        qtaim_multipole_approx_density *c0 = qtaim_multipole_approx_density_build_source(ctx, &src, &base, &st0), *c1 = qtaim_multipole_approx_density_build_source(ctx, &src, &near, &st1);
         CHECK(c0 && c1 && st0 == QTAIM_OK && st1 == QTAIM_OK, "box: a face a hair beyond a node: build status %d, %d", (int)st0, (int)st1);
         double worst = 0.0;
         for (int i = 1; i <= 100; ++i) {
             const double p[3] = {0.0003 * i, 0.0, 0.0};
             double r0, r1, g[3], H[9];
-            CHECK(qtaim_cartoon_eval(c0, 1, p, 2, &r0, g, H) == QTAIM_OK && qtaim_cartoon_eval(c1, 1, p, 2, &r1, g, H) == QTAIM_OK && r0 > 0.0,
+            CHECK(qtaim_multipole_approx_density_eval(c0, 1, p, 2, &r0, g, H) == QTAIM_OK && qtaim_multipole_approx_density_eval(c1, 1, p, 2, &r1, g, H) == QTAIM_OK && r0 > 0.0,
                   "box: a face a hair beyond a node: evaluation");
-            ACCUM(worst, fabs(r1 - r0) / r0, "box: the difference of the two cartoons");
+            ACCUM(worst, fabs(r1 - r0) / r0, "box: the difference of the two multipole approximate densities");
         }
-        CHECK(worst < 1e-5, "box: a face a hair beyond a node changes the cartoon by %.2e", worst);
-        qtaim_cartoon_destroy(c0);
-        qtaim_cartoon_destroy(c1);
+        CHECK(worst < 1e-5, "box: a face a hair beyond a node changes the multipole approximate density by %.2e", worst);
+        qtaim_multipole_approx_density_destroy(c0);
+        qtaim_multipole_approx_density_destroy(c1);
     }
     qtaim_ctx_destroy(ctx);
     return 0;
@@ -846,16 +846,16 @@ static int test_huge(qtaim_ctx *ctx)
     src.user = (void *)&QUAD;
     src.n_centers = 1;
     src.center_xyz = ctr;
-    const qtaim_cartoon_options co = {1, 0, 0.0, 0.0, 0.0};
+    const qtaim_multipole_approx_density_options co = {1, 0, 0.0, 0.0, 0.0};
     int32_t st = 0;
-    qtaim_cartoon *c = qtaim_cartoon_build_source(ctx, &src, &co, &st);
+    qtaim_multipole_approx_density *c = qtaim_multipole_approx_density_build_source(ctx, &src, &co, &st);
     CHECK(c && st == QTAIM_OK, "huge: build");
     double rho, g[3], H[9];
     const double far_pt[3] = {1e200, 0.0, 0.0}, mid[3] = {1e100, 1.0, 0.0};
-    CHECK(qtaim_cartoon_eval(c, 1, far_pt, 2, &rho, g, H) == QTAIM_ERR_RANGE, "huge: a point at 1e200 bohr");
-    CHECK(qtaim_cartoon_eval(c, 1, mid, 2, &rho, g, H) == QTAIM_OK && isfinite(rho) && isfinite(H[0]) && isfinite(g[0]),
+    CHECK(qtaim_multipole_approx_density_eval(c, 1, far_pt, 2, &rho, g, H) == QTAIM_ERR_RANGE, "huge: a point at 1e200 bohr");
+    CHECK(qtaim_multipole_approx_density_eval(c, 1, mid, 2, &rho, g, H) == QTAIM_OK && isfinite(rho) && isfinite(H[0]) && isfinite(g[0]),
           "huge: a point at 1e100 bohr");
-    qtaim_cartoon_destroy(c);
+    qtaim_multipole_approx_density_destroy(c);
     return 0;
 }
 
@@ -870,9 +870,9 @@ static int test_bragg(qtaim_ctx *ctx)
         int32_t st = 0;
         qtaim_wfn *w = qtaim_wfn_create_raw_prims(2, z, xyz, 2, centers, types, NULL, alpha, 1, occ, coeff, NULL, 0, NULL, NULL, &st);
         if (!w) continue; /* a constructor that refuses the charge is not what is tested */
-        qtaim_cartoon *c = qtaim_cartoon_build_wfn(ctx, w, NULL, &st);
+        qtaim_multipole_approx_density *c = qtaim_multipole_approx_density_build_wfn(ctx, w, NULL, &st);
         CHECK(c && st == QTAIM_OK, "bragg: charge %g: status %d", charges[k], (int)st);
-        qtaim_cartoon_destroy(c);
+        qtaim_multipole_approx_density_destroy(c);
         qtaim_wfn_destroy(w);
     }
     return 0;
@@ -905,10 +905,10 @@ static int test_local_flag(qtaim_ctx *ctx)
     src.center_xyz = ctr;
     static qtaim_cp ex[MAXCP], sd[MAXCP];
     qtaim_cp_search_report rex, rsd;
-    qtaim_cartoon_report csd;
-    const qtaim_cartoon_options co = {0, 0, 0.0, 0.0, 0.0};
+    qtaim_multipole_approx_density_report csd;
+    const qtaim_multipole_approx_density_options co = {0, 0, 0.0, 0.0, 0.0};
     const int32_t rc_ex = qtaim_search_critical_points_source(ctx, &src, NULL, MAXCP, ex, &rex);
-    const int32_t rc_sd = qtaim_search_critical_points_cartoon_source(ctx, &src, NULL, &co, MAXCP, sd, &rsd, &csd);
+    const int32_t rc_sd = qtaim_search_critical_points_multipole_approx_density_source(ctx, &src, NULL, &co, MAXCP, sd, &rsd, &csd);
     CHECK(rc_ex == QTAIM_OK && rex.n_written == 1 && ex[0].local_test_passed == 0 && rex.n_local_test_failed == 1 &&
               (rex.status_flags & QTAIM_CPS_LOCAL_TEST_FAILED),
           "local flag: the exact search lists one point that fails the local test: %d points, flags %d", (int)rex.n_written,
@@ -919,10 +919,10 @@ static int test_local_flag(qtaim_ctx *ctx)
     return 0;
 }
 
-/* a density with a narrow bump that no center is near: the cartoon, which expands about the centers, does not see it, and
+/* a density with a narrow bump that no center is near: the multipole approximate density, which expands about the centers, does not see it, and
  * its sampled error may not either. With the bump's center listed, the seeded search finds what the exact search finds;
  * with only the one center the outcome is printed, not asserted: a feature that no center expands is outside what the
- * cartoon represents, and the report cannot be relied on to say that (the manual says to list every center). */
+ * multipole approximate density represents, and the report cannot be relied on to say that (the manual says to list every center). */
 typedef struct bump_model {
     double c[3], beta, amp;
 } bump_model;
@@ -960,9 +960,9 @@ static int test_hidden_bump(qtaim_ctx *ctx)
     const double one[3] = {0.0, 0.0, 0.0}, two[6] = {0.0, 0.0, 0.0, 1.0, 0.6, 0.4};
     static qtaim_cp ex[MAXCP], sd[MAXCP];
     qtaim_cp_search_report rex, rsd;
-    qtaim_cartoon_report csd;
+    qtaim_multipole_approx_density_report csd;
     const qtaim_cp_search_options so = {0.0, 6.0, 0, 0};
-    const qtaim_cartoon_options co = {0, 0, 0.0, 0.0, 0.0};
+    const qtaim_multipole_approx_density_options co = {0, 0, 0.0, 0.0, 0.0};
     for (int n = 1; n <= 2; ++n) {
         qtaim_density_source src;
         memset(&src, 0, sizeof(src));
@@ -971,11 +971,11 @@ static int test_hidden_bump(qtaim_ctx *ctx)
         src.n_centers = n;
         src.center_xyz = (n == 1) ? one : two;
         const int32_t rc_ex = qtaim_search_critical_points_source(ctx, &src, &so, MAXCP, ex, &rex);
-        const int32_t rc_sd = qtaim_search_critical_points_cartoon_source(ctx, &src, &so, &co, MAXCP, sd, &rsd, &csd);
+        const int32_t rc_sd = qtaim_search_critical_points_multipole_approx_density_source(ctx, &src, &so, &co, MAXCP, sd, &rsd, &csd);
         CHECK(rc_ex == QTAIM_OK && rex.n_written == 3 && rex.euler == 1, "bump: %d center(s): the exact search finds %d points", n,
               (int)rex.n_written);
         printf("bump, %d center(s): exact search %d points; seeded %d points, used %d, fallback %d, consistent %d\n", n, (int)rex.n_written,
-               (int)rsd.n_written, (int)csd.used, (int)csd.fallback, (int)csd.cartoon_consistent);
+               (int)rsd.n_written, (int)csd.used, (int)csd.fallback, (int)csd.multipole_approx_consistent);
         if (n == 2) {
             CHECK(rc_sd == rc_ex && same_inventory(ex, rex.n_written, sd, rsd.n_written),
                   "bump: with both centers the seeded search lists other points (status %d, %d points)", (int)rc_sd, (int)rsd.n_written);
@@ -985,10 +985,10 @@ static int test_hidden_bump(qtaim_ctx *ctx)
 }
 
 /* ---------------------------------------------------------------------------------------------------------------- *
- * A fallback because a guaranteed pair of the cartoon has no counterpart among the points found                      *
+ * A fallback because a guaranteed pair of the multipole approximate density has no counterpart among the points found                      *
  * ---------------------------------------------------------------------------------------------------------------- */
 
-/* three anisotropic Gaussians (one of a family of random models: at lmax 1 the cartoon has a bond point and a maximum
+/* three anisotropic Gaussians (one of a family of random models: at lmax 1 the multipole approximate density has a bond point and a maximum
  * that it holds with persistence 1.57, more than twice its sampled error 0.22, and one of them is not where the
  * refinement goes); the density is a sum of w exp(-sum_i a_i (x_i - c_i)^2) */
 typedef struct gmix_model {
@@ -1042,20 +1042,20 @@ static int test_pair_fallback(void)
     src.center_xyz = &m.c[0][0];
     static qtaim_cp ex[MAXCP], sd[MAXCP];
     qtaim_cp_search_report rex, rsd;
-    qtaim_cartoon_report cex, csd;
-    const qtaim_cartoon_options co = {1, 0, 0.0, 0.0, 0.0};
+    qtaim_multipole_approx_density_report cex, csd;
+    const qtaim_multipole_approx_density_options co = {1, 0, 0.0, 0.0, 0.0};
     m.calls = 0;
-    const int32_t rc_ex = qtaim_search_critical_points_cartoon_source(ctx, &src, NULL, NULL, MAXCP, ex, &rex, &cex);
+    const int32_t rc_ex = qtaim_search_critical_points_multipole_approx_density_source(ctx, &src, NULL, NULL, MAXCP, ex, &rex, &cex);
     CHECK(rc_ex == QTAIM_OK && rex.euler == 1 && cex.n_eval_total == m.calls, "pair fallback: the exact search: status %d, sum %d",
           (int)rc_ex, (int)rex.euler);
     m.calls = 0;
-    const int32_t rc_sd = qtaim_search_critical_points_cartoon_source(ctx, &src, NULL, &co, MAXCP, sd, &rsd, &csd);
+    const int32_t rc_sd = qtaim_search_critical_points_multipole_approx_density_source(ctx, &src, NULL, &co, MAXCP, sd, &rsd, &csd);
     printf("pair fallback model: density calls: exact search %lld; seeded %lld (build %lld, validation %lld, refinement %lld, zone %lld, "
            "fallback %lld); pairs %d guaranteed %d matched %d\n",
            (long long)cex.n_eval_total, (long long)csd.n_eval_total, (long long)csd.n_eval_build, (long long)csd.n_eval_validation,
            (long long)csd.n_eval_refine, (long long)csd.n_eval_zone, (long long)csd.n_eval_fallback, (int)csd.n_pairs,
            (int)csd.n_pairs_guaranteed, (int)csd.n_pairs_matched);
-    CHECK(csd.fallback == 1 && csd.fallback_reason == QTAIM_CARTOON_FALLBACK_PAIR && csd.used == 0 &&
+    CHECK(csd.fallback == 1 && csd.fallback_reason == QTAIM_MULTIPOLE_APPROX_DENSITY_FALLBACK_PAIR && csd.used == 0 &&
               csd.n_pairs_guaranteed > csd.n_pairs_matched,
           "pair fallback: fallback %d, reason %d, pairs %d guaranteed %d matched %d (the model no longer falls back for this reason)",
           (int)csd.fallback, (int)csd.fallback_reason, (int)csd.n_pairs, (int)csd.n_pairs_guaranteed, (int)csd.n_pairs_matched);
@@ -1073,7 +1073,7 @@ static int test_pair_fallback(void)
  *                                                                                                                    *
  * For each model the exact search (default rounds), and the seeded search at lmax 0 and 1. A seeded search that does  *
  * not fall back must list every point that the exact search lists; one that falls back must give the exact search's   *
- * result, bit for bit. The counts of density calls and of fallbacks are printed: `test_cartoon_c random 600` runs the *
+ * result, bit for bit. The counts of density calls and of fallbacks are printed: `test_multipole_approx_density_c random 600` runs the *
  * sweep that the manual quotes (the default is a short one).                                                         *
  * ---------------------------------------------------------------------------------------------------------------- */
 
@@ -1089,10 +1089,8 @@ static int32_t rmodel_eval(void *user, const double x[3], int32_t order, double 
     const rmodel *m = (const rmodel *)user;
     (void)scratch;
     *rho = 0.0;
-    if (order >= 2) {
-        memset(g, 0, 3 * sizeof(double));
-        memset(H, 0, 9 * sizeof(double));
-    }
+    if (order >= 1 && g) memset(g, 0, 3 * sizeof(double));
+    if (order >= 2 && H) memset(H, 0, 9 * sizeof(double));
     for (int k = 0; k < m->K; ++k) {
         double d[3], e = 0.0;
         for (int i = 0; i < 3; ++i) {
@@ -1101,9 +1099,12 @@ static int32_t rmodel_eval(void *user, const double x[3], int32_t order, double 
         }
         const double T = m->w[k] * exp(-e);
         *rho += T;
-        if (order < 2) continue;
+        if (order < 1 || !g) continue;
         for (int i = 0; i < 3; ++i) {
             g[i] += -2.0 * m->a[k][i] * d[i] * T;
+        }
+        if (order < 2 || !H) continue;
+        for (int i = 0; i < 3; ++i) {
             for (int j = 0; j < 3; ++j) H[3 * i + j] += (4.0 * m->a[k][i] * m->a[k][j] * d[i] * d[j] - (i == j ? 2.0 * m->a[k][i] : 0.0)) * T;
         }
     }
@@ -1157,16 +1158,16 @@ static int test_random(qtaim_ctx *ctx, int n_models)
         for (int k = 0; k < m.K; ++k) memcpy(&ctr[3 * k], m.c[k], 3 * sizeof(double));
         src.center_xyz = ctr;
         qtaim_cp_search_report rex;
-        qtaim_cartoon_report cex;
-        const int32_t rc_ex = qtaim_search_critical_points_cartoon_source(ctx, &src, NULL, NULL, 512, ex, &rex, &cex);
+        qtaim_multipole_approx_density_report cex;
+        const int32_t rc_ex = qtaim_search_critical_points_multipole_approx_density_source(ctx, &src, NULL, NULL, 512, ex, &rex, &cex);
         if (rc_ex != QTAIM_OK && rc_ex != QTAIM_ERR_CONVERGE) continue;
         ++n_run;
         calls_exact += (double)cex.n_eval_total;
         for (int k = 0; k < 2; ++k) {
-            const qtaim_cartoon_options co = {k, 0, 0.0, 0.0, 0.0};
+            const qtaim_multipole_approx_density_options co = {k, 0, 0.0, 0.0, 0.0};
             qtaim_cp_search_report rsd;
-            qtaim_cartoon_report csd;
-            const int32_t rc = qtaim_search_critical_points_cartoon_source(ctx, &src, NULL, &co, 512, sd, &rsd, &csd);
+            qtaim_multipole_approx_density_report csd;
+            const int32_t rc = qtaim_search_critical_points_multipole_approx_density_source(ctx, &src, NULL, &co, 512, sd, &rsd, &csd);
             CHECK(rc == QTAIM_OK || rc == QTAIM_ERR_CONVERGE, "random: model %d, lmax %d: status %d", cs, k, (int)rc);
             calls_seed[k] += (double)csd.n_eval_total;
             const double ratio = (double)csd.n_eval_total / (double)cex.n_eval_total;
@@ -1198,7 +1199,7 @@ static int test_random(qtaim_ctx *ctx, int n_models)
  * ---------------------------------------------------------------------------------------------------------------- */
 
 /* The last radial node of a density that does not fall below the stopping level lies on the face of the box, at
- * `margin` from the single center. The cartoon is continuous there; at lmax 0 its gradient is as well (the slope of the
+ * `margin` from the single center. The multipole approximate density is continuous there; at lmax 0 its gradient is as well (the slope of the
  * log of the l = 0 function is carried on); with harmonics above 0 the ratios stay at their last values beyond the
  * node, so their slopes jump, and the gradient with them (documented, so not asserted here). */
 static int test_tail(void)
@@ -1213,25 +1214,145 @@ static int test_tail(void)
     src.center_xyz = ctr;
     const double margin = 1.0, u[3] = {0.6, -0.48, 0.64}; /* a unit vector */
     for (int lmax = 0; lmax <= 2; ++lmax) {
-        const qtaim_cartoon_options co = {lmax, 0, 0.0, margin, 0.0};
+        const qtaim_multipole_approx_density_options co = {lmax, 0, 0.0, margin, 0.0};
         int32_t st = 0;
-        qtaim_cartoon *c = qtaim_cartoon_build_source(ctx, &src, &co, &st);
+        qtaim_multipole_approx_density *c = qtaim_multipole_approx_density_build_source(ctx, &src, &co, &st);
         CHECK(c && st == QTAIM_OK, "tail: lmax %d: build, status %d", lmax, (int)st);
         double xl[3], xr[3], rl, rr, gl[3], gr[3], H[9];
         for (int i = 0; i < 3; ++i) {
             xl[i] = (margin - 1e-7) * u[i];
             xr[i] = (margin + 1e-7) * u[i];
         }
-        CHECK(qtaim_cartoon_eval(c, 1, xl, 2, &rl, gl, H) == QTAIM_OK && qtaim_cartoon_eval(c, 1, xr, 2, &rr, gr, H) == QTAIM_OK,
+        CHECK(qtaim_multipole_approx_density_eval(c, 1, xl, 2, &rl, gl, H) == QTAIM_OK && qtaim_multipole_approx_density_eval(c, 1, xr, 2, &rr, gr, H) == QTAIM_OK,
               "tail: lmax %d: evaluation", lmax);
         const double gn = sqrt(gl[0] * gl[0] + gl[1] * gl[1] + gl[2] * gl[2]);
         const double dg = sqrt((gl[0] - gr[0]) * (gl[0] - gr[0]) + (gl[1] - gr[1]) * (gl[1] - gr[1]) + (gl[2] - gr[2]) * (gl[2] - gr[2]));
         printf("tail, lmax %d: value %.9g to %.9g, gradient jump %.2e of %.3e\n", lmax, rl, rr, dg, gn);
         CHECK(rl > 0.0 && fabs(rr - rl) <= 1e-6 * rl, "tail: lmax %d: the value jumps from %.12g to %.12g", lmax, rl, rr);
         if (lmax == 0) CHECK(dg <= 1e-5 * gn, "tail: lmax 0: the gradient jumps by %.3e of %.3e", dg, gn);
-        qtaim_cartoon_destroy(c);
+        qtaim_multipole_approx_density_destroy(c);
     }
     qtaim_ctx_destroy(ctx);
+    return 0;
+}
+
+static int test_persistence_superbasins(qtaim_ctx *ctx)
+{
+    /* 2 dominant core attractors at x = +-2.0, plus 2 shallow field ripples at x = +-0.85 */
+    rmodel m;
+    memset(&m, 0, sizeof(m));
+    m.K = 4;
+    const double xs[4] = {-3.0, 3.0, -0.8, 0.8};
+    const double ws[4] = {4.0, 4.0, 0.5, 0.5};
+    const double as[4] = {1.5, 1.5, 6.0, 6.0};
+    for (int k = 0; k < 4; ++k) {
+        m.c[k][0] = xs[k]; m.c[k][1] = 0.0; m.c[k][2] = 0.0;
+        m.w[k] = ws[k];
+        m.a[k][0] = m.a[k][1] = m.a[k][2] = as[k];
+    }
+    double ctr[12];
+    for (int k = 0; k < 4; ++k) memcpy(&ctr[3 * k], m.c[k], 3 * sizeof(double));
+    qtaim_density_source src;
+    memset(&src, 0, sizeof(src));
+    src.eval = rmodel_eval;
+    src.user = &m;
+    src.n_centers = 4;
+    src.center_xyz = ctr;
+
+    qtaim_multipole_approx_density_options co = {4, 0, 0.0, 0.0, 0.0};
+    qtaim_cp cps[32];
+    qtaim_cp_search_report rep;
+    qtaim_multipole_approx_density_report crep;
+    int32_t rc = qtaim_search_critical_points_multipole_approx_density_source(ctx, &src, NULL, &co, 32, cps, &rep, &crep);
+    CHECK(rc == QTAIM_OK && rep.counts_nbrc[0] == 4, "persistence model: rc=%d nmax=%d", (int)rc, (int)rep.counts_nbrc[0]);
+
+    qtaim_persistence_peak peaks[16];
+    qtaim_persistence_report prep;
+    rc = qtaim_persistence_superbasins(
+        ctx, &src, NULL, &co, NULL, rep.n_written, cps, 1e-4, 0.0, 16, peaks, &prep);
+    printf("persistence fine: rc=%d cons=%d peaks=%d superbasin maxima=%d folded=%d\n",
+           (int)rc, (int)prep.graph_consistent, (int)prep.n_peaks, (int)prep.n_superbasin_maxima, (int)prep.n_folded_ripples);
+    for (int32_t j = 0; j < prep.n_peaks; ++j) {
+        printf("  pk %d: xyz=(%.3f,%.3f,%.3f) rho=%.4f pers=%.4f parent=%d saddle=%d superbasin maximum=%d\n",
+               (int)j, peaks[j].xyz[0], peaks[j].xyz[1], peaks[j].xyz[2], peaks[j].rho, peaks[j].persistence,
+               (int)peaks[j].parent_peak, (int)peaks[j].saddle_cp_index, (int)peaks[j].superbasin_maximum_peak);
+    }
+    CHECK(rc == QTAIM_OK && prep.n_peaks == 4 && prep.n_superbasin_maxima == 4 && prep.n_folded_ripples == 0,
+          "persistence fine tol: peaks=%d superbasin maxima=%d folded=%d",
+          (int)prep.n_peaks, (int)prep.n_superbasin_maxima, (int)prep.n_folded_ripples);
+
+    rc = qtaim_persistence_superbasins(
+        ctx, &src, NULL, &co, NULL, rep.n_written, cps, 1.0, 0.0, 16, peaks, &prep);
+    printf("persistence fold: rc=%d cons=%d peaks=%d superbasin maxima=%d folded=%d\n",
+           (int)rc, (int)prep.graph_consistent, (int)prep.n_peaks, (int)prep.n_superbasin_maxima, (int)prep.n_folded_ripples);
+    CHECK(rc == QTAIM_OK && prep.graph_consistent == 1 && prep.n_peaks == 4 &&
+              prep.n_superbasin_maxima == 2 && prep.n_folded_ripples == 2,
+          "persistence folded ripples: rc=%d cons=%d superbasin maxima=%d folded=%d",
+          (int)rc, (int)prep.graph_consistent, (int)prep.n_superbasin_maxima, (int)prep.n_folded_ripples);
+    for (int32_t j = 0; j < prep.n_peaks; ++j) {
+        if (!peaks[j].is_superbasin_maximum) {
+            int32_t m_idx = peaks[j].superbasin_maximum_peak;
+            CHECK(m_idx >= 0 && m_idx < prep.n_peaks && peaks[m_idx].is_superbasin_maximum == 1 &&
+                      peaks[j].saddle_cp_index >= 0 && peaks[j].xyz[0] * peaks[m_idx].xyz[0] > 0.0,
+                  "ripple peak %d (x=%.3f) did not connect to same-side superbasin maximum %d (x=%.3f)",
+                  (int)j, peaks[j].xyz[0], (int)m_idx, m_idx >= 0 ? peaks[m_idx].xyz[0] : 0.0);
+        }
+    }
+    return 0;
+}
+
+static int test_superbasin_pair_op(qtaim_ctx *ctx)
+{
+    qtaim_wfn *w = load("h2o_rhf_631gs.wfx");
+    qtaim_multipole_approx_density_options co = {3, 0, 0.0, 0.0, 0.0};
+    qtaim_basin_flow_options fo = {1e-8, 1e-6, 1e-3, 128, 256};
+    qtaim_superbasin_op_options opt;
+    memset(&opt, 0, sizeof(opt));
+    opt.op_kind = QTAIM_PAIR_OP_COULOMB;
+    opt.persistence_tol = 1e-3;
+    opt.atom_capture_bohr = 0.35;
+    opt.compute_exact = 1;
+    opt.approx_options = &co;
+    opt.flow_options = &fo;
+
+    qtaim_superbasin_op_pair pairs[8];
+    int32_t n_sb = 0, n_pairs = 0;
+    int32_t rc = qtaim_superbasin_pair_operator(ctx, w, NULL, &opt, 8, pairs, &n_sb, &n_pairs);
+    CHECK(rc == QTAIM_OK && n_sb == 3 && n_pairs == 6,
+          "superbasin Coulomb pair op: rc=%d n_sb=%d n_pairs=%d", (int)rc, (int)n_sb, (int)n_pairs);
+
+    const qtaim_superbasin_op_pair *p01 = &pairs[1];
+    CHECK(p01->superbasin_maximum_a == 0 && p01->superbasin_maximum_b == 1, "pair (0,1) ordering");
+    const double tot_n = pairs[0].n_elec_a + pairs[3].n_elec_a + pairs[5].n_elec_a;
+    CHECK(fabs(tot_n - 10.0) < 2e-2, "H2O total N=%.6f", tot_n);
+    const double rel_cc = fabs(p01->approx_approx_val - p01->exact_val) / fabs(p01->exact_val);
+    CHECK(isfinite(p01->approx_poisson_val) && p01->approx_poisson_val > 0.0 && rel_cc < 0.03,
+          "H2O <0|1/r12|1> approx_approx=%.6f approx_poisson=%.6f exact=%.6f rel_cc=%.3e",
+          p01->approx_approx_val, p01->approx_poisson_val, p01->exact_val, rel_cc);
+
+    opt.op_kind = QTAIM_PAIR_OP_ERF_COULOMB;
+    opt.op_param = 0.5;
+    qtaim_superbasin_op_pair erf_pairs[8];
+    rc = qtaim_superbasin_pair_operator(ctx, w, NULL, &opt, 8, erf_pairs, &n_sb, &n_pairs);
+    CHECK(rc == QTAIM_OK && erf_pairs[1].exact_val < p01->exact_val && erf_pairs[1].exact_val > 0.0 &&
+              fabs(erf_pairs[1].approx_approx_val - erf_pairs[1].exact_val) / erf_pairs[1].exact_val < 0.03,
+          "H2O <0|erf(r/1)/r|1> approx_approx=%.6f exact=%.6f", erf_pairs[1].approx_approx_val, erf_pairs[1].exact_val);
+    qtaim_wfn_destroy(w);
+
+    /* NNA persistence collapse on toy_nna_0.002: with atom_capture_bohr=0.0 (center 3 is a model Gaussian,
+     * not an atomic cusp), keeps 3 basins at 1e-9 (< pers=1.87e-8) and folds NNA into 2 superbasin maxima at 1e-6. */
+    qtaim_wfn *nna = load("toy_nna_0.002.wfx");
+    opt.op_kind = QTAIM_PAIR_OP_COULOMB;
+    opt.compute_exact = 0;
+    opt.atom_capture_bohr = 0.0;
+    opt.persistence_tol = 1e-9;
+    rc = qtaim_superbasin_pair_operator(ctx, nna, NULL, &opt, 8, pairs, &n_sb, &n_pairs);
+    CHECK(rc == QTAIM_OK && n_sb == 3 && n_pairs == 6, "toy_nna fine tol: rc=%d n_sb=%d", (int)rc, (int)n_sb);
+    opt.persistence_tol = 1e-6;
+    rc = qtaim_superbasin_pair_operator(ctx, nna, NULL, &opt, 8, pairs, &n_sb, &n_pairs);
+    CHECK(rc == QTAIM_OK && n_sb == 2 && n_pairs == 3 && fabs(pairs[1].n_elec_a + pairs[1].n_elec_b - 1.5221) < 0.05,
+          "toy_nna folded NNA: rc=%d n_sb=%d Ntot=%.6f", (int)rc, (int)n_sb, pairs[1].n_elec_a + pairs[1].n_elec_b);
+    qtaim_wfn_destroy(nna);
     return 0;
 }
 
@@ -1250,31 +1371,31 @@ int main(int argc, char **argv)
             rc = (call);                                               \
         }                                                              \
     } while (0)
-    const int32_t none = QTAIM_CARTOON_FALLBACK_NONE, sum = QTAIM_CARTOON_FALLBACK_SUM;
+    const int32_t none = QTAIM_MULTIPOLE_APPROX_DENSITY_FALLBACK_NONE, sum = QTAIM_MULTIPOLE_APPROX_DENSITY_FALLBACK_SUM;
     CASE("analytic", test_analytic());
     CASE("derivatives", test_derivatives(ctx));
-    CASE("ethane", search_case(ctx, "ethane_pyscf.wfn", 0.0, 0, none, 0, 1));
-    CASE("h2co", search_case(ctx, "h2co_pbe0_def2tzvp.wfn", 0.0, 0, none, 0, 1));
-    CASE("h2o", search_case(ctx, "h2o_rhf_631gs.wfn", 0.0, 0, none, 0, 1));
-    CASE("he2_8bohr", search_case(ctx, "he2_8bohr_631g.wfn", 0.0, 0, none, 0, 1));
-    CASE("he2_34bohr", search_case(ctx, "he2_34bohr_631g.wfn", 0.0, 0, sum, 0, 0));
-    CASE("he2_34bohr_floor", search_case(ctx, "he2_34bohr_631g.wfn", 1e-100, 0, none, 0, 1));
-    CASE("he3_far", search_case(ctx, "he3_far_631g.wfn", 0.0, 0, sum, 0, 0));
-    CASE("he3_far_floor", search_case(ctx, "he3_far_631g.wfn", 1e-100, 0, none, 0, 1));
-    CASE("li2", search_case(ctx, "li2_rhf_def2tzvp.wfn", 0.0, 0, none, 0, 1));
-    CASE("lif", search_case(ctx, "lif_rhf_631gd.wfn", 0.0, 0, none, 0, 1));
-    CASE("lih_631gs", search_case(ctx, "lih_rhf_631gs.wfn", 0.0, 0, none, 0, 1));
-    CASE("lih_def2tzvp", search_case(ctx, "lih_rhf_def2tzvp.wfn", 0.0, 0, none, 0, 1));
+    CASE("ethane", search_case(ctx, "ethane_pyscf.wfx", 0.0, 0, none, 0, 1));
+    CASE("h2co", search_case(ctx, "h2co_pbe0_def2tzvp.wfx", 0.0, 0, none, 0, 1));
+    CASE("h2o", search_case(ctx, "h2o_rhf_631gs.wfx", 0.0, 0, none, 0, 1));
+    CASE("he2_8bohr", search_case(ctx, "he2_8bohr_631g.wfx", 0.0, 0, none, 0, 1));
+    CASE("he2_34bohr", search_case(ctx, "he2_34bohr_631g.wfx", 0.0, 0, sum, 0, 0));
+    CASE("he2_34bohr_floor", search_case(ctx, "he2_34bohr_631g.wfx", 1e-100, 0, none, 0, 1));
+    CASE("he3_far", search_case(ctx, "he3_far_631g.wfx", 0.0, 0, sum, 0, 0));
+    CASE("he3_far_floor", search_case(ctx, "he3_far_631g.wfx", 1e-100, 0, none, 0, 1));
+    CASE("li2", search_case(ctx, "li2_rhf_def2tzvp.wfx", 0.0, 0, none, 0, 1));
+    CASE("lif", search_case(ctx, "lif_rhf_631gd.wfx", 0.0, 0, none, 0, 1));
+    CASE("lih_631gs", search_case(ctx, "lih_rhf_631gs.wfx", 0.0, 0, none, 0, 1));
+    CASE("lih_def2tzvp", search_case(ctx, "lih_rhf_def2tzvp.wfx", 0.0, 0, none, 0, 1));
     CASE("tetrahedrane", search_case(ctx, "tetrahedrane_rhf_def2tzvp.wfx", 0.0, 0, none, 0, 1));
-    CASE("zone_toy_0.0003", search_case(ctx, "toy_nna_0.0003.wfn", 0.0, 0, none, 2, 1));
-    CASE("zone_toy_0.002", search_case(ctx, "toy_nna_0.002.wfn", 0.0, 0, none, 2, 1));
-    /* degrees above 0: the cartoon is negative where the density is small, and the magnitude screen must not take
+    CASE("zone_toy_0.0003", search_case(ctx, "toy_nna_0.0003.wfx", 0.0, 0, none, 2, 1));
+    CASE("zone_toy_0.002", search_case(ctx, "toy_nna_0.002.wfx", 0.0, 0, none, 2, 1));
+    /* degrees above 0: the multipole approximate density is negative where the density is small, and the magnitude screen must not take
      * that for a density below the floor (it did, and LiH lost its far points, the Poincare-Hopf sum staying 1) */
-    CASE("lih_631gs_lmax2", search_case(ctx, "lih_rhf_631gs.wfn", 0.0, 2, none, 0, 0));
-    CASE("lih_def2tzvp_lmax2", search_case(ctx, "lih_rhf_def2tzvp.wfn", 0.0, 2, none, 0, 0));
-    CASE("h2o_lmax3", search_case(ctx, "h2o_rhf_631gs.wfn", 0.0, 3, none, 0, 0));
+    CASE("lih_631gs_lmax2", search_case(ctx, "lih_rhf_631gs.wfx", 0.0, 2, none, 0, 0));
+    CASE("lih_def2tzvp_lmax2", search_case(ctx, "lih_rhf_def2tzvp.wfx", 0.0, 2, none, 0, 0));
+    CASE("h2o_lmax3", search_case(ctx, "h2o_rhf_631gs.wfx", 0.0, 3, none, 0, 0));
     CASE("tetrahedrane_lmax1", search_case(ctx, "tetrahedrane_rhf_def2tzvp.wfx", 0.0, 1, none, 0, 0));
-    CASE("he3_far_floor_lmax1", search_case(ctx, "he3_far_631g.wfn", 1e-100, 1, none, 0, 0));
+    CASE("he3_far_floor_lmax1", search_case(ctx, "he3_far_631g.wfx", 1e-100, 1, none, 0, 0));
     CASE("fallback_floor", test_fallback_floor(ctx));
     CASE("determinism", test_determinism());
     CASE("args", test_args(ctx));
@@ -1290,10 +1411,12 @@ int main(int argc, char **argv)
     CASE("hidden_bump", test_hidden_bump(ctx));
     CASE("pair_fallback", test_pair_fallback());
     CASE("tail", test_tail());
+    CASE("persistence_superbasins", test_persistence_superbasins(ctx));
+    CASE("superbasin_pair_op", test_superbasin_pair_op(ctx));
     CASE("random", test_random(ctx, n_random));
 #undef CASE
     qtaim_ctx_destroy(ctx);
     CHECK(ran > 0, "no case named %s", only);
-    if (rc == 0) printf("PASS: cartoon and the cartoon-seeded critical-point search (%s)\n", only ? only : "every case");
+    if (rc == 0) printf("PASS: multipole approximate density and the multipole-approximate-density-seeded critical-point search (%s)\n", only ? only : "every case");
     return rc;
 }

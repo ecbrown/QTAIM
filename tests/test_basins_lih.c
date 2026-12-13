@@ -21,7 +21,7 @@ int main(void)
         char path[1024];
         int32_t fmt = 0, rep = 0, st = 0;
         double oerr = 1.0, sum[4] = {0.0};
-        snprintf(path, sizeof(path), "%s/tests/data/lih_rhf_631gs.wfn", QTAIM_SOURCE_DIR);
+        snprintf(path, sizeof(path), "%s/tests/data/lih_rhf_631gs.wfx", QTAIM_SOURCE_DIR);
         qtaim_wfn *w = qtaim_wfn_load_file(path, &fmt, &oerr, &rep, &st);
         qtaim_atom_result ar[2], coarse;
         qtaim_basin_report rc;

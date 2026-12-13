@@ -24,8 +24,8 @@ qtaimEvalAOJet::usage = "qtaimEvalAOJet[wfn, xyz, derivOrder] evaluates AO value
 qtaimEvalDensityBatch::usage = "qtaimEvalDensityBatch[wfn, pts, derivOrder, needKin] evaluates rho, grad, hess, lap, G, K, and L density at 3D points pts; a derivOrder below 0 or above 2 returns a Failure.";
 qtaimCertifyCriticalPoint::usage = "qtaimCertifyCriticalPoint[wfn, seedXYZ, halfWidth] refines a critical point by Newton-Raphson and applies a contraction test sampled at 27 points of a box of half width halfWidth; \"localTestPassed\" is not a proof (\"certified\" is its deprecated key) and \"status\" is -6 without convergence.";
 qtaimTraceBondPath::usage = "qtaimTraceBondPath[wfn, bcpXYZ, dirSign, stepBohr, maxSteps] traces a steepest-ascent bond path from a (3,-1) saddle.";
-qtaimCartoonBuild::usage = "qtaimCartoonBuild[spec, lmax, rhoFloor, boxMargin, ratio] builds the cartoon of the density of a spec (as qtaimCreateGTOWfn takes it): an atom-centered expansion in real orthonormal solid harmonics up to degree lmax (0..8) with not-a-knot cubic splines in t = r^2, Becke's partition with the Bragg-Slater size adjustment, nodes r_min q^i, built from the density's values on Gauss-Legendre by equally spaced shells. It mirrors qtaim_cartoon_build_wfn, in machine precision, with the harmonics from the recurrence for r^l P_l^m / sin^m by symbolic polynomials, and each spline as the solution of its own linear system, independently of the C code. rhoFloor (1*^-10), boxMargin (12.) and ratio (Automatic: 1.46, 1.33 or 1.21 by lmax) are those of qtaim_cartoon_options. Invalid input gives a Failure, as does a density that is not positive at a center, a box that does not reach twice the innermost radius of a center, and a ratio that needs more than 4000 nodes.";
-qtaimCartoonEval::usage = "qtaimCartoonEval[cartoon, pts, derivOrder] evaluates a cartoon of qtaimCartoonBuild and its gradient (derivOrder 1) and Hessian (2) at the points pts as a list of Associations with the keys rho, grad and hess, as qtaim_cartoon_eval does.";
+qtaimMultipoleApproxDensityBuild::usage = "qtaimMultipoleApproxDensityBuild[spec, lmax, rhoFloor, boxMargin, ratio] builds the multipole approximate density of a spec (as qtaimCreateGTOWfn takes it): an atom-centered expansion in real orthonormal solid harmonics up to degree lmax (0..8) with not-a-knot cubic splines in t = r^2, Becke's partition with the Bragg-Slater size adjustment, nodes r_min q^i, built from the density's values on Gauss-Legendre by equally spaced shells. It mirrors qtaim_multipole_approx_density_build_wfn, in machine precision, with the harmonics from the recurrence for r^l P_l^m / sin^m by symbolic polynomials, and each spline as the solution of its own linear system, independently of the C code. rhoFloor (1*^-10), boxMargin (12.) and ratio (Automatic: 1.46, 1.33 or 1.21 by lmax) are those of qtaim_multipole_approx_density_options. Invalid input gives a Failure, as does a density that is not positive at a center, a box that does not reach twice the innermost radius of a center, and a ratio that needs more than 4000 nodes.";
+qtaimMultipoleApproxDensityEval::usage = "qtaimMultipoleApproxDensityEval[approxDensity, pts, derivOrder] evaluates a multipole approximate density of qtaimMultipoleApproxDensityBuild and its gradient (derivOrder 1) and Hessian (2) at the points pts as a list of Associations with the keys rho, grad and hess, as qtaim_multipole_approx_density_eval does.";
 qtaimSymmetricInertia::usage = "qtaimSymmetricInertia[a, err, tol] gives the inertia of a symmetric matrix after an equilibrating congruence, with undetermined eigenvalues counted separately; err bounds each entry, or None.";
 qtaimSpacetimeSylvester4D::usage = "qtaimSpacetimeSylvester4D[hess4x4, eigTol] gives rank and signature of a 4x4 symmetric spacetime Hessian from its decided eigenvalues; status is -6 if any is undetermined.";
 qtaimStateCheckRDM::usage = "qtaimStateCheckRDM[nSpinors, wfxRe, wfxIm, nativeForm, nativeRe, nativeIm, controlRe, controlIm, tolerance] mirrors qtaim_state_check_rdm. It compares the n x n spinor 1-RDM W = wfxRe + I wfxIm of an exported state with the source program's matrix N, given as nativeForm 1 (spinor order, n x n) or 2 (a real Kramers-pair matrix P of size n/2, expanded to N(2p, 2q) = N(2p+1, 2q+1) = P(p, q)/2 and zero elsewhere), and tests an optional control, a deliberately wrong matrix in the same form, that must be rejected. A matrix is a rank-2 array or the flat row-major list the C function takes. nativeIm, controlRe and controlIm may be None; nativeIm and controlIm must be None in the pair form, and controlIm needs controlRe. tolerance must be positive. The result is an Association with the keys of qtaim_state_rdm_report in the C order, computed in machine precision by whole-matrix operations and independently of libqtaim; invalid or non-finite input gives a Failure.";
@@ -3572,8 +3572,8 @@ qtaimStateCheckSpectral[n_, nSupport_, dRe_, dIm_, vRe_, vIm_, occupations_, occ
 
 
 (* -------------------------------------------------------------------------
-   The cartoon of a density
-   qtaimCartoonBuild and qtaimCartoonEval mirror qtaim_cartoon_build_wfn and qtaim_cartoon_eval of include/QTAIM.h:
+   The multipole approximate density
+   qtaimMultipoleApproxDensityBuild and qtaimMultipoleApproxDensityEval mirror qtaim_multipole_approx_density_build_wfn and qtaim_multipole_approx_density_eval of include/QTAIM.h:
    rho~(x) = Sum_A Sum_{l <= lmax, m} g_{A,lm}(t) S_lm(x - R_A), t = |x - R_A|^2, with the real orthonormal solid
    harmonics S_lm = r^l Y_lm and cubic splines (not-a-knot) in t on nodes 0, r_min q^i, built from the density's
    values on a Gauss-Legendre by equally spaced rule about each center, weighted by Becke's partition of unity.
@@ -3581,12 +3581,12 @@ qtaimStateCheckSpectral[n_, nSupport_, dRe_, dIm_, vRe_, vIm_, occupations_, occ
    sin^m by symbolic polynomials and their derivatives by D; each spline is the solution of the linear system of the
    piecewise cubic's own conditions (values, first and second derivatives continuous, third continuous at the second
    and the last but one nodes), not of the C code's tridiagonal system in the slopes; the evaluation uses the same
-   formulas as C for the chain rule in t = r^2, which are the definition of the cartoon. Machine precision.
+   formulas as C for the chain rule in t = r^2, which are the definition of the multipole approximate density. Machine precision.
    ------------------------------------------------------------------------- *)
 
 (* Bragg-Slater radii in Angstrom indexed by the nuclear charge + 1 (0 first), as the table of PySCF's
    pyscf/data/radii.py: JCP 41, 3199 (1964), with Becke's 0.35 for hydrogen. Only the ratios enter. *)
-qtaimCartoonBragg = {
+qtaimMultipoleApproxDensityBragg = {
   2.00, 0.35, 1.40, 1.45, 1.05, 0.85, 0.70, 0.65, 0.60, 0.50,
   1.50, 1.80, 1.50, 1.25, 1.10, 1.00, 1.00, 1.00, 1.80, 2.20,
   1.80, 1.60, 1.40, 1.35, 1.40, 1.40, 1.40, 1.35, 1.35, 1.35,
@@ -3602,16 +3602,16 @@ qtaimCartoonBragg = {
   1.75, 1.75, 1.75, 1.75, 1.75, 1.75, 1.75, 1.75, 1.75, 1.75,
   1.75};
 
-qtaimCartoonBraggRadius[z_] := If[z >= 0 && z <= 130.5, With[{k = Floor[z + 1/2]}, If[k <= 130, qtaimCartoonBragg[[k + 1]], 1.75]], 1.75];
+qtaimMultipoleApproxDensityBraggRadius[z_] := If[z >= 0 && z <= 130.5, With[{k = Floor[z + 1/2]}, If[k <= 130, qtaimMultipoleApproxDensityBragg[[k + 1]], 1.75]], 1.75];
 
-qtaimCartoonBeckeF[x_] := 1.5 x - 0.5 x^3;
+qtaimMultipoleApproxDensityBeckeF[x_] := 1.5 x - 0.5 x^3;
 
 (* the weights of every center at the point x: Becke's cell functions with the size adjustment, normalized *)
-qtaimCartoonPartition[centers_List, zs_List, x_List] := Module[{n = Length[centers], dist, P, rad, chi, u, a, mu, nu, s},
+qtaimMultipoleApproxDensityPartition[centers_List, zs_List, x_List] := Module[{n = Length[centers], dist, P, rad, chi, u, a, mu, nu, s},
   If[n == 1, Return[{1.}, Module]];
   dist = Norm[x - #] & /@ centers;
   P = ConstantArray[1., n];
-  rad = qtaimCartoonBraggRadius /@ zs;
+  rad = qtaimMultipoleApproxDensityBraggRadius /@ zs;
   Do[
     chi = rad[[i]]/rad[[j]];
     u = (chi - 1.)/(chi + 1.);
@@ -3619,7 +3619,7 @@ qtaimCartoonPartition[centers_List, zs_List, x_List] := Module[{n = Length[cente
     a = Max[-0.5, Min[0.5, a]];
     mu = (dist[[i]] - dist[[j]])/Norm[centers[[i]] - centers[[j]]];
     nu = mu + a (1. - mu^2);
-    s = 0.5 (1. - qtaimCartoonBeckeF[qtaimCartoonBeckeF[qtaimCartoonBeckeF[nu]]]);
+    s = 0.5 (1. - qtaimMultipoleApproxDensityBeckeF[qtaimMultipoleApproxDensityBeckeF[qtaimMultipoleApproxDensityBeckeF[nu]]]);
     P[[i]] *= s;
     P[[j]] *= 1. - s,
     {i, 1, n - 1}, {j, i + 1, n}];
@@ -3628,7 +3628,7 @@ qtaimCartoonPartition[centers_List, zs_List, x_List] := Module[{n = Length[cente
 
 (* The rule on the unit sphere: n_theta = lmax + 2 Gauss-Legendre nodes in cos(theta), n_phi = 2 (lmax + 2) equally
    spaced angles (shifted by half a step unless `shifted`): directions and weights summing to 4 Pi *)
-qtaimCartoonAngular[lmax_Integer, shifted_] := Module[{nt = lmax + 2, np = 2 (lmax + 2), xs, ws, xw, dirs, wts},
+qtaimMultipoleApproxDensityAngular[lmax_Integer, shifted_] := Module[{nt = lmax + 2, np = 2 (lmax + 2), xs, ws, xw, dirs, wts},
   (* the roots of the Legendre polynomial, and the weights 2 / ((1 - x^2) P'(x)^2) at them *)
   xs = Sort[x /. NSolve[LegendreP[nt, x] == 0, x, WorkingPrecision -> 30]];
   ws = 2/((1 - xs^2) (D[LegendreP[nt, x], x] /. x -> xs)^2);
@@ -3642,23 +3642,23 @@ qtaimCartoonAngular[lmax_Integer, shifted_] := Module[{nt = lmax + 2, np = 2 (lm
 
 (* S_lm as a polynomial: N_lm Q_l^|m|(z, r^2) Re or Im (x + i y)^|m|, with Q_m^m = (2m - 1)!!, Q_{m+1}^m = (2m + 1) z Q_m^m
    and (l - m) Q_l^m = (2l - 1) z Q_{l-1}^m - (l + m - 1) r^2 Q_{l-2}^m; the index of (l, m) is l^2 + l + m (zero-based) *)
-qtaimCartoonQ[l_Integer, m_Integer] := qtaimCartoonQ[l, m] = Which[
+qtaimMultipoleApproxDensityQ[l_Integer, m_Integer] := qtaimMultipoleApproxDensityQ[l, m] = Which[
   l == m, (2 m - 1)!!,
-  l == m + 1, (2 m + 1) qtaimCz qtaimCartoonQ[m, m],
-  True, Expand[((2 l - 1) qtaimCz qtaimCartoonQ[l - 1, m] -
-      (l + m - 1) (qtaimCx^2 + qtaimCy^2 + qtaimCz^2) qtaimCartoonQ[l - 2, m])/(l - m)]
+  l == m + 1, (2 m + 1) qtaimCz qtaimMultipoleApproxDensityQ[m, m],
+  True, Expand[((2 l - 1) qtaimCz qtaimMultipoleApproxDensityQ[l - 1, m] -
+      (l + m - 1) (qtaimCx^2 + qtaimCy^2 + qtaimCz^2) qtaimMultipoleApproxDensityQ[l - 2, m])/(l - m)]
 ];
 
-qtaimCartoonSymbolic[l_Integer, m_Integer] := qtaimCartoonSymbolic[l, m] = Module[{am = Abs[m], ang, nrm},
+qtaimMultipoleApproxDensitySymbolic[l_Integer, m_Integer] := qtaimMultipoleApproxDensitySymbolic[l, m] = Module[{am = Abs[m], ang, nrm},
   ang = If[m >= 0, ComplexExpand[Re[(qtaimCx + I qtaimCy)^am]], ComplexExpand[Im[(qtaimCx + I qtaimCy)^am]]];
   nrm = Sqrt[(2 l + 1)/(4 Pi) (l - am)!/(l + am)!] If[m != 0, Sqrt[2], 1];
-  Expand[nrm qtaimCartoonQ[l, am] ang]
+  Expand[nrm qtaimMultipoleApproxDensityQ[l, am] ang]
 ];
 
 (* the functions of {x, y, z} for S, its gradient and its Hessian, for (l, m) in the order of the index *)
-qtaimCartoonHarmonics[lmax_Integer] := qtaimCartoonHarmonics[lmax] = Module[{vars = {qtaimCx, qtaimCy, qtaimCz}},
+qtaimMultipoleApproxDensityHarmonics[lmax_Integer] := qtaimMultipoleApproxDensityHarmonics[lmax] = Module[{vars = {qtaimCx, qtaimCy, qtaimCz}},
   Flatten[Table[
-    With[{s = qtaimCartoonSymbolic[l, m]},
+    With[{s = qtaimMultipoleApproxDensitySymbolic[l, m]},
       {Function @@ {vars, N[s]}, Function @@ {vars, N[D[s, {vars}]]}, Function @@ {vars, N[D[s, {vars, 2}]]}}],
     {l, 0, lmax}, {m, -l, l}], 1]
 ];
@@ -3666,7 +3666,7 @@ qtaimCartoonHarmonics[lmax_Integer] := qtaimCartoonHarmonics[lmax] = Module[{var
 (* The cubic spline through (x_i, y_i) with the conditions of the piecewise cubic itself, in the unknowns
    (a, b h, c h^2, d h^3) of each interval so that the system is well conditioned for nodes of any spacing.
    Returns the coefficients {a, b, c, d} of every interval and {y_n, 0, 0, 0} for the last node. *)
-qtaimCartoonSpline[x_List, y_List] := Module[{n = Length[x], h, A, rhs, row, sol, k},
+qtaimMultipoleApproxDensitySpline[x_List, y_List] := Module[{n = Length[x], h, A, rhs, row, sol, k},
   h = Differences[x];
   A = SparseArray[{}, {4 (n - 1), 4 (n - 1)}];
   rhs = ConstantArray[0., 4 (n - 1)];
@@ -3691,18 +3691,18 @@ qtaimCartoonSpline[x_List, y_List] := Module[{n = Length[x], h, A, rhs, row, sol
     {y[[n]], 0., 0., 0.}]
 ];
 
-qtaimCartoonDefaultRatio[lmax_Integer] := Which[lmax == 0, 1.46, lmax <= 2, 1.33, True, 1.21];
+qtaimMultipoleApproxDensityDefaultRatio[lmax_Integer] := Which[lmax == 0, 1.46, lmax <= 2, 1.33, True, 1.21];
 
-(* The cartoon of the density of a spec (as qtaimCreateGTOWfn takes it), of degree lmax. rhoFloor and boxMargin are
+(* The multipole approximate density of the density of a spec (as qtaimCreateGTOWfn takes it), of degree lmax. rhoFloor and boxMargin are
    those of the search; ratio is the ratio of consecutive radial nodes (Automatic: by lmax). *)
-qtaimCartoonBuild[spec_Association, lmax_Integer: 0, rhoFloor_: 1.*^-10, boxMargin_: 12., ratio_: Automatic] := Module[
+qtaimMultipoleApproxDensityBuild[spec_Association, lmax_Integer: 0, rhoFloor_: 1.*^-10, boxMargin_: 12., ratio_: Automatic] := Module[
   {wfn, centers, zs, nAtoms, q, lo, hi, nlm, dirs, wts, ylm, harm, fstop, atoms, terms, amax, rmin, rmax, nn, radii,
    fs, nr, rho0, pts, rho, w, vals, f, f00, t, g00, spl, kappa, dxl, chan, l, rcl, gl, firstValid, ys, rA, i, lm,
    nodes, bad, qA, nnA, yt},
-  If[!(IntegerQ[lmax] && 0 <= lmax <= 8), Return[Failure["InvalidCartoonOptions", <|"lmax" -> lmax|>], Module]];
-  q = If[ratio === Automatic, qtaimCartoonDefaultRatio[lmax], N[ratio]];
+  If[!(IntegerQ[lmax] && 0 <= lmax <= 8), Return[Failure["InvalidMultipoleApproxDensityOptions", <|"lmax" -> lmax|>], Module]];
+  q = If[ratio === Automatic, qtaimMultipoleApproxDensityDefaultRatio[lmax], N[ratio]];
   If[!(NumericQ[q] && 1. < q <= 4. && NumericQ[rhoFloor] && rhoFloor > 0 && NumericQ[boxMargin] && boxMargin > 0),
-    Return[Failure["InvalidCartoonOptions", <|"ratio" -> ratio, "rhoFloor" -> rhoFloor, "boxMargin" -> boxMargin|>], Module]];
+    Return[Failure["InvalidMultipoleApproxDensityOptions", <|"ratio" -> ratio, "rhoFloor" -> rhoFloor, "boxMargin" -> boxMargin|>], Module]];
   wfn = qtaimCreateGTOWfn[spec];
   If[FailureQ[wfn], Return[wfn, Module]];
   centers = N[spec["atomXYZ"]];
@@ -3711,8 +3711,8 @@ qtaimCartoonBuild[spec_Association, lmax_Integer: 0, rhoFloor_: 1.*^-10, boxMarg
   nlm = (lmax + 1)^2;
   lo = Min /@ Transpose[centers] - boxMargin;
   hi = Max /@ Transpose[centers] + boxMargin;
-  {dirs, wts} = qtaimCartoonAngular[lmax, False];
-  harm = qtaimCartoonHarmonics[lmax];
+  {dirs, wts} = qtaimMultipoleApproxDensityAngular[lmax, False];
+  harm = qtaimMultipoleApproxDensityHarmonics[lmax];
   ylm = Table[harm[[lm, 1]][Sequence @@ dirs[[j]]], {j, Length[dirs]}, {lm, nlm}];
   fstop = Max[1.*^-290, rhoFloor 1.*^-12];
   terms = Flatten[wfn["aoTerms"], 1];
@@ -3722,12 +3722,12 @@ qtaimCartoonBuild[spec_Association, lmax_Integer: 0, rhoFloor_: 1.*^-10, boxMarg
     rmax = Min[Table[Min[centers[[rA, k]] - lo[[k]], hi[[k]] - centers[[rA, k]]], {k, 3}]];
     rho0 = qtaimEvalDensityBatch[wfn, {centers[[rA]]}, 0, 0][[1, "rho"]];
     Which[
-      !(rmax >= 2 rmin), Failure["CartoonBoxTooSmall", <|"atom" -> rA, "rmax" -> rmax, "rmin" -> rmin|>],
-      !(rho0 > 0.), Failure["CartoonNonPositiveCenterDensity", <|"atom" -> rA, "rho" -> rho0|>],
+      !(rmax >= 2 rmin), Failure["MultipoleApproxDensityBoxTooSmall", <|"atom" -> rA, "rmax" -> rmax, "rmin" -> rmin|>],
+      !(rho0 > 0.), Failure["MultipoleApproxDensityNonPositiveCenterDensity", <|"atom" -> rA, "rho" -> rho0|>],
       True,
       qA = q; nnA = Ceiling[Log[rmax/rmin]/Log[q]] + 1;
       If[nnA < 6, nnA = 6; qA = (rmax/rmin)^(1./5.)];
-      If[nnA > 4000, Failure["CartoonTooManyNodes", <|"atom" -> rA, "nodes" -> nnA|>],
+      If[nnA > 4000, Failure["MultipoleApproxDensityTooManyNodes", <|"atom" -> rA, "nodes" -> nnA|>],
         <|"rmin" -> rmin, "rmax" -> rmax, "nn" -> nnA, "q" -> qA, "rho0" -> rho0|>]],
     {rA, nAtoms}];
   bad = SelectFirst[nodes, FailureQ, None];
@@ -3743,7 +3743,7 @@ qtaimCartoonBuild[spec_Association, lmax_Integer: 0, rhoFloor_: 1.*^-10, boxMarg
     Do[
       pts = centers[[rA]] + radii[[i]] # & /@ dirs;
       rho = qtaimEvalDensityBatch[wfn, pts, 0, 0][[All, "rho"]];
-      w = Table[qtaimCartoonPartition[centers, zs, pts[[j]]][[rA]], {j, Length[pts]}];
+      w = Table[qtaimMultipoleApproxDensityPartition[centers, zs, pts[[j]]][[rA]], {j, Length[pts]}];
       vals = w rho;
       f = Table[wts . (vals ylm[[All, lm]]), {lm, nlm}];
       AppendTo[fs, f];
@@ -3754,7 +3754,7 @@ qtaimCartoonBuild[spec_Association, lmax_Integer: 0, rhoFloor_: 1.*^-10, boxMarg
     t = Join[{0.}, radii[[1 ;; nr]]^2];
     g00 = Join[{Sqrt[4 Pi] rho0}, fs[[1 ;; nr, 1]]];
     g00 = Map[If[# > 1.*^-290, #, 1.*^-290] &, g00];
-    spl = qtaimCartoonSpline[t, Log[g00]];
+    spl = qtaimMultipoleApproxDensitySpline[t, Log[g00]];
     dxl = t[[-1]] - t[[-2]];
     kappa = Max[-(spl[[-2, 2]] + dxl (2 spl[[-2, 3]] + dxl 3 spl[[-2, 4]])), 1.*^-3];
     chan = Table[
@@ -3766,7 +3766,7 @@ qtaimCartoonBuild[spec_Association, lmax_Integer: 0, rhoFloor_: 1.*^-10, boxMarg
         gl = Table[If[i < firstValid, gl[[firstValid]], gl[[i]]], {i, nr}];
         yt = gl/g00[[2 ;;]];
         ys = Join[{yt[[1]]}, yt];
-        qtaimCartoonSpline[t, ys]],
+        qtaimMultipoleApproxDensitySpline[t, ys]],
       {lm, nlm}];
     <|"t" -> t, "coef" -> chan, "kappa" -> kappa, "center" -> centers[[rA]], "nodes" -> nr|>,
     {rA, nAtoms}];
@@ -3774,7 +3774,7 @@ qtaimCartoonBuild[spec_Association, lmax_Integer: 0, rhoFloor_: 1.*^-10, boxMarg
 ];
 
 (* rho~, its gradient and its Hessian at the points pts (order 0, 1 or 2) *)
-qtaimCartoonEval[c_Association, pts_List, derivOrder_Integer: 2] := Module[{harm = c["harmonics"], nlm = (c["lmax"] + 1)^2},
+qtaimMultipoleApproxDensityEval[c_Association, pts_List, derivOrder_Integer: 2] := Module[{harm = c["harmonics"], nlm = (c["lmax"] + 1)^2},
   Map[Function[{p}, Module[{rho = 0., g = {0., 0., 0.}, H = ConstantArray[0., {3, 3}]},
     Do[
       Module[{x = p - at["center"], t, tn = at["t"], nN = Length[at["t"]], tail, iv, dt, q, s0, s1, s2, G0, G1, G2, gv, g1, g2,

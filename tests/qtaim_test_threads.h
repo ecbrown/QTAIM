@@ -18,6 +18,9 @@
 #if defined(_MSC_VER) && !defined(__clang__)
 #include <intrin.h>
 #define QTAIM_TEST_COUNT(counter) ((void)_InterlockedIncrement((volatile long *)&(counter)))
+#elif defined(__TINYC__)
+#include <stdatomic.h>
+#define QTAIM_TEST_COUNT(counter) ((void)__atomic_fetch_add(&(counter), 1L, __ATOMIC_RELAXED))
 #else
 #define QTAIM_TEST_COUNT(counter) ((void)__atomic_fetch_add(&(counter), 1L, __ATOMIC_RELAXED))
 #endif

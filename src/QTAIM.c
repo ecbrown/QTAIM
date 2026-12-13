@@ -2300,6 +2300,247 @@ QTAIM_INTERNAL int qtaim_inv3x3(const double M[9], double inv[9])
     return 0;
 }
 
+QTAIM_INTERNAL int qtaim_solve_linear4x4(const double A_in[16], const double b_in[4], double x_out[4])
+{
+    double M[4][5];
+    for (int i = 0; i < 4; ++i) {
+        for (int j = 0; j < 4; ++j) M[i][j] = A_in[4 * i + j];
+        M[i][4] = b_in[i];
+    }
+    for (int col = 0; col < 4; ++col) {
+        int piv = col;
+        double best = fabs(M[col][col]);
+        for (int row = col + 1; row < 4; ++row) {
+            double v = fabs(M[row][col]);
+            if (v > best) { best = v; piv = row; }
+        }
+        if (!(best > 1e-30) || !isfinite(best)) return 0;
+        if (piv != col) {
+            for (int j = col; j < 5; ++j) {
+                double tmp = M[col][j];
+                M[col][j] = M[piv][j];
+                M[piv][j] = tmp;
+            }
+        }
+        double inv_p = 1.0 / M[col][col];
+        for (int row = col + 1; row < 4; ++row) {
+            double fac = M[row][col] * inv_p;
+            M[row][col] = 0.0;
+            for (int j = col + 1; j < 5; ++j) M[row][j] -= fac * M[col][j];
+        }
+    }
+    for (int i = 3; i >= 0; --i) {
+        double s = M[i][4];
+        for (int j = i + 1; j < 4; ++j) s -= M[i][j] * x_out[j];
+        if (M[i][i] == 0.0 || !isfinite(s / M[i][i])) return 0;
+        x_out[i] = s / M[i][i];
+    }
+    return 1;
+}
+
+static int qtaim_spline_tridiag(int32_t n, double *dl, double *d, double *du, double *b)
+{
+    for (int32_t i = 0; i < n - 2; ++i) {
+        if (fabs(d[i]) >= fabs(dl[i])) {
+            if (d[i] == 0.0) return 0;
+            const double fact = dl[i] / d[i];
+            d[i + 1] -= fact * du[i];
+            b[i + 1] -= fact * b[i];
+            dl[i] = 0.0;
+        } else {
+            const double fact = d[i] / dl[i];
+            d[i] = dl[i];
+            double temp = d[i + 1];
+            d[i + 1] = du[i] - fact * temp;
+            dl[i] = du[i + 1];
+            du[i + 1] = -fact * dl[i];
+            du[i] = temp;
+            temp = b[i];
+            b[i] = b[i + 1];
+            b[i + 1] = temp - fact * b[i + 1];
+        }
+    }
+    if (n > 1) {
+        const int32_t i = n - 2;
+        if (fabs(d[i]) >= fabs(dl[i])) {
+            if (d[i] == 0.0) return 0;
+            const double fact = dl[i] / d[i];
+            d[i + 1] -= fact * du[i];
+            b[i + 1] -= fact * b[i];
+        } else {
+            const double fact = d[i] / dl[i];
+            d[i] = dl[i];
+            double temp = d[i + 1];
+            d[i + 1] = du[i] - fact * temp;
+            du[i] = temp;
+            temp = b[i];
+            b[i] = b[i + 1];
+            b[i + 1] = temp - fact * b[i + 1];
+        }
+    }
+    if (d[n - 1] == 0.0) return 0;
+    b[n - 1] /= d[n - 1];
+    if (n > 1) b[n - 2] = (b[n - 2] - du[n - 2] * b[n - 1]) / d[n - 2];
+    for (int32_t i = n - 3; i >= 0; --i) b[i] = (b[i] - du[i] * b[i + 1] - dl[i] * b[i + 2]) / d[i];
+    return 1;
+}
+
+QTAIM_INTERNAL int32_t qtaim_spline1d_fit(int32_t n, const double *x, const double *y, double *c)
+{
+    if (n < 2 || !x || !y || !c) return QTAIM_ERR_ARG;
+    double *w = (double *)malloc(6u * (size_t)n * sizeof(double));
+    if (!w) return QTAIM_ERR_NOMEM;
+    double *dx = w, *slope = w + n, *s = w + 2 * n, *dl = w + 3 * n, *dd = w + 4 * n, *du = w + 5 * n;
+    for (int32_t i = 0; i < n - 1; ++i) {
+        dx[i] = x[i + 1] - x[i];
+        if (!(dx[i] > 0.0) || !isfinite(dx[i]) || !isfinite(y[i])) {
+            free(w);
+            return QTAIM_ERR_ARG;
+        }
+        slope[i] = (y[i + 1] - y[i]) / dx[i];
+    }
+    if (!isfinite(y[n - 1])) {
+        free(w);
+        return QTAIM_ERR_ARG;
+    }
+    if (n == 2) {
+        s[0] = s[1] = slope[0];
+    } else if (n == 3) {
+        dl[0] = dx[1]; dl[1] = 1.0;
+        dd[0] = 1.0; dd[1] = 2.0 * (dx[0] + dx[1]); dd[2] = 1.0;
+        du[0] = 1.0; du[1] = dx[0];
+        s[0] = 2.0 * slope[0];
+        s[1] = 3.0 * (dx[0] * slope[1] + dx[1] * slope[0]);
+        s[2] = 2.0 * slope[1];
+        if (!qtaim_spline_tridiag(3, dl, dd, du, s)) {
+            free(w);
+            return QTAIM_ERR_CONVERGE;
+        }
+    } else {
+        for (int32_t i = 1; i < n - 1; ++i) {
+            dl[i - 1] = dx[i];
+            dd[i] = 2.0 * (dx[i - 1] + dx[i]);
+            du[i] = dx[i - 1];
+            s[i] = 3.0 * (dx[i] * slope[i - 1] + dx[i - 1] * slope[i]);
+        }
+        const double d0 = x[2] - x[0];
+        dd[0] = dx[1];
+        du[0] = d0;
+        s[0] = ((dx[0] + 2.0 * d0) * dx[1] * slope[0] + dx[0] * dx[0] * slope[1]) / d0;
+        const double dn = x[n - 1] - x[n - 3];
+        dd[n - 1] = dx[n - 3];
+        dl[n - 2] = dn;
+        s[n - 1] = (dx[n - 2] * dx[n - 2] * slope[n - 3] + (2.0 * dn + dx[n - 2]) * dx[n - 3] * slope[n - 2]) / dn;
+        if (!qtaim_spline_tridiag(n, dl, dd, du, s)) {
+            free(w);
+            return QTAIM_ERR_CONVERGE;
+        }
+    }
+    for (int32_t i = 0; i < n - 1; ++i) {
+        const double tt = (s[i] + s[i + 1] - 2.0 * slope[i]) / dx[i];
+        c[4 * i + 3] = tt / dx[i];
+        c[4 * i + 2] = (slope[i] - s[i]) / dx[i] - tt;
+        c[4 * i + 1] = s[i];
+        c[4 * i + 0] = y[i];
+    }
+    c[4 * (n - 1)] = y[n - 1];
+    c[4 * (n - 1) + 1] = c[4 * (n - 1) + 2] = c[4 * (n - 1) + 3] = 0.0;
+    free(w);
+    return QTAIM_OK;
+}
+
+QTAIM_INTERNAL void qtaim_spline1d_eval(
+    int32_t n, const double *x, const double *c, double t, double *val_out, double *d1_out, double *d2_out)
+{
+    int32_t lo = 0, hi = n - 2;
+    if (t <= x[0]) {
+        lo = 0;
+    } else if (t >= x[n - 1]) {
+        lo = n - 2;
+    } else {
+        while (lo < hi) {
+            int32_t mid = lo + (hi - lo + 1) / 2;
+            if (x[mid] <= t) lo = mid; else hi = mid - 1;
+        }
+    }
+    const double h = t - x[lo];
+    const double *q = c + 4 * lo;
+    if (val_out) *val_out = q[0] + h * (q[1] + h * (q[2] + h * q[3]));
+    if (d1_out) *d1_out = q[1] + h * (2.0 * q[2] + h * 3.0 * q[3]);
+    if (d2_out) *d2_out = 2.0 * q[2] + 6.0 * q[3] * h;
+}
+
+QTAIM_INTERNAL int32_t qtaim_eval_wfn_current_point(
+    const qtaim_wfn *wfn,
+    double time_au,
+    const double xyz[3],
+    double *ao_scratch,
+    double *rho_out,
+    double grad_out[3],
+    double current_out[3],
+    double *div_current_out)
+{
+    if (!wfn || !xyz || !ao_scratch) return QTAIM_ERR_ARG;
+    const int32_t nao = wfn->nao;
+    double rho = 0.0, g[3] = {0.0, 0.0, 0.0}, jp[3] = {0.0, 0.0, 0.0}, div_jp = 0.0;
+    if (wfn->mo_C_im && nao > 0 && wfn->n_no > 0 && wfn->no_C && wfn->no_occ) {
+        int32_t rc = qtaim_eval_ao_jet(wfn, xyz, 2, ao_scratch);
+        if (rc != QTAIM_OK) return rc;
+        const double *chi   = ao_scratch + 0u * (size_t)nao;
+        const double *dchi_x = ao_scratch + 1u * (size_t)nao;
+        const double *dchi_y = ao_scratch + 2u * (size_t)nao;
+        const double *dchi_z = ao_scratch + 3u * (size_t)nao;
+        const double *dxx   = ao_scratch + 4u * (size_t)nao;
+        const double *dyy   = ao_scratch + 7u * (size_t)nao;
+        const double *dzz   = ao_scratch + 9u * (size_t)nao;
+        for (int32_t i = 0; i < wfn->n_no; ++i) {
+            const double occ = wfn->no_occ[i];
+            if (occ == 0.0) continue;
+            const double *cr = wfn->no_C + (size_t)i * (size_t)nao;
+            const double *ci = wfn->mo_C_im + (size_t)i * (size_t)nao;
+            double ur = 0.0, urx = 0.0, ury = 0.0, urz = 0.0, url = 0.0;
+            double ui = 0.0, uix = 0.0, uiy = 0.0, uiz = 0.0, uil = 0.0;
+            for (int32_t mu = 0; mu < nao; ++mu) {
+                const double c_r = cr[mu], c_i = ci[mu];
+                const double c0 = chi[mu], cx = dchi_x[mu], cy = dchi_y[mu], cz = dchi_z[mu];
+                const double cl = dxx[mu] + dyy[mu] + dzz[mu];
+                ur += c_r * c0; urx += c_r * cx; ury += c_r * cy; urz += c_r * cz; url += c_r * cl;
+                ui += c_i * c0; uix += c_i * cx; uiy += c_i * cy; uiz += c_i * cz; uil += c_i * cl;
+            }
+            rho += occ * (ur * ur + ui * ui);
+            g[0] += 2.0 * occ * (ur * urx + ui * uix);
+            g[1] += 2.0 * occ * (ur * ury + ui * uiy);
+            g[2] += 2.0 * occ * (ur * urz + ui * uiz);
+            jp[0] += occ * (ur * uix - ui * urx);
+            jp[1] += occ * (ur * uiy - ui * ury);
+            jp[2] += occ * (ur * uiz - ui * urz);
+            div_jp += occ * (ur * uil - ui * url);
+        }
+    } else {
+        qtaim_eval_density_point_buf(wfn, xyz, 1, ao_scratch, &rho, g, NULL, NULL, NULL, NULL);
+    }
+    qtaim_em_field_spec em;
+    memset(&em, 0, sizeof(em));
+    if (qtaim_wfn_get_em_field(wfn, &em) == QTAIM_OK &&
+        (em.has_vec_potential || wfn->em_n_pulse_modes > 0 ||
+         em.bfield[0] != 0.0 || em.bfield[1] != 0.0 || em.bfield[2] != 0.0)) {
+        double a_vec[3] = {0.0, 0.0, 0.0};
+        if (qtaim_em_field_eval_point(&em, wfn->em_n_pulse_modes, wfn->em_pulse_modes, time_au, xyz, NULL, NULL, a_vec) == QTAIM_OK) {
+            const double c_au = (wfn->c_light > 0.0) ? wfn->c_light : QTAIM_C_AU;
+            const double inv_c = 1.0 / c_au;
+            for (int k = 0; k < 3; ++k) {
+                jp[k] += inv_c * a_vec[k] * rho;
+                div_jp += inv_c * a_vec[k] * g[k];
+            }
+        }
+    }
+    if (rho_out) *rho_out = rho;
+    if (grad_out) { grad_out[0] = g[0]; grad_out[1] = g[1]; grad_out[2] = g[2]; }
+    if (current_out) { current_out[0] = jp[0]; current_out[1] = jp[1]; current_out[2] = jp[2]; }
+    if (div_current_out) *div_current_out = div_jp;
+    return QTAIM_OK;
+}
+
 int32_t qtaim_trace_bond_path(
     const qtaim_wfn *wfn,
     const double *bcp_xyz,

@@ -229,7 +229,7 @@ int main(void)
     printf("ok: shells s to i, orders 3 to 6 against differences of the order below: %.1e\n", worst);
     {
         char path[1024];
-        snprintf(path, sizeof path, "%s/tests/data/h2co_pbe0_def2tzvp.wfn", QTAIM_SOURCE_DIR);
+        snprintf(path, sizeof path, "%s/tests/data/h2co_pbe0_def2tzvp.wfx", QTAIM_SOURCE_DIR);
         int32_t fmt = 0, perm = 0, st = 0;
         double ortho = 0.0;
         qtaim_wfn *w = qtaim_wfn_load_file(path, &fmt, &ortho, &perm, &st);

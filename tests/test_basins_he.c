@@ -22,7 +22,7 @@ int main(void)
             char path[1024];
             int32_t fmt = 0, rep = 0, st = 0;
             double oerr = 1.0;
-            snprintf(path, sizeof(path), "%s/tests/data/%s.wfn", QTAIM_SOURCE_DIR, file[m]);
+            snprintf(path, sizeof(path), "%s/tests/data/%s.wfx", QTAIM_SOURCE_DIR, file[m]);
             qtaim_wfn *w = qtaim_wfn_load_file(path, &fmt, &oerr, &rep, &st);
             if (!w) {
                 fprintf(stderr, "FAIL: cannot load %s\n", path);

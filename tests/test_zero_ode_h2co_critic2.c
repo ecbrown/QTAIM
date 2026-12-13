@@ -20,7 +20,7 @@ int main(void)
         char path[1024];
         int32_t fmt = 0, rep = 0, st = 0;
         double oerr = 1.0;
-        snprintf(path, sizeof(path), "%s/tests/data/h2co_pbe0_def2tzvp.wfn", QTAIM_SOURCE_DIR);
+        snprintf(path, sizeof(path), "%s/tests/data/h2co_pbe0_def2tzvp.wfx", QTAIM_SOURCE_DIR);
         qtaim_wfn *w = qtaim_wfn_load_file(path, &fmt, &oerr, &rep, &st);
         qtaim_atom_result ar[4];
         if (!w || qtaim_integrate_basins_zero_ode(ctx, w, 24, 48, 40, 0, ar, NULL) != QTAIM_OK) {

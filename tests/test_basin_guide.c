@@ -1,7 +1,7 @@
 /*
  * test_basin_guide.c - the guide of the ray integrator (qtaim_ctx_set_basin_guide, 1.12.0).
  *
- * The ray integrator bisects every interatomic surface with ascents on the exact density. A guide (here the cartoon of
+ * The ray integrator bisects every interatomic surface with ascents on the exact density. A guide (here the multipole approximate density of
  * the wavefunction's density) proposes the interval first; the exact density checks its two ends and the exact
  * bisection resumes inside it. The test integrates one atom of each molecule without and with the guide in a serial
  * context and checks that the results are the same bit for bit, and prints the counts of calls of the exact density and
@@ -29,9 +29,13 @@ static int g_failures = 0;
 
 static double now_s(void)
 {
+#ifdef TIME_UTC
     struct timespec t;
     timespec_get(&t, TIME_UTC);
     return (double)t.tv_sec + 1e-9 * (double)t.tv_nsec;
+#else
+    return (double)clock() / (double)CLOCKS_PER_SEC;
+#endif
 }
 
 static qtaim_wfn *load(const char *name)
@@ -80,15 +84,15 @@ static int case_one(qtaim_ctx *ctx, const char *name, int atom)
     CHECK(plain.rc == QTAIM_OK, "%s atom %d without guide: rc %d", name, atom, (int)plain.rc);
 
     int32_t st = 0;
-    qtaim_cartoon_options opts;
+    qtaim_multipole_approx_density_options opts;
     memset(&opts, 0, sizeof(opts));
     opts.lmax = 6;
-    qtaim_cartoon *cart = qtaim_cartoon_build_wfn(ctx, w, &opts, &st);
-    CHECK(cart != NULL, "%s cartoon status %d", name, (int)st);
-    if (!cart) { qtaim_wfn_destroy(w); return 1; }
+    qtaim_multipole_approx_density *mad = qtaim_multipole_approx_density_build_wfn(ctx, w, &opts, &st);
+    CHECK(mad != NULL, "%s multipole approximate density status %d", name, (int)st);
+    if (!mad) { qtaim_wfn_destroy(w); return 1; }
     qtaim_density_source src;
     memset(&src, 0, sizeof(src));
-    CHECK(qtaim_cartoon_as_source(cart, &src) == QTAIM_OK, "%s cartoon source", name);
+    CHECK(qtaim_multipole_approx_density_as_source(mad, &src) == QTAIM_OK, "%s multipole approximate density source", name);
     CHECK(qtaim_ctx_set_basin_guide(ctx, &src) == QTAIM_OK, "set guide");
     run_result guided = run(ctx, w, atom);
     CHECK(guided.rc == QTAIM_OK, "%s atom %d with guide: rc %d", name, atom, (int)guided.rc);
@@ -109,7 +113,7 @@ static int case_one(qtaim_ctx *ctx, const char *name, int atom)
     CHECK(plain.trials == 0 && plain.hits == 0 && plain.guide_calls == 0, "%s: the guide was used without being set", name);
 
     qtaim_ctx_set_basin_guide(ctx, NULL);
-    qtaim_cartoon_destroy(cart);
+    qtaim_multipole_approx_density_destroy(mad);
     qtaim_wfn_destroy(w);
     return g_failures != before;
 }
@@ -123,9 +127,9 @@ int main(void)
     memset(&bad, 0, sizeof(bad));
     CHECK(qtaim_ctx_set_basin_guide(ctx, &bad) == QTAIM_ERR_ARG, "a guide without eval is refused");
     CHECK(qtaim_ctx_set_basin_guide(NULL, &bad) == QTAIM_ERR_ARG, "no context is refused");
-    case_one(ctx, "h2o_rhf_631gs.wfn", 0);
+    case_one(ctx, "h2o_rhf_631gs.wfx", 0);
     {
-        qtaim_wfn *w = load("h2o_rhf_631gs.wfn");
+        qtaim_wfn *w = load("h2o_rhf_631gs.wfx");
         CHECK(w != NULL, "load h2o for BK");
         if (w) {
             qtaim_ctx *omp = qtaim_ctx_create(QTAIM_EXEC_OPENMP, 0);
@@ -135,16 +139,16 @@ int main(void)
             memset(got, 0, sizeof(got));
             int32_t rc1 = qtaim_integrate_density_basins_flow(omp, w, NULL, NULL, 8, ref, &rep_ref);
             CHECK(rc1 == QTAIM_OK, "BK plain");
-            qtaim_cartoon_options bopts;
+            qtaim_multipole_approx_density_options bopts;
             memset(&bopts, 0, sizeof(bopts));
             bopts.lmax = 2;
             int32_t cst = 0;
-            qtaim_cartoon *bcart = qtaim_cartoon_build_wfn(omp, w, &bopts, &cst);
-            CHECK(bcart != NULL, "BK cartoon build");
-            if (bcart) {
+            qtaim_multipole_approx_density *bmad = qtaim_multipole_approx_density_build_wfn(omp, w, &bopts, &cst);
+            CHECK(bmad != NULL, "BK multipole approximate density build");
+            if (bmad) {
                 qtaim_density_source bsrc;
                 memset(&bsrc, 0, sizeof(bsrc));
-                qtaim_cartoon_as_source(bcart, &bsrc);
+                qtaim_multipole_approx_density_as_source(bmad, &bsrc);
                 CHECK(qtaim_ctx_set_basin_guide(omp, &bsrc) == QTAIM_OK, "BK set guide");
                 int32_t rc2 = qtaim_integrate_density_basins_flow(omp, w, NULL, NULL, 8, got, &rep_got);
                 CHECK(rc2 == QTAIM_OK && rep_got.n_basins == rep_ref.n_basins, "BK guided");
@@ -152,7 +156,7 @@ int main(void)
                     CHECK(fabs(ref[i].N - got[i].N) < 1e-8, "BK basin %d match %.3e", i, fabs(ref[i].N - got[i].N));
                 }
                 qtaim_ctx_set_basin_guide(omp, NULL);
-                qtaim_cartoon_destroy(bcart);
+                qtaim_multipole_approx_density_destroy(bmad);
             }
             qtaim_ctx_destroy(omp);
             qtaim_wfn_destroy(w);

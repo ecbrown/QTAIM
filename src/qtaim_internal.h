@@ -498,6 +498,10 @@ QTAIM_INTERNAL void    qtaim_jacobi_sym(int n, const double *A_in, double *evals
 QTAIM_INTERNAL int     qtaim_inv3x3(const double M[9], double inv[9]);
 /* Newton step -H^{-1} g in the eigenbasis of H, with no absolute threshold on H: returns 0 if H vanishes */
 QTAIM_INTERNAL int     qtaim_newton_step3(const double H[9], const double g[3], double step[3]);
+QTAIM_INTERNAL int     qtaim_solve_linear4x4(const double A_in[16], const double b_in[4], double x_out[4]);
+QTAIM_INTERNAL int32_t qtaim_spline1d_fit(int32_t n, const double *x, const double *y, double *c);
+QTAIM_INTERNAL void    qtaim_spline1d_eval(
+    int32_t n, const double *x, const double *c, double t, double *val_out, double *d1_out, double *d2_out);
 QTAIM_INTERNAL void    qtaim_md_1d_gen(int la, int lb, double p, double PA, double PB, double kab, double E[7][7][14]);
 QTAIM_INTERNAL void    qtaim_hermite_seeded_R(
     int L_top, double X_PC, double Y_PC, double Z_PC, const double *seed_n, double *R0_out);
@@ -516,6 +520,20 @@ QTAIM_INTERNAL void    qtaim_eval_density_point_buf(
     double *lap_p,
     double *G_p,
     double *K_p);
+QTAIM_INTERNAL int32_t qtaim_eval_wfn_current_point(
+    const qtaim_wfn *wfn,
+    double time_au,
+    const double xyz[3],
+    double *ao_scratch,
+    double *rho_out,
+    double grad_out[3],
+    double current_out[3],
+    double *div_current_out);
+QTAIM_INTERNAL int32_t qtaim_wfx_4c_density_eval_current_div(
+    const qtaim_wfx_4c_density *density,
+    const double xyz_bohr[3],
+    double j_out[3],
+    double *div_j_out);
 QTAIM_INTERNAL int32_t qtaim_eval_logdensity(
     const qtaim_wfn *wfn,
     const int32_t *group,
@@ -555,7 +573,7 @@ QTAIM_INTERNAL int32_t qtaim_cps_eig_step(
     double gy[3],
     int *ok);
 
-/* ---- the critical-point search as the cartoon-seeded search uses it (src/qtaim_cps.c) ----
+/* ---- the critical-point search as the multipole-approximate-density-seeded search uses it (src/qtaim_cps.c) ----
  * admit (may be NULL) is asked about every seed before its Newton iteration: it returns 0 to refuse the seed and any other
  * value to let it start (it cannot fail), and it is not asked about the nuclei and the
  * caller's extra seeds of the first round, which always start; screen_face (may be NULL) is asked about every point of
@@ -598,9 +616,9 @@ QTAIM_INTERNAL int32_t qtaim_cps_refine_point(const qtaim_density_source *src, d
  * seeds and the mirror planes with their data, all finite. QTAIM_OK or QTAIM_ERR_ARG. */
 QTAIM_INTERNAL int32_t qtaim_cps_check_source(const qtaim_density_source *src);
 
-/* Critical-point search seeded with an already-built cartoon guide (danger-zone culled). Returns
- * QTAIM_ERR_UNSUPPORTED if guide is not a compatible cartoon source, so the caller may use generic seeding. */
-QTAIM_INTERNAL int32_t qtaim_cartoon_search_guide(
+/* Critical-point search seeded with an already-built multipole approximate density guide (danger-zone culled). Returns
+ * QTAIM_ERR_UNSUPPORTED if guide is not a compatible multipole approximate density source, so the caller may use generic seeding. */
+QTAIM_INTERNAL int32_t qtaim_multipole_approx_density_search_guide(
     qtaim_ctx *ctx,
     const qtaim_density_source *source,
     const qtaim_density_source *guide,
@@ -656,7 +674,10 @@ struct qtaim_wfx_4c_density {
     double  *k2_cum_re;
     double  *k2_cum_im;
     double *atomic_Z;
+    double *nuclear_zeta;
     double *real_atomic_Z;
+    double state_energy;
+    double total_energy;
     double *atom_xyz;
     double *real_atom_xyz;
     qtaim_prim_term *terms;
@@ -674,6 +695,18 @@ struct qtaim_wfx_4c_density {
     uint8_t *prim_comp_base;
     int32_t n_shells;
     size_t *shell_off;
+    double *prim_cmax;
+    int32_t n_acc_chunks;
+    size_t *sh_chunk_off;
+    size_t *chunk_prim_off;
+    uint8_t *chunk_comp_base;
+    size_t *chunk_act_off;
+    size_t *chunk_data_off;
+    int32_t *chunk_ai;
+    double *chunk_c_re;
+    double *chunk_c_im;
+    double *chunk_row_re_max;
+    double *chunk_row_im_max;
     double  em_efield[3];
     double  em_bfield[3];
     double  em_gauge_origin[3];
@@ -764,5 +797,12 @@ QTAIM_INTERNAL int32_t qtaim_ias_solve_patch_source(
     qtaim_ias_patch_geometry *geom_out);
 
 QTAIM_INTERNAL void qtaim_ias_patch_geometry_free(qtaim_ias_patch_geometry *geom);
+
+QTAIM_INTERNAL char *qtaim_wfx_read_file_buf(const char *path, size_t *len_out, int32_t *status_out);
+QTAIM_INTERNAL double qtaim_wfx_strtod_fortran(const char *s, char **endptr);
+QTAIM_INTERNAL qtaim_wfn *qtaim_wfx_load_wfn_buffer_internal(
+    const char *buf,
+    size_t len,
+    int32_t *status_out);
 
 #endif /* QTAIM_INTERNAL_H */

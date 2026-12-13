@@ -325,14 +325,14 @@ defaultThreads[f_] := Cases[DownValues[f], Verbatim[Optional][Verbatim[Pattern][
 assertTrue[defaultThreads[qtaimCIntegrateBasinsSym] === {$ProcessorCount} && defaultThreads[qtaimCIntegrateBasinsTol] === {$ProcessorCount},
   "the default thread count of the sym and tol calls is $ProcessorCount: " <>
     ToString[InputForm[{defaultThreads[qtaimCIntegrateBasinsSym], defaultThreads[qtaimCIntegrateBasinsTol], $ProcessorCount}]]];
-(* and so does every other thread argument of the bridge that has a default: the older calls and the cartoon calls
+(* and so does every other thread argument of the bridge that has a default: the older calls and the multipole approximate density calls
    (the symbol is not evaluated, so that a name that has a value cannot get in the way) *)
 threadDefaultsOf[name_String] := DeleteDuplicates[Cases[ToExpression[name, InputForm, Function[s, DownValues[s], HoldAll]],
   Verbatim[Optional][Verbatim[Pattern][s_Symbol, _], v_] /; SymbolName[s] === "nThreads" :> v, Infinity]];
 withThreadDefault = Select[Association[Map[StringReplace[#, "QTAIMC`" -> ""] -> threadDefaultsOf[#] &, Names["QTAIMC`qtaimC*"]]],
   # =!= {} &];
 assertTrue[Length[withThreadDefault] >= 16 && AllTrue[Values[withThreadDefault], # === {$ProcessorCount} &] &&
-  KeyExistsQ[withThreadDefault, "qtaimCCartoonEval"] && KeyExistsQ[withThreadDefault, "qtaimCSearchCriticalPointsCartoon"],
+  KeyExistsQ[withThreadDefault, "qtaimCMultipoleApproxDensityEval"] && KeyExistsQ[withThreadDefault, "qtaimCSearchCriticalPointsMultipoleApproxDensity"],
   "every thread default of the bridge is $ProcessorCount: " <> ToString[InputForm[withThreadDefault]]];
 atomKeys = {"N", "q", "dipole", "volume", "G", "K", "L", "EVirial"};
 atomDiff[a_, b_] := Max[Abs[Flatten[Lookup[a, atomKeys]] - Flatten[Lookup[b, atomKeys]]]];
@@ -476,7 +476,7 @@ qtaimCDestroyWfn[hAll];
 qtaimCDestroyWfn[hSpec];
 
 (* every call that makes a context refuses a backend that C does not know, with a Failure and no call of C: the older
-   calls, the cartoon calls and the new ones (C would take a NULL context and run serially); points that are wrong are
+   calls, the multipole approximate density calls and the new ones (C would take a NULL context and run serially); points that are wrong are
    refused first *)
 badBackend = {
   qtaimCEvalDensityBatch[specH2p, ptsRT, 0, 0, 9, $ProcessorCount],
@@ -490,8 +490,8 @@ badBackend = {
   qtaimCIntegrateBasins[specH2p, 6, 8, 8, 0, 9, $ProcessorCount],
   qtaimCIntegrateBasinsZeroODE[specH2p, 6, 8, 8, 0, 9, $ProcessorCount],
   qtaimCIASGaussMaxwellZeroODE[specH2p, 0, 1, 4.8, 8, 2, 9, $ProcessorCount],
-  qtaimCCartoonEval[specH2p, 0, {{0., 0., 0.5}}, 2, <||>, 9, $ProcessorCount],
-  qtaimCSearchCriticalPointsCartoon[specH2p, 0, 0., 0., 0, 64, 9, $ProcessorCount]};
+  qtaimCMultipoleApproxDensityEval[specH2p, 0, {{0., 0., 0.5}}, 2, <||>, 9, $ProcessorCount],
+  qtaimCSearchCriticalPointsMultipoleApproxDensity[specH2p, 0, 0., 0., 0, 64, 9, $ProcessorCount]};
 assertTrue[Length[badBackend] == 13 && AllTrue[badBackend, FailureQ[#] && #[[1]] === "CContextCreationFailed" &],
   "a backend that C refuses gives a Failure from every call that makes a context: " <>
     ToString[InputForm[Map[If[FailureQ[#], #[[1]], Head[#]] &, badBackend]]]];

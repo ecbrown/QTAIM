@@ -79,9 +79,13 @@ typedef struct bed {
 
 static double wall(void)
 {
+#ifdef TIME_UTC
     struct timespec ts;
     timespec_get(&ts, TIME_UTC);
     return (double)ts.tv_sec + 1e-9 * (double)ts.tv_nsec;
+#else
+    return (double)clock() / (double)CLOCKS_PER_SEC;
+#endif
 }
 
 typedef struct opts {

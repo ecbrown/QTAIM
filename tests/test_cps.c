@@ -488,7 +488,7 @@ static int32_t maximum_at(const qtaim_cp *cps, int32_t n, double z)
 static void nodal_checks(qtaim_ctx *ctx)
 {
     const char *name = "H2+ aug-cc-pVQZ";
-    qtaim_wfn *w = load("h2p_augccpvqz.wfn");
+    qtaim_wfn *w = load("h2p_augccpvqz.wfx");
     qtaim_cp cps[MAXCP];
     qtaim_cp_search_report rep;
     int32_t region[MAXCP], n_regions = -1;
@@ -564,7 +564,7 @@ static void nodal_checks(qtaim_ctx *ctx)
     qtaim_wfn_destroy(w);
 
     /* two He atoms 34 bohr apart: no bond point is found, two regions */
-    w = load("he2_34bohr_631g.wfn");
+    w = load("he2_34bohr_631g.wfx");
     rc = qtaim_search_critical_points(ctx, w, NULL, MAXCP, cps, &rep);
     check((rep.status_flags & QTAIM_CPS_SEPARATE_REGIONS) && rep.counts_nbrc[0] == 2, "separate regions", "He2 34 bohr");
     rc = qtaim_cp_regions(w, rep.rho_floor, rep.n_written, cps, region, &n_regions);
@@ -572,13 +572,188 @@ static void nodal_checks(qtaim_ctx *ctx)
     qtaim_wfn_destroy(w);
 }
 
+static int test_spacetime_cps(qtaim_ctx *ctx)
+{
+    int local_fail = 0;
+#ifdef QTAIM_FORCE_INTERNAL_MATHLIB
+    const char *wfx_ho = "test_spacetime_ho_amalg.wfx";
+    const char *wfx_bond = "test_spacetime_bond_amalg.wfx";
+#else
+    const char *wfx_ho = "test_spacetime_ho_mod.wfx";
+    const char *wfx_bond = "test_spacetime_bond_mod.wfx";
+#endif
+    const double pi = 3.14159265358979323846;
+    const double norm_s = pow(1.0 / pi, 0.75);
+    const double norm_p = sqrt(2.0) * norm_s;
+    const double amp = 1.0 / sqrt(2.0);
+    const int K = 21;
+    FILE *fp = fopen(wfx_ho, "w");
+    if (!fp) return 1;
+    fprintf(fp, "<Time-Dependent Wavefunction Frames>\n");
+    for (int k = 0; k < K; ++k) {
+        double t = -0.5 * pi + (2.0 * pi * (double)k) / (double)(K - 1);
+        double c0_re = amp * norm_s * cos(-1.5 * t);
+        double c0_im = amp * norm_s * sin(-1.5 * t);
+        double c1_re = amp * norm_p * cos(-2.5 * t);
+        double c1_im = amp * norm_p * sin(-2.5 * t);
+        fprintf(fp,
+                "<Frame>\n"
+                "<Time Step Index>\n %d\n</Time Step Index>\n"
+                "<Time>\n %.15f\n</Time>\n"
+                "<Number of Nuclei>\n 1\n</Number of Nuclei>\n"
+                "<Number of Primitives>\n 2\n</Number of Primitives>\n"
+                "<Number of Occupied Molecular Orbitals>\n 1\n</Number of Occupied Molecular Orbitals>\n"
+                "<Number of Electrons>\n 1.0\n</Number of Electrons>\n"
+                "<Nuclear Charges>\n 1.0\n</Nuclear Charges>\n"
+                "<Nuclear Cartesian Coordinates>\n 0.0 0.0 0.0\n</Nuclear Cartesian Coordinates>\n"
+                "<Primitive Centers>\n 1 1\n</Primitive Centers>\n"
+                "<Primitive Types>\n 1 4\n</Primitive Types>\n"
+                "<Primitive Exponents>\n 0.5 0.5\n</Primitive Exponents>\n"
+                "<Molecular Orbital Occupation Numbers>\n 1.0\n</Molecular Orbital Occupation Numbers>\n"
+                "<Molecular Orbital Spin Types>\n Alpha\n</Molecular Orbital Spin Types>\n"
+                "<Molecular Orbital Primitive Coefficients>\n"
+                "<MO Number>\n 1\n</MO Number>\n"
+                " %.16e %.16e\n"
+                "</Molecular Orbital Primitive Coefficients>\n"
+                "<Molecular Orbital Primitive Coefficients Imag>\n"
+                "<MO Number>\n 1\n</MO Number>\n"
+                " %.16e %.16e\n"
+                "</Molecular Orbital Primitive Coefficients Imag>\n"
+                "</Frame>\n",
+                k, t, c0_re, c1_re, c0_im, c1_im);
+    }
+    fprintf(fp, "</Time-Dependent Wavefunction Frames>\n");
+    fclose(fp);
+
+    int32_t st = QTAIM_OK;
+    int32_t nf = qtaim_wfx_frame_count(wfx_ho, &st);
+    check(st == QTAIM_OK && nf == K, "wfx frame count", "spacetime HO");
+    qtaim_wfn *frames[21] = {NULL};
+    for (int k = 0; k < K; ++k) {
+        qtaim_wfx_frame_meta meta;
+        frames[k] = qtaim_wfx_load_frame(wfx_ho, k, &meta, &st);
+        if (!frames[k] || st != QTAIM_OK) ++local_fail;
+    }
+    check(local_fail == 0, "load all HO frames", "spacetime HO");
+
+    const double tx_cont[4] = {0.7, 0.25, -0.15, 0.40};
+    qtaim_spacetime_cp ev;
+    int32_t rc = qtaim_spacetime_eval_frames(ctx, K, (const qtaim_wfn * const *)frames, NULL, tx_cont, 1e-10, &ev);
+    check(rc == QTAIM_OK && fabs(ev.continuity_residual) < 2e-4 && ev.rho > 0.01,
+          "HO TDSE continuity residual", "spacetime continuity");
+
+    qtaim_spacetime_cp st_cps[32];
+    int32_t n_found = 0;
+    qtaim_spacetime_options opt;
+    memset(&opt, 0, sizeof(opt));
+    opt.rho_floor = 1e-4;
+    opt.grad4_tol = 1e-8;
+    rc = qtaim_search_spacetime_critical_points(
+        ctx, K, (const qtaim_wfn * const *)frames, NULL, &opt, 32, st_cps, &n_found);
+    int found_max0 = 0, found_max_pi = 0;
+    const double z_star = 1.0 / sqrt(2.0);
+    for (int32_t i = 0; i < n_found; ++i) {
+        if (st_cps[i].type == QTAIM_STCP_MAXIMUM &&
+            fabs(st_cps[i].tx[0]) < 1e-3 &&
+            fabs(st_cps[i].tx[1]) < 1e-4 && fabs(st_cps[i].tx[2]) < 1e-4 &&
+            fabs(st_cps[i].tx[3] - z_star) < 1e-3 &&
+            fabs(st_cps[i].continuity_residual) < 2e-4) {
+            found_max0 = 1;
+        }
+        if (st_cps[i].type == QTAIM_STCP_MAXIMUM &&
+            fabs(st_cps[i].tx[0] - pi) < 1e-3 &&
+            fabs(st_cps[i].tx[1]) < 1e-4 && fabs(st_cps[i].tx[2]) < 1e-4 &&
+            fabs(st_cps[i].tx[3] + z_star) < 1e-3 &&
+            fabs(st_cps[i].continuity_residual) < 2e-4) {
+            found_max_pi = 1;
+        }
+    }
+    printf("spacetime HO: rc=%d n_found=%d cont_res=%.2e max0=%d max_pi=%d\n",
+           (int)rc, (int)n_found, ev.continuity_residual, found_max0, found_max_pi);
+    check(rc == QTAIM_OK && found_max0 && found_max_pi, "HO 4D maxima found", "spacetime HO");
+    for (int k = 0; k < K; ++k) qtaim_wfn_destroy(frames[k]);
+    remove(wfx_ho);
+
+    /* Part B: Symmetric 2-center bond modulated at origin -> (4,-2) and (4,0) bond spacetime saddles */
+    FILE *fb = fopen(wfx_bond, "w");
+    if (!fb) return 1;
+    fprintf(fb, "<Time-Dependent Wavefunction Frames>\n");
+    const double Zb[2] = {1.0, 1.0};
+    for (int k = 0; k < K; ++k) {
+        double t = -0.5 * pi + (2.0 * pi * (double)k) / (double)(K - 1);
+        double d_re = 0.25 * (1.0 + 0.5 * cos(t));
+        double d_im = 0.25 * (0.5 * sin(t));
+        (void)Zb;
+        fprintf(fb,
+                "<Frame>\n"
+                "<Time Step Index>\n %d\n</Time Step Index>\n"
+                "<Time>\n %.15f\n</Time>\n"
+                "<Number of Nuclei>\n 2\n</Number of Nuclei>\n"
+                "<Number of Primitives>\n 4\n</Number of Primitives>\n"
+                "<Number of Occupied Molecular Orbitals>\n 3\n</Number of Occupied Molecular Orbitals>\n"
+                "<Number of Electrons>\n 5.0\n</Number of Electrons>\n"
+                "<Nuclear Charges>\n 1.0 1.0\n</Nuclear Charges>\n"
+                "<Nuclear Cartesian Coordinates>\n 0.0 0.0 -1.5\n 0.0 0.0 1.5\n</Nuclear Cartesian Coordinates>\n"
+                "<Primitive Centers>\n 1 2 1 2\n</Primitive Centers>\n"
+                "<Primitive Types>\n 1 1 1 1\n</Primitive Types>\n"
+                "<Primitive Exponents>\n 1.5 1.5 0.35 0.35\n</Primitive Exponents>\n"
+                "<Molecular Orbital Occupation Numbers>\n 2.0 2.0 1.0\n</Molecular Orbital Occupation Numbers>\n"
+                "<Molecular Orbital Spin Types>\n Alpha and Beta\n Alpha and Beta\n Alpha\n</Molecular Orbital Spin Types>\n"
+                "<Molecular Orbital Primitive Coefficients>\n"
+                "<MO Number>\n 1\n</MO Number>\n 1.0 0.0 0.0 0.0\n"
+                "<MO Number>\n 2\n</MO Number>\n 0.0 1.0 0.0 0.0\n"
+                "<MO Number>\n 3\n</MO Number>\n 0.0 0.0 %.16e %.16e\n"
+                "</Molecular Orbital Primitive Coefficients>\n"
+                "<Molecular Orbital Primitive Coefficients Imag>\n"
+                "<MO Number>\n 1\n</MO Number>\n 0.0 0.0 0.0 0.0\n"
+                "<MO Number>\n 2\n</MO Number>\n 0.0 0.0 0.0 0.0\n"
+                "<MO Number>\n 3\n</MO Number>\n 0.0 0.0 %.16e %.16e\n"
+                "</Molecular Orbital Primitive Coefficients Imag>\n"
+                "</Frame>\n",
+                k, t, d_re, d_re, d_im, d_im);
+    }
+    fprintf(fb, "</Time-Dependent Wavefunction Frames>\n");
+    fclose(fb);
+
+    qtaim_wfn *bframes[21] = {NULL};
+    for (int k = 0; k < K; ++k) {
+        qtaim_wfx_frame_meta meta;
+        bframes[k] = qtaim_wfx_load_frame(wfx_bond, k, &meta, &st);
+        if (!bframes[k] || st != QTAIM_OK) ++local_fail;
+    }
+    check(local_fail == 0, "load bond frames", "spacetime bond");
+    opt.rho_floor = 1e-4;
+    rc = qtaim_search_spacetime_critical_points(
+        ctx, K, (const qtaim_wfn * const *)bframes, NULL, &opt, 32, st_cps, &n_found);
+    int found_s1 = 0, found_s2 = 0, found_m = 0;
+    for (int32_t i = 0; i < n_found; ++i) {
+        double rxy = hypot(st_cps[i].tx[1], st_cps[i].tx[2]);
+        if (st_cps[i].type == QTAIM_STCP_SADDLE_1 && rxy < 1e-4 && fabs(st_cps[i].tx[3]) < 1e-4 &&
+            fabs(st_cps[i].tx[0]) < 1e-3) {
+            found_s1 = 1;
+        }
+        if (st_cps[i].type == QTAIM_STCP_SADDLE_2 && rxy < 1e-4 && fabs(st_cps[i].tx[3]) < 1e-4 &&
+            fabs(st_cps[i].tx[0] - pi) < 1e-3) {
+            found_s2 = 1;
+        }
+        if (st_cps[i].type == QTAIM_STCP_MAXIMUM) found_m = 1;
+    }
+    printf("spacetime bond: rc=%d n_found=%d max=%d saddle1=%d saddle2=%d\n",
+           (int)rc, (int)n_found, found_m, found_s1, found_s2);
+    check(rc == QTAIM_OK && found_m && found_s1 && found_s2, "4D maxima & bond saddles (4,-2) (4,0)",
+          "spacetime bond");
+    for (int k = 0; k < K; ++k) qtaim_wfn_destroy(bframes[k]);
+    remove(wfx_bond);
+    return local_fail;
+}
+
 int main(void)
 {
     qtaim_ctx *ctx = qtaim_ctx_create(QTAIM_EXEC_OSTHREAD, QTAIM_TEST_THREAD_COUNT);
     qtaim_wfn *tet = load("tetrahedrane_rhf_def2tzvp.wfx");
-    qtaim_wfn *lih = load("lih_rhf_631gs.wfn");
-    qtaim_wfn *h2o = load("h2o_rhf_631gs.wfn");
-    qtaim_wfn *h2co = load("h2co_pbe0_def2tzvp.wfn");
+    qtaim_wfn *lih = load("lih_rhf_631gs.wfx");
+    qtaim_wfn *h2o = load("h2o_rhf_631gs.wfx");
+    qtaim_wfn *h2co = load("h2co_pbe0_def2tzvp.wfx");
 
     double cube_xyz[24], cube_al[8], cube_occ[8];
     for (int i = 0; i < 8; ++i) {
@@ -688,6 +863,7 @@ int main(void)
     qtaim_wfn_destroy(h2o);
     qtaim_wfn_destroy(lih);
     qtaim_wfn_destroy(tet);
+    (void)test_spacetime_cps(ctx);
     qtaim_ctx_destroy(ctx);
     if (failures) {
         fprintf(stderr, "%d failure(s)\n", failures);

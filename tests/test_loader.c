@@ -1362,15 +1362,15 @@ static void test_4c_dhf_flow_and_guide(qtaim_ctx *ctx)
     CHECK(rc_plain == QTAIM_OK && rep_plain.n_basins == 2,
           "plain 4C flow rc=%d basins=%d sum_N=%.9f", (int)rc_plain, (int)rep_plain.n_basins, rep_plain.sum_N);
 
-    qtaim_cartoon_options copts;
+    qtaim_multipole_approx_density_options copts;
     memset(&copts, 0, sizeof(copts));
     copts.lmax = 2;
-    qtaim_cartoon *cart = qtaim_cartoon_build_source(ctx, &src, &copts, &st);
-    CHECK(cart != NULL && st == QTAIM_OK, "build 4C cartoon lmax=2 (st=%d)", (int)st);
-    if (cart) {
+    qtaim_multipole_approx_density *mad = qtaim_multipole_approx_density_build_source(ctx, &src, &copts, &st);
+    CHECK(mad != NULL && st == QTAIM_OK, "build 4C multipole approximate density lmax=2 (st=%d)", (int)st);
+    if (mad) {
         qtaim_density_source gsrc;
         memset(&gsrc, 0, sizeof(gsrc));
-        CHECK(qtaim_cartoon_as_source(cart, &gsrc) == QTAIM_OK, "4C cartoon as source");
+        CHECK(qtaim_multipole_approx_density_as_source(mad, &gsrc) == QTAIM_OK, "4C multipole approximate density as source");
         CHECK(qtaim_ctx_set_basin_guide(ctx, &gsrc) == QTAIM_OK, "set 4C basin guide");
 
         int32_t rc_guided = qtaim_integrate_density_basins_flow_source(ctx, &src, NULL, &fopts, 4, guided, &rep_guided);
@@ -1392,7 +1392,7 @@ static void test_4c_dhf_flow_and_guide(qtaim_ctx *ctx)
         }
 
         CHECK(qtaim_ctx_set_basin_guide(ctx, NULL) == QTAIM_OK, "clear 4C basin guide");
-        qtaim_cartoon_destroy(cart);
+        qtaim_multipole_approx_density_destroy(mad);
     }
 
     CHECK(qtaim_ctx_set_basin_kinetic(ctx, NULL, NULL, 0) == QTAIM_OK, "clear 4C kinetic callback");
@@ -1568,6 +1568,16 @@ static void test_4c_iqa_closed_shell_2e_analytical_breit(qtaim_ctx *ctx)
           "2e Retard X=%.9f vs %.9f, BreitTot=%.9f vs %.9f",
           atom.V_ee_breit_retard_xc, ref_ret, atom.V_ee_breit_total, ref_breit);
     CHECK(fabs(atom.lambda_loc - 2.0) < 1e-5, "2e lambda=%.8f vs 2.0", atom.lambda_loc);
+    CHECK(rep.finite_nucleus == 0 && rep.closure_verified == 1 && isnan(rep.ref_energy_total),
+          "2e point nucleus & automatic closure flags");
+    CHECK(fabs(rep.ref_N - 2.0) < 1e-13 && fabs(rep.ref_T_dirac - ref_T) < 1e-12 &&
+          fabs(rep.ref_V_ne - ref_Vne) < 1e-12 &&
+          fabs(rep.closure_residual_N) < 1e-6 && fabs(rep.closure_residual_T_dirac) < 1e-5 &&
+          fabs(rep.closure_residual_V_ne) < 1e-5 &&
+          fabs(rep.sum_dipole[2] - rep.ref_dipole[2]) < 1e-6,
+          "2e exact whole-molecule trace closure (dN=%.2e dT=%.2e dV=%.2e dDz=%.2e)",
+          rep.closure_residual_N, rep.closure_residual_T_dirac, rep.closure_residual_V_ne,
+          rep.sum_dipole[2] - rep.ref_dipole[2]);
 
     qtaim_wfx_4c_density_destroy(d);
 }
@@ -1724,6 +1734,10 @@ static void test_4c_iqa_correlated_k2rdm_and_unavailable(qtaim_ctx *ctx)
           fabs(rep.sum_lambda_plus_half_delta - rep.sum_N) < 1e-4,
           "K2RDM AOM identity lambda+0.5*delta=%.9f vs N=%.9f",
           atoms[0].lambda_loc + 0.5 * delta[1], atoms[0].N);
+    CHECK(rep.closure_verified == 1 && fabs(rep.closure_residual_N) < 1e-4 &&
+          fabs(rep.closure_residual_T_dirac) < 1e-4 && fabs(rep.closure_residual_V_ne) < 1e-4,
+          "K2RDM 2-center closure verified (dN=%.2e dT=%.2e dV=%.2e)",
+          rep.closure_residual_N, rep.closure_residual_T_dirac, rep.closure_residual_V_ne);
 
     /* Guide-assisted 4c IQA matches unguided cleanly */
     qtaim_4c_iqa_options gopts = {0, 0, QTAIM_SYM_C1, dk, NULL, &fopts};
@@ -1762,6 +1776,100 @@ static void test_4c_iqa_correlated_k2rdm_and_unavailable(qtaim_ctx *ctx)
     qtaim_wfx_4c_density_destroy(dkbad);
     (void)alpha; (void)rho2_h; (void)rho2_xc;
     qtaim_wfx_4c_density_destroy(dk);
+}
+
+static void test_4c_iqa_finite_nucleus_and_closure(qtaim_ctx *ctx)
+{
+    const double alpha = 1.5, kL = 1.0 / 3.0, kS1 = 0.25, kS2 = 1.0 / 6.0;
+    const double norm = 0.9480673409303200907;
+    char body[4096];
+    snprintf(body, sizeof(body),
+        "<Number of Nuclei>\n1\n</Number of Nuclei>\n"
+        "<Number of Primitives>\n4\n</Number of Primitives>\n"
+        "<Number of Electrons>\n2\n</Number of Electrons>\n"
+        "<Nuclear Charges>\n2.0\n</Nuclear Charges>\n"
+        "<Nuclear Cartesian Coordinates>\n0.0 0.0 0.0\n</Nuclear Cartesian Coordinates>\n"
+        "<Primitive Centers>\n1 1 1 1\n</Primitive Centers>\n"
+        "<Primitive Types>\n1 2 3 4\n</Primitive Types>\n"
+        "<Primitive Exponents>\n%.16e %.16e %.16e %.16e\n</Primitive Exponents>\n"
+        "<Energy = T + Vne + Vee + Vnn>\n-2.65\n</Energy = T + Vne + Vee + Vnn>\n"
+        "<State Ensemble Metadata>\n1\n1 1 1 1.0 -2.718281828 TEST_FINITE_Z\n</State Ensemble Metadata>\n"
+        "<Relativistic 4c and X2C Spinor Blocks>\n"
+        "<Relativistic Hamiltonian>\n4C-DCB 10.0\n</Relativistic Hamiltonian>\n"
+        "<Nuclear Charge Distribution>\nGAUSSIAN\n</Nuclear Charge Distribution>\n"
+        "<Nuclear Gaussian Exponents>\n50.0\n</Nuclear Gaussian Exponents>\n"
+        "<Small Component Primitive Count>\n4\n</Small Component Primitive Count>\n"
+        "</Relativistic 4c and X2C Spinor Blocks>\n"
+        "<Small Component Primitive Centers>\n1 1 1 1\n</Small Component Primitive Centers>\n"
+        "<Small Component Primitive Types>\n1 2 3 4\n</Small Component Primitive Types>\n"
+        "<Small Component Primitive Exponents>\n%.16e %.16e %.16e %.16e\n</Small Component Primitive Exponents>\n"
+        "<Kramers Spinor Count>\n2\n</Kramers Spinor Count>\n"
+        "<Quaternion Kramers Spinor Basis>\n"
+        "<Spinor Number>\n1\n</Spinor Number>\n"
+        " 1 1 -0.5 1.0 -1\n"
+        "<Large Spinor AlphaRe AlphaIm BetaRe BetaIm>\n"
+        " %.16e 0.0 0.0 0.0  0.0 0.0 0.0 0.0  0.0 0.0 0.0 0.0  %.16e 0.0 0.0 0.0\n"
+        "</Large Spinor AlphaRe AlphaIm BetaRe BetaIm>\n"
+        "<Small Spinor AlphaRe AlphaIm BetaRe BetaIm>\n"
+        " 0.0 0.0 0.0 0.0  0.0 0.0 0.0 %.16e  0.0 0.0 %.16e 0.0  0.0 %.16e 0.0 0.0\n"
+        "</Small Spinor AlphaRe AlphaIm BetaRe BetaIm>\n"
+        "<Spinor Number>\n2\n</Spinor Number>\n"
+        " 1 -1 -0.5 1.0 -1\n"
+        "<Large Spinor AlphaRe AlphaIm BetaRe BetaIm>\n"
+        " 0.0 0.0 %.16e 0.0  0.0 0.0 0.0 0.0  0.0 0.0 0.0 0.0  0.0 0.0 %.16e 0.0\n"
+        "</Large Spinor AlphaRe AlphaIm BetaRe BetaIm>\n"
+        "<Small Spinor AlphaRe AlphaIm BetaRe BetaIm>\n"
+        " 0.0 0.0 0.0 0.0  0.0 %.16e 0.0 0.0  %.16e 0.0 0.0 0.0  0.0 0.0 0.0 %.16e\n"
+        "</Small Spinor AlphaRe AlphaIm BetaRe BetaIm>\n"
+        "</Quaternion Kramers Spinor Basis>\n",
+        alpha, alpha, alpha, alpha, alpha, alpha, alpha, alpha,
+        norm, norm * kL, norm * kS2, -norm * kS2, norm * kS1,
+        norm, norm * kL, norm * kS2, norm * kS2, -norm * kS1);
+
+    const char *path = QTAIM_BINARY_DIR "/test_loader_4c_finite_nuc.wfx";
+    CHECK(write_text_file(path, body) == QTAIM_OK, "write finite-nucleus 4c fixture");
+    int32_t st = 0;
+    qtaim_wfx_4c_density *d = qtaim_wfx_4c_density_load_state(path, 1, "DHF", &st);
+    CHECK(d != NULL && st == QTAIM_OK, "load finite-nucleus 4c fixture");
+    if (d) {
+        qtaim_basin_flow_options fopts = {1e-12, 2e-8, 1e-6, 1024, 1024};
+        qtaim_4c_iqa_options iopts = {0, 0, QTAIM_SYM_C1, NULL, NULL, &fopts};
+        qtaim_4c_atom_iqa atom;
+        qtaim_4c_iqa_report rep;
+        CHECK(qtaim_wfx_4c_iqa(ctx, d, &iopts, 1, &atom, NULL, &rep) == QTAIM_OK, "finite-nucleus 4c IQA");
+        CHECK(rep.finite_nucleus == 1 && rep.closure_verified == 1,
+              "finite-nucleus flags (%d, %d)", (int)rep.finite_nucleus, (int)rep.closure_verified);
+        CHECK(fabs(rep.ref_energy_total - (-2.718281828)) < 1e-12, "state energy parsed %.12f", rep.ref_energy_total);
+        CHECK(rep.ref_V_ne > -7.721771693127974 && rep.ref_V_ne < -7.0 &&
+              fabs(rep.closure_residual_V_ne) < 1e-5,
+              "finite-nucleus V_ne shifted & closed (sum=%.9f ref=%.9f dV=%.2e)",
+              rep.sum_V_ne, rep.ref_V_ne, rep.closure_residual_V_ne);
+        qtaim_wfx_4c_density_destroy(d);
+    }
+
+    /* Negative validation checks: contradictory POINT+exponent and GAUSSIAN without exponents */
+    char bad1[4096];
+    strcpy(bad1, body);
+    char *gpos = strstr(bad1, "GAUSSIAN\n");
+    if (gpos) {
+        memcpy(gpos, "POINT   \n", 9);
+        const char *pbad1 = QTAIM_BINARY_DIR "/test_loader_4c_bad_point.wfx";
+        CHECK(write_text_file(pbad1, bad1) == QTAIM_OK, "write conflicting POINT nuclear wfx");
+        CHECK(qtaim_wfx_4c_density_load_state(pbad1, 1, "DHF", &st) == NULL && st == QTAIM_ERR_PARSE,
+              "reject POINT distribution with non-zero nuclear Gaussian exponent");
+    }
+    char bad2[4096];
+    strcpy(bad2, body);
+    char *eopen = strstr(bad2, "<Nuclear Gaussian Exponents>");
+    char *eclose = strstr(bad2, "</Nuclear Gaussian Exponents>");
+    if (eopen && eclose) {
+        const char *after = eclose + strlen("</Nuclear Gaussian Exponents>");
+        memmove(eopen, after, strlen(after) + 1);
+        const char *pbad2 = QTAIM_BINARY_DIR "/test_loader_4c_bad_gauss.wfx";
+        CHECK(write_text_file(pbad2, bad2) == QTAIM_OK, "write GAUSSIAN missing exponents wfx");
+        CHECK(qtaim_wfx_4c_density_load_state(pbad2, 1, "DHF", &st) == NULL && st == QTAIM_ERR_PARSE,
+              "reject GAUSSIAN distribution missing <Nuclear Gaussian Exponents>");
+    }
 }
 
 static void test_4c_em_and_multiframe(void)
@@ -1910,6 +2018,7 @@ int main(void)
     test_4c_iqa_1e_self_interaction_and_complex(ctx);
     test_4c_iqa_closed_shell_2e_analytical_breit(ctx);
     test_4c_iqa_correlated_k2rdm_and_unavailable(ctx);
+    test_4c_iqa_finite_nucleus_and_closure(ctx);
     test_4c_em_and_multiframe();
     qtaim_ctx_destroy(ctx);
     printf("test_loader: %d failure(s)\n", n_fail);

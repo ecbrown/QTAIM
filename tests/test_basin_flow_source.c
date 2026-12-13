@@ -28,7 +28,7 @@ static int32_t wfn_kinetic_eval(void *user, const double xyz[3], double *scratch
 
 int main(void)
 {
-    const char *path = QTAIM_SOURCE_DIR "/tests/data/h2o_rhf_631gs.wfn";
+    const char *path = QTAIM_SOURCE_DIR "/tests/data/h2o_rhf_631gs.wfx";
     qtaim_wfn *wfn = qtaim_wfn_load_file(path, NULL, NULL, NULL, NULL);
     if (!wfn) {
         printf("FAIL: could not load %s\n", path);

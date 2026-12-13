@@ -316,7 +316,7 @@ static int check_zeros(void)
     }
     {
         /* a refined bond point of water, and a point 1e-9 bohr from it, where the gradient is real but half lost */
-        qtaim_wfn *w = load("h2o_rhf_631gs.wfn");
+        qtaim_wfn *w = load("h2o_rhf_631gs.wfx");
         CHECK(w != NULL, "h2o");
         const double O[3] = {0.0, 0.0, 0.22166487}, H[3] = {0.0, 1.43090062, -0.88665950}; /* from the file */
         double seed[3] = {0.5 * (O[0] + H[0]), 0.5 * (O[1] + H[1]), 0.5 * (O[2] + H[2])};
@@ -336,7 +336,7 @@ static int check_zeros(void)
 
 static int check_files_and_core(void)
 {
-    static const char *const files[3] = {"h2o_rhf_631gs.wfn", "h2co_pbe0_def2tzvp.wfn", "lif_rhf_631gd.wfn"};
+    static const char *const files[3] = {"h2o_rhf_631gs.wfx", "h2co_pbe0_def2tzvp.wfx", "lif_rhf_631gd.wfx"};
     const double pts[3][3] = {{0.55, 0.35, -0.2}, {-0.9, 0.4, 0.75}, {1.7, -1.2, 0.3}};
     double worst = 0.0;
     for (int f = 0; f < 3; ++f) {

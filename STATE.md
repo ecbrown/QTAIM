@@ -2,7 +2,7 @@
 
 Live status: read it first, update it last, keep it under 100 lines; earlier handoffs in [HANDOFF.md](HANDOFF.md).
 
-*Updated 2026-12-12.*
+*Updated 2026-12-13.*
 
 ## Released
 
@@ -18,16 +18,18 @@ header check). Tag `v1.11.1`, `master` and `dev-1.11.0` pushed to GitHub, Gitea 
 [RELEASE_1_11.md](RELEASE_1_11.md). Quick suite 168 of 168 on Linux (gcc, clang, icx, `zig cc`) and macOS (Apple clang,
 `zig cc`); full suites at `2cec420` on Linux (gcc, clang) and macOS (four configurations).
 
-## Focus: 1.12.0
+AIM 1.12.0 on 2026-12-13: release notes [RELEASE_1_12.md](RELEASE_1_12.md). Final validation on Linux (i9-14900K): serial Stack 1 CTest 214 of 214 (2485.87 s), Wolfram Stack 2/3 CTest 21 of 21 (1176.93 s), native DIRAC 4c IQA benchmarks 3 of 3 (HF and UO2 states 1–2), manual check 45 of 45 (35/35 bounds), and 16 of 17 compiler/cross-OS/C++17 configurations with 0 warnings.
 
-AIM 1.11.1 was cut on 2026-12-12 (see Released). Its open backlog was moved to 1.12.0 the same day: HANDOFF.md, Part 12,
-items 14 to 18 (re-read and republish the 20 pages in review; platform runs; deferred items; item 3's decisions; the
-queue). The rest of the plan is Part 12, items 1 to 13, including native Wolfram mirrors of both critical-point search
-drivers, cartoon-guided brackets for basin integration, correlated 2-RDM chemistry, body-frame non-Born-Oppenheimer
-chemistry, open-bath states, and cavity QED and software edge cases.
+## Focus: 1.12 series (`1.12.0` -> `1.12.1` -> `1.12.2` -> `1.12.3`)
 
-Not finished in 1.11.1: the Windows full suites (MSVC and clang-cl built, 34 and 46 tests passed, no failure, runs not
-completed; MinGW, icx and `zig cc` not run) and the 20 pages still in review.
+- **`1.12.0` (`dev-1.12.0`, validated & committed locally):** Core `libqtaim` & C17/WL features — `QTAIM-WFX-3.0` static/pulsed EM fields & response RDMs, 4c pair density & Coulomb+Gaunt+Breit IQA (`1e/2e` split, adaptive KD compression, `BK`/kinetic closures), clean `multipole_approx_density` / `superbasin_maximum` rename, `MC-QTAIM` prototype (`src/qtaim_mc.c`), `RUN_SERIAL` CTest enforcement, and cross-compiler/cross-OS build fixes (`gcc` `-O2/-O3`, `clang`, `icx`, `MinGW64`, `tcc`, `zig`, `C++17` headers).
+- **`1.12.1` (moved from `1.12.0`):** DIRAC QTAIM integration & test suite (`qtaim_asym_density`, `qtaim_restart`, `qtaim_kitchen_sink`, `test_dirac_wfx.py`, `uo2_native_4c_iqa`), aesthetic Standard + Molecule-Specific `.QTAIM` output with host/timing, and templated **DIRAC Zoo** (`zoo-dirac.html`, large `.wfx` assets via `upload.py --go`).
+- **`1.12.2` (moved back from `1.12.1`):** Performance, bug-hunting, and algorithmic optimization (concurrent while advancing to `dev-1.13.0`: `UO2` `prep+BK` & Pass 2 speedups, `LiH` natural flow, guide tuning) plus moved-back `HANDOFF.md` Part 12 backlog items (`1`–`19`).
+- **`1.12.3` (moved back from `1.12.2`):** Cross-architecture (`x86_64`, `ARM64`, `RISC-V`), SIMD & `-O3` optimizations, full target OS runtime CTests (Windows/macOS/ARM64/RISC-V/BSD/TCC), `BuildEvaluatedNotebook.wls` non-`build/` path policy, and CMake cross-`g++` / `zig` wrapper fixes.
+- **End of `1.12.*` series:** Five-host `QTAIM.{h,c}` amalgamation sync (`PySCF`, `CP2K`, `OpenMolcas`, `Dalton`, `DIRAC`) once `1.12.1`–`1.12.3` settle.
+- **`dev-1.13.0` / `dev-1.14.0`:** `1.13.0` relativistic `MC-QTAIM` + DIRAC spectroscopy (`Tracks A+B+C`: `pyscf-cneo`, `.NUCMOD 2` + `abavib`, DIRAC/Dalton response RDMs into `freq1_blocks`); `1.14.0` periodic solids (`Elk`).
+
+All non-shipped `1.11.1` / Part 12 items (`HANDOFF.md`, Part 12, items `1`–`19`: verifiers beyond DIRAC, WL single-kernel mirrors, `L_SM`/Bader/correl./open-bath/cavity backlog, 20 pages in review, full Windows/Mac runs, worktree deferred items) move back to `1.12.2+` / `1.13.0+`.
 
 ## Decisions (2026-12-11/12)
 
@@ -40,12 +42,11 @@ completed; MinGW, icx and `zig cc` not run) and the 20 pages still in review.
 
 ## Running processes
 
-- The Wolfram AI review server: launcher PID 1295324 (`build/review-packages/wlai/run_review_guarded.sh`); a file
-  named STOP in `build/review-packages/wlai/queue/` ends it.
+- Wolfram AI review server (`PID 1295324`): exited (verified 2026-12-13). Active local validation: none (serial `build-v112` Stack 1 CTest `task-9331` passed 214/214 in 2485.87 s).
 
 ## Checkouts
 
-- `~/src/QTAIM` on `dev-1.11.0`, equal to `master` and the remotes at the release. Push nothing more without a go.
+- `~/src/QTAIM` on `dev-1.12.0` (`AIM 1.12.0` committed locally; push/tag/upload nothing without explicit maintainer go).
 - Agent worktrees in `.claude/worktrees/agent-*`: merged ones can be removed once their harness lock is released;
   the five stopped on 2026-12-12 hold the deferred partial work.
 - `TMPDIR` for ecbrown is `/run/media/ecbrown/ssd4t/ecbrown/tmp`.

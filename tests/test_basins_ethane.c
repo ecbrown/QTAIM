@@ -20,7 +20,7 @@ int main(void)
         char path[1024];
         int32_t fmt = 0, rep = 0, st = 0;
         double oerr = 1.0, out[11];
-        snprintf(path, sizeof(path), "%s/tests/data/ethane_pyscf.wfn", QTAIM_SOURCE_DIR);
+        snprintf(path, sizeof(path), "%s/tests/data/ethane_pyscf.wfx", QTAIM_SOURCE_DIR);
         qtaim_wfn *w = qtaim_wfn_load_file(path, &fmt, &oerr, &rep, &st);
         if (!w) {
             fprintf(stderr, "FAIL: cannot load %s\n", path);

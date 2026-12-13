@@ -77,9 +77,13 @@ static void build(qtoy_model *md, int cores, double wobble)
 
 static double wall(void)
 {
+#ifdef TIME_UTC
     struct timespec t;
     timespec_get(&t, TIME_UTC);
     return (double)t.tv_sec + 1e-9 * (double)t.tv_nsec;
+#else
+    return (double)clock() / (double)CLOCKS_PER_SEC;
+#endif
 }
 
 typedef struct tally {

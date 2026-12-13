@@ -20,6 +20,16 @@ final, checked against independent programs and reviewed. In version 1.6.0 the t
 populations of formaldehyde against critic2, and none against Multiwfn; 1.7.0 adds none against either. The pages
 below are its showcase.
 
+## 1.12.0 relativistic IQA, field-dressed WFX, and MC-QTAIM
+
+Four-component pair density and Coulomb, Gaunt, and Breit interacting
+quantum atoms (IQA) join `libqtaim` alongside `QTAIM-WFX-3.0` static and
+pulsed electromagnetic fields, linear frequency-response density matrices,
+multi-frame `<Frame>` trajectories, multipole approximate density guides
+with persistent `superbasin_maximum` pairing, and a multicomponent
+non-Born–Oppenheimer (`MC-QTAIM`) prototype. See the
+[1.12.0 release notes](RELEASE_1_12.md).
+
 ## 1.10.0 density and basin integration
 
 Biegler–König natural-flow integration is the default for C molecular
@@ -271,7 +281,7 @@ a time on one machine):
 | Water, RHF/6-31G* | 2 → 3 | 17 s → 21 s |
 | Li₂, RHF/def2-TZVP | 1 → 2 | 7 s → 15 s |
 | H₂CO, PBE0/def2-TZVP | 3 → 4 | 75 s → 100 s |
-| Ethane, PySCF (`tests/data/ethane_pyscf.wfn`) | 3 → 8 | 213 s → 569 s |
+| Ethane, PySCF (`tests/data/ethane_pyscf.wfx`) | 3 → 8 | 213 s → 569 s |
 | Tetrahedrane, RHF/def2-TZVP | 2 → 8 | 922 s → 1364 s |
 | Benzene, Auto mode (`qtaim_wfn_from_geometry`) RHF | 6 → 12 | 1024 s → 2531 s |
 

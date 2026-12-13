@@ -1189,7 +1189,7 @@ QTAIM_API int32_t qtaim_ray_basin_source(
  * guide->n_scratch doubles, and must be deterministic; rho must be positive where the exact density is. On small
  * wavefunctions (below ~250 AOs) evaluating the guide can cost more than the exact basis; the guide helps when
  * the exact density is expensive (large nao, many core primitives, heavy atoms, 4c spinors) or hard to climb.
- * The cartoon (qtaim_cartoon_as_source) is such a source. Only eval, user and n_scratch are
+ * The multipole approximate density (qtaim_multipole_approx_density_as_source) is such a source. Only eval, user and n_scratch are
  * read; the attractors and centers are those of the wavefunction. The context copies the structure, not what user
  * points to: that, and the callback, must stay valid until the guide is cleared (guide NULL) or the context is
  * destroyed. The guide is optional and off by default. QTAIM_ERR_ARG for a NULL eval or a negative n_scratch. */
@@ -1291,12 +1291,12 @@ QTAIM_API int32_t qtaim_find_critical_points(
     int32_t *euler_out);
 
 /* -------------------------------------------------------------------------
- * The cartoon of a density
+ * The multipole approximate density
  *
  * A sum over the centers of the density's atomic pieces (Becke's partition of unity), each expanded about its center
  * in real solid harmonics S_lm = r^l Y_lm up to degree lmax, with cubic-spline radial functions of t = r^2 (the log of
  * the l = 0 function and the ratios to it for l > 0). Beyond the last node the log of the l = 0 function goes on
- * linearly, with the slope that the spline has there, and the ratios stay at their last values: the cartoon is
+ * linearly, with the slope that the spline has there, and the ratios stay at their last values: the multipole approximate density is
  * continuous at the join, but its gradient and Hessian are not in general. It is built from the density itself, from
  * values of order 0 on shells about each center (a Gauss-Legendre by equally spaced rule of 2 (lmax + 2)^2 points on
  * each shell, exact for polynomials of degree 2 lmax + 3, at radii r_min q^i, q the radial ratio; the last radius is
@@ -1313,41 +1313,41 @@ QTAIM_API int32_t qtaim_find_critical_points(
  * centers are treated alike and r_min is 1e-3 bohr. The harmonics are real and orthonormal, without the Condon-Shortley
  * phase.
  * ------------------------------------------------------------------------- */
-typedef struct qtaim_cartoon qtaim_cartoon;
+typedef struct qtaim_multipole_approx_density qtaim_multipole_approx_density;
 
-typedef struct qtaim_cartoon_options {
+typedef struct qtaim_multipole_approx_density_options {
     int32_t lmax;          /* highest degree of the harmonics, 0..8; <= 0 selects 0 */
     int32_t reserved;      /* set to 0 */
     double  rho_floor;     /* the radial profile of a center is not followed below this density; <= 0 selects 1e-10 */
     double  box_margin;    /* the profile of a center reaches the nearest face of the box this far (bohr) beyond the centers; <= 0 selects 12 */
     double  radial_ratio;  /* ratio of consecutive radial nodes, in (1, 4]; <= 0 selects 1.46 for lmax 0, 1.33 for 1 and 2, 1.21 above */
-} qtaim_cartoon_options;
+} qtaim_multipole_approx_density_options;
 
-/* Build the cartoon of a density source or of a wavefunction's density (NULL options select the defaults). Returns
+/* Build the multipole approximate density source or of a wavefunction's density (NULL options select the defaults). Returns
  * NULL with *status_out (may be NULL) QTAIM_ERR_ARG (a source that the exact search would refuse, or options out of
  * range), QTAIM_ERR_NOMEM, QTAIM_ERR_RANGE (a value of the density that is not finite, a density that is not positive at
  * a center, a box too small for a shell, or more nodes than 4000), or the status of a failing density callback (a
  * positive status as QTAIM_ERR_ARG, as the search gives it). The callback is called with order 0 only, concurrently,
  * each caller with its own scratch of n_scratch doubles. The result is the same for every backend and thread count.
- * Release it with qtaim_cartoon_destroy. */
-QTAIM_API qtaim_cartoon *qtaim_cartoon_build_source(
+ * Release it with qtaim_multipole_approx_density_destroy. */
+QTAIM_API qtaim_multipole_approx_density *qtaim_multipole_approx_density_build_source(
     qtaim_ctx *ctx,
     const qtaim_density_source *source,
-    const qtaim_cartoon_options *options,
+    const qtaim_multipole_approx_density_options *options,
     int32_t *status_out);
 
-QTAIM_API qtaim_cartoon *qtaim_cartoon_build_wfn(
+QTAIM_API qtaim_multipole_approx_density *qtaim_multipole_approx_density_build_wfn(
     qtaim_ctx *ctx,
     const qtaim_wfn *wfn,
-    const qtaim_cartoon_options *options,
+    const qtaim_multipole_approx_density_options *options,
     int32_t *status_out);
 
-/* The cartoon and its derivatives at n_pts points (deriv_order 0, 1 or 2: rho_out[n], grad_out[3 n], hess_out[9 n]
+/* The multipole approximate density and its derivatives at n_pts points (deriv_order 0, 1 or 2: rho_out[n], grad_out[3 n], hess_out[9 n]
  * row-major; the arrays of the orders not asked for may be NULL). QTAIM_ERR_ARG for arguments out of range and for a
  * coordinate that is not finite; QTAIM_ERR_RANGE when a value is not finite (a point so far out that its squared
  * distance overflows), the outputs from that point on then being undefined. */
-QTAIM_API int32_t qtaim_cartoon_eval(
-    const qtaim_cartoon *cartoon,
+QTAIM_API int32_t qtaim_multipole_approx_density_eval(
+    const qtaim_multipole_approx_density *approx_density,
     qtaim_int n_pts,
     const double *xyz,
     int32_t deriv_order,
@@ -1355,24 +1355,24 @@ QTAIM_API int32_t qtaim_cartoon_eval(
     double *grad_out,
     double *hess_out);
 
-/* The cartoon as a density source (for qtaim_search_critical_points_source or any other user of one); the cartoon
+/* The multipole approximate density as a density source (for qtaim_search_critical_points_source or any other user of one); the multipole approximate density
  * must outlive it. */
-QTAIM_API int32_t qtaim_cartoon_as_source(const qtaim_cartoon *cartoon, qtaim_density_source *source_out);
+QTAIM_API int32_t qtaim_multipole_approx_density_as_source(const qtaim_multipole_approx_density *approx_density, qtaim_density_source *source_out);
 
-QTAIM_API void qtaim_cartoon_destroy(qtaim_cartoon *cartoon);
+QTAIM_API void qtaim_multipole_approx_density_destroy(qtaim_multipole_approx_density *approx_density);
 
 /* -------------------------------------------------------------------------
- * Cartoon-seeded critical-point search (opt-in)
+ * Multipole-approximate-density-seeded critical-point search (opt-in)
  *
- * The search builds the cartoon (density values of order 0 on atom-centered shells), estimates its error from the
- * density and its gradient at points that the build did not use, searches the cartoon for critical points with the
+ * The search builds the multipole approximate density (density values of order 0 on atom-centered shells), estimates its error from the
+ * density and its gradient at points that the build did not use, searches the multipole approximate density for critical points with the
  * exact search's own multistart Newton (cheap: no density call), and refines each point it finds by Newton's method on
  * the density itself. It then runs the search of qtaim_search_critical_points_source on the density over the danger
  * zone alone, with the refined points as seeds. Every point it returns was reached by Newton's method on the density
  * and went through the sampled local test of the exact search, whose result it carries in local_test_passed: a point
- * that fails the test is listed and flagged, as in the exact search. No point comes from the cartoon.
+ * that fails the test is listed and flagged, as in the exact search. No point comes from the multipole approximate density.
  *
- * The danger zone is the set of points where the cartoon cannot rule out a zero of grad rho: |grad rho~| <= L ||hess
+ * The danger zone is the set of points where the multipole approximate density cannot rule out a zero of grad rho: |grad rho~| <= L ||hess
  * rho~||_F (Frobenius norm), and the larger of rho~ and its spherical part (the terms of degree 0) is at least
  * 1e-4 rho_floor. Where rho~ itself is not positive (the harmonics of degree 1 and up can take it through zero where
  * the density is small) the gradient test is not applied. L is a length, set for each decade of rho~ at 1.5 times the
@@ -1382,67 +1382,67 @@ QTAIM_API void qtaim_cartoon_destroy(qtaim_cartoon *cartoon);
  * rule shifted by half a step, along the six coordinate half-axes and towards and away from each of the six nearest
  * other centers. A seed outside the zone does not start; the nuclei and the caller's extra seeds (and with them the
  * refined points) always do. The 41 x 41 mesh of each box face is evaluated only where the same screen is passed, so
- * box_face_rho_max and QTAIM_CPS_DENSITY_AT_BOX rest on those points. Where the sample shows the cartoon to be poor,
+ * box_face_rho_max and QTAIM_CPS_DENSITY_AT_BOX rest on those points. Where the sample shows the multipole approximate density to be poor,
  * the zone grows, and the saving is then only that of the screens. Where the sample does not reach, the zone cannot
  * grow: a feature of the density that no center expands (a narrow bump away from every center) is carried only by
  * the harmonics of the centers, and the sample may not see it. List every center of the density (for a wavefunction
- * the nuclei are the centers). tests/test_cartoon.c has a density with such a bump: the seeded search finds it only
+ * the nuclei are the centers). tests/test_multipole_approx_density.c has a density with such a bump: the seeded search finds it only
  * when the center of the bump is listed.
  *
- * Checks. If the Poincare-Hopf sum of the points found is not 1 (QTAIM_CARTOON_FALLBACK_SUM), or a guaranteed pair
- * of the cartoon has no counterpart among them (_PAIR), the full exact search runs and its result is returned, bit
+ * Checks. If the Poincare-Hopf sum of the points found is not 1 (QTAIM_MULTIPOLE_APPROX_DENSITY_FALLBACK_SUM), or a guaranteed pair
+ * of the multipole approximate density has no counterpart among them (_PAIR), the full exact search runs and its result is returned, bit
  * for bit that of qtaim_search_critical_points_source (both checks look at every point found, whether or not max_cps
  * cuts the list that is returned). The calls of the failed attempt stay in the count. The attempt stops at the end of
  * its third round when its sum is not 1, where the exact search would go on to its last; when the pair check fails
  * the attempt has run to its end, and the fallback costs the exact search plus the whole attempt, which has come to
- * as many calls as the exact search itself (in the sweep of random models, case random of tests/test_cartoon.c, the
+ * as many calls as the exact search itself (in the sweep of random models, case random of tests/test_multipole_approx_density.c, the
  * worst seeded search took about twice the calls of the exact one), and has no bound. So the cost of a seeded search
  * is not at most that of the exact one; the report gives the calls of each phase.
  *
- * What the cartoon guarantees, and what it does not. If |rho - rho~| <= eps over the box, the stability theorem of
+ * What the multipole approximate density guarantees, and what it does not. If |rho - rho~| <= eps over the box, the stability theorem of
  * persistence diagrams (Cohen-Steiner, Edelsbrunner and Harer, 2007) gives every persistence pair of rho~ whose
  * persistence exceeds 2 eps a pair of rho whose critical values are within eps of its own. The persistence pairs of the
- * cartoon are those of dimension 0 (a maximum, the bond point at which it joins a higher one) and dimension 2 (a ring
+ * multipole approximate density are those of dimension 0 (a maximum, the bond point at which it joins a higher one) and dimension 2 (a ring
  * point, the cage or the outside it joins), found by following gradient paths from each bond and ring point; bond points
  * and ring points that only close and fill cycles (dimension 1) are counted in n_loops and not paired. eps is taken
  * for each pair in its own window, from the lowest density up to its higher critical value plus its persistence: where
- * the density and the cartoon are both above the window they are not compared, so the cores do not enter. A guaranteed
+ * the density and the multipole approximate density are both above the window they are not compared, so the cores do not enter. A guaranteed
  * pair is matched when both its points have a counterpart among the points found: the same type, a density within
- * 2 eps of the cartoon's value there, and a position within 0.5 bohr of the point or of the point its refinement
+ * 2 eps of the multipole approximate density's value there, and a position within 0.5 bohr of the point or of the point its refinement
  * reached. The theorem controls critical values and not positions; the position is a further condition of this
  * library, which a pair whose points the refinement carried farther away fails, and the search then falls back (safe,
  * and costly). eps and L are estimates from a sample, not bounds: the stability theorem and the zone argument give a
  * guarantee only to the extent that the sample shows the true errors, and the search of the zone is a sampled
- * multistart like every other. The pairs are those of the critical points that the cartoon's own sampled search
- * listed; the theorem presumes that list complete, and cartoon_consistent only says that it is not obviously
- * incomplete. A pair of the density below 2 eps need not be in the cartoon: the zone search is what looks for it.
+ * multistart like every other. The pairs are those of the critical points that the multipole approximate density's own sampled search
+ * listed; the theorem presumes that list complete, and multipole_approx_consistent only says that it is not obviously
+ * incomplete. A pair of the density below 2 eps need not be in the multipole approximate density: the zone search is what looks for it.
  * Nothing here proves completeness. The result is the same for every backend and thread count.
  * ------------------------------------------------------------------------- */
-enum qtaim_cartoon_fallback {
-    QTAIM_CARTOON_FALLBACK_NONE  = 0,
-    QTAIM_CARTOON_FALLBACK_BUILD = 1, /* the cartoon could not be built (centers closer than 1e-8 bohr, a density that is not positive at a center, a box too small) or its own search failed */
-    QTAIM_CARTOON_FALLBACK_SUM   = 2, /* the Poincare-Hopf sum of the points found was not 1 */
-    QTAIM_CARTOON_FALLBACK_PAIR  = 3  /* a guaranteed pair of the cartoon had no counterpart among the points found */
+enum qtaim_multipole_approx_density_fallback {
+    QTAIM_MULTIPOLE_APPROX_DENSITY_FALLBACK_NONE  = 0,
+    QTAIM_MULTIPOLE_APPROX_DENSITY_FALLBACK_BUILD = 1, /* the multipole approximate density could not be built (centers closer than 1e-8 bohr, a density that is not positive at a center, a box too small) or its own search failed */
+    QTAIM_MULTIPOLE_APPROX_DENSITY_FALLBACK_SUM   = 2, /* the Poincare-Hopf sum of the points found was not 1 */
+    QTAIM_MULTIPOLE_APPROX_DENSITY_FALLBACK_PAIR  = 3  /* a guaranteed pair of the multipole approximate density had no counterpart among the points found */
 };
 
-typedef struct qtaim_cartoon_report {
+typedef struct qtaim_multipole_approx_density_report {
     int32_t used;                 /* 1: the points returned come from the seeded search; 0: from the exact search alone (no
-                                   * cartoon asked for, the cartoon could not be built, or the fallback ran, in which case
+                                   * multipole approximate density asked for, the multipole approximate density could not be built, or the fallback ran, in which case
                                    * the points of the failed attempt are discarded, whether or not they equal the exact
                                    * search's: fallback_reason says which check failed) */
-    int32_t lmax;                 /* degree of the cartoon (0 when none was built) */
+    int32_t lmax;                 /* degree of the multipole approximate density (0 when none was built) */
     int32_t fallback;             /* 1: the full exact search ran as the fallback, for the reason in fallback_reason */
-    int32_t fallback_reason;      /* enum qtaim_cartoon_fallback */
-    int32_t n_candidates;         /* critical points of the cartoon, at or above the floor, in the box */
+    int32_t fallback_reason;      /* enum qtaim_multipole_approx_density_fallback */
+    int32_t n_candidates;         /* critical points of the multipole approximate density, at or above the floor, in the box */
     int32_t n_candidates_refined; /* of them, those that Newton's method on the density took to a critical point */
-    int32_t n_pairs;              /* persistence pairs of the cartoon, dimensions 0 and 2 */
-    int32_t n_pairs_guaranteed;   /* of them, those of persistence above twice their window error: 0 unless cartoon_consistent */
+    int32_t n_pairs;              /* persistence pairs of the multipole approximate density, dimensions 0 and 2 */
+    int32_t n_pairs_guaranteed;   /* of them, those of persistence above twice their window error: 0 unless multipole_approx_consistent */
     int32_t n_pairs_matched;      /* of those, the pairs of which both points have a counterpart among the points found */
-    int32_t n_loops;              /* bond points of the cartoon that join no two components, so close a cycle (dimension 1) */
+    int32_t n_loops;              /* bond points of the multipole approximate density that join no two components, so close a cycle (dimension 1) */
     int32_t n_zone_found;         /* points found that are not a refined candidate: the search of the zone found them */
-    int32_t cartoon_consistent;   /* 1: the cartoon's own sum n - b + r - c is 1, nothing degenerate, every path ended on a
+    int32_t multipole_approx_consistent;   /* 1: the multipole approximate density's own sum n - b + r - c is 1, nothing degenerate, every path ended on a
                                    * point of its list, and as many bond points as ring points close cycles */
-    int64_t n_eval_build;         /* values of the density (order 0) used to build the cartoon */
+    int64_t n_eval_build;         /* values of the density (order 0) used to build the multipole approximate density */
     int64_t n_eval_validation;    /* values, gradients and Hessians (order 2) used to estimate its error */
     int64_t n_eval_refine;        /* density calls of the Newton refinement of the candidates */
     int64_t n_eval_zone;          /* density calls of the search of the danger zone, with the local tests */
@@ -1457,37 +1457,98 @@ typedef struct qtaim_cartoon_report {
     double  error_length;         /* sampled sup |grad rho - grad rho~| / ||hess rho~||_F there, in bohr */
     double  zone_length;          /* 1.5 times the larger of error_length and the same at the refined points: the largest
                                    * L of the zone */
-    double  max_point_gradient;   /* the largest |grad rho~| at a refined point (the cartoon's own gradient error there) */
+    double  max_point_gradient;   /* the largest |grad rho~| at a refined point (the multipole approximate density's own gradient error there) */
     double  min_pair_persistence; /* the least persistence among the guaranteed pairs (0 if none) */
-} qtaim_cartoon_report;
+} qtaim_multipole_approx_density_report;
 
-/* As qtaim_search_critical_points_source and qtaim_search_critical_points, with the cartoon of cartoon_options (NULL:
- * no cartoon, the exact search alone, and cartoon_report, if given, says so and counts its density calls). The
- * floor and the box margin of options are those of the cartoon too (those of cartoon_options are for
- * qtaim_cartoon_build_source and _wfn alone). report and the return value are those of the search that produced the
+/* As qtaim_search_critical_points_source and qtaim_search_critical_points, with the multipole approximate density of approx_options (NULL:
+ * no multipole approximate density, the exact search alone, and approx_report, if given, says so and counts its density calls). The
+ * floor and the box margin of options are those of the multipole approximate density too (those of approx_options are for
+ * qtaim_multipole_approx_density_build_source and _wfn alone). report and the return value are those of the search that produced the
  * points: QTAIM_OK, QTAIM_ERR_RANGE for a list cut off at max_cps, QTAIM_ERR_CONVERGE for a Poincare-Hopf sum other
  * than 1 (which first sends the search to the fallback), or the status of a failing callback with the report of a
  * failed source. The points are in the order that search found them, which is not the order of the exact search. The
  * density callback is called with order 0 (the build) and 2, concurrently, each caller with its own scratch. */
-QTAIM_API int32_t qtaim_search_critical_points_cartoon_source(
+QTAIM_API int32_t qtaim_search_critical_points_multipole_approx_density_source(
     qtaim_ctx *ctx,
     const qtaim_density_source *source,
     const qtaim_cp_search_options *options,
-    const qtaim_cartoon_options *cartoon_options,
+    const qtaim_multipole_approx_density_options *approx_options,
     int32_t max_cps,
     qtaim_cp *cps_out,
     qtaim_cp_search_report *report,
-    qtaim_cartoon_report *cartoon_report);
+    qtaim_multipole_approx_density_report *approx_report);
 
-QTAIM_API int32_t qtaim_search_critical_points_cartoon(
+QTAIM_API int32_t qtaim_search_critical_points_multipole_approx_density(
     qtaim_ctx *ctx,
     const qtaim_wfn *wfn,
     const qtaim_cp_search_options *options,
-    const qtaim_cartoon_options *cartoon_options,
+    const qtaim_multipole_approx_density_options *approx_options,
     int32_t max_cps,
     qtaim_cp *cps_out,
     qtaim_cp_search_report *report,
-    qtaim_cartoon_report *cartoon_report);
+    qtaim_multipole_approx_density_report *approx_report);
+
+/* Evaluate one center's Becke-partitioned solid-harmonic piece of a multipole approximate density. */
+QTAIM_API int32_t qtaim_multipole_approx_density_eval_center(
+    const qtaim_multipole_approx_density *approx_density,
+    int32_t center_idx,
+    qtaim_int n_pts,
+    const double *xyz,
+    int32_t deriv_order,
+    double *rho_out,
+    double *grad_out,
+    double *hess_out);
+
+/* Superlevel persistence merge tree mapping shallow field-induced ripples back to surviving
+ * superbasin maximum attractors along bond paths (and recording loop bond/ring cycles). */
+typedef struct qtaim_persistence_peak {
+    int32_t cp_index;
+    int32_t parent_peak;
+    int32_t saddle_cp_index;
+    int32_t superbasin_maximum_peak;
+    int32_t nearest_atom;
+    int32_t is_superbasin_maximum;
+    double  xyz[3];
+    double  rho;
+    double  persistence;
+} qtaim_persistence_peak;
+
+typedef struct qtaim_persistence_report {
+    int32_t n_peaks;
+    int32_t n_superbasin_maxima;
+    int32_t n_folded_ripples;
+    int32_t n_loop_bonds;
+    int32_t n_loop_rings;
+    int32_t graph_consistent;
+    double  persistence_tol;
+    double  atom_capture_bohr;
+} qtaim_persistence_report;
+
+QTAIM_API int32_t qtaim_persistence_superbasins(
+    qtaim_ctx *ctx,
+    const qtaim_density_source *source,
+    const qtaim_multipole_approx_density *approx_density,
+    const qtaim_multipole_approx_density_options *approx_options,
+    const qtaim_cp_search_options *cp_options,
+    int32_t n_cps,
+    const qtaim_cp *cps,
+    double persistence_tol,
+    double atom_capture_bohr,
+    int32_t max_peaks,
+    qtaim_persistence_peak *peaks_out,
+    qtaim_persistence_report *report_out);
+
+QTAIM_API int32_t qtaim_persistence_superbasins_wfn(
+    qtaim_ctx *ctx,
+    const qtaim_wfn *wfn,
+    const qtaim_multipole_approx_density_options *approx_options,
+    const qtaim_cp_search_options *cp_options,
+    double persistence_tol,
+    double atom_capture_bohr,
+    int32_t max_peaks,
+    qtaim_persistence_peak *peaks_out,
+    qtaim_persistence_report *report_out);
 
 QTAIM_API int32_t qtaim_trace_bond_path(
     const qtaim_wfn *wfn,
@@ -1520,6 +1581,80 @@ QTAIM_API int32_t qtaim_spacetime_sylvester_4d(
     const double *hess4x4_rowmajor,
     double eig_tol,
     int32_t *rank_sig_out);
+
+/* 4D Spacetime Critical Points (grad4 rho = (d_t rho, grad rho) = 0, 4x4 Hessian H_(4),
+ * and continuity residual d_t rho + div j = 0) over a multi-frame trajectory. */
+enum qtaim_spacetime_cp_type {
+    QTAIM_STCP_DEGENERATE = 0,
+    QTAIM_STCP_MAXIMUM    = 1, /* rank=4, sig=-4 (4 negative eigenvalues) */
+    QTAIM_STCP_SADDLE_1   = 2, /* rank=4, sig=-2 (3 neg, 1 pos) */
+    QTAIM_STCP_SADDLE_2   = 3, /* rank=4, sig= 0 (2 neg, 2 pos) */
+    QTAIM_STCP_SADDLE_3   = 4, /* rank=4, sig=+2 (1 neg, 3 pos) */
+    QTAIM_STCP_MINIMUM    = 5  /* rank=4, sig=+4 (4 positive eigenvalues) */
+};
+
+typedef struct qtaim_spacetime_cp {
+    double  tx[4];               /* {t_au, x_bohr, y_bohr, z_bohr} */
+    double  rho;
+    double  grad4[4];            /* {d_rho_dt, gx, gy, gz} */
+    double  hess4[16];           /* row-major 4x4 Hessian H_(4) */
+    double  eig4[4];             /* ascending eigenvalues of H_(4) */
+    double  current3[3];         /* probability current j at (t, x) */
+    double  div_current;         /* nabla . j at (t, x) */
+    double  continuity_residual; /* grad4[0] + div_current */
+    int32_t rank;
+    int32_t signature;
+    int32_t type;                /* enum qtaim_spacetime_cp_type */
+} qtaim_spacetime_cp;
+
+typedef struct qtaim_spacetime_options {
+    double  rho_floor;
+    double  grad4_tol;
+    double  step_tol;
+    double  eig_tol;
+    double  dup_tol;
+    double  box_margin;
+    int32_t max_newton;
+    int32_t n_time_substeps;
+} qtaim_spacetime_options;
+
+QTAIM_API int32_t qtaim_spacetime_eval_frames(
+    qtaim_ctx *ctx,
+    int32_t n_frames,
+    const qtaim_wfn * const *frames,
+    const double *times_au,
+    const double tx[4],
+    double eig_tol,
+    qtaim_spacetime_cp *out);
+
+QTAIM_API int32_t qtaim_search_spacetime_critical_points(
+    qtaim_ctx *ctx,
+    int32_t n_frames,
+    const qtaim_wfn * const *frames,
+    const double *times_au,
+    const qtaim_spacetime_options *options,
+    int32_t max_cps,
+    qtaim_spacetime_cp *cps_out,
+    int32_t *n_found_out);
+
+QTAIM_API int32_t qtaim_spacetime_eval_4c_frames(
+    qtaim_ctx *ctx,
+    int32_t n_frames,
+    const qtaim_wfx_4c_density * const *frames,
+    const double *times_au,
+    const double tx[4],
+    double eig_tol,
+    qtaim_spacetime_cp *out);
+
+QTAIM_API int32_t qtaim_search_spacetime_4c_critical_points(
+    qtaim_ctx *ctx,
+    int32_t n_frames,
+    const qtaim_wfx_4c_density * const *frames,
+    const double *times_au,
+    const qtaim_spacetime_options *options,
+    int32_t max_cps,
+    qtaim_spacetime_cp *cps_out,
+    int32_t *n_found_out);
 
 /* -------------------------------------------------------------------------
  * 7. Analytical Boys-Hermite / McMurchie-Davidson 3D Punctured-Maxwell Fields
@@ -1970,6 +2105,45 @@ QTAIM_API int32_t qtaim_integrate_density_basins_flow_sym(
     qtaim_density_basins_report *report,
     int32_t *n_unique_computed_out);
 
+enum qtaim_pair_op_kind {
+    QTAIM_PAIR_OP_COULOMB     = 0,
+    QTAIM_PAIR_OP_ERF_COULOMB = 1,
+    QTAIM_PAIR_OP_YUKAWA      = 2
+};
+
+typedef struct qtaim_superbasin_op_options {
+    int32_t op_kind;
+    double  op_param;
+    double  persistence_tol;
+    double  atom_capture_bohr;
+    int32_t compute_exact;
+    const qtaim_multipole_approx_density_options *approx_options;
+    const qtaim_cp_search_options *cp_options;
+    const qtaim_basin_flow_options *flow_options;
+} qtaim_superbasin_op_options;
+
+typedef struct qtaim_superbasin_op_pair {
+    int32_t superbasin_maximum_a;
+    int32_t superbasin_maximum_b;
+    double  n_elec_a;
+    double  n_elec_b;
+    double  approx_approx_val;
+    double  approx_poisson_val;
+    double  exact_val;
+    int64_t n_pts_a;
+    int64_t n_pts_b;
+} qtaim_superbasin_op_pair;
+
+QTAIM_API int32_t qtaim_superbasin_pair_operator(
+    qtaim_ctx *ctx,
+    const qtaim_wfn *wfn,
+    const qtaim_multipole_approx_density *approx_density,
+    const qtaim_superbasin_op_options *options,
+    int32_t max_pairs,
+    qtaim_superbasin_op_pair *pairs_out,
+    int32_t *n_superbasin_maxima_out,
+    int32_t *n_pairs_out);
+
 /* Flat form with default search options: basins_out14[14 * max_basins] as rows of qtaim_integrate_basins_flat,
  * centers_out3[3 * max_basins], reports_out9[9 * max_basins]; summary_out14 = {status_flags, n_attractors, n_nuclear,
  * n_non_nuclear, n_basins, n_nuclei_without_attractor, n_nuclei_with_several, n_unconverged_basins, sum_N,
@@ -2151,6 +2325,8 @@ typedef struct qtaim_4c_iqa_report {
     int32_t n_basins;
     int32_t n_unconverged_basins;
     int32_t n_sample_points;
+    int32_t finite_nucleus;            /* 1 when any nucleus has Gaussian exponent zeta > 0, else 0 */
+    int32_t closure_verified;          /* 1 when all automatic whole-molecule closure tolerances pass, else 0 */
     double  sum_N;
     double  sum_T_dirac;
     double  sum_V_ne;
@@ -2163,6 +2339,23 @@ typedef struct qtaim_4c_iqa_report {
     double  sum_E_dcg;
     double  sum_E_dcb;
     double  sum_lambda_plus_half_delta;
+    double  sum_dipole[3];             /* sum_b (d_b - N_b R_b): basin sum of electronic dipole -int r rho dV */
+    double  ref_N;                     /* analytical molecular primitive trace Tr(D S) */
+    double  ref_T_dirac;               /* analytical molecular primitive trace Tr(D T_Dirac) */
+    double  ref_V_ne;                  /* analytical molecular primitive trace Tr(D V_ne) under active nuclear model */
+    double  ref_dipole[3];             /* analytical molecular electronic dipole -int r rho dV */
+    double  ref_energy_total;          /* WFX state energy (<State Ensemble Metadata>) or <Energy = ...>, NAN if absent */
+    double  closure_residual_N;        /* sum_N - ref_N */
+    double  closure_residual_T_dirac;  /* sum_T_dirac - ref_T_dirac */
+    double  closure_residual_V_ne;     /* sum_V_ne - ref_V_ne */
+    int32_t ref_V_ee_exact_analytical; /* 1 when whole-molecule V_ee reference is exact analytical ERI, 0 when independent adaptive fuzzy Becke reference */
+    double  ref_V_ee_coulomb;          /* whole-molecule 2e Coulomb energy reference (Hartree + XC/cumulant) */
+    double  ref_V_ee_gaunt;            /* whole-molecule 2e Gaunt energy reference */
+    double  ref_V_ee_breit_retard;     /* whole-molecule 2e Breit retardation energy reference */
+    double  ref_V_ee_breit_total;      /* whole-molecule 2e total Breit (Gaunt + retardation) reference */
+    double  closure_residual_V_ee_coulomb;       /* sum_V_ee_coulomb - ref_V_ee_coulomb */
+    double  closure_residual_V_ee_gaunt;         /* sum_V_ee_gaunt - ref_V_ee_gaunt */
+    double  closure_residual_V_ee_breit_retard;  /* sum_V_ee_breit_retard - ref_V_ee_breit_retard */
 } qtaim_4c_iqa_report;
 
 QTAIM_API int32_t qtaim_wfx_4c_iqa(
@@ -2568,6 +2761,217 @@ QTAIM_API int32_t qtaim_h2p_lchem_max_flat(
     int32_t J_rot,
     const double *dials9,
     double *out_buf30);
+
+/* =========================================================================
+ * Multicomponent Non-Born-Oppenheimer (MC-QTAIM) Prototype (<Non-BO Quantum Species>)
+ * =========================================================================
+ * Implements Gamma_MC(r) = sum_s (m_e / m_s) rho_s^(1)(r) >= 0 with explicit species
+ * metadata, exchange statistics, mass factors, RDM normalization, and per-species
+ * kinetic/basin results kept strictly distinct from qtaim_atom_result.
+ * Note: "gamma_MC" carries QTAIM_TIER_RED (best-case GREEN) in the First Principles
+ * selector registry (qtaim_selector_find("gamma_MC")), reported on every result.
+ */
+#define QTAIM_MC_MAX_SPECIES 16
+
+enum qtaim_mc_stats {
+    QTAIM_MC_FERMION         = 1,
+    QTAIM_MC_BOSON           = 2,
+    QTAIM_MC_DISTINGUISHABLE = 3
+};
+
+enum qtaim_mc_rdm_norm {
+    QTAIM_MC_NORM_PARTICLE_COUNTING = 1,
+    QTAIM_MC_NORM_UNIT              = 2
+};
+
+typedef struct qtaim_mc_state qtaim_mc_state;
+
+typedef struct qtaim_mc_state_info {
+    char    coordinate_frame[64];
+    int32_t rdm_norm;             /* enum qtaim_mc_rdm_norm */
+    int32_t selector_tier;        /* QTAIM_TIER_RED from qtaim_selector_find("gamma_MC") */
+    int32_t has_electrons;
+    int32_t n_quantum_species;    /* non-electronic quantum species count */
+    int32_t total_species;        /* (has_electrons ? 1 : 0) + n_quantum_species */
+    double  n_electrons;
+    double  tr_gamma_mc;          /* analytic sum_s (m_e / m_s) tr_s */
+} qtaim_mc_state_info;
+
+typedef struct qtaim_mc_species_info {
+    char    symbol[32];
+    double  mass_me;              /* M_s / m_e > 0 */
+    double  charge;               /* Z_s */
+    double  spin;                 /* I_s >= 0 */
+    int32_t statistics;           /* enum qtaim_mc_stats */
+    int32_t is_callback;          /* 1 when supplied via qtaim_density_source callback, 0 for GTO */
+    int32_t n_prims;
+    int32_t n_orb;
+    double  n_particles;
+    double  tr_rdm1;              /* analytic Tr(Gamma_s^(1) S_s) for GTO, else n_particles */
+    int32_t has_ea_2rdm;
+    int32_t ea_n_e_orb;
+    int32_t ea_n_sp_orb;
+    double  tr_ea_2rdm;           /* analytic trace when electron-species pair 2-RDM is attached */
+} qtaim_mc_species_info;
+
+typedef struct qtaim_mc_species_basin {
+    char    symbol[32];
+    double  mass_weight;          /* m_e / m_s */
+    double  N_s;                  /* raw int_{Omega} rho_s^(1)(r) d^3r (never rescaled) */
+    double  Gamma_N_s;            /* (m_e / m_s) * N_s contribution to Gamma_N */
+    double  G_s;                  /* int_{Omega} G_s(r) d^3r (NAN if no kinetic callback) */
+    double  K_s;                  /* int_{Omega} K_s(r) d^3r (NAN if no kinetic callback) */
+    double  L_s;                  /* K_s - G_s = -(1/(4 m_s)) int_{Omega} Delta rho_s^(1) d^3r */
+} qtaim_mc_species_basin;
+
+typedef struct qtaim_mc_basin_result {
+    int32_t attractor_index;
+    int32_t atom_index;
+    int32_t converged;
+    int32_t selector_tier;        /* QTAIM_TIER_RED */
+    double  attractor_xyz[3];
+    double  Gamma_N;              /* raw int_{Omega} Gamma_MC(r) d^3r */
+    double  volume;               /* int_{Omega, rho>=cutoff} d^3r */
+    double  G_mc;                 /* sum_s G_s */
+    double  K_mc;                 /* sum_s K_s */
+    double  L_mc;                 /* K_mc - G_mc */
+    double  component_sum_N_diff; /* (sum_s Gamma_N_s) - Gamma_N */
+    int32_t n_species;
+    qtaim_mc_species_basin species[QTAIM_MC_MAX_SPECIES];
+} qtaim_mc_basin_result;
+
+typedef struct qtaim_mc_report {
+    int32_t selector_tier;        /* QTAIM_TIER_RED */
+    int32_t n_basins;
+    int32_t n_unconverged_basins;
+    int32_t n_species;
+    int32_t n_sample_points;
+    double  sum_Gamma_N;
+    double  ref_Gamma_N;
+    double  closure_residual_Gamma_N;
+    double  sum_N_species[QTAIM_MC_MAX_SPECIES];
+    double  ref_N_species[QTAIM_MC_MAX_SPECIES];
+    double  sum_L_species[QTAIM_MC_MAX_SPECIES];
+    double  sum_L_mc;
+    qtaim_density_basins_report bk_report;
+} qtaim_mc_report;
+
+QTAIM_API qtaim_mc_state *qtaim_mc_state_create(
+    const char *coordinate_frame,
+    int32_t rdm_norm,
+    int32_t *status_out);
+
+/* Parse a .wfx file / memory buffer containing optional electronic orbitals and
+ * <Non-BO Quantum Species> ... </Non-BO Quantum Species>. */
+QTAIM_API qtaim_mc_state *qtaim_mc_state_load_file(
+    const char *wfx_path,
+    int32_t *status_out);
+
+QTAIM_API qtaim_mc_state *qtaim_mc_state_load_buffer(
+    const char *buf,
+    size_t len,
+    int32_t *status_out);
+
+QTAIM_API void qtaim_mc_state_destroy(qtaim_mc_state *mc);
+
+/* Attach an external borrowed electronic qtaim_wfn* (caller keeps ownership and must outlive mc),
+ * or an arbitrary density/kinetic callback source (including 4-component qtaim_wfx_4c_density). */
+QTAIM_API int32_t qtaim_mc_state_attach_electrons_wfn(
+    qtaim_mc_state *mc,
+    const qtaim_wfn *wfn_borrowed);
+
+QTAIM_API int32_t qtaim_mc_state_attach_electrons_source(
+    qtaim_mc_state *mc,
+    const qtaim_density_source *source,
+    qtaim_kinetic_eval_fn kinetic_eval,
+    void *kinetic_user,
+    qtaim_int kinetic_n_scratch,
+    double n_electrons);
+
+/* Add a quantum nuclear / exotic species in Cartesian GTO basis with natural-orbital (occ, mo_C)
+ * OR full primitive-basis symmetric 1-RDM (gamma_prim [n_prims * n_prims]). One of {mo_occ/mo_C, gamma_prim}
+ * must be non-NULL; both are NOT supplied simultaneously. */
+QTAIM_API int32_t qtaim_mc_state_add_species_gto(
+    qtaim_mc_state *mc,
+    const char *symbol,
+    double mass_me,
+    double charge,
+    double spin,
+    int32_t statistics,
+    double n_particles,
+    int32_t n_prims,
+    const double *center_xyz,     /* [3 * n_prims] */
+    const int32_t *prim_type,     /* [n_prims], Keith 1..84 */
+    const double *prim_exp,       /* [n_prims], > 0 */
+    int32_t n_orb,                /* 0 when using gamma_prim directly */
+    const double *mo_occ,         /* [n_orb], nullable */
+    const double *mo_C,           /* [n_orb * n_prims], nullable */
+    const double *gamma_prim);    /* [n_prims * n_prims], nullable */
+
+/* Add an arbitrary quantum species backed by a user qtaim_density_source + optional kinetic callback. */
+QTAIM_API int32_t qtaim_mc_state_add_species_source(
+    qtaim_mc_state *mc,
+    const char *symbol,
+    double mass_me,
+    double charge,
+    double spin,
+    int32_t statistics,
+    double n_particles,
+    const qtaim_density_source *source,
+    qtaim_kinetic_eval_fn kinetic_eval,
+    void *kinetic_user,
+    qtaim_int kinetic_n_scratch);
+
+/* Attach an electron-species pair 2-RDM tensor [n_e_orb^2 * n_sp_orb^2] (chemist notation) to species idx. */
+QTAIM_API int32_t qtaim_mc_state_set_species_ea_2rdm(
+    qtaim_mc_state *mc,
+    int32_t quantum_species_idx,
+    int32_t n_e_orb,
+    int32_t n_sp_orb,
+    const double *gamma_ea);
+
+QTAIM_API int32_t qtaim_mc_state_get_info(
+    const qtaim_mc_state *mc,
+    qtaim_mc_state_info *info_out);
+
+QTAIM_API int32_t qtaim_mc_state_get_species_info(
+    const qtaim_mc_state *mc,
+    int32_t total_species_idx,
+    qtaim_mc_species_info *info_out);
+
+/* Expose Gamma_MC = sum_s (m_e/m_s) rho_s^(1) and total mass-weighted kinetic (G_mc, K_mc)
+ * as standard thread-safe QTAIM callbacks for CP search, BK flow, and multipole approx density. */
+QTAIM_API int32_t qtaim_mc_state_as_density_source(
+    const qtaim_mc_state *mc,
+    qtaim_density_source *source_out);
+
+QTAIM_API int32_t qtaim_mc_state_as_kinetic_source(
+    const qtaim_mc_state *mc,
+    qtaim_kinetic_eval_fn *eval_out,
+    qtaim_int *n_scratch_out);
+
+/* Evaluate total Gamma_MC jet and per-species breakdown at xyz. Out buffers are nullable;
+ * when non-NULL, rho_species_out/G_species_out/K_species_out hold info.total_species doubles. */
+QTAIM_API int32_t qtaim_mc_state_eval_point(
+    const qtaim_mc_state *mc,
+    const double xyz[3],
+    double *gamma_mc_out,
+    double grad_out[3],
+    double hess_out[9],
+    double *rho_species_out,
+    double *G_species_out,
+    double *K_species_out);
+
+/* Integrate zero-flux basins defined by grad Gamma_MC . n = 0 using Biegler-Koenig flow
+ * and accumulate every species' raw N_s, G_s, K_s, L_s over the shared Gamma_MC partition. */
+QTAIM_API int32_t qtaim_mc_integrate_basins(
+    qtaim_ctx *ctx,
+    const qtaim_mc_state *mc,
+    const qtaim_cp_search_options *cp_options,
+    const qtaim_basin_flow_options *flow_options,
+    int32_t max_basins,
+    qtaim_mc_basin_result *basins_out,
+    qtaim_mc_report *report_out);
 
 #ifdef __cplusplus
 }
