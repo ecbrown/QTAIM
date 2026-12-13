@@ -94,6 +94,9 @@ static int test_accessor(void)
     const double pt[3] = {0.1, 0.2, 0.3};
     CHECK(k_eval(density, pt, k_scratch, &G, &K) == QTAIM_OK && isfinite(G) && G == K, "eval 4c kinetic");
     free(k_scratch);
+    double j_vec[3] = {NAN, NAN, NAN};
+    CHECK(qtaim_wfx_4c_density_eval_current(density, pt, j_vec) == QTAIM_OK &&
+          isfinite(j_vec[0]) && isfinite(j_vec[1]) && isfinite(j_vec[2]), "eval 4c current");
     qtaim_wfx_4c_density_destroy(density);
     CHECK(qtaim_wfx_4c_density_get_rdm(NULL, &n, 4, re, im) == QTAIM_ERR_ARG, "null handle");
     return 0;
