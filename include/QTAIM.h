@@ -1032,6 +1032,43 @@ typedef struct qtaim_density_source {
     const double   *mirror_normals;  /* [3 * n_mirror_planes], unit vectors */
 } qtaim_density_source;
 
+/* One ray of the basin of a listed attractor of a density source (for the four-component J^0 field, the source of
+ * qtaim_wfx_4c_density_as_source), integrated per steradian from the attractor target: out11 = {N, dx, dy, dz, volume,
+ * NaN, NaN, NaN, radial error of N, NaN, NaN}. The source gives the density only, so G, K and V_IQA, which need a
+ * wavefunction, are NaN. The attractors are the points that the caller lists (usually the nuclei or the maxima of
+ * qtaim_search_critical_points_source), n_attractors of them, xyz in bohr; each is given a capture radius of 0.12 of the
+ * distance to the nearest other one, between 0.008 and 0.04 bohr. A context with a guide
+ * (qtaim_ctx_set_basin_guide) uses it for this call; ctx may be NULL. QTAIM_ERR_ARG for invalid arguments and a source
+ * that fails. The ray is one of the rays of qtaim_integrate_atom_adaptive_flat's cubature, with the same ascents and
+ * tolerances. */
+QTAIM_API int32_t qtaim_ray_basin_source(
+    qtaim_ctx *ctx,
+    const qtaim_density_source *source,
+    int32_t n_attractors,
+    const double *attractor_xyz,
+    int32_t target,
+    const double *dir3,
+    double tol_N,
+    double *out11);
+
+/* An approximate density that guides the ray integration of the basins (qtaim_integrate_atom_adaptive_flat and the
+ * other ray entry points that take a context). The integrator finds each interatomic surface along a ray by bisection,
+ * and each step is an ascent on the exact density. With a guide the bisection is first run on the guide, down to a
+ * width where the guide is trusted; the exact density then checks the two ends of that interval, and the exact
+ * bisection resumes inside it. A proposal that the exact density does not confirm is dropped (the call then costs two
+ * ascents more than without a guide) and the bisection runs as before, so a guide changes the cost and not the
+ * surface: the crossing it ends with is the crossing between the same two exactly confirmed points. A bad guide
+ * therefore costs time and cannot change a result beyond the bisection width. A guide helps when the exact density is
+ * expensive (a large basis, many core functions, a heavy atom) or hard to climb.
+ *
+ * guide->eval is called with deriv_order 0 (rho) and with deriv_order 1 (rho and grad[3], hess NULL), concurrently,
+ * each caller with its own scratch of guide->n_scratch doubles, and must be deterministic; rho must be positive where
+ * the exact density is. The cartoon (qtaim_cartoon_as_source) is such a source. Only eval, user and n_scratch are
+ * read; the attractors and centers are those of the wavefunction. The context copies the structure, not what user
+ * points to: that, and the callback, must stay valid until the guide is cleared (guide NULL) or the context is
+ * destroyed. The guide is optional and off by default. QTAIM_ERR_ARG for a NULL eval or a negative n_scratch. */
+QTAIM_API int32_t qtaim_ctx_set_basin_guide(qtaim_ctx *ctx, const qtaim_density_source *guide);
+
 /* Evaluate the selected four-component J^0 field at one Cartesian point in bohr. rho_out is required; grad_out
  * and hess_out are optional, and are written when deriv_order is at least one or two. The density is the real-space
  * contraction of the selected full-complex spinor 1-RDM with the explicit quaternion/Kramers spinor basis. */

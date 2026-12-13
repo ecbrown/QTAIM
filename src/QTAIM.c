@@ -113,6 +113,20 @@ int32_t qtaim_ctx_set_custom_executor(qtaim_ctx *ctx, qtaim_executor_fn exec_fn,
     return QTAIM_OK;
 }
 
+int32_t qtaim_ctx_set_basin_guide(qtaim_ctx *ctx, const qtaim_density_source *guide)
+{
+    if (!ctx) return QTAIM_ERR_ARG;
+    if (!guide) {
+        memset(&ctx->guide, 0, sizeof(ctx->guide));
+        ctx->has_guide = 0;
+        return QTAIM_OK;
+    }
+    if (!guide->eval || guide->n_scratch < 0) return QTAIM_ERR_ARG;
+    ctx->guide = *guide;
+    ctx->has_guide = 1;
+    return QTAIM_OK;
+}
+
 int32_t qtaim_ctx_backend(const qtaim_ctx *ctx)
 {
     return ctx ? ctx->backend : QTAIM_ERR_ARG;
@@ -2559,7 +2573,7 @@ QTAIM_INTERNAL void qtaim_gauss_legendre(int n, double *x_out, double *w_out)
 static double qtaim_basin_unit(const qtaim_wfn *wfn, int32_t n_attr, const double *attr_xyz)
 {
     double d2_min = 1.0;
-    for (int32_t a = 0; a < wfn->n_atoms; ++a) {
+    for (int32_t a = 0; wfn && a < wfn->n_atoms; ++a) { /* wfn may be NULL: a density source has no atoms of its own */
         for (int32_t b = 0; b < a; ++b) {
             if (!(wfn->atomic_Z[a] > 0.0 && wfn->atomic_Z[b] > 0.0)) continue;
             double dx = wfn->atom_xyz[3 * a] - wfn->atom_xyz[3 * b];
@@ -2991,17 +3005,110 @@ static int32_t qtaim_basin_fit(const qtaim_wfn *wfn, qtaim_basin_field *fd, doub
 /* Integrates the basin of fd->target, or with dir3 one ray of it, in the unit of length of the case. nucleus, where
  * not NULL, is where the rays of the target are to start: it is used only if it ascends to the target, else they
  * start at fd->origin. fd->origin and fd->origin_Z are left as used. */
+/* ---- the guide of the ray integrator (1.12.0), qtaim_ctx_set_basin_guide ---- */
+typedef struct qtaim_guide_user {
+    const qtaim_density_source *src;
+} qtaim_guide_user;
+
+/* a density source as the density of a field: ln rho and grad rho / rho from order 1, rho from order 0 */
+static void qtaim_source_log_density(const void *user, const double x[3], double *scratch, double *ln_rho, double g[3])
+{
+    const qtaim_guide_user *u = (const qtaim_guide_user *)user;
+    double rho = 0.0, grad[3] = {0.0, 0.0, 0.0};
+    int32_t st = u->src->eval(u->src->user, x, 1, scratch, &rho, grad, NULL);
+    if (st != QTAIM_OK || !(rho > 0.0) || !isfinite(rho) || !isfinite(grad[0]) || !isfinite(grad[1]) ||
+        !isfinite(grad[2])) {
+        /* a source that fails or is not positive here gives no ascent */
+        *ln_rho = -1e300;
+        g[0] = g[1] = g[2] = 0.0;
+        return;
+    }
+    *ln_rho = log(rho);
+    for (int q = 0; q < 3; ++q) g[q] = grad[q] / rho;
+}
+
+static double qtaim_source_density(const void *user, const double x[3], double *scratch)
+{
+    const qtaim_guide_user *u = (const qtaim_guide_user *)user;
+    double rho = 0.0;
+    return u->src->eval(u->src->user, x, 0, scratch, &rho, NULL, NULL) == QTAIM_OK && isfinite(rho) ? rho : 0.0;
+}
+
+/* density only: G, K and V_IQA are not available from a density source and are left at zero */
+static void qtaim_source_sample(const void *user, const double x[3], double *scratch, double out4[4])
+{
+    out4[0] = qtaim_source_density(user, x, scratch);
+    out4[1] = out4[2] = out4[3] = 0.0;
+}
+
+static void qtaim_guide_log_density(const void *user, const double x[3], double *scratch, double *ln_rho, double g[3])
+{
+    qtaim_basin_stats_add(QTAIM_STAT_GUIDE_CALLS, 1);
+    qtaim_source_log_density(user, x, scratch, ln_rho, g);
+}
+
+static double qtaim_guide_density(const void *user, const double x[3], double *scratch)
+{
+    return qtaim_source_density(user, x, scratch);
+}
+
+/* a field that counts the calls of another one (measurements and tests only, qtaim_basin_stats_enable) */
+typedef struct qtaim_counted_field {
+    qtaim_basin_field base;
+} qtaim_counted_field;
+
+static void qtaim_counted_log_density(const void *user, const double x[3], double *scratch, double *ln_rho, double g[3])
+{
+    const qtaim_counted_field *c = (const qtaim_counted_field *)user;
+    qtaim_basin_stats_add(QTAIM_STAT_EXACT_LOGRHO, 1);
+    c->base.log_density(c->base.user, x, scratch, ln_rho, g);
+}
+
+static double qtaim_counted_density(const void *user, const double x[3], double *scratch)
+{
+    const qtaim_counted_field *c = (const qtaim_counted_field *)user;
+    qtaim_basin_stats_add(QTAIM_STAT_EXACT_DENSITY, 1);
+    return c->base.density(c->base.user, x, scratch);
+}
+
+static void qtaim_counted_sample(const void *user, const double x[3], double *scratch, double out4[4])
+{
+    const qtaim_counted_field *c = (const qtaim_counted_field *)user;
+    qtaim_basin_stats_add(QTAIM_STAT_EXACT_DENSITY, 1);
+    c->base.sample(c->base.user, x, scratch, out4);
+}
+
 static int32_t qtaim_basin_integrate(qtaim_ctx *ctx, const qtaim_wfn *wfn, qtaim_basin_field *fd,
                                      const double *nucleus, double nucleus_Z, const qtaim_ray_tol *tol,
                                      int32_t n_scan, int32_t n_sectors, int64_t max_rays, const double *dir3,
                                      qtaim_ray_accum *tot, qtaim_basin_report *rep)
 {
     double unit = qtaim_basin_unit(wfn, fd->n_attr, fd->attr_xyz);
+    /* the guide, if the context has one: a field of its own with the same attractors, hung on fd for this call */
+    qtaim_guide_user guide_user;
+    qtaim_basin_field guide_field;
+    qtaim_int saved_n_scratch = fd->n_scratch;
+    const qtaim_basin_field *saved_guide = fd->guide;
+    if (ctx && ctx->has_guide) {
+        guide_user.src = &ctx->guide;
+        if (ctx->guide.n_scratch > fd->n_scratch) fd->n_scratch = ctx->guide.n_scratch;
+        guide_field = *fd;
+        guide_field.guide = NULL;
+        guide_field.user = &guide_user;
+        guide_field.log_density = qtaim_guide_log_density;
+        guide_field.density = qtaim_guide_density;
+        guide_field.sample = NULL;
+        fd->guide = &guide_field;
+    }
     qtaim_basin_view *view = NULL;
     qtaim_basin_field in_unit = *fd;
     if (unit < 1.0) {
         view = qtaim_basin_view_create(fd, unit);
-        if (!view) return QTAIM_ERR_NOMEM;
+        if (!view) {
+            fd->guide = saved_guide;
+            fd->n_scratch = saved_n_scratch;
+            return QTAIM_ERR_NOMEM;
+        }
         in_unit = *qtaim_basin_view_field(view);
     }
     int32_t status = QTAIM_OK;
@@ -3020,6 +3127,14 @@ static int32_t qtaim_basin_integrate(qtaim_ctx *ctx, const qtaim_wfn *wfn, qtaim
         }
         free(scratch);
     }
+    qtaim_counted_field counted;
+    if (status == QTAIM_OK && qtaim_basin_stats_on()) {
+        counted.base = in_unit;
+        in_unit.user = &counted;
+        in_unit.log_density = qtaim_counted_log_density;
+        in_unit.density = qtaim_counted_density;
+        in_unit.sample = qtaim_counted_sample;
+    }
     if (status == QTAIM_OK) {
         status = dir3 ? qtaim_basin_ray(&in_unit, tol, dir3, tot)
                       : qtaim_basin_cubature(ctx, &in_unit, tol, n_scan, n_sectors, max_rays, tot, rep);
@@ -3029,6 +3144,8 @@ static int32_t qtaim_basin_integrate(qtaim_ctx *ctx, const qtaim_wfn *wfn, qtaim
         tot->vol *= unit * unit * unit;
     }
     qtaim_basin_view_destroy(view);
+    fd->guide = saved_guide;
+    fd->n_scratch = saved_n_scratch;
     return status;
 }
 
@@ -3762,6 +3879,73 @@ int32_t qtaim_ray_basin_integrals(
     out11[8] = a.err_N;
     out11[9] = a.err_L;
     out11[10] = a.err_V;
+    return QTAIM_OK;
+}
+
+int32_t qtaim_ray_basin_source(
+    qtaim_ctx *ctx,
+    const qtaim_density_source *source,
+    int32_t n_attractors,
+    const double *attractor_xyz,
+    int32_t target,
+    const double *dir3,
+    double tol_N,
+    double *out11)
+{
+    if (!source || !source->eval || !attractor_xyz || !dir3 || !out11 || n_attractors < 1 || target < 0 ||
+        target >= n_attractors || !(tol_N > 0.0) || source->n_scratch < 0) {
+        return QTAIM_ERR_ARG;
+    }
+    double len = dir3[0] * dir3[0] + dir3[1] * dir3[1] + dir3[2] * dir3[2];
+    if (!(len > 0.0 && len < 1e12)) return QTAIM_ERR_ARG;
+    for (int32_t k = 0; k < 3 * n_attractors; ++k) {
+        if (!(fabs(attractor_xyz[k]) <= 1e6)) return QTAIM_ERR_ARG;
+    }
+    double *att = (double *)malloc(4u * (size_t)n_attractors * sizeof(double));
+    if (!att) return QTAIM_ERR_NOMEM;
+    double *cap = att + 3 * n_attractors;
+    for (int32_t k = 0; k < 3 * n_attractors; ++k) att[k] = attractor_xyz[k];
+    for (int32_t a = 0; a < n_attractors; ++a) {
+        double dmin = 1e30;
+        for (int32_t b = 0; b < n_attractors; ++b) {
+            if (a == b) continue;
+            double dx = att[3 * a] - att[3 * b], dy = att[3 * a + 1] - att[3 * b + 1], dz = att[3 * a + 2] - att[3 * b + 2];
+            double d = sqrt(dx * dx + dy * dy + dz * dz);
+            if (d < dmin) dmin = d;
+        }
+        double c = 0.12 * dmin;
+        cap[a] = n_attractors < 2 ? 0.04 : (c < 0.008 ? 0.008 : (c > 0.04 ? 0.04 : c));
+    }
+    qtaim_guide_user su = {source};
+    qtaim_basin_field fd;
+    memset(&fd, 0, sizeof(fd));
+    fd.user = &su;
+    fd.n_scratch = source->n_scratch > 0 ? source->n_scratch : 1;
+    fd.log_density = qtaim_source_log_density;
+    fd.density = qtaim_source_density;
+    fd.sample = qtaim_source_sample;
+    fd.n_attr = n_attractors;
+    fd.target = target;
+    fd.attr_xyz = att;
+    fd.attr_cap = cap;
+    for (int q = 0; q < 3; ++q) fd.origin[q] = att[3 * target + q];
+    fd.n_center = source->n_centers > 0 && source->center_xyz ? source->n_centers : 0;
+    fd.center_xyz = fd.n_center ? source->center_xyz : NULL;
+    int32_t rc = QTAIM_OK;
+    int32_t bad_balls = qtaim_basin_fit(NULL, &fd, cap);
+    if (bad_balls < 0) rc = bad_balls;
+    qtaim_ray_tol tol = {tol_N, tol_N < QTAIM_BASIN_TOL_L ? tol_N : QTAIM_BASIN_TOL_L, 1.0};
+    qtaim_ray_accum a;
+    memset(&a, 0, sizeof(a));
+    if (rc == QTAIM_OK) rc = qtaim_basin_integrate(ctx, NULL, &fd, NULL, 0.0, &tol, 0, 0, 0, dir3, &a, NULL);
+    free(att);
+    if (rc != QTAIM_OK) return rc;
+    out11[0] = a.N;
+    out11[1] = a.dip[0]; out11[2] = a.dip[1]; out11[3] = a.dip[2];
+    out11[4] = a.vol;
+    out11[5] = out11[6] = out11[7] = NAN; /* G, K and V_IQA need a wavefunction */
+    out11[8] = a.err_N;
+    out11[9] = out11[10] = NAN;
     return QTAIM_OK;
 }
 

@@ -633,9 +633,34 @@ static int32_t qtaim_basin_owner_dp(const qtaim_basin_field *fd, const double st
     return -1;
 }
 
+/* ---- counters (1.12.0): off unless a test or a measurement turns them on; plain integers for a serial context ---- */
+static int     qtaim_stats_flag = 0;
+static int64_t qtaim_stats_value[QTAIM_STAT_COUNT];
+
+QTAIM_INTERNAL void qtaim_basin_stats_enable(int on) { qtaim_stats_flag = on; }
+QTAIM_INTERNAL int  qtaim_basin_stats_on(void)
+{
+    /* the other accessors are for the tests; naming them here keeps the amalgamation, which makes them static, from
+     * reporting them as unused */
+    (void)qtaim_basin_stats_enable;
+    (void)qtaim_basin_stats_reset;
+    (void)qtaim_basin_stats_get;
+    return qtaim_stats_flag;
+}
+QTAIM_INTERNAL void qtaim_basin_stats_reset(void) { memset(qtaim_stats_value, 0, sizeof(qtaim_stats_value)); }
+QTAIM_INTERNAL void qtaim_basin_stats_add(int which, int64_t n)
+{
+    if (qtaim_stats_flag && which >= 0 && which < QTAIM_STAT_COUNT) qtaim_stats_value[which] += n;
+}
+QTAIM_INTERNAL int64_t qtaim_basin_stats_get(int which)
+{
+    return which >= 0 && which < QTAIM_STAT_COUNT ? qtaim_stats_value[which] : 0;
+}
+
 /* ---- another unit of length ---- */
 struct qtaim_basin_view {
     qtaim_basin_field        f;  /* what the integrator sees */
+    struct qtaim_basin_view *guide_view; /* the guide of the field in the same unit (NULL without one) */
     const qtaim_basin_field *in; /* the field in bohr */
     double                   unit;
     double                   mirror_point[3];
@@ -674,6 +699,13 @@ QTAIM_INTERNAL qtaim_basin_view *qtaim_basin_view_create(const qtaim_basin_field
     v->in = fd;
     v->unit = unit;
     v->f = *fd;
+    v->guide_view = NULL;
+    if (fd->guide) {
+        /* the guide is in the same unit of length as its field: its own view */
+        v->guide_view = qtaim_basin_view_create(fd->guide, unit);
+        if (!v->guide_view) { free(v); return NULL; }
+        v->f.guide = &v->guide_view->f;
+    }
     v->data = (double *)(v + 1);
     double *attr = v->data, *cap = attr + 3 * na, *center = cap + na;
     for (size_t k = 0; k < 3 * na; ++k) attr[k] = fd->attr_xyz[k] / unit;
@@ -698,6 +730,7 @@ QTAIM_INTERNAL qtaim_basin_view *qtaim_basin_view_create(const qtaim_basin_field
 
 QTAIM_INTERNAL void qtaim_basin_view_destroy(qtaim_basin_view *v)
 {
+    if (v) qtaim_basin_view_destroy(v->guide_view);
     free(v);
 }
 
@@ -761,6 +794,7 @@ static qtaim_probe qtaim_ray_probe(qtaim_ray_scan *s, double r, double lat_tol)
     double pt[3] = {ctr[0] + r * s->dir[0], ctr[1] + r * s->dir[1], ctr[2] + r * s->dir[2]};
     qtaim_probe p;
     p.r = r;
+    qtaim_basin_stats_add(QTAIM_STAT_PROBES, 1);
     p.owner = qtaim_basin_owner(s->fd, pt, lat_tol, s->scratch, &p.g, &s->unlisted, &p.captured);
     p.fine = lat_tol <= QTAIM_BOUNDARY_TOL;
     return p;
@@ -887,6 +921,71 @@ static void qtaim_ray_narrow(qtaim_ray_scan *s, double theta, const qtaim_ray_hi
     qtaim_ray_check_bracket(s, lo, hi, fmax(lo.r, a - scout_width), fmin(hi.r, b + scout_width), 0);
 }
 
+/* The guide (1.12.0): an optional cheap approximation of the density (the cartoon). The interval (lo, hi) holds one
+ * change of owner. The bisection runs on the guide with the same midpoints that the exact bisection would use, down to
+ * a width at which the guide is trusted; the exact density then checks the two ends of that interval with the fine
+ * ascent, and only if they are lo's owner and hi's owner are they entered as probes, so that the exact bisection goes
+ * on inside the interval as it would have gone on without a guide. A guide that is wrong near the surface fails the
+ * check and costs those ascents and nothing else: no probe is entered and nothing of the ray changes. The widths are
+ * tried from the finest, the first that holds is used; one step to the neighboring interval of the same width is
+ * allowed when the check shows the surface just outside. */
+#define QTAIM_GUIDE_WIDTH0 5e-4 /* bohr, scaled with the bracket width at the radius: the finest interval tried */
+#define QTAIM_GUIDE_TRIES  3    /* widths tried: x1, x8, x64 */
+static int qtaim_ray_guide_bracket(qtaim_ray_scan *s, qtaim_probe lo, qtaim_probe hi)
+{
+    const qtaim_basin_field *g = s->fd->guide;
+    if (!g || s->unlisted || s->n > QTAIM_RAY_NLIST - 2) return 0;
+    const double scale = 1.0 + lo.r * lo.r / 16.0;
+    double ia[80], ib[80];
+    int depth = 0;
+    double a = lo.r, b = hi.r;
+    double stop = QTAIM_GUIDE_WIDTH0 * scale;
+    ia[0] = a; ib[0] = b;
+    /* the guide's bisection, kept at every level */
+    while (b - a > stop && depth < 78) {
+        double mid = 0.5 * (a + b), x[3];
+        for (int q = 0; q < 3; ++q) x[q] = s->fd->origin[q] + mid * s->dir[q];
+        int unlisted = 0, captured = 0;
+        int32_t owner = qtaim_basin_owner(g, x, QTAIM_BOUNDARY_TOL, s->scratch, NULL, &unlisted, &captured);
+        if (!captured || unlisted) return 0;
+        if (owner == lo.owner) a = mid;
+        else if (owner == hi.owner) b = mid;
+        else return 0;
+        ++depth;
+        ia[depth] = a; ib[depth] = b;
+    }
+    if (depth == 0) return 0;
+    int tried = 0;
+    for (int t = 0, d = depth; t < QTAIM_GUIDE_TRIES && d >= 1; ++t, d -= 3) {
+        double c = ia[d], e = ib[d], w = e - c;
+        if (8.0 * w > hi.r - lo.r) break; /* too little would be saved */
+        qtaim_probe lp = c == lo.r ? lo : qtaim_ray_probe(s, c, QTAIM_BOUNDARY_TOL), rp = hi;
+        int have_rp = 0;
+        ++tried;
+        if (lp.captured && lp.owner == hi.owner && c - w >= lo.r) { /* the surface lies left of this interval */
+            rp = lp; have_rp = 1;
+            e = c; c = c - w;
+            lp = c == lo.r ? lo : qtaim_ray_probe(s, c, QTAIM_BOUNDARY_TOL);
+        }
+        if (!lp.captured || lp.owner != lo.owner) continue;
+        if (!have_rp) {
+            rp = e == hi.r ? hi : qtaim_ray_probe(s, e, QTAIM_BOUNDARY_TOL);
+            if (rp.captured && rp.owner == lo.owner && e + w <= hi.r) { /* the surface lies right of it */
+                lp = rp; c = e; e = e + w;
+                rp = e == hi.r ? hi : qtaim_ray_probe(s, e, QTAIM_BOUNDARY_TOL);
+            }
+        }
+        if (!rp.captured || rp.owner != hi.owner) continue;
+        if (c > lo.r) qtaim_ray_insert(s, lp);
+        if (e < hi.r) qtaim_ray_insert(s, rp);
+        qtaim_basin_stats_add(QTAIM_STAT_GUIDE_TRIALS, 1);
+        qtaim_basin_stats_add(QTAIM_STAT_GUIDE_HITS, 1);
+        return 1;
+    }
+    if (tried) qtaim_basin_stats_add(QTAIM_STAT_GUIDE_TRIALS, 1);
+    return 0;
+}
+
 /* Use the higher-order trace only to propose a bracket. Verify the endpoints
  * with the original fine ascent before changing the ray's probe list. */
 static int qtaim_ray_dp_bracket(qtaim_ray_scan *s, qtaim_probe lo, qtaim_probe hi)
@@ -919,7 +1018,7 @@ static int qtaim_ray_dp_bracket(qtaim_ray_scan *s, qtaim_probe lo, qtaim_probe h
 static void qtaim_ray_settle(qtaim_ray_scan *s, double theta, const qtaim_ray_hint hint[2])
 {
     int32_t target = s->fd->target;
-    int narrowed = 0, bisected = 0, trial_done = 0;
+    int narrowed = 0, bisected = 0, trial_done = 0, guide_done = 0;
     while (!s->overflow) {
         int changed = 0;
         for (int i = 0; i + 1 < s->n; ++i) {
@@ -944,6 +1043,13 @@ static void qtaim_ray_settle(qtaim_ray_scan *s, double theta, const qtaim_ray_hi
             if (lo.owner != target && hi.owner != target &&
                 qtaim_ray_density_max(s, lo.r, mid, hi.r) * w <= QTAIM_RAY_SHEET) {
                 continue;
+            }
+            if (bisected && !guide_done && s->fd->guide && !s->unlisted && (lo.owner == target || hi.owner == target)) {
+                guide_done = 1;
+                if (qtaim_ray_only_change(s) == i && qtaim_ray_guide_bracket(s, lo, hi)) {
+                    changed = 1;
+                    break;
+                }
             }
             if (bisected && !trial_done && !s->unlisted && (lo.owner == target || hi.owner == target)) {
                 trial_done = 1;

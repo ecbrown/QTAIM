@@ -76,6 +76,9 @@ struct qtaim_ctx {
     struct qtaim_pool *pool;               /* the workers of the OS-thread backend, started with the context; or NULL */
     void           *(*scratch_alloc)(size_t); /* NULL: malloc. The workers of the batch evaluators allocate their scratch
                                                * with it; only the tests of a failed allocation set it. */
+    qtaim_density_source guide;            /* qtaim_ctx_set_basin_guide (1.12.0): an approximate density that proposes the
+                                            * brackets of the ray integrator; valid when has_guide */
+    int32_t           has_guide;
 };
 
 /* Replaces malloc for the scratch of the workers of qtaim_eval_density_batch and qtaim_eval_maxwell_fields_batch (NULL
@@ -386,6 +389,10 @@ typedef struct qtaim_basin_field {
     const double  *mirror_point;   /* [3] */
     double         unit;           /* the unit of length of all of the above, in bohr; 0 is 1. qtaim_basin_view_create
                                     * sets it below 1 where centers come closer than ordinary bond lengths */
+    /* 1.12.0, optional (NULL: nothing changes): the same field with a cheap approximate density, in the same unit of
+     * length and with the same attractors. The ray integrator uses it only to propose brackets of an interatomic
+     * surface; every proposal is checked with this field's own density before it is used. */
+    const struct qtaim_basin_field *guide;
 } qtaim_basin_field;
 
 typedef struct qtaim_ray_tol {
@@ -423,6 +430,23 @@ typedef struct qtaim_crossing {
  * the unit-speed rule cannot finish (beside a nearly degenerate pair of critical points) is carried on by exponential
  * steps of the linearized gradient field; unlisted_out is then also set where it ends on a maximum no listed attractor
  * holds, or runs out of steps. */
+/* Counters of the ray integrator, for tests and for measuring the guide (1.12.0). Plain integers: meant for a serial
+ * context. Off by default; qtaim_basin_stats_enable(1) also makes the integrator count its calls of the density. */
+enum {
+    QTAIM_STAT_EXACT_LOGRHO = 0, /* calls of the field's log_density */
+    QTAIM_STAT_EXACT_DENSITY,    /* calls of the field's density */
+    QTAIM_STAT_GUIDE_CALLS,      /* calls of the guide's log_density */
+    QTAIM_STAT_PROBES,           /* exact ascents started by the ray scan (qtaim_ray_probe) */
+    QTAIM_STAT_GUIDE_TRIALS,     /* guide proposals that reached exact verification */
+    QTAIM_STAT_GUIDE_HITS,       /* of those, the proposals that held */
+    QTAIM_STAT_COUNT
+};
+QTAIM_INTERNAL void qtaim_basin_stats_enable(int on);
+QTAIM_INTERNAL int  qtaim_basin_stats_on(void);
+QTAIM_INTERNAL void qtaim_basin_stats_reset(void);
+QTAIM_INTERNAL void qtaim_basin_stats_add(int which, int64_t n);
+QTAIM_INTERNAL int64_t qtaim_basin_stats_get(int which);
+
 QTAIM_INTERNAL int32_t qtaim_basin_owner(const qtaim_basin_field *fd, const double pt[3], double lat_tol,
                                          double *scratch, double *gmin_out, int *unlisted_out, int *captured_out);
 /* An ascent that comes within its capture radius of an attractor is taken to be in that basin. This checks the balls:

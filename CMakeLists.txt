@@ -639,6 +639,12 @@ add_test(NAME stack1_batch_alloc COMMAND test_batch_alloc_c)
 # 23. The workers of the OS-thread backend: a context starts them once and every loop reuses them; a loop nested in a
 #     loop of the same context runs on the calling thread, and a loop from a second host thread on threads of its own.
 #     The test calls the internal qtaim_parallel_for, so it links the static library and has no amalgamated twin.
+add_executable(test_basin_guide_c tests/test_basin_guide.c)
+target_link_libraries(test_basin_guide_c PRIVATE qtaim_static)
+target_include_directories(test_basin_guide_c PRIVATE src)
+target_compile_definitions(test_basin_guide_c PRIVATE QTAIM_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
+qtaim_apply_c_flags(test_basin_guide_c FALSE)
+add_test(NAME stack1_basin_guide COMMAND test_basin_guide_c)
 add_executable(test_pool_c tests/test_pool.c)
 target_link_libraries(test_pool_c PRIVATE qtaim_static)
 target_include_directories(test_pool_c PRIVATE src)
@@ -668,7 +674,7 @@ endforeach()
 # stack2_* and stack3_*. The C tests that take more than 10 s on 32 threads are listed here, and get 3 hours unless
 # they set a timeout; a test of the amalgamation follows its pair, and also gets the label amalgamated. Any other
 # test is quick.
-set(QTAIM_SLOW_TESTS stack1_basins_h2o stack1_basins_lih stack1_basins_li2 stack1_zero_ode
+set(QTAIM_SLOW_TESTS stack1_basin_guide stack1_basins_h2o stack1_basins_lih stack1_basins_li2 stack1_zero_ode
     stack1_zero_ode_h2co_critic2 stack1_density_basins_li2 stack1_density_basins_h2o
     stack1_density_basins_pitchfork_0.0003 stack1_density_basins_pitchfork_0.002 stack1_density_basins_pitchfork_near
     stack1_density_basins_tail_lif_631gd
