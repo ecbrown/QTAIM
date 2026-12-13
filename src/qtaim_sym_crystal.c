@@ -192,7 +192,7 @@ static int qtaim_sym_orbital_equal_up_to_sign(const double *a, const double *b, 
 static int qtaim_sym_orbitals_closed(const qtaim_wfn *wfn, const int32_t *ao_map, const int8_t *ao_sign,
                                      int require_involution)
 {
-    if (wfn->n_no < 1 || wfn->nao < 1 || !wfn->no_occ || !wfn->no_C) return 0;
+    if (wfn->n_no < 1 || wfn->nao < 1 || !wfn->no_occ || !wfn->no_C || wfn->mo_C_im) return 0;
     if ((size_t)wfn->n_no > SIZE_MAX / sizeof(qtaim_sym_orbital_key) ||
         (size_t)wfn->nao > SIZE_MAX / sizeof(double)) return 0;
     qtaim_sym_orbital_key *keys = (qtaim_sym_orbital_key *)malloc((size_t)wfn->n_no * sizeof(*keys));

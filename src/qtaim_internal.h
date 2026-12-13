@@ -163,6 +163,23 @@ struct qtaim_wfn {
     int32_t  pair_unavailable; /* 1: the data do not determine the pair density (QTAIM_XC_UNAVAILABLE) */
     uint8_t *no_spin;          /* nullable [n_no]: QTAIM_SPIN_ANY, _ALPHA or _BETA */
     int32_t  no_exchange;      /* 1: the occupations do not describe a determinant here, whatever they are */
+    double  *mo_C_im;          /* nullable [n_no * nao]: imaginary part of complex RT-TDDFT MOs */
+    double  *nuclear_vel;      /* nullable [3 * n_atoms]: nuclear velocities in bohr / a.u. time */
+    int32_t  has_ext_field_frame;
+    double   em_gauge_origin[3];
+    int32_t  em_has_gauge_origin;
+    double   em_vec_potential[3];
+    int32_t  em_has_vec_potential;
+    int32_t  em_london_giao;
+    double   em_time_au;
+    int32_t  em_time_step_index;
+    int32_t  em_frame_index;
+    int32_t  em_n_pulse_modes;
+    qtaim_em_pulse_mode *em_pulse_modes;
+    int32_t  n_freq1;
+    void    *freq1_blocks;
+    int32_t  n_freq2;
+    void    *freq2_blocks;
 
     /* Cumulant modes & precompressed Hermite-Maxwell buffers (mode 0 = dm1_ao, 1..n_xc = cumulant) */
     int32_t  n_xc_modes;
@@ -657,7 +674,38 @@ struct qtaim_wfx_4c_density {
     uint8_t *prim_comp_base;
     int32_t n_shells;
     size_t *shell_off;
+    double  em_efield[3];
+    double  em_bfield[3];
+    double  em_gauge_origin[3];
+    int32_t em_has_gauge_origin;
+    double  em_vec_potential[3];
+    int32_t em_has_vec_potential;
+    int32_t em_london_giao;
+    double  em_time_au;
+    int32_t em_time_step_index;
+    int32_t em_frame_index;
+    int32_t em_has_field_frame;
+    int32_t em_n_pulse_modes;
+    qtaim_em_pulse_mode *em_pulse_modes;
+    int32_t n_freq1;
+    void   *freq1_blocks;
+    int32_t n_freq2;
+    void   *freq2_blocks;
+    double *nuclear_vel;
 };
+
+typedef struct qtaim_freq_rdm_block {
+    int32_t block_index;
+    char    label[64];
+    double  omega_au;
+    double  damping_au;
+    int32_t is_4c;
+    int32_t dim;
+    double *re;
+    double *im;
+} qtaim_freq_rdm_block;
+
+QTAIM_INTERNAL void qtaim_freq_rdm_blocks_free(void *blocks, int32_t count);
 
 QTAIM_INTERNAL int32_t qtaim_wfx_4c_eval_amplitudes(
     const qtaim_wfx_4c_density *density,

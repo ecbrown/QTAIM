@@ -10,6 +10,8 @@
 
 #include <math.h>
 #include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
 
 int main(void)
 {
@@ -157,7 +159,368 @@ int main(void)
     }
 
     qtaim_wfn_destroy(wfn_h);
+
+    /* 5. Expanded QTAIM-WFX-3.0: static EM (6/9/12), gauge/A/London, pulse envelopes,
+     *    frequency-response 1-/2-RDMs, complex RT-TDDFT MOs, velocities & multi-frame <Frame> */
+    {
+        qtaim_wfn *em_wfn = qtaim_wfn_create_gto(
+            2, Z_h2p, xyz_h2p, 2, sh_a, sh_l, sh_n, exps_h, cfs_h, 0, 1, 1, occ1, C_h2p);
+        qtaim_em_field_spec spec = {0};
+        spec.efield[0] = 0.001; spec.efield[1] = -0.002; spec.efield[2] = 0.003;
+        spec.bfield[0] = 0.0;   spec.bfield[1] = 0.0;    spec.bfield[2] = 0.015;
+        spec.gauge_origin[0] = 0.25; spec.gauge_origin[1] = -0.5; spec.gauge_origin[2] = 0.75;
+        spec.has_gauge_origin = 1;
+        spec.vec_potential[0] = 0.01; spec.vec_potential[1] = -0.02; spec.vec_potential[2] = 0.03;
+        spec.has_vec_potential = 1;
+        spec.london_giao = 1;
+        spec.time_au = 4.25;
+        spec.time_step_index = 17;
+        qtaim_em_pulse_mode pmodes[2];
+        memset(pmodes, 0, sizeof(pmodes));
+        pmodes[0].envelope = QTAIM_EM_ENV_GAUSSIAN;
+        pmodes[0].omega_au = 0.05695; pmodes[0].damping_au = 0.001; pmodes[0].t0_au = 10.0; pmodes[0].duration_au = 4.0;
+        pmodes[0].phase_rad = 0.2;
+        pmodes[0].e_re[2] = 0.01; pmodes[0].e_im[0] = -0.004;
+        pmodes[1].envelope = QTAIM_EM_ENV_SIN2;
+        pmodes[1].omega_au = 0.1; pmodes[1].t0_au = 2.0; pmodes[1].duration_au = 8.0;
+        pmodes[1].b_re[2] = 0.005; pmodes[1].a_im[1] = 0.002;
+        const double vels[6] = {0.001, -0.002, 0.003, -0.001, 0.002, -0.003};
+        if (qtaim_wfn_set_em_field(em_wfn, &spec) != QTAIM_OK ||
+            qtaim_wfn_set_em_pulse_modes(em_wfn, 2, pmodes) != QTAIM_OK ||
+            qtaim_wfn_set_nuclear_velocities(em_wfn, vels) != QTAIM_OK) {
+            fprintf(stderr, "FAIL: setting EM/pulse/velocities failed\n");
+            return 1;
+        }
+        char em_path[1024];
+        snprintf(em_path, sizeof(em_path), "%s/test_h2p_em_ext.wfx", QTAIM_BINARY_DIR);
+        if (qtaim_wfn_write_wfx3(em_wfn, em_path) != QTAIM_OK) {
+            fprintf(stderr, "FAIL: writing expanded WFX failed\n");
+            return 1;
+        }
+        /* Inject frequency response 1- and 2-RDM blocks cleanly before <End of WFX File> and reload */
+        {
+            FILE *fp_r = fopen(em_path, "rb");
+            if (!fp_r) return 1;
+            fseek(fp_r, 0, SEEK_END);
+            long sz = ftell(fp_r);
+            fseek(fp_r, 0, SEEK_SET);
+            char *fbuf = (char *)malloc((size_t)sz + 1);
+            if (!fbuf || fread(fbuf, 1, (size_t)sz, fp_r) != (size_t)sz) return 1;
+            fclose(fp_r);
+            fbuf[sz] = '\0';
+            const char *eof_m = strstr(fbuf, "<End of WFX File>");
+            if (!eof_m) return 1;
+            FILE *fp_w = fopen(em_path, "wb");
+            if (!fp_w) return 1;
+            fwrite(fbuf, 1, (size_t)(eof_m - fbuf), fp_w);
+            fprintf(fp_w,
+                    "<Frequency Response 1-RDMs>\n<FRDM1 Block>\n ZDIPLEN 0.0428 0.001 0 2\n"
+                    " <Real Part>\n  1.0 -0.25\n -0.25 1.0\n </Real Part>\n"
+                    " <Imag Part>\n  0.0 0.125\n -0.125 0.0\n </Imag Part>\n</FRDM1 Block>\n</Frequency Response 1-RDMs>\n"
+                    "<Frequency Response 2-RDMs>\n<FRDM2 Block>\n ZQUAD 0.0428 0.001 0 1\n"
+                    " <Real Part>\n  0.5\n </Real Part>\n</FRDM2 Block>\n</Frequency Response 2-RDMs>\n"
+                    "<End of WFX File>\n");
+            fclose(fp_w);
+            free(fbuf);
+        }
+
+        int32_t st_em = 0;
+        qtaim_wfn *em_re = qtaim_wfn_load_wfx(em_path, &st_em);
+        if (!em_re || st_em != QTAIM_OK) {
+            fprintf(stderr, "FAIL: reload expanded EM WFX failed st=%d\n", (int)st_em);
+            return 1;
+        }
+        qtaim_em_field_spec spec_out = {0};
+        qtaim_em_pulse_mode pm_out[2];
+        int32_t np_out = 0;
+        double vel_out[6] = {0.0};
+        qtaim_wfx_frame_meta fm_out = {0};
+        if (qtaim_wfn_get_em_field(em_re, &spec_out) != QTAIM_OK ||
+            qtaim_wfn_get_em_pulse_modes(em_re, &np_out, 2, pm_out) != QTAIM_OK ||
+            qtaim_wfn_get_frame_meta(em_re, &fm_out, vel_out) != QTAIM_OK) {
+            fprintf(stderr, "FAIL: EM getters failed\n");
+            return 1;
+        }
+        if (np_out != 2 || spec_out.has_gauge_origin != 1 || spec_out.has_vec_potential != 1 ||
+            spec_out.london_giao != 1 || spec_out.time_step_index != 17 ||
+            fabs(spec_out.time_au - 4.25) > 1e-13 ||
+            fabs(spec_out.gauge_origin[1] + 0.5) > 1e-13 ||
+            fabs(vel_out[4] - 0.002) > 1e-13 ||
+            pm_out[0].envelope != QTAIM_EM_ENV_GAUSSIAN || pm_out[1].envelope != QTAIM_EM_ENV_SIN2) {
+            fprintf(stderr, "FAIL: EM metadata mismatch after WFX roundtrip\n");
+            return 1;
+        }
+        /* Verify analytical point field eval: E(t), B(t), A(r,t) = A0(t) + 0.5 * B(t) x (r - R_G) */
+        const double r_pt[3] = {1.25, 0.5, 0.75};
+        double eval_e[3], eval_b[3], eval_a[3];
+        if (qtaim_em_field_eval_point(&spec_out, np_out, pm_out, 6.0, r_pt, eval_e, eval_b, eval_a) != QTAIM_OK) {
+            fprintf(stderr, "FAIL: qtaim_em_field_eval_point failed\n");
+            return 1;
+        }
+        double tau0 = 6.0 - 10.0, env0 = exp(-0.5 * (tau0 / 4.0) * (tau0 / 4.0)) * exp(-0.001 * fabs(tau0));
+        double th0 = 0.05695 * tau0 + 0.2;
+        double tau1 = 6.0 - 2.0, s1 = sin(3.14159265358979323846 * tau1 / 8.0), env1 = s1 * s1;
+        double th1 = 0.1 * tau1;
+        double exp_ex = 0.001 + env0 * (-0.004 * sin(th0));
+        double exp_bz = 0.015 + env1 * (0.005 * cos(th1));
+        /* dx = (1, 1, 0), B = (0, 0, exp_bz) => 0.5*(B x dx) = (-0.5*exp_bz, 0.5*exp_bz, 0) */
+        double exp_ax = 0.01 - 0.5 * exp_bz;
+        double exp_ay = -0.02 + env1 * (0.002 * sin(th1)) + 0.5 * exp_bz;
+        if (fabs(eval_e[0] - exp_ex) > 1e-13 || fabs(eval_b[2] - exp_bz) > 1e-13 ||
+            fabs(eval_a[0] - exp_ax) > 1e-13 || fabs(eval_a[1] - exp_ay) > 1e-13) {
+            fprintf(stderr, "FAIL: analytical EM field evaluation mismatch\n");
+            return 1;
+        }
+        /* Frequency-response 1-/2-RDMs */
+        if (qtaim_wfn_freq_response_1rdm_count(em_re) != 1 || qtaim_wfn_freq_response_2rdm_count(em_re) != 1) {
+            fprintf(stderr, "FAIL: freq response count mismatch\n");
+            return 1;
+        }
+        qtaim_freq_response_meta rmeta = {0};
+        double f1_re[4], f1_im[4], f2_re[1], f2_im[1];
+        if (qtaim_wfn_get_freq_response_1rdm(em_re, 0, &rmeta, 4, f1_re, f1_im) != QTAIM_OK ||
+            strcmp(rmeta.label, "ZDIPLEN") != 0 || rmeta.dim != 2 ||
+            fabs(f1_im[1] - 0.125) > 1e-13 ||
+            qtaim_wfn_get_freq_response_2rdm(em_re, 0, &rmeta, 1, f2_re, f2_im) != QTAIM_OK ||
+            fabs(f2_re[0] - 0.5) > 1e-13 || fabs(f2_im[0]) > 1e-15 ||
+            qtaim_wfn_get_freq_response_1rdm(em_re, 0, NULL, 2, f1_re, NULL) != QTAIM_ERR_RANGE) {
+            fprintf(stderr, "FAIL: freq response getter/range mismatch\n");
+            return 1;
+        }
+        qtaim_wfn_destroy(em_re);
+        qtaim_wfn_destroy(em_wfn);
+
+        /* Strict rejection of malformed EM counts (e.g. 5 or 7 reals) vs acceptance of 9 reals */
+        char em9_path[1024], em7_path[1024];
+        snprintf(em9_path, sizeof(em9_path), "%s/test_em9.wfx", QTAIM_BINARY_DIR);
+        snprintf(em7_path, sizeof(em7_path), "%s/test_em7_bad.wfx", QTAIM_BINARY_DIR);
+        const char *em_blocks[2] = {
+            "<External Field>\n 0.1 0.2 0.3 0.0 0.0 0.4 0.5 0.6 0.7\n</External Field>\n",
+            "<External Electromagnetic Fields>\n 0.1 0.2 0.3 0.0 0.0 0.4 0.5\n</External Electromagnetic Fields>\n"
+        };
+        const char *paths_chk[2] = {em9_path, em7_path};
+        for (int pass = 0; pass < 2; ++pass) {
+            FILE *fp_r = fopen(wfx3_path, "rb");
+            if (!fp_r) return 1;
+            fseek(fp_r, 0, SEEK_END);
+            long sz = ftell(fp_r);
+            fseek(fp_r, 0, SEEK_SET);
+            char *fbuf = (char *)malloc((size_t)sz + 1);
+            if (!fbuf || fread(fbuf, 1, (size_t)sz, fp_r) != (size_t)sz) return 1;
+            fclose(fp_r);
+            fbuf[sz] = '\0';
+            const char *eof_m = strstr(fbuf, "<End of WFX File>");
+            FILE *fp_w = fopen(paths_chk[pass], "wb");
+            if (!fp_w || !eof_m) return 1;
+            fwrite(fbuf, 1, (size_t)(eof_m - fbuf), fp_w);
+            fprintf(fp_w, "%s<End of WFX File>\n", em_blocks[pass]);
+            fclose(fp_w);
+            free(fbuf);
+        }
+        qtaim_wfn *w9 = qtaim_wfn_load_wfx(em9_path, &st_em);
+        if (!w9 || st_em != QTAIM_OK) return 1;
+        qtaim_wfn_get_em_field(w9, &spec_out);
+        if (!spec_out.has_vec_potential || fabs(spec_out.vec_potential[2] - 0.7) > 1e-13) return 1;
+        qtaim_wfn_destroy(w9);
+        if (qtaim_wfn_load_wfx(em7_path, &st_em) != NULL || st_em != QTAIM_ERR_PARSE) {
+            fprintf(stderr, "FAIL: 7-real External Electromagnetic Fields should fail parse\n");
+            return 1;
+        }
+
+        /* Complex RT-TDDFT <Molecular Orbital Primitive Coefficients Imag> + Multi-frame append/load + truncation */
+        char cx_path[1024], traj_path[1024], trunc_path[1024];
+        snprintf(cx_path, sizeof(cx_path), "%s/test_h2p_complex_mo.wfx", QTAIM_BINARY_DIR);
+        snprintf(traj_path, sizeof(traj_path), "%s/test_h2p_traj.wfx", QTAIM_BINARY_DIR);
+        snprintf(trunc_path, sizeof(trunc_path), "%s/test_h2p_traj_trunc.wfx", QTAIM_BINARY_DIR);
+        {
+            double n0 = pow(2.0 * al / 3.14159265358979323846, 0.75);
+            double S_raw = pow(3.14159265358979323846 / (2.0 * al), 1.5);
+            double norm_c = c_mo * n0;
+            /* Unitary phase rotation e^{i phi} on MO gives complex coeffs with identical |psi|^2 density */
+            double phi = 0.6;
+            double c_re = norm_c * cos(phi), c_im = norm_c * sin(phi);
+            (void)S_raw;
+            FILE *fp = fopen(cx_path, "wb");
+            if (!fp) return 1;
+            fprintf(fp,
+                    "<Title>\n Complex RT-TDDFT H2+\n</Title>\n<Keywords>\n GTO\n</Keywords>\n"
+                    "<Number of Nuclei>\n 2\n</Number of Nuclei>\n"
+                    "<Number of Primitives>\n 2\n</Number of Primitives>\n"
+                    "<Number of Occupied Molecular Orbitals>\n 1\n</Number of Occupied Molecular Orbitals>\n"
+                    "<Number of Electrons>\n 1\n</Number of Electrons>\n"
+                    "<Nuclear Charges>\n 1.0\n 1.0\n</Nuclear Charges>\n"
+                    "<Nuclear Cartesian Coordinates>\n 0.0 0.0 0.0\n 0.0 0.0 %.15e\n</Nuclear Cartesian Coordinates>\n"
+                    "<Primitive Centers>\n 1 2\n</Primitive Centers>\n<Primitive Types>\n 1 1\n</Primitive Types>\n"
+                    "<Primitive Exponents>\n %.15e %.15e\n</Primitive Exponents>\n"
+                    "<Molecular Orbital Occupation Numbers>\n 1.0\n</Molecular Orbital Occupation Numbers>\n"
+                    "<Molecular Orbital Primitive Coefficients>\n<MO Number>\n 1\n</MO Number>\n %.15e %.15e\n</Molecular Orbital Primitive Coefficients>\n"
+                    "<Molecular Orbital Primitive Coefficients Imag>\n<MO Number>\n 1\n</MO Number>\n %.15e %.15e\n</Molecular Orbital Primitive Coefficients Imag>\n"
+                    "<QTAIM Extended WFX Version>\n QTAIM-WFX-3.0\n</QTAIM Extended WFX Version>\n"
+                    "<Time Units>\n FS\n</Time Units>\n<Time Step Index>\n 3\n</Time Step Index>\n<Time>\n 0.024188843265857\n</Time>\n"
+                    "<End of WFX File>\n",
+                    R, al, al, c_re, c_re, c_im, c_im);
+            fclose(fp);
+        }
+        double oerr_cx = 1.0;
+        int32_t st_cx = 0;
+        qtaim_wfn *w_cx = qtaim_wfn_load_file(cx_path, NULL, &oerr_cx, NULL, &st_cx);
+        if (!w_cx || st_cx != QTAIM_OK || oerr_cx > 1e-13) {
+            fprintf(stderr, "FAIL: complex MO load failed st=%d oerr=%.3e\n", (int)st_cx, oerr_cx);
+            return 1;
+        }
+        double r_cx = 0.0;
+        qtaim_eval_density_batch(ctx, w_cx, 1, probe, 0, 0, &r_cx, NULL, NULL, NULL, NULL, NULL);
+        if (fabs(r_cx - r_orig) > 1e-12) {
+            fprintf(stderr, "FAIL: complex MO |psi|^2 density mismatch diff=%.3e\n", fabs(r_cx - r_orig));
+            return 1;
+        }
+        qtaim_wfn_get_em_field(w_cx, &spec_out);
+        if (spec_out.time_step_index != 3 || fabs(spec_out.time_au - 1.0) > 1e-12) {
+            fprintf(stderr, "FAIL: FS time conversion mismatch time_au=%.12f\n", spec_out.time_au);
+            return 1;
+        }
+
+        /* Append frames -> trajectory of 3 frames and verify random-access frame loading */
+        const double xyz_f1[6] = {0.0, 0.0, 0.0, 0.0, 0.0, 2.2};
+        const double xyz_f2[6] = {0.0, 0.0, 0.0, 0.0, 0.0, 2.5};
+        qtaim_wfn *wf1 = qtaim_wfn_create_gto(2, Z_h2p, xyz_f1, 2, sh_a, sh_l, sh_n, exps_h, cfs_h, 0, 1, 1, occ1, C_h2p);
+        qtaim_wfn *wf2 = qtaim_wfn_create_gto(2, Z_h2p, xyz_f2, 2, sh_a, sh_l, sh_n, exps_h, cfs_h, 0, 1, 1, occ1, C_h2p);
+        qtaim_wfx_frame_meta m0 = {0, 0, 0.0, 0, 0};
+        qtaim_wfx_frame_meta m1 = {1, 10, 2.5, 1, 1};
+        qtaim_wfx_frame_meta m2 = {2, 20, 5.0, 0, 1};
+        qtaim_em_field_spec sf1 = {0}; sf1.efield[2] = 0.02;
+        qtaim_wfn_set_em_field(wf1, &sf1);
+        const double vf1[6] = {0.0, 0.0, -0.01, 0.0, 0.0, 0.01};
+        qtaim_wfn_set_nuclear_velocities(wf1, vf1);
+        qtaim_em_field_spec sf2 = {0}; sf2.efield[2] = 0.04;
+        qtaim_wfn_set_em_field(wf2, &sf2);
+        if (qtaim_wfn_write_wfx3(w_cx, traj_path) != QTAIM_OK) return 1;
+        (void)m0;
+        if (qtaim_wfx_append_frame(traj_path, wf1, &m1) != QTAIM_OK ||
+            qtaim_wfx_append_frame(traj_path, wf2, &m2) != QTAIM_OK) {
+            fprintf(stderr, "FAIL: qtaim_wfx_append_frame failed\n");
+            return 1;
+        }
+        int32_t st_fc = 0;
+        if (qtaim_wfx_frame_count(traj_path, &st_fc) != 3 || st_fc != QTAIM_OK) {
+            fprintf(stderr, "FAIL: trajectory frame_count != 3\n");
+            return 1;
+        }
+        qtaim_wfx_frame_meta gm = {0};
+        double v_chk[6] = {0.0};
+        qtaim_wfn *lf0 = qtaim_wfx_load_frame(traj_path, 0, &gm, &st_fc);
+        qtaim_wfn *lf1 = qtaim_wfx_load_frame(traj_path, 1, &gm, &st_fc);
+        if (!lf0 || !lf1 || st_fc != QTAIM_OK) {
+            fprintf(stderr, "FAIL: loading frames 0/1 failed\n");
+            return 1;
+        }
+        qtaim_wfn_get_frame_meta(lf1, &gm, v_chk);
+        qtaim_wfn_get_em_field(lf1, &spec_out);
+        if (gm.frame_index != 1 || gm.time_step_index != 10 || fabs(gm.time_au - 2.5) > 1e-13 ||
+            !gm.has_nuclear_velocities || fabs(v_chk[5] - 0.01) > 1e-13 ||
+            fabs(spec_out.efield[2] - 0.02) > 1e-13) {
+            fprintf(stderr, "FAIL: frame 1 metadata/velocities/field mismatch\n");
+            return 1;
+        }
+        if (qtaim_wfx_load_frame(traj_path, 3, NULL, &st_fc) != NULL || st_fc != QTAIM_ERR_RANGE) {
+            fprintf(stderr, "FAIL: out-of-range frame index should fail with QTAIM_ERR_RANGE\n");
+            return 1;
+        }
+        /* Truncated multi-frame file check */
+        {
+            FILE *fp_r = fopen(traj_path, "rb");
+            if (!fp_r) return 1;
+            fseek(fp_r, 0, SEEK_END);
+            long sz = ftell(fp_r);
+            fseek(fp_r, 0, SEEK_SET);
+            char *fbuf = (char *)malloc((size_t)sz + 1);
+            if (!fbuf || fread(fbuf, 1, (size_t)sz, fp_r) != (size_t)sz) return 1;
+            fclose(fp_r);
+            FILE *fp_w = fopen(trunc_path, "wb");
+            if (!fp_w) return 1;
+            fwrite(fbuf, 1, (size_t)(sz > 80 ? sz - 80 : sz / 2), fp_w);
+            fclose(fp_w);
+            free(fbuf);
+            if (qtaim_wfx_frame_count(trunc_path, &st_fc) != -1 || st_fc != QTAIM_ERR_PARSE) {
+                fprintf(stderr, "FAIL: truncated multi-frame trajectory should return QTAIM_ERR_PARSE\n");
+                return 1;
+            }
+        }
+        qtaim_wfn_destroy(lf0);
+        qtaim_wfn_destroy(lf1);
+        qtaim_wfn_destroy(wf1);
+        qtaim_wfn_destroy(wf2);
+        qtaim_wfn_destroy(w_cx);
+
+        /* Complex closed-shell 4e Be-like minimal check for complex exchange cumulant + pair density */
+        char cx2_path[1024];
+        snprintf(cx2_path, sizeof(cx2_path), "%s/test_h2_complex_closed.wfx", QTAIM_BINARY_DIR);
+        {
+            double n0 = pow(2.0 * al / 3.14159265358979323846, 0.75);
+            double S12_s = exp(-0.5 * al * R * R);
+            double cg = n0 / sqrt(2.0 * (1.0 + S12_s));
+            double cu = n0 / sqrt(2.0 * (1.0 - S12_s));
+            double phi0 = 0.35, phi1 = -0.5;
+            FILE *fp = fopen(cx2_path, "wb");
+            if (!fp) return 1;
+            fprintf(fp,
+                    "<Title>\n Complex Closed Shell H2-\n</Title>\n<Keywords>\n GTO\n</Keywords>\n"
+                    "<Number of Nuclei>\n 2\n</Number of Nuclei>\n"
+                    "<Number of Primitives>\n 2\n</Number of Primitives>\n"
+                    "<Number of Occupied Molecular Orbitals>\n 2\n</Number of Occupied Molecular Orbitals>\n"
+                    "<Number of Electrons>\n 4\n</Number of Electrons>\n"
+                    "<Nuclear Charges>\n 2.0\n 2.0\n</Nuclear Charges>\n"
+                    "<Nuclear Cartesian Coordinates>\n 0.0 0.0 0.0\n 0.0 0.0 %.15e\n</Nuclear Cartesian Coordinates>\n"
+                    "<Primitive Centers>\n 1 2\n</Primitive Centers>\n<Primitive Types>\n 1 1\n</Primitive Types>\n"
+                    "<Primitive Exponents>\n %.15e %.15e\n</Primitive Exponents>\n"
+                    "<Molecular Orbital Occupation Numbers>\n 2.0\n 2.0\n</Molecular Orbital Occupation Numbers>\n"
+                    "<Molecular Orbital Primitive Coefficients>\n"
+                    "<MO Number>\n 1\n</MO Number>\n %.15e %.15e\n"
+                    "<MO Number>\n 2\n</MO Number>\n %.15e %.15e\n"
+                    "</Molecular Orbital Primitive Coefficients>\n"
+                    "<Molecular Orbital Primitive Coefficients Imag>\n"
+                    "<MO Number>\n 1\n</MO Number>\n %.15e %.15e\n"
+                    "<MO Number>\n 2\n</MO Number>\n %.15e %.15e\n"
+                    "</Molecular Orbital Primitive Coefficients Imag>\n"
+                    "<QTAIM Extended WFX Version>\n QTAIM-WFX-3.0\n</QTAIM Extended WFX Version>\n"
+                    "<End of WFX File>\n",
+                    R, al, al,
+                    cg * cos(phi0), cg * cos(phi0), cu * cos(phi1), -cu * cos(phi1),
+                    cg * sin(phi0), cg * sin(phi0), cu * sin(phi1), -cu * sin(phi1));
+            fclose(fp);
+        }
+        double oerr_c2 = 1.0;
+        int32_t st_c2 = 0;
+        qtaim_wfn *w_c2 = qtaim_wfn_load_file(cx2_path, NULL, &oerr_c2, NULL, &st_c2);
+        const double occ2[2] = {2.0, 2.0};
+        const double Z_he2[2] = {2.0, 2.0};
+        double C_r2[4] = {1.0 / sqrt(2.0 * (1.0 + S12)), 1.0 / sqrt(2.0 * (1.0 + S12)),
+                          1.0 / sqrt(2.0 * (1.0 - S12)), -1.0 / sqrt(2.0 * (1.0 - S12))};
+        qtaim_wfn *w_ref2 = qtaim_wfn_create_gto(
+            2, Z_he2, xyz_h2p, 2, sh_a, sh_l, sh_n, exps_h, cfs_h, 0, 1, 2, occ2, C_r2);
+        if (!w_c2 || !w_ref2 || st_c2 != QTAIM_OK || oerr_c2 > 1e-13) return 1;
+        if (qtaim_wfn_set_rhf_exchange_cumulant(w_ref2) != QTAIM_OK) return 1;
+        int32_t tier_c2 = 0;
+        if (qtaim_wfn_xc_info(w_c2, &tier_c2, NULL, NULL) != QTAIM_OK || tier_c2 != QTAIM_XC_HF_EXCHANGE) {
+            fprintf(stderr, "FAIL: complex closed-shell xc tier=%d\n", (int)tier_c2);
+            return 1;
+        }
+        qtaim_atom_result atoms_c2[2], atoms_r2[2];
+        double delta_c2[4], delta_r2[4], sum_c2[8], sum_r2[8];
+        if (qtaim_integrate_basins(ctx, w_c2, 8, 12, 16, 1, atoms_c2, delta_c2, sum_c2) != QTAIM_OK ||
+            qtaim_integrate_basins(ctx, w_ref2, 8, 12, 16, 1, atoms_r2, delta_r2, sum_r2) != QTAIM_OK ||
+            fabs(atoms_c2[0].N - atoms_r2[0].N) > 1e-11 ||
+            fabs(atoms_c2[0].E_IQA - atoms_r2[0].E_IQA) > 1e-11 ||
+            fabs(delta_c2[1] - delta_r2[1]) > 1e-11) {
+            fprintf(stderr, "FAIL: complex closed-shell IQA/DI mismatch E_IQA=(%.12e vs %.12e)\n",
+                    atoms_c2[0].E_IQA, atoms_r2[0].E_IQA);
+            return 1;
+        }
+        qtaim_wfn_destroy(w_c2);
+        qtaim_wfn_destroy(w_ref2);
+    }
+
     qtaim_ctx_destroy(ctx);
-    printf("PASS: Keith types, Wide-WFN and WFX-3.0 round trips, d-shell repair, raw primitives\n");
+    printf("PASS: Keith types, Wide-WFN and WFX-3.0 round trips, d-shell repair, raw primitives, EM/pulses/frames\n");
     return 0;
 }

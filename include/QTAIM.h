@@ -689,6 +689,113 @@ QTAIM_API int32_t qtaim_selector_tier_of_marks(const int32_t marks[5]);
 QTAIM_API int32_t qtaim_wfn_write_wide_wfn(const qtaim_wfn *wfn, const char *path);
 QTAIM_API int32_t qtaim_wfn_write_wfx3(const qtaim_wfn *wfn, const char *path);
 
+/* QTAIM-WFX-3.0 Electromagnetic Fields, Pulses, Frequency Response RDMs & Trajectory Frames */
+enum qtaim_em_envelope {
+    QTAIM_EM_ENV_STATIC      = 0,
+    QTAIM_EM_ENV_CW          = 1, /* A * cos(omega*(t - t0) + phase) */
+    QTAIM_EM_ENV_GAUSSIAN    = 2, /* A * exp(-0.5*((t - t0)/sigma)^2) * cos(...) */
+    QTAIM_EM_ENV_SIN2        = 3, /* A * sin^2(pi*(t - t0)/dur) * cos(...) inside [t0, t0+dur] */
+    QTAIM_EM_ENV_TRAPEZOIDAL = 4  /* 10% ramp-up, 80% flat-top, 10% ramp-down over [t0, t0+dur] */
+};
+
+typedef struct qtaim_em_pulse_mode {
+    int32_t envelope;        /* enum qtaim_em_envelope */
+    double  omega_au;
+    double  damping_au;
+    double  t0_au;
+    double  duration_au;     /* sigma (GAUSSIAN) or full pulse width (SIN2 / TRAPEZOIDAL) */
+    double  phase_rad;
+    double  e_re[3];
+    double  e_im[3];
+    double  b_re[3];
+    double  b_im[3];
+    double  a_re[3];
+    double  a_im[3];
+} qtaim_em_pulse_mode;
+
+typedef struct qtaim_em_field_spec {
+    double   efield[3];
+    double   bfield[3];
+    double   gauge_origin[3];
+    int32_t  has_gauge_origin;
+    double   vec_potential[3];
+    int32_t  has_vec_potential;
+    int32_t  london_giao;
+    double   time_au;
+    int32_t  time_step_index;
+    int32_t  n_pulse_modes;
+} qtaim_em_field_spec;
+
+typedef struct qtaim_freq_response_meta {
+    int32_t block_index;
+    char    label[64];
+    double  omega_au;
+    double  damping_au;
+    int32_t is_4c;
+    int32_t dim;
+} qtaim_freq_response_meta;
+
+typedef struct qtaim_wfx_frame_meta {
+    int32_t frame_index;
+    int32_t time_step_index;
+    double  time_au;
+    int32_t has_nuclear_velocities;
+    int32_t has_external_field;
+} qtaim_wfx_frame_meta;
+
+QTAIM_API int32_t qtaim_wfn_get_em_field(const qtaim_wfn *wfn, qtaim_em_field_spec *spec_out);
+QTAIM_API int32_t qtaim_wfn_set_em_field(qtaim_wfn *wfn, const qtaim_em_field_spec *spec);
+QTAIM_API int32_t qtaim_wfn_get_em_pulse_modes(
+    const qtaim_wfn *wfn, int32_t *n_modes_out, int32_t capacity, qtaim_em_pulse_mode *modes_out);
+QTAIM_API int32_t qtaim_wfn_set_em_pulse_modes(
+    qtaim_wfn *wfn, int32_t n_modes, const qtaim_em_pulse_mode *modes);
+
+QTAIM_API int32_t qtaim_wfx_4c_density_get_em_field(
+    const qtaim_wfx_4c_density *density, qtaim_em_field_spec *spec_out);
+QTAIM_API int32_t qtaim_wfx_4c_density_get_em_pulse_modes(
+    const qtaim_wfx_4c_density *density, int32_t *n_modes_out, int32_t capacity, qtaim_em_pulse_mode *modes_out);
+
+QTAIM_API int32_t qtaim_em_field_eval_point(
+    const qtaim_em_field_spec *spec,
+    int32_t n_modes,
+    const qtaim_em_pulse_mode *modes,
+    double time_au,
+    const double xyz_bohr[3],
+    double e_out3[3],
+    double b_out3[3],
+    double a_out3[3]);
+
+QTAIM_API int32_t qtaim_wfn_freq_response_1rdm_count(const qtaim_wfn *wfn);
+QTAIM_API int32_t qtaim_wfn_get_freq_response_1rdm(
+    const qtaim_wfn *wfn, int32_t index, qtaim_freq_response_meta *meta_out,
+    int32_t capacity, double *re_out, double *im_out);
+QTAIM_API int32_t qtaim_wfn_freq_response_2rdm_count(const qtaim_wfn *wfn);
+QTAIM_API int32_t qtaim_wfn_get_freq_response_2rdm(
+    const qtaim_wfn *wfn, int32_t index, qtaim_freq_response_meta *meta_out,
+    int32_t capacity, double *re_out, double *im_out);
+
+QTAIM_API int32_t qtaim_wfx_4c_density_freq_response_1rdm_count(const qtaim_wfx_4c_density *density);
+QTAIM_API int32_t qtaim_wfx_4c_density_get_freq_response_1rdm(
+    const qtaim_wfx_4c_density *density, int32_t index, qtaim_freq_response_meta *meta_out,
+    int32_t capacity, double *re_out, double *im_out);
+QTAIM_API int32_t qtaim_wfx_4c_density_freq_response_2rdm_count(const qtaim_wfx_4c_density *density);
+QTAIM_API int32_t qtaim_wfx_4c_density_get_freq_response_2rdm(
+    const qtaim_wfx_4c_density *density, int32_t index, qtaim_freq_response_meta *meta_out,
+    int32_t capacity, double *re_out, double *im_out);
+
+QTAIM_API int32_t qtaim_wfx_frame_count(const char *wfx_path, int32_t *status_out);
+QTAIM_API qtaim_wfn *qtaim_wfx_load_frame(
+    const char *wfx_path, int32_t frame_index, qtaim_wfx_frame_meta *meta_out, int32_t *status_out);
+QTAIM_API int32_t qtaim_wfn_get_frame_meta(
+    const qtaim_wfn *wfn, qtaim_wfx_frame_meta *meta_out, double *vel_out3n);
+QTAIM_API int32_t qtaim_wfn_set_nuclear_velocities(qtaim_wfn *wfn, const double *vel_3n);
+QTAIM_API int32_t qtaim_wfx_4c_frame_count(const char *wfx_path, int32_t *status_out);
+QTAIM_API qtaim_wfx_4c_density *qtaim_wfx_4c_load_frame(
+    const char *wfx_path, int32_t frame_index, int32_t wfx_state, const char *density_kind,
+    qtaim_wfx_frame_meta *meta_out, int32_t *status_out);
+QTAIM_API int32_t qtaim_wfx_append_frame(
+    const char *wfx_path, const qtaim_wfn *frame_wfn, const qtaim_wfx_frame_meta *meta);
+
 QTAIM_API int32_t qtaim_wfn_nao(const qtaim_wfn *wfn);
 QTAIM_API int32_t qtaim_wfn_natoms(const qtaim_wfn *wfn);
 QTAIM_API double  qtaim_wfn_nelec(const qtaim_wfn *wfn);

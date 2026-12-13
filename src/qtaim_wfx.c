@@ -235,6 +235,59 @@ static int qtaim_block_ints(const char *buf, const char *open, const char *close
     return p && qtaim_read_ints(&p, n, out) && qtaim_expect(&p, close);
 }
 
+#define QTAIM_WFX_PI 3.14159265358979323846
+#define QTAIM_FS_PER_AU 0.024188843265857
+
+typedef struct qtaim_em_target {
+    double *efield;
+    double *bfield;
+    double *gauge_origin;
+    int32_t *has_gauge_origin;
+    double *vec_potential;
+    int32_t *has_vec_potential;
+    int32_t *london_giao;
+    double *time_au;
+    int32_t *time_step_index;
+    int32_t *has_ext_field_frame;
+    int32_t *n_pulse_modes;
+    qtaim_em_pulse_mode **pulse_modes;
+    int32_t *n_freq1;
+    void **freq1_blocks;
+    int32_t *n_freq2;
+    void **freq2_blocks;
+    double **nuclear_vel;
+    int32_t n_atoms;
+} qtaim_em_target;
+
+QTAIM_INTERNAL void qtaim_freq_rdm_blocks_free(void *blocks_vp, int32_t count)
+{
+    if (!blocks_vp) return;
+    qtaim_freq_rdm_block *blocks = (qtaim_freq_rdm_block *)blocks_vp;
+    for (int32_t i = 0; i < count; ++i) {
+        free(blocks[i].re);
+        free(blocks[i].im);
+    }
+    free(blocks);
+}
+
+static int qtaim_wfx_repeated_blocks_closed(const char *buf, const char *name)
+{
+    char open[96], close[96];
+    if (snprintf(open, sizeof(open), "<%s>", name) >= (int)sizeof(open) ||
+        snprintf(close, sizeof(close), "</%s>", name) >= (int)sizeof(close)) return 0;
+    size_t open_len = strlen(open), close_len = strlen(close);
+    const char *p = buf;
+    while ((p = strstr(p, open)) != NULL) {
+        const char *after_open = p + open_len;
+        const char *c = strstr(after_open, close);
+        if (!c) return 0;
+        const char *next_o = strstr(after_open, open);
+        if (next_o && next_o < c) return 0;
+        p = c + close_len;
+    }
+    return 1;
+}
+
 /* Every block the loader looks at must be closed where it is opened; the extended formats also end with a marker */
 static int qtaim_wfx_is_complete(const char *buf)
 {
@@ -242,20 +295,31 @@ static int qtaim_wfx_is_complete(const char *buf)
         "Number of Nuclei", "Number of Primitives", "Number of Occupied Molecular Orbitals", "Number of Electrons",
         "Nuclear Charges", "Nuclear Cartesian Coordinates", "Primitive Centers", "Primitive Types",
         "Primitive Exponents", "Molecular Orbital Occupation Numbers", "Molecular Orbital Spin Types",
-        "Molecular Orbital Primitive Coefficients", "Primitive Exponents Lx Ly Lz", "Extended MO Count",
+        "Molecular Orbital Primitive Coefficients", "Molecular Orbital Primitive Coefficients Imag",
+        "Primitive Exponents Lx Ly Lz", "Extended MO Count",
         "Extended MO Primitive Coefficients", "State Specific 1-RDMs", "Active 2-RDMs",
-        "External Electromagnetic Fields", "Number of EDF Primitives", "EDF Primitive Centers",
+        "External Electromagnetic Fields", "External Field", "Field Gauge Origin",
+        "External Vector Potential", "London GIAO Flag",
+        "Frequency Dependent Electromagnetic Fields", "Frequency Response 1-RDMs", "Frequency Response 2-RDMs",
+        "Time-Dependent Wavefunction Frames", "Number of Frames", "Time", "Time Step Index", "Time Units",
+        "Nuclear Velocities",
+        "Number of EDF Primitives", "EDF Primitive Centers",
         "EDF Primitive Types", "EDF Primitive Exponents", "EDF Primitive Coefficients",
         "Relativistic 4c and X2C Spinor Blocks", "Relativistic Hamiltonian", "Quaternion Kramers Spinor Basis",
         "Kramers State Specific Spinor 1-RDMs", "Kramers State Specific Active 2-RDMs",
-        "Active Spinor Map", "KRDM Block", "K2RDM Block",
-        "QTAIM Pair Density Unavailable"};
-    char open[64], close[64];
+        "Active Spinor Map", "QTAIM Pair Density Unavailable"};
+    static const char *const rep_names[] = {
+        "Frame", "EM Mode", "FRDM1 Block", "FRDM2 Block", "KRDM Block", "K2RDM Block",
+        "RDM Block", "2RDM Block", "Real Part", "Imag Part"};
+    char open[96], close[96];
     for (size_t i = 0; i < sizeof(names) / sizeof(names[0]); ++i) {
-        snprintf(open, sizeof(open), "<%s>", names[i]);
-        snprintf(close, sizeof(close), "</%s>", names[i]);
+        if (snprintf(open, sizeof(open), "<%s>", names[i]) >= (int)sizeof(open) ||
+            snprintf(close, sizeof(close), "</%s>", names[i]) >= (int)sizeof(close)) return 0;
         const char *p = strstr(buf, open);
         if (p && !strstr(p, close)) return 0;
+    }
+    for (size_t i = 0; i < sizeof(rep_names) / sizeof(rep_names[0]); ++i) {
+        if (!qtaim_wfx_repeated_blocks_closed(buf, rep_names[i])) return 0;
     }
     if ((strstr(buf, "<QTAIM Extended WFX Version>") || strstr(buf, "<PGA Extended WFX Version>")) &&
         !strstr(buf, "<End of WFX File>")) {
@@ -285,16 +349,23 @@ static double qtaim_check_mo_orthonormality(const qtaim_wfn *wfn)
     double max_err = 0.0;
     for (int32_t p = 0; p < nmo; ++p) {
         const double *cp = wfn->no_C + (size_t)p * (size_t)nao;
+        const double *cp_im = wfn->mo_C_im ? wfn->mo_C_im + (size_t)p * (size_t)nao : NULL;
         for (int32_t q = 0; q <= p; ++q) {
             const double *cq = wfn->no_C + (size_t)q * (size_t)nao;
-            double ov = 0.0;
+            const double *cq_im = wfn->mo_C_im ? wfn->mo_C_im + (size_t)q * (size_t)nao : NULL;
+            double ov = 0.0, ov_im = 0.0;
             for (int32_t mu = 0; mu < nao; ++mu) {
-                double row_s = 0.0;
+                double row_s = 0.0, row_s_im = 0.0;
                 const double *s_row = S + (size_t)mu * (size_t)nao;
                 for (int32_t nu = 0; nu < nao; ++nu) {
                     row_s += s_row[nu] * cq[nu];
+                    if (cq_im) row_s_im += s_row[nu] * cq_im[nu];
                 }
                 ov += cp[mu] * row_s;
+                if (cp_im && cq_im) {
+                    ov += cp_im[mu] * row_s_im;
+                    ov_im += cp[mu] * row_s_im - cp_im[mu] * row_s;
+                }
             }
             /* Note: for fractional natural orbitals, <phi_p | phi_q> = delta_{pq} (unit-norm orbitals) */
             if (wfn->no_spin && wfn->no_spin[p] != QTAIM_SPIN_ANY && wfn->no_spin[q] != QTAIM_SPIN_ANY &&
@@ -302,7 +373,7 @@ static double qtaim_check_mo_orthonormality(const qtaim_wfn *wfn)
                 continue; /* alpha and beta spatial orbitals need not be orthogonal */
             }
             double target = (p == q) ? 1.0 : 0.0;
-            double err = fabs(ov - target);
+            double err = cp_im ? hypot(ov - target, ov_im) : fabs(ov - target);
             if (err > max_err) max_err = err;
         }
     }
@@ -392,6 +463,7 @@ static qtaim_wfn *qtaim_finalize_raw_prim_wfn(
     int32_t n_mo,
     double *occ,
     double *mo_C,
+    double *mo_C_im, /* nullable [n_mo * n_prims]; owned by the handle */
     const double *rdm1_mo_override, /* nullable [n_mo * n_mo] */
     int32_t check_unit_mos,
     uint8_t *mo_spin, /* nullable [n_mo], QTAIM_SPIN_*; owned by the handle */
@@ -401,11 +473,13 @@ static qtaim_wfn *qtaim_finalize_raw_prim_wfn(
 {
     qtaim_wfn *wfn = (qtaim_wfn *)calloc(1, sizeof(qtaim_wfn));
     if (!wfn) {
+        free(mo_C_im);
         free(mo_spin);
         if (status_out) *status_out = QTAIM_ERR_NOMEM;
         return NULL;
     }
     wfn->no_spin = mo_spin;
+    wfn->mo_C_im = mo_C_im;
     wfn->pair_unavailable = 1; /* until a setter delivers a pair density */
     wfn->n_atoms = n_atoms;
     wfn->cart = 1;
@@ -465,27 +539,31 @@ static qtaim_wfn *qtaim_finalize_raw_prim_wfn(
         double *ev = (double *)calloc((size_t)n_mo, sizeof(double));
         double *U  = (double *)calloc((size_t)(n_mo * n_mo), sizeof(double));
         double *C_new = (double *)calloc((size_t)(n_mo * n_prims), sizeof(double));
-        if (ev && U && C_new && qtaim_dsyev(n_mo, rdm1_mo_override, ev, U) == QTAIM_OK) {
+        double *C_im_new = mo_C_im ? (double *)calloc((size_t)(n_mo * n_prims), sizeof(double)) : NULL;
+        if (ev && U && C_new && (!mo_C_im || C_im_new) && qtaim_dsyev(n_mo, rdm1_mo_override, ev, U) == QTAIM_OK) {
             for (int32_t j = 0; j < n_mo; ++j) {
                 int32_t src = n_mo - 1 - j;
                 occ[j] = ev[src];
                 for (int32_t ip = 0; ip < n_prims; ++ip) {
-                    double acc = 0.0;
+                    double acc = 0.0, acc_im = 0.0;
                     for (int32_t p = 0; p < n_mo; ++p) {
                         acc += U[p * n_mo + src] * mo_C[p * n_prims + ip];
+                        if (mo_C_im) acc_im += U[p * n_mo + src] * mo_C_im[p * n_prims + ip];
                     }
                     C_new[j * n_prims + ip] = acc;
+                    if (C_im_new) C_im_new[j * n_prims + ip] = acc_im;
                 }
             }
             memcpy(mo_C, C_new, (size_t)(n_mo * n_prims) * sizeof(double));
+            if (mo_C_im && C_im_new) memcpy(mo_C_im, C_im_new, (size_t)(n_mo * n_prims) * sizeof(double));
         } else {
-            int32_t rc = (ev && U && C_new) ? QTAIM_ERR_CONVERGE : QTAIM_ERR_NOMEM;
-            free(ev); free(U); free(C_new);
+            int32_t rc = (ev && U && C_new && (!mo_C_im || C_im_new)) ? QTAIM_ERR_CONVERGE : QTAIM_ERR_NOMEM;
+            free(ev); free(U); free(C_new); free(C_im_new);
             qtaim_wfn_destroy(wfn);
             if (status_out) *status_out = rc;
             return NULL;
         }
-        free(ev); free(U); free(C_new);
+        free(ev); free(U); free(C_new); free(C_im_new);
     }
 
     double nelec = 0.0;
@@ -494,7 +572,9 @@ static qtaim_wfn *qtaim_finalize_raw_prim_wfn(
 
     /* no occupied orbital may use a primitive above the bound of the density code */
     for (int32_t im = 0; im < n_mo; ++im) {
-        if (occ[im] != 0.0 && qtaim_vector_above_density_l(wfn, mo_C + (size_t)im * n_prims)) {
+        if (occ[im] != 0.0 &&
+            (qtaim_vector_above_density_l(wfn, mo_C + (size_t)im * n_prims) ||
+             (mo_C_im && qtaim_vector_above_density_l(wfn, mo_C_im + (size_t)im * n_prims)))) {
             qtaim_wfn_destroy(wfn);
             if (status_out) *status_out = QTAIM_ERR_UNSUPPORTED;
             return NULL;
@@ -515,6 +595,9 @@ static qtaim_wfn *qtaim_finalize_raw_prim_wfn(
             double s = 0.0;
             for (int32_t im = 0; im < n_mo; ++im) {
                 s += occ[im] * mo_C[(size_t)im * n_prims + mu] * mo_C[(size_t)im * n_prims + nu];
+                if (mo_C_im) {
+                    s += occ[im] * mo_C_im[(size_t)im * n_prims + mu] * mo_C_im[(size_t)im * n_prims + nu];
+                }
             }
             wfn->dm1_ao[(size_t)mu * n_prims + nu] = s;
         }
@@ -966,7 +1049,7 @@ static qtaim_wfn *qtaim_parse_wfn_or_wide(
 
     qtaim_wfn *wfn = qtaim_finalize_raw_prim_wfn(
         n_atoms, Z, xyz, n_prims, p_ctr, p_typ, NULL, p_exp,
-        n_mo, occ, mo_C, NULL, 1, NULL, ortho_err_out, perm_repaired_out, status_out);
+        n_mo, occ, mo_C, NULL, NULL, 1, NULL, ortho_err_out, perm_repaired_out, status_out);
     free(p_ctr); free(p_typ); free(p_exp);
     if (wfn && withheld && wfn->nelec > 1.0 + 1e-10) {
         wfn->no_exchange = 1;
@@ -975,76 +1058,133 @@ static qtaim_wfn *qtaim_parse_wfn_or_wide(
     return wfn;
 }
 
-static qtaim_wfn *qtaim_wfn_load_file_selected(
-    const char *path,
+static char *qtaim_wfx_read_entire_file(const char *path, size_t *len_out, int32_t *status_out);
+static int qtaim_wfx_has_frames(const char *buf);
+static int32_t qtaim_wfx_materialize_frame(
+    const char *buf, size_t len, int32_t frame_index,
+    char **mat_buf_out, size_t *mat_len_out, qtaim_wfx_frame_meta *meta_out, int32_t *status_out);
+static int32_t qtaim_wfx_parse_em_extensions(const char *buf, size_t len, qtaim_em_target *tgt);
+
+static qtaim_em_target qtaim_wfx_bind_wfn_em(qtaim_wfn *wfn)
+{
+    qtaim_em_target tgt = {0};
+    tgt.efield = wfn->ext_efield;
+    tgt.bfield = wfn->ext_bfield;
+    tgt.gauge_origin = wfn->em_gauge_origin;
+    tgt.has_gauge_origin = &wfn->em_has_gauge_origin;
+    tgt.vec_potential = wfn->em_vec_potential;
+    tgt.has_vec_potential = &wfn->em_has_vec_potential;
+    tgt.london_giao = &wfn->em_london_giao;
+    tgt.time_au = &wfn->em_time_au;
+    tgt.time_step_index = &wfn->em_time_step_index;
+    tgt.has_ext_field_frame = &wfn->has_ext_field_frame;
+    tgt.n_pulse_modes = &wfn->em_n_pulse_modes;
+    tgt.pulse_modes = &wfn->em_pulse_modes;
+    tgt.n_freq1 = &wfn->n_freq1;
+    tgt.freq1_blocks = &wfn->freq1_blocks;
+    tgt.n_freq2 = &wfn->n_freq2;
+    tgt.freq2_blocks = &wfn->freq2_blocks;
+    tgt.nuclear_vel = &wfn->nuclear_vel;
+    tgt.n_atoms = wfn->n_atoms;
+    return tgt;
+}
+
+static qtaim_em_target qtaim_wfx_bind_4c_em(qtaim_wfx_4c_density *density)
+{
+    qtaim_em_target tgt = {0};
+    tgt.efield = density->em_efield;
+    tgt.bfield = density->em_bfield;
+    tgt.gauge_origin = density->em_gauge_origin;
+    tgt.has_gauge_origin = &density->em_has_gauge_origin;
+    tgt.vec_potential = density->em_vec_potential;
+    tgt.has_vec_potential = &density->em_has_vec_potential;
+    tgt.london_giao = &density->em_london_giao;
+    tgt.time_au = &density->em_time_au;
+    tgt.time_step_index = &density->em_time_step_index;
+    tgt.has_ext_field_frame = &density->em_has_field_frame;
+    tgt.n_pulse_modes = &density->em_n_pulse_modes;
+    tgt.pulse_modes = &density->em_pulse_modes;
+    tgt.n_freq1 = &density->n_freq1;
+    tgt.freq1_blocks = &density->freq1_blocks;
+    tgt.n_freq2 = &density->n_freq2;
+    tgt.freq2_blocks = &density->freq2_blocks;
+    tgt.nuclear_vel = &density->nuclear_vel;
+    tgt.n_atoms = density->n_atoms;
+    return tgt;
+}
+
+static qtaim_wfn *qtaim_wfn_load_buffer_selected(
+    const char *raw_buf,
+    size_t raw_len,
     int32_t *format_out,
     double *ortho_err_out,
     int32_t *perm_repaired_out,
     int32_t want_state,
     int32_t want_kind,
+    int32_t frame_index,
+    qtaim_wfx_frame_meta *meta_out,
     int32_t *status_out)
 {
     if (status_out) *status_out = QTAIM_OK;
     if (format_out) *format_out = QTAIM_FMT_UNKNOWN;
     if (ortho_err_out) *ortho_err_out = 0.0;
     if (perm_repaired_out) *perm_repaired_out = 0;
-    if (!path) {
-        if (status_out) *status_out = QTAIM_ERR_ARG;
-        return NULL;
-    }
-
-    FILE *fp = fopen(path, "rb");
-    if (!fp) {
-        if (status_out) *status_out = QTAIM_ERR_IO;
-        return NULL;
-    }
-    fseek(fp, 0, SEEK_END);
-    long sz = ftell(fp);
-    fseek(fp, 0, SEEK_SET);
-    if (sz <= 0) {
-        fclose(fp);
+    if (!raw_buf || raw_len == 0) {
         if (status_out) *status_out = QTAIM_ERR_PARSE;
         return NULL;
     }
-    char *buf = (char *)malloc((size_t)sz + 1);
-    if (!buf) {
-        fclose(fp);
-        if (status_out) *status_out = QTAIM_ERR_NOMEM;
-        return NULL;
-    }
-    size_t nread = fread(buf, 1, (size_t)sz, fp);
-    fclose(fp);
-    buf[nread] = '\0';
 
     /* Dispatch between XML-like .wfx / QTAIM-WFX-3.0 and .wfn / Wide-WFN */
-    if (!strstr(buf, "<Number of Nuclei>")) {
-        if (want_state) {
-            free(buf);
-            if (status_out) *status_out = QTAIM_ERR_UNSUPPORTED;
+    if (!strstr(raw_buf, "<Number of Nuclei>")) {
+        if (want_state || frame_index != 0) {
+            if (status_out) *status_out = want_state ? QTAIM_ERR_UNSUPPORTED : QTAIM_ERR_RANGE;
             return NULL;
         }
-        qtaim_wfn *res = qtaim_parse_wfn_or_wide(buf, format_out, ortho_err_out, perm_repaired_out, status_out);
-        free(buf);
+        qtaim_wfn *res = qtaim_parse_wfn_or_wide(raw_buf, format_out, ortho_err_out, perm_repaired_out, status_out);
+        if (res && meta_out) {
+            memset(meta_out, 0, sizeof(*meta_out));
+        }
         return res;
     }
 
     if (format_out) {
-        if (strstr(buf, "<QTAIM Extended WFX Version>")) *format_out = QTAIM_FMT_QTAIM_WFX_3;
-        else if (strstr(buf, "<PGA Extended WFX Version>")) *format_out = QTAIM_FMT_PGA_WFX_2_0;
+        if (strstr(raw_buf, "<QTAIM Extended WFX Version>")) *format_out = QTAIM_FMT_QTAIM_WFX_3;
+        else if (strstr(raw_buf, "<PGA Extended WFX Version>")) *format_out = QTAIM_FMT_PGA_WFX_2_0;
         else *format_out = QTAIM_FMT_WFX_1_0;
     }
 
     /* the scalar orbitals of a four-component file are its large component alone */
-    if (qtaim_wfx_is_four_component(buf)) {
-        free(buf);
+    if (qtaim_wfx_is_four_component(raw_buf)) {
         if (status_out) *status_out = QTAIM_ERR_UNSUPPORTED;
         return NULL;
     }
-    if (!qtaim_wfx_is_complete(buf)) {
-        free(buf);
+    if (!qtaim_wfx_is_complete(raw_buf)) {
         if (status_out) *status_out = QTAIM_ERR_PARSE;
         return NULL;
     }
+
+    char *mat_buf = NULL;
+    size_t mat_len = 0;
+    const char *buf = raw_buf;
+    size_t buf_len = raw_len;
+    qtaim_wfx_frame_meta local_meta = {0};
+    int has_frames = qtaim_wfx_has_frames(raw_buf);
+    if (has_frames) {
+        int32_t frc = qtaim_wfx_materialize_frame(raw_buf, raw_len, frame_index, &mat_buf, &mat_len,
+                                                  &local_meta, status_out);
+        if (frc != QTAIM_OK) return NULL;
+        buf = mat_buf;
+        buf_len = mat_len;
+        if (!qtaim_wfx_is_complete(buf)) {
+            free(mat_buf);
+            if (status_out) *status_out = QTAIM_ERR_PARSE;
+            return NULL;
+        }
+    } else if (frame_index != 0) {
+        if (status_out) *status_out = QTAIM_ERR_RANGE;
+        return NULL;
+    }
+
     int spinor = qtaim_wfx_is_spinor(buf);
     int spin_free = spinor && qtaim_wfx_is_spin_free(buf);
 
@@ -1052,7 +1192,7 @@ static qtaim_wfn *qtaim_wfn_load_file_selected(
     const char *p_npr = qtaim_find_xml_tag(buf, "<Number of Primitives>");
     const char *p_nmo = qtaim_find_xml_tag(buf, "<Number of Occupied Molecular Orbitals>");
     if (!p_nat || !p_npr || !p_nmo) {
-        free(buf);
+        free(mat_buf);
         if (status_out) *status_out = QTAIM_ERR_PARSE;
         return NULL;
     }
@@ -1065,14 +1205,14 @@ static qtaim_wfn *qtaim_wfn_load_file_selected(
     const char *p_ext_cf = qtaim_find_xml_tag(buf, "<Extended MO Primitive Coefficients>");
     const char *p_ss_rdm = qtaim_find_xml_tag(buf, "<State Specific 1-RDMs>");
     if (want_state && (!p_ss_rdm || !p_ext_mo || !p_ext_cf)) {
-        free(buf);
+        free(mat_buf);
         if (status_out) *status_out = p_ss_rdm ? QTAIM_ERR_PARSE : QTAIM_ERR_UNSUPPORTED;
         return NULL;
     }
     int32_t n_mo = (p_ext_mo && p_ext_cf && p_ss_rdm) ? (int32_t)strtol(p_ext_mo, NULL, 10) : n_mo_occ;
 
-    if (!qtaim_counts_ok(n_atoms, n_prims, n_mo, strlen(buf)) || n_mo_occ <= 0 || n_mo_occ > n_mo) {
-        free(buf);
+    if (!qtaim_counts_ok(n_atoms, n_prims, n_mo, buf_len) || n_mo_occ <= 0 || n_mo_occ > n_mo) {
+        free(mat_buf);
         if (status_out) *status_out = QTAIM_ERR_PARSE;
         return NULL;
     }
@@ -1084,6 +1224,8 @@ static qtaim_wfn *qtaim_wfn_load_file_selected(
     double  *p_exp = (double *)calloc((size_t)n_prims, sizeof(double));
     double  *occ   = (double *)calloc((size_t)n_mo, sizeof(double));
     double  *mo_C  = (double *)calloc((size_t)(n_mo * n_prims), sizeof(double));
+    const char *s_moc_im = qtaim_find_xml_tag(buf, "<Molecular Orbital Primitive Coefficients Imag>");
+    double  *mo_C_im = s_moc_im ? (double *)calloc((size_t)(n_mo * n_prims), sizeof(double)) : NULL;
 
     const char *s_moc = (p_ext_mo && p_ext_cf && p_ss_rdm)
         ? p_ext_cf
@@ -1095,7 +1237,7 @@ static qtaim_wfn *qtaim_wfn_load_file_selected(
     int32_t wfx_state = 0, density_kind = 0;
     int32_t fail = QTAIM_OK;
 
-    if (!Z || !xyz || !p_ctr || !p_typ || !p_exp || !occ || !mo_C) {
+    if (!Z || !xyz || !p_ctr || !p_typ || !p_exp || !occ || !mo_C || (s_moc_im && !mo_C_im)) {
         fail = QTAIM_ERR_NOMEM;
     } else if (!s_moc ||
                !qtaim_block_reals(buf, "<Nuclear Charges>", "</Nuclear Charges>", (size_t)n_atoms, Z) ||
@@ -1123,6 +1265,21 @@ static qtaim_wfn *qtaim_wfn_load_file_selected(
         }
     }
     if (fail == QTAIM_OK && !qtaim_expect(&cur, moc_end)) fail = QTAIM_ERR_PARSE;
+
+    if (fail == QTAIM_OK && s_moc_im) {
+        const char *cur_im = s_moc_im;
+        for (int32_t im = 0; fail == QTAIM_OK && im < n_mo; ++im) {
+            int32_t number = 0;
+            if (!qtaim_expect(&cur_im, "<MO Number>") || !qtaim_read_ints(&cur_im, 1, &number) ||
+                !qtaim_expect(&cur_im, "</MO Number>") ||
+                !qtaim_read_reals(&cur_im, (size_t)n_prims, mo_C_im + (size_t)im * n_prims)) {
+                fail = QTAIM_ERR_PARSE;
+            }
+        }
+        if (fail == QTAIM_OK && !qtaim_expect(&cur_im, "</Molecular Orbital Primitive Coefficients Imag>")) {
+            fail = QTAIM_ERR_PARSE;
+        }
+    }
 
     /* Optional <Primitive Exponents Lx Ly Lz> for l >= 5 */
     if (fail == QTAIM_OK && strstr(buf, "<Primitive Exponents Lx Ly Lz>")) {
@@ -1161,8 +1318,8 @@ static qtaim_wfn *qtaim_wfn_load_file_selected(
         }
     }
     if (fail != QTAIM_OK) {
-        free(Z); free(xyz); free(p_ctr); free(p_typ); free(p_exp); free(occ); free(mo_C);
-        free(p_lxyz); free(rdm_override); free(buf);
+        free(Z); free(xyz); free(p_ctr); free(p_typ); free(p_exp); free(occ); free(mo_C); free(mo_C_im);
+        free(p_lxyz); free(rdm_override); free(mat_buf);
         if (status_out) *status_out = fail;
         return NULL;
     }
@@ -1182,12 +1339,13 @@ static qtaim_wfn *qtaim_wfn_load_file_selected(
 
     qtaim_wfn *wfn = qtaim_finalize_raw_prim_wfn(
         n_atoms, Z, xyz, n_prims, p_ctr, p_typ, p_lxyz, p_exp,
-        n_mo, occ, mo_C, rdm_override, 1, mo_spin, ortho_err_out, perm_repaired_out, status_out);
+        n_mo, occ, mo_C, mo_C_im, rdm_override, 1, mo_spin, ortho_err_out, perm_repaired_out, status_out);
     free(p_ctr); free(p_typ); free(p_exp); free(p_lxyz);
 
     if (wfn) {
         wfn->wfx_state = wfx_state;
         wfn->wfx_density_kind = density_kind;
+        wfn->em_frame_index = has_frames ? frame_index : 0;
         if (bad_spin && wfn->nelec > 1.0 + 1e-10) {
             wfn->no_exchange = 1;
             qtaim_wfn_mark_pair_unavailable(wfn);
@@ -1214,21 +1372,19 @@ static qtaim_wfn *qtaim_wfn_load_file_selected(
             wfn->no_exchange = 1;
             qtaim_wfn_mark_pair_unavailable(wfn);
         }
-        /* Optional <External Electromagnetic Fields> */
-        const char *s_fld = qtaim_find_xml_tag(buf, "<External Electromagnetic Fields>");
-        if (s_fld) {
-            double f[6] = {0.0};
-            if (qtaim_read_reals(&s_fld, 6, f)) {
-                for (int k = 0; k < 3; ++k) { wfn->ext_efield[k] = f[k]; wfn->ext_bfield[k] = f[3 + k]; }
-            } else {
-                fail = QTAIM_ERR_PARSE;
-            }
+        /* Expanded EM fields, gauge, London GIAO, pulses, freq-response RDMs, time & velocities */
+        {
+            qtaim_em_target em = qtaim_wfx_bind_wfn_em(wfn);
+            fail = qtaim_wfx_parse_em_extensions(buf, buf_len, &em);
+        }
+        if (fail == QTAIM_OK && has_frames && !strstr(buf, "<Time Step Index>")) {
+            wfn->em_time_step_index = local_meta.time_step_index;
         }
         /* Optional <Number of EDF Primitives> (ECP / core electron density restoration) */
-        const char *s_nedf = qtaim_find_xml_tag(buf, "<Number of EDF Primitives>");
+        const char *s_nedf = (fail == QTAIM_OK) ? qtaim_find_xml_tag(buf, "<Number of EDF Primitives>") : NULL;
         if (s_nedf) {
             int32_t n_edf = 0;
-            if (!qtaim_read_ints(&s_nedf, 1, &n_edf) || n_edf < 0 || (size_t)n_edf > strlen(buf)) {
+            if (!qtaim_read_ints(&s_nedf, 1, &n_edf) || n_edf < 0 || (size_t)n_edf > buf_len) {
                 fail = QTAIM_ERR_PARSE;
             } else if (n_edf > 0) {
                 int32_t *ea = (int32_t *)calloc((size_t)n_edf, sizeof(int32_t));
@@ -1252,14 +1408,17 @@ static qtaim_wfn *qtaim_wfn_load_file_selected(
             }
         }
         /* the handle must hold the electrons the header states */
-        const char *s_ne = qtaim_find_xml_tag(buf, "<Number of Electrons>");
+        const char *s_ne = (fail == QTAIM_OK) ? qtaim_find_xml_tag(buf, "<Number of Electrons>") : NULL;
         if (s_ne) {
             double ne = 0.0;
             if (!qtaim_read_reals(&s_ne, 1, &ne) || !(fabs(wfn->nelec - ne) <= QTAIM_NELEC_TOL)) fail = QTAIM_ERR_PARSE;
         }
-        if (strstr(buf, "<QTAIM Pair Density Unavailable>") && wfn->nelec > 1.0 + 1e-10) {
+        if (fail == QTAIM_OK && strstr(buf, "<QTAIM Pair Density Unavailable>") && wfn->nelec > 1.0 + 1e-10) {
             wfn->no_exchange = 1;
             qtaim_wfn_mark_pair_unavailable(wfn);
+        }
+        if (fail == QTAIM_OK && meta_out) {
+            qtaim_wfn_get_frame_meta(wfn, meta_out, NULL);
         }
         if (fail != QTAIM_OK) {
             qtaim_wfn_destroy(wfn);
@@ -1270,6 +1429,29 @@ static qtaim_wfn *qtaim_wfn_load_file_selected(
 
     free(mo_C_orig);
     free(rdm_override);
+    free(mat_buf);
+    return wfn;
+}
+
+static qtaim_wfn *qtaim_wfn_load_file_selected(
+    const char *path,
+    int32_t *format_out,
+    double *ortho_err_out,
+    int32_t *perm_repaired_out,
+    int32_t want_state,
+    int32_t want_kind,
+    int32_t *status_out)
+{
+    size_t len = 0;
+    char *buf = qtaim_wfx_read_entire_file(path, &len, status_out);
+    if (!buf) {
+        if (format_out) *format_out = QTAIM_FMT_UNKNOWN;
+        if (ortho_err_out) *ortho_err_out = 0.0;
+        if (perm_repaired_out) *perm_repaired_out = 0;
+        return NULL;
+    }
+    qtaim_wfn *wfn = qtaim_wfn_load_buffer_selected(
+        buf, len, format_out, ortho_err_out, perm_repaired_out, want_state, want_kind, 0, NULL, status_out);
     free(buf);
     return wfn;
 }
@@ -1353,6 +1535,10 @@ static void qtaim_wfx_4c_destroy_members(qtaim_wfx_4c_density *density)
     free(density->nz_re); free(density->nz_im);
     free(density->prim_comp_base);
     free(density->shell_off);
+    free(density->em_pulse_modes);
+    free(density->nuclear_vel);
+    qtaim_freq_rdm_blocks_free(density->freq1_blocks, density->n_freq1);
+    qtaim_freq_rdm_blocks_free(density->freq2_blocks, density->n_freq2);
     free(density);
 }
 
@@ -2395,6 +2581,14 @@ static qtaim_wfx_4c_density *qtaim_wfx_4c_parse_file(const char *buf, size_t len
         }
     }
     free(spinor_to_act);
+    {
+        qtaim_em_target em = qtaim_wfx_bind_4c_em(density);
+        int32_t em_rc = qtaim_wfx_parse_em_extensions(buf, len, &em);
+        if (em_rc != QTAIM_OK) {
+            status = em_rc;
+            goto cleanup;
+        }
+    }
 
 cleanup:
     free(charges); free(l_exp); free(s_exp);
@@ -2405,6 +2599,53 @@ cleanup:
         density = NULL;
     }
     if (status_out) *status_out = status;
+    return density;
+}
+
+static qtaim_wfx_4c_density *qtaim_wfx_4c_load_buffer_frame(
+    const char *raw_buf, size_t raw_len, int32_t frame_index,
+    int32_t wfx_state, const char *density_kind, qtaim_wfx_frame_meta *meta_out, int32_t *status_out)
+{
+    if (status_out) *status_out = QTAIM_OK;
+    if (!qtaim_wfx_is_four_component(raw_buf)) {
+        if (status_out) *status_out = QTAIM_ERR_UNSUPPORTED;
+        return NULL;
+    }
+    if (!qtaim_wfx_is_complete(raw_buf)) {
+        if (status_out) *status_out = QTAIM_ERR_PARSE;
+        return NULL;
+    }
+    char *mat_buf = NULL;
+    size_t mat_len = 0;
+    const char *buf = raw_buf;
+    size_t len = raw_len;
+    qtaim_wfx_frame_meta local_meta = {0};
+    int has_frames = qtaim_wfx_has_frames(raw_buf);
+    if (has_frames) {
+        int32_t frc = qtaim_wfx_materialize_frame(raw_buf, raw_len, frame_index, &mat_buf, &mat_len,
+                                                  &local_meta, status_out);
+        if (frc != QTAIM_OK) return NULL;
+        buf = mat_buf;
+        len = mat_len;
+    } else if (frame_index != 0) {
+        if (status_out) *status_out = QTAIM_ERR_RANGE;
+        return NULL;
+    }
+    qtaim_wfx_4c_density *density = qtaim_wfx_4c_parse_file(buf, len, wfx_state, density_kind, status_out);
+    if (density) {
+        density->em_frame_index = has_frames ? frame_index : 0;
+        if (has_frames && !strstr(buf, "<Time Step Index>")) {
+            density->em_time_step_index = local_meta.time_step_index;
+        }
+        if (meta_out) {
+            meta_out->frame_index = density->em_frame_index;
+            meta_out->time_step_index = density->em_time_step_index;
+            meta_out->time_au = density->em_time_au;
+            meta_out->has_nuclear_velocities = density->nuclear_vel != NULL;
+            meta_out->has_external_field = density->em_has_field_frame;
+        }
+    }
+    free(mat_buf);
     return density;
 }
 
@@ -2422,43 +2663,11 @@ qtaim_wfx_4c_density *qtaim_wfx_4c_density_load_state(
             return NULL;
         }
     }
-    FILE *fp = fopen(wfx_path, "rb");
-    if (!fp) {
-        if (status_out) *status_out = QTAIM_ERR_IO;
-        return NULL;
-    }
-    if (fseek(fp, 0, SEEK_END) != 0) {
-        fclose(fp);
-        if (status_out) *status_out = QTAIM_ERR_IO;
-        return NULL;
-    }
-    long file_size = ftell(fp);
-    int too_large = 0; /* file_size + 1 must fit in size_t; where long is narrower (Windows) it always does */
-#if ULONG_MAX >= SIZE_MAX
-    too_large = (unsigned long)file_size > SIZE_MAX - 1;
-#endif
-    if (file_size <= 0 || fseek(fp, 0, SEEK_SET) != 0 || too_large) {
-        fclose(fp);
-        if (status_out) *status_out = QTAIM_ERR_PARSE;
-        return NULL;
-    }
-    size_t capacity = (size_t)file_size;
-    char *buf = (char *)malloc(capacity + 1);
-    if (!buf) {
-        fclose(fp);
-        if (status_out) *status_out = QTAIM_ERR_NOMEM;
-        return NULL;
-    }
-    size_t nread = fread(buf, 1, capacity, fp);
-    int io_error = ferror(fp);
-    fclose(fp);
-    if (io_error || nread != capacity) {
-        free(buf);
-        if (status_out) *status_out = QTAIM_ERR_IO;
-        return NULL;
-    }
-    buf[nread] = '\0';
-    qtaim_wfx_4c_density *density = qtaim_wfx_4c_parse_file(buf, nread, wfx_state, density_kind, status_out);
+    size_t len = 0;
+    char *buf = qtaim_wfx_read_entire_file(wfx_path, &len, status_out);
+    if (!buf) return NULL;
+    qtaim_wfx_4c_density *density = qtaim_wfx_4c_load_buffer_frame(
+        buf, len, 0, wfx_state, density_kind, NULL, status_out);
     free(buf);
     return density;
 }
@@ -3285,13 +3494,14 @@ int32_t qtaim_wfx_4c_ias_current_flux(
 }
 
 /* Unfold contracted/spherical AOs into unnormalized Keith Cartesian primitives for Wide-WFN / WFX-3.0 export */
-static int32_t qtaim_unfold_raw_primitives(
+static int32_t qtaim_unfold_raw_primitives_ex(
     const qtaim_wfn *wfn,
     int32_t **ctr_out,
     int32_t **typ_out,
     int32_t **lxyz_out,
     double **exp_out,
-    double **mo_prim_out)
+    double **mo_prim_out,
+    double **mo_prim_im_out)
 {
     int32_t n_terms = wfn->ao_term_off[wfn->nao];
     int32_t *ctr = (int32_t *)calloc((size_t)n_terms, sizeof(int32_t));
@@ -3334,8 +3544,11 @@ static int32_t qtaim_unfold_raw_primitives(
     }
 
     double *mo_p = (double *)calloc((size_t)(wfn->n_no * n_raw), sizeof(double));
-    if (!mo_p) {
-        free(ctr); free(typ); free(lxyz); free(exps);
+    double *mo_p_im = (mo_prim_im_out && wfn->mo_C_im)
+        ? (double *)calloc((size_t)(wfn->n_no * n_raw), sizeof(double))
+        : NULL;
+    if (!mo_p || (mo_prim_im_out && wfn->mo_C_im && !mo_p_im)) {
+        free(ctr); free(typ); free(lxyz); free(exps); free(mo_p); free(mo_p_im);
         return -1;
     }
     for (int32_t mu = 0; mu < wfn->nao; ++mu) {
@@ -3359,6 +3572,9 @@ static int32_t qtaim_unfold_raw_primitives(
             }
             for (int32_t im = 0; im < wfn->n_no; ++im) {
                 mo_p[(size_t)im * n_raw + r_idx] += wfn->no_C[(size_t)im * wfn->nao + mu] * t->weight;
+                if (mo_p_im) {
+                    mo_p_im[(size_t)im * n_raw + r_idx] += wfn->mo_C_im[(size_t)im * wfn->nao + mu] * t->weight;
+                }
             }
         }
     }
@@ -3368,7 +3584,19 @@ static int32_t qtaim_unfold_raw_primitives(
     *lxyz_out = lxyz;
     *exp_out = exps;
     *mo_prim_out = mo_p;
+    if (mo_prim_im_out) *mo_prim_im_out = mo_p_im;
     return n_raw;
+}
+
+static int32_t qtaim_unfold_raw_primitives(
+    const qtaim_wfn *wfn,
+    int32_t **ctr_out,
+    int32_t **typ_out,
+    int32_t **lxyz_out,
+    double **exp_out,
+    double **mo_prim_out)
+{
+    return qtaim_unfold_raw_primitives_ex(wfn, ctr_out, typ_out, lxyz_out, exp_out, mo_prim_out, NULL);
 }
 
 /* The files hold orbitals and occupations only. A reader must not derive an exchange number from them if this
@@ -3431,17 +3659,118 @@ int32_t qtaim_wfn_write_wide_wfn(const qtaim_wfn *wfn, const char *path)
     return QTAIM_OK;
 }
 
+static const char *qtaim_em_env_name(int32_t env)
+{
+    switch (env) {
+    case QTAIM_EM_ENV_STATIC:      return "STATIC";
+    case QTAIM_EM_ENV_CW:          return "CW";
+    case QTAIM_EM_ENV_GAUSSIAN:    return "GAUSSIAN";
+    case QTAIM_EM_ENV_SIN2:        return "SIN2";
+    case QTAIM_EM_ENV_TRAPEZOIDAL: return "TRAPEZOIDAL";
+    default:                       return "STATIC";
+    }
+}
+
+static void qtaim_wfx_write_freq_section(
+    FILE *fp, const char *sec_name, const char *blk_name, int is_2rdm, int32_t count, const void *blocks_vp)
+{
+    if (count <= 0 || !blocks_vp) return;
+    const qtaim_freq_rdm_block *blocks = (const qtaim_freq_rdm_block *)blocks_vp;
+    fprintf(fp, "<%s>\n", sec_name);
+    for (int32_t b = 0; b < count; ++b) {
+        const qtaim_freq_rdm_block *blk = &blocks[b];
+        size_t d = (size_t)blk->dim;
+        size_t n_elems = is_2rdm ? (d * d * d * d) : (d * d);
+        fprintf(fp, "<%s>\n %s %.15e %.15e %d %d\n <Real Part>\n",
+                blk_name, blk->label[0] ? blk->label : "RESP", blk->omega_au, blk->damping_au,
+                blk->is_4c ? 1 : 0, blk->dim);
+        for (size_t k = 0; k < n_elems; ++k) {
+            fprintf(fp, " %.15e%s", blk->re ? blk->re[k] : 0.0, (k % 5 == 4 || k == n_elems - 1) ? "\n" : "");
+        }
+        fprintf(fp, " </Real Part>\n");
+        if (blk->im) {
+            int has_nz = 0;
+            for (size_t k = 0; k < n_elems; ++k) {
+                if (blk->im[k] != 0.0) { has_nz = 1; break; }
+            }
+            if (has_nz) {
+                fprintf(fp, " <Imag Part>\n");
+                for (size_t k = 0; k < n_elems; ++k) {
+                    fprintf(fp, " %.15e%s", blk->im[k], (k % 5 == 4 || k == n_elems - 1) ? "\n" : "");
+                }
+                fprintf(fp, " </Imag Part>\n");
+            }
+        }
+        fprintf(fp, "</%s>\n", blk_name);
+    }
+    fprintf(fp, "</%s>\n", sec_name);
+}
+
+static void qtaim_wfx_write_em_and_meta(FILE *fp, const qtaim_wfn *wfn)
+{
+    int any_eb = 0;
+    for (int k = 0; k < 3; ++k) {
+        if (wfn->ext_efield[k] != 0.0 || wfn->ext_bfield[k] != 0.0) any_eb = 1;
+    }
+    if (wfn->has_ext_field_frame || any_eb) {
+        fprintf(fp, "<External Electromagnetic Fields>\n %.15e %.15e %.15e\n %.15e %.15e %.15e\n</External Electromagnetic Fields>\n",
+                wfn->ext_efield[0], wfn->ext_efield[1], wfn->ext_efield[2],
+                wfn->ext_bfield[0], wfn->ext_bfield[1], wfn->ext_bfield[2]);
+    }
+    if (wfn->em_has_gauge_origin) {
+        fprintf(fp, "<Field Gauge Origin>\n %.15e %.15e %.15e\n</Field Gauge Origin>\n",
+                wfn->em_gauge_origin[0], wfn->em_gauge_origin[1], wfn->em_gauge_origin[2]);
+    }
+    if (wfn->em_has_vec_potential) {
+        fprintf(fp, "<External Vector Potential>\n %.15e %.15e %.15e\n</External Vector Potential>\n",
+                wfn->em_vec_potential[0], wfn->em_vec_potential[1], wfn->em_vec_potential[2]);
+    }
+    if (wfn->em_london_giao) {
+        fprintf(fp, "<London GIAO Flag>\n %d\n</London GIAO Flag>\n", wfn->em_london_giao ? 1 : 0);
+    }
+    if (wfn->has_ext_field_frame || wfn->em_time_au != 0.0 || wfn->em_time_step_index != 0) {
+        fprintf(fp, "<Time Units>\n AU\n</Time Units>\n<Time Step Index>\n %d\n</Time Step Index>\n<Time>\n %.17e\n</Time>\n",
+                wfn->em_time_step_index, wfn->em_time_au);
+    }
+    if (wfn->nuclear_vel) {
+        fprintf(fp, "<Nuclear Velocities>\n");
+        for (int32_t a = 0; a < wfn->n_atoms; ++a) {
+            fprintf(fp, " %.15e %.15e %.15e\n",
+                    wfn->nuclear_vel[3 * a + 0], wfn->nuclear_vel[3 * a + 1], wfn->nuclear_vel[3 * a + 2]);
+        }
+        fprintf(fp, "</Nuclear Velocities>\n");
+    }
+    if (wfn->em_n_pulse_modes > 0 && wfn->em_pulse_modes) {
+        fprintf(fp, "<Frequency Dependent Electromagnetic Fields>\n %d\n", wfn->em_n_pulse_modes);
+        for (int32_t m = 0; m < wfn->em_n_pulse_modes; ++m) {
+            const qtaim_em_pulse_mode *pm = &wfn->em_pulse_modes[m];
+            fprintf(fp, "<EM Mode>\n %s %.15e %.15e %.15e %.15e %.15e\n",
+                    qtaim_em_env_name(pm->envelope),
+                    pm->omega_au, pm->damping_au, pm->t0_au, pm->duration_au, pm->phase_rad);
+            fprintf(fp, " %.15e %.15e %.15e %.15e %.15e %.15e\n",
+                    pm->e_re[0], pm->e_re[1], pm->e_re[2], pm->e_im[0], pm->e_im[1], pm->e_im[2]);
+            fprintf(fp, " %.15e %.15e %.15e %.15e %.15e %.15e\n",
+                    pm->b_re[0], pm->b_re[1], pm->b_re[2], pm->b_im[0], pm->b_im[1], pm->b_im[2]);
+            fprintf(fp, " %.15e %.15e %.15e %.15e %.15e %.15e\n</EM Mode>\n",
+                    pm->a_re[0], pm->a_re[1], pm->a_re[2], pm->a_im[0], pm->a_im[1], pm->a_im[2]);
+        }
+        fprintf(fp, "</Frequency Dependent Electromagnetic Fields>\n");
+    }
+    qtaim_wfx_write_freq_section(fp, "Frequency Response 1-RDMs", "FRDM1 Block", 0, wfn->n_freq1, wfn->freq1_blocks);
+    qtaim_wfx_write_freq_section(fp, "Frequency Response 2-RDMs", "FRDM2 Block", 1, wfn->n_freq2, wfn->freq2_blocks);
+}
+
 int32_t qtaim_wfn_write_wfx3(const qtaim_wfn *wfn, const char *path)
 {
     if (!wfn || !path) return QTAIM_ERR_ARG;
     int32_t *ctr = NULL, *typ = NULL, *lxyz = NULL;
-    double *exps = NULL, *mo_p = NULL;
-    int32_t n_raw = qtaim_unfold_raw_primitives(wfn, &ctr, &typ, &lxyz, &exps, &mo_p);
+    double *exps = NULL, *mo_p = NULL, *mo_p_im = NULL;
+    int32_t n_raw = qtaim_unfold_raw_primitives_ex(wfn, &ctr, &typ, &lxyz, &exps, &mo_p, &mo_p_im);
     if (n_raw <= 0) return QTAIM_ERR_NOMEM;
 
     FILE *fp = fopen(path, "wb");
     if (!fp) {
-        free(ctr); free(typ); free(lxyz); free(exps); free(mo_p);
+        free(ctr); free(typ); free(lxyz); free(exps); free(mo_p); free(mo_p_im);
         return QTAIM_ERR_IO;
     }
     double z_tot = 0.0;
@@ -3506,6 +3835,16 @@ int32_t qtaim_wfn_write_wfx3(const qtaim_wfn *wfn, const char *path)
         }
     }
     fprintf(fp, "</Molecular Orbital Primitive Coefficients>\n");
+    if (mo_p_im) {
+        fprintf(fp, "<Molecular Orbital Primitive Coefficients Imag>\n");
+        for (int32_t im = 0; im < wfn->n_no; ++im) {
+            fprintf(fp, "<MO Number>\n %d\n</MO Number>\n", im + 1);
+            for (int32_t ip = 0; ip < n_raw; ++ip) {
+                fprintf(fp, " %.15e%s", mo_p_im[(size_t)im * n_raw + ip], (ip % 5 == 4 || ip == n_raw - 1) ? "\n" : "");
+            }
+        }
+        fprintf(fp, "</Molecular Orbital Primitive Coefficients Imag>\n");
+    }
     fprintf(fp, "<QTAIM Extended WFX Version>\n QTAIM-WFX-3.0  libqtaim\n</QTAIM Extended WFX Version>\n");
     fprintf(fp, "<Primitive Exponents Lx Ly Lz>\n");
     for (int32_t i = 0; i < n_raw; ++i) {
@@ -3544,12 +3883,13 @@ int32_t qtaim_wfn_write_wfx3(const qtaim_wfn *wfn, const char *path)
         }
         fprintf(fp, "</EDF Primitive Coefficients>\n");
     }
+    qtaim_wfx_write_em_and_meta(fp, wfn);
     if (qtaim_pair_density_is_lost(wfn)) {
         fprintf(fp, "<QTAIM Pair Density Unavailable>\n 1\n</QTAIM Pair Density Unavailable>\n");
     }
     fprintf(fp, "<End of WFX File>\n");
     fclose(fp);
-    free(ctr); free(typ); free(lxyz); free(exps); free(mo_p);
+    free(ctr); free(typ); free(lxyz); free(exps); free(mo_p); free(mo_p_im);
     return QTAIM_OK;
 }
 
@@ -3604,7 +3944,7 @@ qtaim_wfn *qtaim_wfn_create_raw_prims(
 
     qtaim_wfn *wfn = qtaim_finalize_raw_prim_wfn(
         n_atoms, Z, xyz, n_prims, prim_center_0based, prim_keith_type, prim_lxyz_explicit,
-        prim_exponents, n_mo, occ, C, rdm1_mo_optional, check_unit_mos, NULL,
+        prim_exponents, n_mo, occ, C, NULL, rdm1_mo_optional, check_unit_mos, NULL,
         ortho_err_out, perm_repaired_out, status_out);
     if (wfn && !check_unit_mos && ortho_err_out) {
         /* Report |Tr(D_AO S_prim) - nelec| for multi-channel 2c/4c spinor expansions */
@@ -4018,4 +4358,1284 @@ qtaim_wfn *qtaim_wfn_from_caveman(
     double *scf_energy_out)
 {
     return qtaim_wfn_from_geometry(ctx, n_atoms, atomic_Z, atom_xyz, net_charge, multiplicity, scf_energy_out);
+}
+
+/* -------------------------------------------------------------------------
+ * Expanded QTAIM-WFX-3.0: File I/O, EM / Pulse / GIAO, Frequency Response,
+ * Nuclear Velocities & Multi-Frame Time Trajectories
+ * ------------------------------------------------------------------------- */
+
+static char *qtaim_wfx_read_entire_file(const char *path, size_t *len_out, int32_t *status_out)
+{
+    if (len_out) *len_out = 0;
+    if (status_out) *status_out = QTAIM_OK;
+    if (!path) {
+        if (status_out) *status_out = QTAIM_ERR_ARG;
+        return NULL;
+    }
+    FILE *fp = fopen(path, "rb");
+    if (!fp) {
+        if (status_out) *status_out = QTAIM_ERR_IO;
+        return NULL;
+    }
+    if (fseek(fp, 0, SEEK_END) != 0) {
+        fclose(fp);
+        if (status_out) *status_out = QTAIM_ERR_IO;
+        return NULL;
+    }
+    long file_size = ftell(fp);
+    int too_large = 0;
+#if ULONG_MAX >= SIZE_MAX
+    too_large = (unsigned long)file_size > SIZE_MAX - 1;
+#endif
+    if (file_size <= 0 || fseek(fp, 0, SEEK_SET) != 0 || too_large) {
+        fclose(fp);
+        if (status_out) *status_out = QTAIM_ERR_PARSE;
+        return NULL;
+    }
+    size_t capacity = (size_t)file_size;
+    char *buf = (char *)malloc(capacity + 1);
+    if (!buf) {
+        fclose(fp);
+        if (status_out) *status_out = QTAIM_ERR_NOMEM;
+        return NULL;
+    }
+    size_t nread = fread(buf, 1, capacity, fp);
+    int io_error = ferror(fp);
+    fclose(fp);
+    if (io_error || nread != capacity) {
+        free(buf);
+        if (status_out) *status_out = QTAIM_ERR_IO;
+        return NULL;
+    }
+    buf[nread] = '\0';
+    if (len_out) *len_out = nread;
+    return buf;
+}
+
+static int qtaim_wfx_strieq(const char *a, const char *b)
+{
+    if (!a || !b) return 0;
+    while (*a && *b) {
+        int ca = tolower((unsigned char)*a);
+        int cb = tolower((unsigned char)*b);
+        if (ca != cb) return 0;
+        ++a; ++b;
+    }
+    return *a == '\0' && *b == '\0';
+}
+
+typedef struct qtaim_strbuf {
+    char *data;
+    size_t len;
+    size_t cap;
+} qtaim_strbuf;
+
+static int qtaim_sb_ensure(qtaim_strbuf *sb, size_t need)
+{
+    if (need + 1 <= sb->cap) return 1;
+    size_t ncap = sb->cap ? sb->cap : 1024;
+    while (ncap < need + 1) {
+        if (ncap > SIZE_MAX / 2) return 0;
+        ncap *= 2;
+    }
+    char *nd = (char *)realloc(sb->data, ncap);
+    if (!nd) return 0;
+    sb->data = nd;
+    sb->cap = ncap;
+    return 1;
+}
+
+static int qtaim_sb_append_n(qtaim_strbuf *sb, const char *s, size_t n)
+{
+    if (!qtaim_sb_ensure(sb, sb->len + n)) return 0;
+    if (n > 0) memcpy(sb->data + sb->len, s, n);
+    sb->len += n;
+    sb->data[sb->len] = '\0';
+    return 1;
+}
+
+static void qtaim_sb_erase_tag(qtaim_strbuf *sb, const char *tag_name)
+{
+    char open[96], close[96];
+    if (!sb->data ||
+        snprintf(open, sizeof(open), "<%s>", tag_name) >= (int)sizeof(open) ||
+        snprintf(close, sizeof(close), "</%s>", tag_name) >= (int)sizeof(close)) return;
+    char *po = strstr(sb->data, open);
+    if (!po) return;
+    char *pc = strstr(po + strlen(open), close);
+    if (!pc) return;
+    size_t start = (size_t)(po - sb->data);
+    size_t end = (size_t)(pc - sb->data) + strlen(close);
+    while (end < sb->len && (sb->data[end] == '\r' || sb->data[end] == '\n')) ++end;
+    memmove(sb->data + start, sb->data + end, sb->len - end + 1);
+    sb->len -= (end - start);
+}
+
+static int qtaim_sb_upsert_tag(qtaim_strbuf *sb, const char *tag_name, const char *elem, size_t elem_len)
+{
+    char open[96], close[96];
+    if (snprintf(open, sizeof(open), "<%s>", tag_name) >= (int)sizeof(open) ||
+        snprintf(close, sizeof(close), "</%s>", tag_name) >= (int)sizeof(close)) return 0;
+    char *po = sb->data ? strstr(sb->data, open) : NULL;
+    if (po) {
+        char *pc = strstr(po + strlen(open), close);
+        if (pc) {
+            size_t start = (size_t)(po - sb->data);
+            size_t old_end = (size_t)(pc - sb->data) + strlen(close);
+            size_t old_len = old_end - start;
+            if (elem_len > old_len && !qtaim_sb_ensure(sb, sb->len + (elem_len - old_len))) return 0;
+            po = sb->data + start;
+            memmove(po + elem_len, sb->data + old_end, sb->len - old_end + 1);
+            memcpy(po, elem, elem_len);
+            sb->len = sb->len - old_len + elem_len;
+            return 1;
+        }
+    }
+    char *eof_tag = sb->data ? strstr(sb->data, "<End of WFX File>") : NULL;
+    size_t ins = eof_tag ? (size_t)(eof_tag - sb->data) : sb->len;
+    if (!qtaim_sb_ensure(sb, sb->len + elem_len + 2)) return 0;
+    memmove(sb->data + ins + elem_len + 1, sb->data + ins, sb->len - ins + 1);
+    memcpy(sb->data + ins, elem, elem_len);
+    sb->data[ins + elem_len] = '\n';
+    sb->len += elem_len + 1;
+    return 1;
+}
+
+static int qtaim_wfx_has_frames(const char *buf)
+{
+    return buf && (strstr(buf, "<Time-Dependent Wavefunction Frames>") != NULL ||
+                   strstr(buf, "<Frame>") != NULL);
+}
+
+static int32_t qtaim_wfx_collect_frames(
+    const char *buf,
+    const char ***opens_out,
+    const char ***closes_out,
+    const char **sec_open_out,
+    const char **sec_close_end_out,
+    int32_t *count_out)
+{
+    if (opens_out) *opens_out = NULL;
+    if (closes_out) *closes_out = NULL;
+    if (sec_open_out) *sec_open_out = NULL;
+    if (sec_close_end_out) *sec_close_end_out = NULL;
+    if (count_out) *count_out = 0;
+    if (!buf) return QTAIM_ERR_ARG;
+
+    const char *sec_open = strstr(buf, "<Time-Dependent Wavefunction Frames>");
+    const char *scan_begin = buf;
+    const char *scan_end = buf + strlen(buf);
+    if (sec_open) {
+        const char sec_open_tag[] = "<Time-Dependent Wavefunction Frames>";
+        const char sec_close_tag[] = "</Time-Dependent Wavefunction Frames>";
+        const char *sec_close = strstr(sec_open + sizeof(sec_open_tag) - 1, sec_close_tag);
+        if (!sec_close) return QTAIM_ERR_PARSE;
+        scan_begin = sec_open + sizeof(sec_open_tag) - 1;
+        scan_end = sec_close;
+        const char *outer_f = strstr(buf, "<Frame>");
+        if (outer_f && outer_f < sec_open) return QTAIM_ERR_PARSE;
+        const char *tail_f = strstr(sec_close + sizeof(sec_close_tag) - 1, "<Frame>");
+        if (tail_f) return QTAIM_ERR_PARSE;
+        if (sec_open_out) *sec_open_out = sec_open;
+        if (sec_close_end_out) *sec_close_end_out = sec_close + sizeof(sec_close_tag) - 1;
+    }
+
+    size_t cap = 8;
+    int32_t count = 0;
+    const char **opens = opens_out ? (const char **)malloc(cap * sizeof(*opens)) : NULL;
+    const char **closes = closes_out ? (const char **)malloc(cap * sizeof(*closes)) : NULL;
+    if ((opens_out && !opens) || (closes_out && !closes)) {
+        free((void *)opens);
+        free((void *)closes);
+        return QTAIM_ERR_NOMEM;
+    }
+
+    const char *cur = scan_begin;
+    const char open_tag[] = "<Frame>";
+    const char close_tag[] = "</Frame>";
+    while (cur < scan_end) {
+        const char *f_open = strstr(cur, open_tag);
+        if (!f_open || f_open >= scan_end) break;
+        const char *f_close = strstr(f_open + sizeof(open_tag) - 1, close_tag);
+        if (!f_close || f_close >= scan_end) {
+            free((void *)opens);
+            free((void *)closes);
+            return QTAIM_ERR_PARSE;
+        }
+        const char *nested = strstr(f_open + sizeof(open_tag) - 1, open_tag);
+        if (nested && nested < f_close) {
+            free((void *)opens);
+            free((void *)closes);
+            return QTAIM_ERR_PARSE;
+        }
+        if ((opens_out || closes_out) && (size_t)count == cap) {
+            if (cap > SIZE_MAX / 2) {
+                free((void *)opens);
+                free((void *)closes);
+                return QTAIM_ERR_NOMEM;
+            }
+            cap *= 2;
+            if (opens_out) {
+                const char **no = (const char **)realloc((void *)opens, cap * sizeof(*opens));
+                if (!no) { free((void *)opens); free((void *)closes); return QTAIM_ERR_NOMEM; }
+                opens = no;
+            }
+            if (closes_out) {
+                const char **nc = (const char **)realloc((void *)closes, cap * sizeof(*closes));
+                if (!nc) { free((void *)opens); free((void *)closes); return QTAIM_ERR_NOMEM; }
+                closes = nc;
+            }
+        }
+        if (opens_out) opens[count] = f_open;
+        if (closes_out) closes[count] = f_close;
+        ++count;
+        cur = f_close + sizeof(close_tag) - 1;
+    }
+
+    const char *nf_tag = qtaim_find_xml_tag(buf, "<Number of Frames>");
+    if (nf_tag) {
+        int32_t declared = 0;
+        if (!qtaim_read_ints(&nf_tag, 1, &declared) || !qtaim_expect(&nf_tag, "</Number of Frames>") ||
+            declared < 1 || declared != count) {
+            free((void *)opens);
+            free((void *)closes);
+            return QTAIM_ERR_PARSE;
+        }
+    } else if (sec_open && count < 1) {
+        free((void *)opens);
+        free((void *)closes);
+        return QTAIM_ERR_PARSE;
+    }
+
+    if (count_out) *count_out = count;
+    if (opens_out) *opens_out = opens;
+    else free((void *)opens);
+    if (closes_out) *closes_out = closes;
+    else free((void *)closes);
+    return QTAIM_OK;
+}
+
+static int32_t qtaim_wfx_materialize_frame(
+    const char *buf,
+    size_t len,
+    int32_t frame_index,
+    char **mat_buf_out,
+    size_t *mat_len_out,
+    qtaim_wfx_frame_meta *meta_out,
+    int32_t *status_out)
+{
+    if (mat_buf_out) *mat_buf_out = NULL;
+    if (mat_len_out) *mat_len_out = 0;
+    const char **opens = NULL, **closes = NULL;
+    const char *sec_open = NULL, *sec_close_end = NULL;
+    int32_t count = 0;
+    int32_t rc = qtaim_wfx_collect_frames(buf, &opens, &closes, &sec_open, &sec_close_end, &count);
+    if (rc != QTAIM_OK) {
+        if (status_out) *status_out = rc;
+        return rc;
+    }
+    if (frame_index < 0 || frame_index >= count) {
+        free((void *)opens);
+        free((void *)closes);
+        if (status_out) *status_out = QTAIM_ERR_RANGE;
+        return QTAIM_ERR_RANGE;
+    }
+
+    qtaim_strbuf sb = {0};
+    if (sec_open && sec_close_end) {
+        size_t pre = (size_t)(sec_open - buf);
+        size_t post = len - (size_t)(sec_close_end - buf);
+        if (!qtaim_sb_append_n(&sb, buf, pre) ||
+            !qtaim_sb_append_n(&sb, sec_close_end, post)) {
+            free(sb.data); free((void *)opens); free((void *)closes);
+            if (status_out) *status_out = QTAIM_ERR_NOMEM;
+            return QTAIM_ERR_NOMEM;
+        }
+    } else {
+        size_t pos = 0;
+        const size_t close_len = strlen("</Frame>");
+        for (int32_t i = 0; i < count; ++i) {
+            size_t f_start = (size_t)(opens[i] - buf);
+            if (!qtaim_sb_append_n(&sb, buf + pos, f_start - pos)) {
+                free(sb.data); free((void *)opens); free((void *)closes);
+                if (status_out) *status_out = QTAIM_ERR_NOMEM;
+                return QTAIM_ERR_NOMEM;
+            }
+            pos = (size_t)(closes[i] - buf) + close_len;
+        }
+        if (!qtaim_sb_append_n(&sb, buf + pos, len - pos)) {
+            free(sb.data); free((void *)opens); free((void *)closes);
+            if (status_out) *status_out = QTAIM_ERR_NOMEM;
+            return QTAIM_ERR_NOMEM;
+        }
+    }
+
+    const char *p = opens[frame_index] + strlen("<Frame>");
+    const char *f_end = closes[frame_index];
+    free((void *)opens);
+    free((void *)closes);
+
+    while (p < f_end) {
+        while (p < f_end && isspace((unsigned char)*p)) ++p;
+        if (p >= f_end) break;
+        if (*p != '<') {
+            free(sb.data);
+            if (status_out) *status_out = QTAIM_ERR_PARSE;
+            return QTAIM_ERR_PARSE;
+        }
+        const char *gt = (const char *)memchr(p + 1, '>', (size_t)(f_end - (p + 1)));
+        if (!gt || gt == p + 1 || p[1] == '/') {
+            free(sb.data);
+            if (status_out) *status_out = QTAIM_ERR_PARSE;
+            return QTAIM_ERR_PARSE;
+        }
+        size_t name_len = (size_t)(gt - (p + 1));
+        if (name_len >= 90) {
+            free(sb.data);
+            if (status_out) *status_out = QTAIM_ERR_PARSE;
+            return QTAIM_ERR_PARSE;
+        }
+        char tag_name[92], close_tag[96];
+        memcpy(tag_name, p + 1, name_len);
+        tag_name[name_len] = '\0';
+        snprintf(close_tag, sizeof(close_tag), "</%s>", tag_name);
+        size_t close_len = strlen(close_tag);
+        const char *close_pos = strstr(gt + 1, close_tag);
+        if (!close_pos || close_pos >= f_end) {
+            free(sb.data);
+            if (status_out) *status_out = QTAIM_ERR_PARSE;
+            return QTAIM_ERR_PARSE;
+        }
+        const char *elem_end = close_pos + close_len;
+        if (strcmp(tag_name, "Frame Index") == 0) {
+            const char *vp = gt + 1;
+            int32_t fi = 0;
+            if (!qtaim_read_ints(&vp, 1, &fi) || !qtaim_expect(&vp, close_tag)) {
+                free(sb.data);
+                if (status_out) *status_out = QTAIM_ERR_PARSE;
+                return QTAIM_ERR_PARSE;
+            }
+        } else {
+            if (strcmp(tag_name, "External Field") == 0) qtaim_sb_erase_tag(&sb, "External Electromagnetic Fields");
+            else if (strcmp(tag_name, "External Electromagnetic Fields") == 0) qtaim_sb_erase_tag(&sb, "External Field");
+            if (!qtaim_sb_upsert_tag(&sb, tag_name, p, (size_t)(elem_end - p))) {
+                free(sb.data);
+                if (status_out) *status_out = QTAIM_ERR_NOMEM;
+                return QTAIM_ERR_NOMEM;
+            }
+        }
+        p = elem_end;
+    }
+
+    if (meta_out) {
+        memset(meta_out, 0, sizeof(*meta_out));
+        meta_out->frame_index = frame_index;
+        meta_out->time_step_index = frame_index;
+    }
+    *mat_buf_out = sb.data;
+    *mat_len_out = sb.len;
+    if (status_out) *status_out = QTAIM_OK;
+    return QTAIM_OK;
+}
+
+static int32_t qtaim_wfx_parse_em_mode_tok(const char *tok, int32_t *env_out)
+{
+    if (!tok || !env_out) return 0;
+    if (qtaim_wfx_strieq(tok, "STATIC") || strcmp(tok, "0") == 0) { *env_out = QTAIM_EM_ENV_STATIC; return 1; }
+    if (qtaim_wfx_strieq(tok, "CW") || strcmp(tok, "1") == 0) { *env_out = QTAIM_EM_ENV_CW; return 1; }
+    if (qtaim_wfx_strieq(tok, "GAUSSIAN") || strcmp(tok, "2") == 0) { *env_out = QTAIM_EM_ENV_GAUSSIAN; return 1; }
+    if (qtaim_wfx_strieq(tok, "SIN2") || strcmp(tok, "3") == 0) { *env_out = QTAIM_EM_ENV_SIN2; return 1; }
+    if (qtaim_wfx_strieq(tok, "TRAPEZOIDAL") || strcmp(tok, "4") == 0) { *env_out = QTAIM_EM_ENV_TRAPEZOIDAL; return 1; }
+    return 0;
+}
+
+static int32_t qtaim_wfx_parse_freq_blocks(
+    const char *buf,
+    size_t len,
+    const char *sec_name,
+    const char *blk_name,
+    int is_2rdm,
+    int32_t *count_out,
+    void **blocks_out)
+{
+    char sec_open[80], sec_close[80], blk_open[64], blk_close[64];
+    if (snprintf(sec_open, sizeof(sec_open), "<%s>", sec_name) >= (int)sizeof(sec_open) ||
+        snprintf(sec_close, sizeof(sec_close), "</%s>", sec_name) >= (int)sizeof(sec_close) ||
+        snprintf(blk_open, sizeof(blk_open), "<%s>", blk_name) >= (int)sizeof(blk_open) ||
+        snprintf(blk_close, sizeof(blk_close), "</%s>", blk_name) >= (int)sizeof(blk_close)) {
+        return QTAIM_ERR_PARSE;
+    }
+    const char *sec = qtaim_find_xml_tag(buf, sec_open);
+    if (!sec) return QTAIM_OK;
+    const char *sec_end = strstr(sec, sec_close);
+    if (!sec_end) return QTAIM_ERR_PARSE;
+
+    size_t blk_open_len = strlen(blk_open), blk_close_len = strlen(blk_close);
+    int32_t n_blocks = 0;
+    const char *scan = sec;
+    while (scan < sec_end) {
+        const char *bo = strstr(scan, blk_open);
+        if (!bo || bo >= sec_end) break;
+        const char *bc = strstr(bo + blk_open_len, blk_close);
+        if (!bc || bc >= sec_end) return QTAIM_ERR_PARSE;
+        ++n_blocks;
+        scan = bc + blk_close_len;
+    }
+    if (n_blocks == 0) return QTAIM_OK;
+
+    qtaim_freq_rdm_block *blocks = (qtaim_freq_rdm_block *)calloc((size_t)n_blocks, sizeof(*blocks));
+    if (!blocks) return QTAIM_ERR_NOMEM;
+
+    const char *cur = sec;
+    int32_t idx = 0;
+    while (cur < sec_end && idx < n_blocks) {
+        const char *bo = strstr(cur, blk_open);
+        if (!bo || bo >= sec_end) break;
+        const char *body = bo + blk_open_len;
+        const char *bc = strstr(body, blk_close);
+        if (!bc || bc >= sec_end) {
+            qtaim_freq_rdm_blocks_free(blocks, n_blocks);
+            return QTAIM_ERR_PARSE;
+        }
+        while (body < bc && isspace((unsigned char)*body)) ++body;
+        const char *line_end = (const char *)memchr(body, '\n', (size_t)(bc - body));
+        if (!line_end) {
+            qtaim_freq_rdm_blocks_free(blocks, n_blocks);
+            return QTAIM_ERR_PARSE;
+        }
+        char label[64];
+        double hdr_d[2] = {0.0, 0.0};
+        int32_t hdr_i[2] = {0, 0};
+        const char *bcur = body;
+        if (!qtaim_wfx_4c_read_token(&bcur, line_end, label, sizeof(label)) ||
+            !qtaim_read_reals(&bcur, 2, hdr_d) || bcur > line_end ||
+            !qtaim_read_ints(&bcur, 2, hdr_i) || bcur > line_end ||
+            (hdr_i[0] != 0 && hdr_i[0] != 1) || hdr_i[1] < 1) {
+            qtaim_freq_rdm_blocks_free(blocks, n_blocks);
+            return QTAIM_ERR_PARSE;
+        }
+        while (bcur < line_end && isspace((unsigned char)*bcur)) ++bcur;
+        if (bcur != line_end) {
+            qtaim_freq_rdm_blocks_free(blocks, n_blocks);
+            return QTAIM_ERR_PARSE;
+        }
+
+        size_t d2 = 0, n_elems = 0;
+        int ok_sz = qtaim_wfx_4c_mul_size((size_t)hdr_i[1], (size_t)hdr_i[1], &d2);
+        if (ok_sz && is_2rdm) ok_sz = qtaim_wfx_4c_mul_size(d2, d2, &n_elems);
+        else if (ok_sz) n_elems = d2;
+        if (!ok_sz || n_elems == 0 || n_elems > (size_t)INT32_MAX || n_elems > len) {
+            qtaim_freq_rdm_blocks_free(blocks, n_blocks);
+            return QTAIM_ERR_PARSE;
+        }
+
+        double *re = (double *)calloc(n_elems, sizeof(double));
+        double *im = (double *)calloc(n_elems, sizeof(double));
+        if (!re || !im) {
+            free(re); free(im);
+            qtaim_freq_rdm_blocks_free(blocks, n_blocks);
+            return QTAIM_ERR_NOMEM;
+        }
+        const char *rbody = line_end + 1;
+        if (!qtaim_wfx_4c_read_span_reals(rbody, bc, "Real Part", n_elems, re)) {
+            free(re); free(im);
+            qtaim_freq_rdm_blocks_free(blocks, n_blocks);
+            return QTAIM_ERR_PARSE;
+        }
+        const char *im_open = strstr(rbody, "<Imag Part>");
+        if (im_open && im_open < bc &&
+            !qtaim_wfx_4c_read_span_reals(rbody, bc, "Imag Part", n_elems, im)) {
+            free(re); free(im);
+            qtaim_freq_rdm_blocks_free(blocks, n_blocks);
+            return QTAIM_ERR_PARSE;
+        }
+
+        blocks[idx].block_index = idx;
+        snprintf(blocks[idx].label, sizeof(blocks[idx].label), "%s", label);
+        blocks[idx].omega_au = hdr_d[0];
+        blocks[idx].damping_au = hdr_d[1];
+        blocks[idx].is_4c = hdr_i[0];
+        blocks[idx].dim = hdr_i[1];
+        blocks[idx].re = re;
+        blocks[idx].im = im;
+        ++idx;
+        cur = bc + blk_close_len;
+    }
+
+    qtaim_freq_rdm_blocks_free(*blocks_out, *count_out);
+    *blocks_out = blocks;
+    *count_out = n_blocks;
+    return QTAIM_OK;
+}
+
+static int32_t qtaim_wfx_parse_em_extensions(const char *buf, size_t len, qtaim_em_target *tgt)
+{
+    if (!buf || !tgt) return QTAIM_ERR_ARG;
+
+    /* 1. Static E/B/(A/gauge_origin) via <External Electromagnetic Fields> or <External Field> */
+    const char *s_fld = qtaim_find_xml_tag(buf, "<External Electromagnetic Fields>");
+    const char *close_fld = "</External Electromagnetic Fields>";
+    if (!s_fld) {
+        s_fld = qtaim_find_xml_tag(buf, "<External Field>");
+        close_fld = "</External Field>";
+    }
+    if (s_fld) {
+        double f[12] = {0.0};
+        int n_f = 0;
+        int closed = 0;
+        while (n_f < 12) {
+            if (qtaim_expect(&s_fld, close_fld)) { closed = 1; break; }
+            if (!qtaim_read_reals(&s_fld, 1, &f[n_f])) break;
+            ++n_f;
+        }
+        if (!closed && n_f == 12 && qtaim_expect(&s_fld, close_fld)) closed = 1;
+        if (!closed || (n_f != 6 && n_f != 9 && n_f != 12)) return QTAIM_ERR_PARSE;
+        for (int k = 0; k < 3; ++k) {
+            tgt->efield[k] = f[k];
+            tgt->bfield[k] = f[3 + k];
+        }
+        if (n_f >= 9) {
+            for (int k = 0; k < 3; ++k) tgt->vec_potential[k] = f[6 + k];
+            *tgt->has_vec_potential = 1;
+        }
+        if (n_f == 12) {
+            for (int k = 0; k < 3; ++k) tgt->gauge_origin[k] = f[9 + k];
+            *tgt->has_gauge_origin = 1;
+        }
+        *tgt->has_ext_field_frame = 1;
+    }
+
+    if (strstr(buf, "<Field Gauge Origin>")) {
+        double g[3] = {0.0};
+        if (!qtaim_block_reals(buf, "<Field Gauge Origin>", "</Field Gauge Origin>", 3, g)) return QTAIM_ERR_PARSE;
+        for (int k = 0; k < 3; ++k) tgt->gauge_origin[k] = g[k];
+        *tgt->has_gauge_origin = 1;
+    }
+    if (strstr(buf, "<External Vector Potential>")) {
+        double a[3] = {0.0};
+        if (!qtaim_block_reals(buf, "<External Vector Potential>", "</External Vector Potential>", 3, a)) {
+            return QTAIM_ERR_PARSE;
+        }
+        for (int k = 0; k < 3; ++k) tgt->vec_potential[k] = a[k];
+        *tgt->has_vec_potential = 1;
+        *tgt->has_ext_field_frame = 1;
+    }
+    if (strstr(buf, "<London GIAO Flag>")) {
+        int32_t flag = 0;
+        if (!qtaim_block_ints(buf, "<London GIAO Flag>", "</London GIAO Flag>", 1, &flag) ||
+            (flag != 0 && flag != 1)) {
+            return QTAIM_ERR_PARSE;
+        }
+        *tgt->london_giao = flag;
+    }
+
+    /* 2. Time units, time value, time step index, nuclear velocities */
+    double time_scale = 1.0;
+    const char *tu = qtaim_find_xml_tag(buf, "<Time Units>");
+    if (tu) {
+        const char *tu_close = strstr(tu, "</Time Units>");
+        char tok[32];
+        if (!tu_close || !qtaim_wfx_4c_read_token(&tu, tu_close, tok, sizeof(tok))) return QTAIM_ERR_PARSE;
+        while (tu < tu_close && isspace((unsigned char)*tu)) ++tu;
+        if (tu != tu_close) return QTAIM_ERR_PARSE;
+        if (qtaim_wfx_strieq(tok, "AU")) time_scale = 1.0;
+        else if (qtaim_wfx_strieq(tok, "FS")) time_scale = 1.0 / QTAIM_FS_PER_AU;
+        else if (qtaim_wfx_strieq(tok, "AS")) time_scale = 1.0 / (1000.0 * QTAIM_FS_PER_AU);
+        else return QTAIM_ERR_PARSE;
+    }
+    if (strstr(buf, "<Time Step Index>")) {
+        int32_t idx = 0;
+        if (!qtaim_block_ints(buf, "<Time Step Index>", "</Time Step Index>", 1, &idx)) return QTAIM_ERR_PARSE;
+        *tgt->time_step_index = idx;
+    }
+    if (strstr(buf, "<Time>")) {
+        double t = 0.0;
+        if (!qtaim_block_reals(buf, "<Time>", "</Time>", 1, &t)) return QTAIM_ERR_PARSE;
+        *tgt->time_au = t * time_scale;
+    }
+    if (strstr(buf, "<Nuclear Velocities>")) {
+        if (tgt->n_atoms < 1) return QTAIM_ERR_PARSE;
+        size_t n_vel = 3u * (size_t)tgt->n_atoms;
+        if (n_vel > len) return QTAIM_ERR_PARSE;
+        double *vel = (double *)calloc(n_vel, sizeof(double));
+        if (!vel) return QTAIM_ERR_NOMEM;
+        if (!qtaim_block_reals(buf, "<Nuclear Velocities>", "</Nuclear Velocities>", n_vel, vel)) {
+            free(vel);
+            return QTAIM_ERR_PARSE;
+        }
+        free(*tgt->nuclear_vel);
+        *tgt->nuclear_vel = vel;
+    }
+
+    /* 3. Frequency-dependent EM pulse modes */
+    const char *p_fdep = qtaim_find_xml_tag(buf, "<Frequency Dependent Electromagnetic Fields>");
+    if (p_fdep) {
+        const char *fdep_close = strstr(p_fdep, "</Frequency Dependent Electromagnetic Fields>");
+        if (!fdep_close) return QTAIM_ERR_PARSE;
+        int has_declared = 0;
+        int32_t declared = 0;
+        const char *p_lead = p_fdep;
+        while (p_lead < fdep_close && isspace((unsigned char)*p_lead)) ++p_lead;
+        if (p_lead < fdep_close && *p_lead != '<') {
+            if (!qtaim_read_ints(&p_lead, 1, &declared) || declared < 0) return QTAIM_ERR_PARSE;
+            has_declared = 1;
+        }
+        int32_t n_modes = 0;
+        const char *scan = p_lead;
+        while (scan < fdep_close) {
+            const char *mo = strstr(scan, "<EM Mode>");
+            if (!mo || mo >= fdep_close) break;
+            const char *mc = strstr(mo + 9, "</EM Mode>");
+            if (!mc || mc >= fdep_close) return QTAIM_ERR_PARSE;
+            ++n_modes;
+            scan = mc + 10;
+        }
+        if (has_declared && declared != n_modes) return QTAIM_ERR_PARSE;
+        if (n_modes > 0) {
+            qtaim_em_pulse_mode *modes = (qtaim_em_pulse_mode *)calloc((size_t)n_modes, sizeof(*modes));
+            if (!modes) return QTAIM_ERR_NOMEM;
+            const char *cur = p_lead;
+            for (int32_t m = 0; m < n_modes; ++m) {
+                const char *mo = strstr(cur, "<EM Mode>");
+                const char *body = mo + 9;
+                const char *mc = strstr(body, "</EM Mode>");
+                char env_tok[32];
+                int32_t env = QTAIM_EM_ENV_STATIC;
+                double vals[23] = {0.0};
+                if (!qtaim_wfx_4c_read_token(&body, mc, env_tok, sizeof(env_tok)) ||
+                    !qtaim_wfx_parse_em_mode_tok(env_tok, &env) ||
+                    !qtaim_read_reals(&body, 23, vals) || !qtaim_expect(&body, "</EM Mode>") ||
+                    body != mc + 10 || vals[1] < 0.0 || (env >= 2 && !(vals[3] > 0.0))) {
+                    free(modes);
+                    return QTAIM_ERR_PARSE;
+                }
+                modes[m].envelope = env;
+                modes[m].omega_au = vals[0];
+                modes[m].damping_au = vals[1];
+                modes[m].t0_au = vals[2];
+                modes[m].duration_au = vals[3];
+                modes[m].phase_rad = vals[4];
+                for (int k = 0; k < 3; ++k) {
+                    modes[m].e_re[k] = vals[5 + k];
+                    modes[m].e_im[k] = vals[8 + k];
+                    modes[m].b_re[k] = vals[11 + k];
+                    modes[m].b_im[k] = vals[14 + k];
+                    modes[m].a_re[k] = vals[17 + k];
+                    modes[m].a_im[k] = vals[20 + k];
+                }
+                cur = mc + 10;
+            }
+            free(*tgt->pulse_modes);
+            *tgt->pulse_modes = modes;
+            *tgt->n_pulse_modes = n_modes;
+            *tgt->has_ext_field_frame = 1;
+        }
+    }
+
+    /* 4. Frequency response 1-RDMs & 2-RDMs */
+    int32_t rc = qtaim_wfx_parse_freq_blocks(
+        buf, len, "Frequency Response 1-RDMs", "FRDM1 Block", 0, tgt->n_freq1, tgt->freq1_blocks);
+    if (rc != QTAIM_OK) return rc;
+    return qtaim_wfx_parse_freq_blocks(
+        buf, len, "Frequency Response 2-RDMs", "FRDM2 Block", 1, tgt->n_freq2, tgt->freq2_blocks);
+}
+
+static int32_t qtaim_wfx_em_fill_spec(
+    const double efield[3], const double bfield[3], const double gauge_origin[3], int32_t has_gauge_origin,
+    const double vec_potential[3], int32_t has_vec_potential, int32_t london_giao,
+    double time_au, int32_t time_step_index, int32_t n_pulse_modes, qtaim_em_field_spec *spec_out)
+{
+    if (!spec_out) return QTAIM_ERR_ARG;
+    for (int k = 0; k < 3; ++k) {
+        spec_out->efield[k] = efield[k];
+        spec_out->bfield[k] = bfield[k];
+        spec_out->gauge_origin[k] = gauge_origin[k];
+        spec_out->vec_potential[k] = vec_potential[k];
+    }
+    spec_out->has_gauge_origin = has_gauge_origin;
+    spec_out->has_vec_potential = has_vec_potential;
+    spec_out->london_giao = london_giao;
+    spec_out->time_au = time_au;
+    spec_out->time_step_index = time_step_index;
+    spec_out->n_pulse_modes = n_pulse_modes;
+    return QTAIM_OK;
+}
+
+static int32_t qtaim_wfx_em_copy_modes(
+    int32_t n_modes, const qtaim_em_pulse_mode *src,
+    int32_t *n_modes_out, int32_t capacity, qtaim_em_pulse_mode *modes_out)
+{
+    if (n_modes_out) *n_modes_out = n_modes;
+    if (!modes_out) return QTAIM_OK;
+    if (capacity < n_modes) return QTAIM_ERR_RANGE;
+    if (n_modes > 0) {
+        if (!src) return QTAIM_ERR_ARG;
+        memcpy(modes_out, src, (size_t)n_modes * sizeof(*modes_out));
+    }
+    return QTAIM_OK;
+}
+
+static int32_t qtaim_wfx_freq_rdm_fetch(
+    const void *blocks_vp, int32_t count, int is_2rdm, int32_t index,
+    qtaim_freq_response_meta *meta_out, int32_t capacity, double *re_out, double *im_out)
+{
+    if (index < 0 || index >= count) return QTAIM_ERR_RANGE;
+    if (!blocks_vp) return QTAIM_ERR_PARSE;
+    const qtaim_freq_rdm_block *blk = &((const qtaim_freq_rdm_block *)blocks_vp)[index];
+    size_t d = (size_t)blk->dim;
+    size_t n_elems = is_2rdm ? (d * d * d * d) : (d * d);
+    if (meta_out) {
+        meta_out->block_index = blk->block_index;
+        snprintf(meta_out->label, sizeof(meta_out->label), "%s", blk->label);
+        meta_out->omega_au = blk->omega_au;
+        meta_out->damping_au = blk->damping_au;
+        meta_out->is_4c = blk->is_4c;
+        meta_out->dim = blk->dim;
+    }
+    if (re_out || im_out) {
+        if (capacity < 0 || (size_t)capacity < n_elems) return QTAIM_ERR_RANGE;
+        if (re_out && blk->re) memcpy(re_out, blk->re, n_elems * sizeof(double));
+        if (im_out && blk->im) memcpy(im_out, blk->im, n_elems * sizeof(double));
+    }
+    return QTAIM_OK;
+}
+
+int32_t qtaim_wfn_get_em_field(const qtaim_wfn *wfn, qtaim_em_field_spec *spec_out)
+{
+    if (!wfn || !spec_out) return QTAIM_ERR_ARG;
+    return qtaim_wfx_em_fill_spec(
+        wfn->ext_efield, wfn->ext_bfield, wfn->em_gauge_origin, wfn->em_has_gauge_origin,
+        wfn->em_vec_potential, wfn->em_has_vec_potential, wfn->em_london_giao,
+        wfn->em_time_au, wfn->em_time_step_index, wfn->em_n_pulse_modes, spec_out);
+}
+
+int32_t qtaim_wfn_set_em_field(qtaim_wfn *wfn, const qtaim_em_field_spec *spec)
+{
+    if (!wfn || !spec || !qtaim_all_finite(spec->efield, 3) || !qtaim_all_finite(spec->bfield, 3) ||
+        !qtaim_all_finite(spec->gauge_origin, 3) || !qtaim_all_finite(spec->vec_potential, 3) ||
+        !isfinite(spec->time_au)) {
+        return QTAIM_ERR_ARG;
+    }
+    for (int k = 0; k < 3; ++k) {
+        wfn->ext_efield[k] = spec->efield[k];
+        wfn->ext_bfield[k] = spec->bfield[k];
+        wfn->em_gauge_origin[k] = spec->gauge_origin[k];
+        wfn->em_vec_potential[k] = spec->vec_potential[k];
+    }
+    wfn->em_has_gauge_origin = spec->has_gauge_origin ? 1 : 0;
+    wfn->em_has_vec_potential = spec->has_vec_potential ? 1 : 0;
+    wfn->em_london_giao = spec->london_giao ? 1 : 0;
+    wfn->em_time_au = spec->time_au;
+    wfn->em_time_step_index = spec->time_step_index;
+    wfn->has_ext_field_frame = 1;
+    return QTAIM_OK;
+}
+
+int32_t qtaim_wfn_get_em_pulse_modes(
+    const qtaim_wfn *wfn, int32_t *n_modes_out, int32_t capacity, qtaim_em_pulse_mode *modes_out)
+{
+    if (!wfn) return QTAIM_ERR_ARG;
+    return qtaim_wfx_em_copy_modes(wfn->em_n_pulse_modes, wfn->em_pulse_modes, n_modes_out, capacity, modes_out);
+}
+
+int32_t qtaim_wfn_set_em_pulse_modes(
+    qtaim_wfn *wfn, int32_t n_modes, const qtaim_em_pulse_mode *modes)
+{
+    if (!wfn || n_modes < 0 || (n_modes > 0 && !modes)) return QTAIM_ERR_ARG;
+    for (int32_t m = 0; m < n_modes; ++m) {
+        const qtaim_em_pulse_mode *pm = &modes[m];
+        if (pm->envelope < QTAIM_EM_ENV_STATIC || pm->envelope > QTAIM_EM_ENV_TRAPEZOIDAL ||
+            !isfinite(pm->omega_au) || !isfinite(pm->damping_au) || pm->damping_au < 0.0 ||
+            !isfinite(pm->t0_au) || !isfinite(pm->duration_au) || !isfinite(pm->phase_rad) ||
+            (pm->envelope >= QTAIM_EM_ENV_GAUSSIAN && !(pm->duration_au > 0.0)) ||
+            !qtaim_all_finite(pm->e_re, 3) || !qtaim_all_finite(pm->e_im, 3) ||
+            !qtaim_all_finite(pm->b_re, 3) || !qtaim_all_finite(pm->b_im, 3) ||
+            !qtaim_all_finite(pm->a_re, 3) || !qtaim_all_finite(pm->a_im, 3)) {
+            return QTAIM_ERR_ARG;
+        }
+    }
+    qtaim_em_pulse_mode *copy = NULL;
+    if (n_modes > 0) {
+        copy = (qtaim_em_pulse_mode *)malloc((size_t)n_modes * sizeof(*copy));
+        if (!copy) return QTAIM_ERR_NOMEM;
+        memcpy(copy, modes, (size_t)n_modes * sizeof(*copy));
+    }
+    free(wfn->em_pulse_modes);
+    wfn->em_pulse_modes = copy;
+    wfn->em_n_pulse_modes = n_modes;
+    if (n_modes > 0) wfn->has_ext_field_frame = 1;
+    return QTAIM_OK;
+}
+
+int32_t qtaim_wfx_4c_density_get_em_field(
+    const qtaim_wfx_4c_density *density, qtaim_em_field_spec *spec_out)
+{
+    if (!density || !spec_out) return QTAIM_ERR_ARG;
+    return qtaim_wfx_em_fill_spec(
+        density->em_efield, density->em_bfield, density->em_gauge_origin, density->em_has_gauge_origin,
+        density->em_vec_potential, density->em_has_vec_potential, density->em_london_giao,
+        density->em_time_au, density->em_time_step_index, density->em_n_pulse_modes, spec_out);
+}
+
+int32_t qtaim_wfx_4c_density_get_em_pulse_modes(
+    const qtaim_wfx_4c_density *density, int32_t *n_modes_out, int32_t capacity, qtaim_em_pulse_mode *modes_out)
+{
+    if (!density) return QTAIM_ERR_ARG;
+    return qtaim_wfx_em_copy_modes(
+        density->em_n_pulse_modes, density->em_pulse_modes, n_modes_out, capacity, modes_out);
+}
+
+int32_t qtaim_em_field_eval_point(
+    const qtaim_em_field_spec *spec,
+    int32_t n_modes,
+    const qtaim_em_pulse_mode *modes,
+    double time_au,
+    const double xyz_bohr[3],
+    double e_out3[3],
+    double b_out3[3],
+    double a_out3[3])
+{
+    if (n_modes < 0 || (n_modes > 0 && !modes) || !isfinite(time_au) ||
+        (xyz_bohr && !qtaim_all_finite(xyz_bohr, 3))) {
+        return QTAIM_ERR_ARG;
+    }
+    double e[3] = {0.0, 0.0, 0.0};
+    double b[3] = {0.0, 0.0, 0.0};
+    double a[3] = {0.0, 0.0, 0.0};
+    if (spec) {
+        if (!qtaim_all_finite(spec->efield, 3) || !qtaim_all_finite(spec->bfield, 3) ||
+            !qtaim_all_finite(spec->gauge_origin, 3) || !qtaim_all_finite(spec->vec_potential, 3)) {
+            return QTAIM_ERR_ARG;
+        }
+        for (int k = 0; k < 3; ++k) {
+            e[k] = spec->efield[k];
+            b[k] = spec->bfield[k];
+            if (spec->has_vec_potential) a[k] = spec->vec_potential[k];
+        }
+    }
+    for (int32_t m = 0; m < n_modes; ++m) {
+        const qtaim_em_pulse_mode *pm = &modes[m];
+        if (pm->envelope < QTAIM_EM_ENV_STATIC || pm->envelope > QTAIM_EM_ENV_TRAPEZOIDAL ||
+            !isfinite(pm->omega_au) || !isfinite(pm->damping_au) || pm->damping_au < 0.0 ||
+            !isfinite(pm->t0_au) || !isfinite(pm->duration_au) || !isfinite(pm->phase_rad) ||
+            (pm->envelope >= QTAIM_EM_ENV_GAUSSIAN && !(pm->duration_au > 0.0)) ||
+            !qtaim_all_finite(pm->e_re, 3) || !qtaim_all_finite(pm->e_im, 3) ||
+            !qtaim_all_finite(pm->b_re, 3) || !qtaim_all_finite(pm->b_im, 3) ||
+            !qtaim_all_finite(pm->a_re, 3) || !qtaim_all_finite(pm->a_im, 3)) {
+            return QTAIM_ERR_ARG;
+        }
+        double tau = time_au - pm->t0_au;
+        double env = 1.0;
+        if (pm->envelope == QTAIM_EM_ENV_GAUSSIAN) {
+            double z = tau / pm->duration_au;
+            env = exp(-0.5 * z * z);
+        } else if (pm->envelope == QTAIM_EM_ENV_SIN2) {
+            if (tau >= 0.0 && tau <= pm->duration_au) {
+                double s = sin(QTAIM_WFX_PI * tau / pm->duration_au);
+                env = s * s;
+            } else {
+                env = 0.0;
+            }
+        } else if (pm->envelope == QTAIM_EM_ENV_TRAPEZOIDAL) {
+            double u = tau / pm->duration_au;
+            if (u < 0.0 || u > 1.0) env = 0.0;
+            else if (u < 0.25) env = u / 0.25;
+            else if (u <= 0.75) env = 1.0;
+            else env = (1.0 - u) / 0.25;
+        }
+        if (pm->damping_au > 0.0) env *= exp(-pm->damping_au * fabs(tau));
+        double theta = pm->omega_au * tau + pm->phase_rad;
+        double c = cos(theta), s = sin(theta);
+        for (int k = 0; k < 3; ++k) {
+            e[k] += env * (pm->e_re[k] * c + pm->e_im[k] * s);
+            b[k] += env * (pm->b_re[k] * c + pm->b_im[k] * s);
+            a[k] += env * (pm->a_re[k] * c + pm->a_im[k] * s);
+        }
+    }
+    if (xyz_bohr) {
+        double rx = xyz_bohr[0] - (spec && spec->has_gauge_origin ? spec->gauge_origin[0] : 0.0);
+        double ry = xyz_bohr[1] - (spec && spec->has_gauge_origin ? spec->gauge_origin[1] : 0.0);
+        double rz = xyz_bohr[2] - (spec && spec->has_gauge_origin ? spec->gauge_origin[2] : 0.0);
+        a[0] += 0.5 * (b[1] * rz - b[2] * ry);
+        a[1] += 0.5 * (b[2] * rx - b[0] * rz);
+        a[2] += 0.5 * (b[0] * ry - b[1] * rx);
+    }
+    if (e_out3) { e_out3[0] = e[0]; e_out3[1] = e[1]; e_out3[2] = e[2]; }
+    if (b_out3) { b_out3[0] = b[0]; b_out3[1] = b[1]; b_out3[2] = b[2]; }
+    if (a_out3) { a_out3[0] = a[0]; a_out3[1] = a[1]; a_out3[2] = a[2]; }
+    return QTAIM_OK;
+}
+
+int32_t qtaim_wfn_freq_response_1rdm_count(const qtaim_wfn *wfn)
+{
+    return wfn ? wfn->n_freq1 : -1;
+}
+
+int32_t qtaim_wfn_get_freq_response_1rdm(
+    const qtaim_wfn *wfn, int32_t index, qtaim_freq_response_meta *meta_out,
+    int32_t capacity, double *re_out, double *im_out)
+{
+    if (!wfn) return QTAIM_ERR_ARG;
+    return qtaim_wfx_freq_rdm_fetch(wfn->freq1_blocks, wfn->n_freq1, 0, index, meta_out, capacity, re_out, im_out);
+}
+
+int32_t qtaim_wfn_freq_response_2rdm_count(const qtaim_wfn *wfn)
+{
+    return wfn ? wfn->n_freq2 : -1;
+}
+
+int32_t qtaim_wfn_get_freq_response_2rdm(
+    const qtaim_wfn *wfn, int32_t index, qtaim_freq_response_meta *meta_out,
+    int32_t capacity, double *re_out, double *im_out)
+{
+    if (!wfn) return QTAIM_ERR_ARG;
+    return qtaim_wfx_freq_rdm_fetch(wfn->freq2_blocks, wfn->n_freq2, 1, index, meta_out, capacity, re_out, im_out);
+}
+
+int32_t qtaim_wfx_4c_density_freq_response_1rdm_count(const qtaim_wfx_4c_density *density)
+{
+    return density ? density->n_freq1 : -1;
+}
+
+int32_t qtaim_wfx_4c_density_get_freq_response_1rdm(
+    const qtaim_wfx_4c_density *density, int32_t index, qtaim_freq_response_meta *meta_out,
+    int32_t capacity, double *re_out, double *im_out)
+{
+    if (!density) return QTAIM_ERR_ARG;
+    return qtaim_wfx_freq_rdm_fetch(
+        density->freq1_blocks, density->n_freq1, 0, index, meta_out, capacity, re_out, im_out);
+}
+
+int32_t qtaim_wfx_4c_density_freq_response_2rdm_count(const qtaim_wfx_4c_density *density)
+{
+    return density ? density->n_freq2 : -1;
+}
+
+int32_t qtaim_wfx_4c_density_get_freq_response_2rdm(
+    const qtaim_wfx_4c_density *density, int32_t index, qtaim_freq_response_meta *meta_out,
+    int32_t capacity, double *re_out, double *im_out)
+{
+    if (!density) return QTAIM_ERR_ARG;
+    return qtaim_wfx_freq_rdm_fetch(
+        density->freq2_blocks, density->n_freq2, 1, index, meta_out, capacity, re_out, im_out);
+}
+
+int32_t qtaim_wfn_get_frame_meta(
+    const qtaim_wfn *wfn, qtaim_wfx_frame_meta *meta_out, double *vel_out3n)
+{
+    if (!wfn || !meta_out) return QTAIM_ERR_ARG;
+    meta_out->frame_index = wfn->em_frame_index;
+    meta_out->time_step_index = wfn->em_time_step_index;
+    meta_out->time_au = wfn->em_time_au;
+    meta_out->has_nuclear_velocities = wfn->nuclear_vel != NULL;
+    meta_out->has_external_field = wfn->has_ext_field_frame;
+    if (vel_out3n && wfn->n_atoms > 0) {
+        size_t n_vel = 3u * (size_t)wfn->n_atoms;
+        if (wfn->nuclear_vel) memcpy(vel_out3n, wfn->nuclear_vel, n_vel * sizeof(double));
+        else memset(vel_out3n, 0, n_vel * sizeof(double));
+    }
+    return QTAIM_OK;
+}
+
+int32_t qtaim_wfn_set_nuclear_velocities(qtaim_wfn *wfn, const double *vel_3n)
+{
+    if (!wfn || wfn->n_atoms < 1) return QTAIM_ERR_ARG;
+    if (!vel_3n) {
+        free(wfn->nuclear_vel);
+        wfn->nuclear_vel = NULL;
+        return QTAIM_OK;
+    }
+    size_t n_vel = 3u * (size_t)wfn->n_atoms;
+    if (!qtaim_all_finite(vel_3n, n_vel)) return QTAIM_ERR_ARG;
+    double *copy = (double *)malloc(n_vel * sizeof(double));
+    if (!copy) return QTAIM_ERR_NOMEM;
+    memcpy(copy, vel_3n, n_vel * sizeof(double));
+    free(wfn->nuclear_vel);
+    wfn->nuclear_vel = copy;
+    return QTAIM_OK;
+}
+
+int32_t qtaim_wfx_frame_count(const char *wfx_path, int32_t *status_out)
+{
+    if (status_out) *status_out = QTAIM_OK;
+    size_t len = 0;
+    char *buf = qtaim_wfx_read_entire_file(wfx_path, &len, status_out);
+    if (!buf) return -1;
+    (void)len;
+    if (!strstr(buf, "<Number of Nuclei>") || !qtaim_wfx_is_complete(buf)) {
+        free(buf);
+        if (status_out) *status_out = QTAIM_ERR_PARSE;
+        return -1;
+    }
+    int32_t count = 1;
+    if (qtaim_wfx_has_frames(buf)) {
+        int32_t rc = qtaim_wfx_collect_frames(buf, NULL, NULL, NULL, NULL, &count);
+        if (rc != QTAIM_OK) {
+            free(buf);
+            if (status_out) *status_out = rc;
+            return -1;
+        }
+    }
+    free(buf);
+    return count;
+}
+
+qtaim_wfn *qtaim_wfx_load_frame(
+    const char *wfx_path, int32_t frame_index, qtaim_wfx_frame_meta *meta_out, int32_t *status_out)
+{
+    if (status_out) *status_out = QTAIM_OK;
+    if (frame_index < 0) {
+        if (status_out) *status_out = QTAIM_ERR_RANGE;
+        return NULL;
+    }
+    size_t len = 0;
+    char *buf = qtaim_wfx_read_entire_file(wfx_path, &len, status_out);
+    if (!buf) return NULL;
+    qtaim_wfn *wfn = qtaim_wfn_load_buffer_selected(
+        buf, len, NULL, NULL, NULL, 0, 0, frame_index, meta_out, status_out);
+    free(buf);
+    return wfn;
+}
+
+int32_t qtaim_wfx_4c_frame_count(const char *wfx_path, int32_t *status_out)
+{
+    if (status_out) *status_out = QTAIM_OK;
+    size_t len = 0;
+    char *buf = qtaim_wfx_read_entire_file(wfx_path, &len, status_out);
+    if (!buf) return -1;
+    (void)len;
+    if (!qtaim_wfx_is_four_component(buf)) {
+        free(buf);
+        if (status_out) *status_out = QTAIM_ERR_UNSUPPORTED;
+        return -1;
+    }
+    if (!qtaim_wfx_is_complete(buf)) {
+        free(buf);
+        if (status_out) *status_out = QTAIM_ERR_PARSE;
+        return -1;
+    }
+    int32_t count = 1;
+    if (qtaim_wfx_has_frames(buf)) {
+        int32_t rc = qtaim_wfx_collect_frames(buf, NULL, NULL, NULL, NULL, &count);
+        if (rc != QTAIM_OK) {
+            free(buf);
+            if (status_out) *status_out = rc;
+            return -1;
+        }
+    }
+    free(buf);
+    return count;
+}
+
+qtaim_wfx_4c_density *qtaim_wfx_4c_load_frame(
+    const char *wfx_path, int32_t frame_index, int32_t wfx_state, const char *density_kind,
+    qtaim_wfx_frame_meta *meta_out, int32_t *status_out)
+{
+    if (status_out) *status_out = QTAIM_OK;
+    if (!wfx_path || wfx_state < 1 || !density_kind || !*density_kind || strlen(density_kind) >= 64) {
+        if (status_out) *status_out = QTAIM_ERR_ARG;
+        return NULL;
+    }
+    if (frame_index < 0) {
+        if (status_out) *status_out = QTAIM_ERR_RANGE;
+        return NULL;
+    }
+    for (const char *p = density_kind; *p; ++p) {
+        if (isspace((unsigned char)*p) || *p == '<' || *p == '>') {
+            if (status_out) *status_out = QTAIM_ERR_ARG;
+            return NULL;
+        }
+    }
+    size_t len = 0;
+    char *buf = qtaim_wfx_read_entire_file(wfx_path, &len, status_out);
+    if (!buf) return NULL;
+    qtaim_wfx_4c_density *density = qtaim_wfx_4c_load_buffer_frame(
+        buf, len, frame_index, wfx_state, density_kind, meta_out, status_out);
+    free(buf);
+    return density;
+}
+
+static void qtaim_wfx_write_frame_block(
+    FILE *fp, const qtaim_wfn *fw, const qtaim_wfx_frame_meta *meta, int32_t default_step,
+    int32_t n_raw, const double *mo_p, const double *mo_p_im)
+{
+    int32_t step = meta ? meta->time_step_index
+                        : (fw->em_time_step_index ? fw->em_time_step_index : default_step);
+    double time_au = meta ? meta->time_au : fw->em_time_au;
+    fprintf(fp, "<Frame>\n<Time Step Index>\n %d\n</Time Step Index>\n<Time Units>\n AU\n</Time Units>\n<Time>\n %.17e\n</Time>\n",
+            step, time_au);
+    fprintf(fp, "<Nuclear Cartesian Coordinates>\n");
+    for (int32_t a = 0; a < fw->n_atoms; ++a) {
+        fprintf(fp, " %.15e %.15e %.15e\n",
+                fw->atom_xyz[3 * a + 0], fw->atom_xyz[3 * a + 1], fw->atom_xyz[3 * a + 2]);
+    }
+    fprintf(fp, "</Nuclear Cartesian Coordinates>\n");
+    if (fw->nuclear_vel) {
+        fprintf(fp, "<Nuclear Velocities>\n");
+        for (int32_t a = 0; a < fw->n_atoms; ++a) {
+            fprintf(fp, " %.15e %.15e %.15e\n",
+                    fw->nuclear_vel[3 * a + 0], fw->nuclear_vel[3 * a + 1], fw->nuclear_vel[3 * a + 2]);
+        }
+        fprintf(fp, "</Nuclear Velocities>\n");
+    }
+    int write_field = fw->has_ext_field_frame || (meta && meta->has_external_field);
+    for (int k = 0; k < 3; ++k) {
+        if (fw->ext_efield[k] != 0.0 || fw->ext_bfield[k] != 0.0) write_field = 1;
+    }
+    if (write_field) {
+        fprintf(fp, "<External Field>\n %.15e %.15e %.15e\n %.15e %.15e %.15e\n</External Field>\n",
+                fw->ext_efield[0], fw->ext_efield[1], fw->ext_efield[2],
+                fw->ext_bfield[0], fw->ext_bfield[1], fw->ext_bfield[2]);
+    }
+    if (fw->em_has_gauge_origin) {
+        fprintf(fp, "<Field Gauge Origin>\n %.15e %.15e %.15e\n</Field Gauge Origin>\n",
+                fw->em_gauge_origin[0], fw->em_gauge_origin[1], fw->em_gauge_origin[2]);
+    }
+    if (fw->em_has_vec_potential) {
+        fprintf(fp, "<External Vector Potential>\n %.15e %.15e %.15e\n</External Vector Potential>\n",
+                fw->em_vec_potential[0], fw->em_vec_potential[1], fw->em_vec_potential[2]);
+    }
+    if (fw->em_london_giao) {
+        fprintf(fp, "<London GIAO Flag>\n 1\n</London GIAO Flag>\n");
+    }
+    fprintf(fp, "<Molecular Orbital Occupation Numbers>\n");
+    for (int32_t im = 0; im < fw->n_no; ++im) fprintf(fp, " %.15e\n", fw->no_occ[im]);
+    fprintf(fp, "</Molecular Orbital Occupation Numbers>\n<Molecular Orbital Primitive Coefficients>\n");
+    for (int32_t im = 0; im < fw->n_no; ++im) {
+        fprintf(fp, "<MO Number>\n %d\n</MO Number>\n", im + 1);
+        for (int32_t ip = 0; ip < n_raw; ++ip) {
+            fprintf(fp, " %.15e%s", mo_p[(size_t)im * n_raw + ip], (ip % 5 == 4 || ip == n_raw - 1) ? "\n" : "");
+        }
+    }
+    fprintf(fp, "</Molecular Orbital Primitive Coefficients>\n");
+    if (mo_p_im) {
+        fprintf(fp, "<Molecular Orbital Primitive Coefficients Imag>\n");
+        for (int32_t im = 0; im < fw->n_no; ++im) {
+            fprintf(fp, "<MO Number>\n %d\n</MO Number>\n", im + 1);
+            for (int32_t ip = 0; ip < n_raw; ++ip) {
+                fprintf(fp, " %.15e%s", mo_p_im[(size_t)im * n_raw + ip], (ip % 5 == 4 || ip == n_raw - 1) ? "\n" : "");
+            }
+        }
+        fprintf(fp, "</Molecular Orbital Primitive Coefficients Imag>\n");
+    }
+    fprintf(fp, "</Frame>\n");
+}
+
+int32_t qtaim_wfx_append_frame(
+    const char *wfx_path, const qtaim_wfn *frame_wfn, const qtaim_wfx_frame_meta *meta)
+{
+    if (!wfx_path || !frame_wfn) return QTAIM_ERR_ARG;
+
+    int32_t *ctr = NULL, *typ = NULL, *lxyz = NULL;
+    double *exps = NULL, *mo_p = NULL, *mo_p_im = NULL;
+    int32_t n_raw = qtaim_unfold_raw_primitives_ex(frame_wfn, &ctr, &typ, &lxyz, &exps, &mo_p, &mo_p_im);
+    free(ctr); free(typ); free(lxyz); free(exps);
+    if (n_raw <= 0) {
+        free(mo_p); free(mo_p_im);
+        return QTAIM_ERR_NOMEM;
+    }
+
+    FILE *probe = fopen(wfx_path, "rb");
+    if (!probe) {
+        int32_t rc = qtaim_wfn_write_wfx3(frame_wfn, wfx_path);
+        if (rc != QTAIM_OK) { free(mo_p); free(mo_p_im); return rc; }
+        size_t len = 0;
+        char *buf = qtaim_wfx_read_entire_file(wfx_path, &len, &rc);
+        if (!buf) { free(mo_p); free(mo_p_im); return rc; }
+        const char *eof_tag = strstr(buf, "<End of WFX File>");
+        size_t head_len = eof_tag ? (size_t)(eof_tag - buf) : len;
+        FILE *fp = fopen(wfx_path, "wb");
+        if (!fp) { free(buf); free(mo_p); free(mo_p_im); return QTAIM_ERR_IO; }
+        fwrite(buf, 1, head_len, fp);
+        fprintf(fp, "<Time-Dependent Wavefunction Frames>\n<Number of Frames>\n 1\n</Number of Frames>\n");
+        qtaim_wfx_write_frame_block(fp, frame_wfn, meta, 0, n_raw, mo_p, mo_p_im);
+        fprintf(fp, "</Time-Dependent Wavefunction Frames>\n<End of WFX File>\n");
+        fclose(fp);
+        free(buf); free(mo_p); free(mo_p_im);
+        return QTAIM_OK;
+    }
+    fclose(probe);
+
+    size_t len = 0;
+    int32_t st = QTAIM_OK;
+    char *buf = qtaim_wfx_read_entire_file(wfx_path, &len, &st);
+    if (!buf) { free(mo_p); free(mo_p_im); return st; }
+    if (!strstr(buf, "<Number of Nuclei>") || !qtaim_wfx_is_complete(buf)) {
+        free(buf); free(mo_p); free(mo_p_im);
+        return QTAIM_ERR_PARSE;
+    }
+    const char *p_nat = qtaim_find_xml_tag(buf, "<Number of Nuclei>");
+    const char *p_npr = qtaim_find_xml_tag(buf, "<Number of Primitives>");
+    if (!p_nat || !p_npr ||
+        (int32_t)strtol(p_nat, NULL, 10) != frame_wfn->n_atoms ||
+        (int32_t)strtol(p_npr, NULL, 10) != n_raw) {
+        free(buf); free(mo_p); free(mo_p_im);
+        return QTAIM_ERR_ARG;
+    }
+
+    if (!qtaim_wfx_has_frames(buf)) {
+        qtaim_wfn *base = qtaim_wfn_load_buffer_selected(buf, len, NULL, NULL, NULL, 0, 0, 0, NULL, &st);
+        if (!base) { free(buf); free(mo_p); free(mo_p_im); return st; }
+        int32_t *bctr = NULL, *btyp = NULL, *blxyz = NULL;
+        double *bexps = NULL, *bmo_p = NULL, *bmo_p_im = NULL;
+        int32_t bn_raw = qtaim_unfold_raw_primitives_ex(base, &bctr, &btyp, &blxyz, &bexps, &bmo_p, &bmo_p_im);
+        free(bctr); free(btyp); free(blxyz); free(bexps);
+        if (bn_raw <= 0) {
+            qtaim_wfn_destroy(base);
+            free(buf); free(mo_p); free(mo_p_im); free(bmo_p); free(bmo_p_im);
+            return QTAIM_ERR_NOMEM;
+        }
+        const char *eof_tag = strstr(buf, "<End of WFX File>");
+        size_t head_len = eof_tag ? (size_t)(eof_tag - buf) : len;
+        FILE *fp = fopen(wfx_path, "wb");
+        if (!fp) {
+            qtaim_wfn_destroy(base);
+            free(buf); free(mo_p); free(mo_p_im); free(bmo_p); free(bmo_p_im);
+            return QTAIM_ERR_IO;
+        }
+        fwrite(buf, 1, head_len, fp);
+        fprintf(fp, "<Time-Dependent Wavefunction Frames>\n<Number of Frames>\n 2\n</Number of Frames>\n");
+        qtaim_wfx_write_frame_block(fp, base, NULL, 0, bn_raw, bmo_p, bmo_p_im);
+        qtaim_wfx_write_frame_block(fp, frame_wfn, meta, 1, n_raw, mo_p, mo_p_im);
+        fprintf(fp, "</Time-Dependent Wavefunction Frames>\n<End of WFX File>\n");
+        fclose(fp);
+        qtaim_wfn_destroy(base);
+        free(bmo_p); free(bmo_p_im); free(buf); free(mo_p); free(mo_p_im);
+        return QTAIM_OK;
+    }
+
+    int32_t old_count = 0;
+    const char *sec_open = NULL, *sec_close_end = NULL;
+    st = qtaim_wfx_collect_frames(buf, NULL, NULL, &sec_open, &sec_close_end, &old_count);
+    if (st != QTAIM_OK) { free(buf); free(mo_p); free(mo_p_im); return st; }
+
+    const char *close_wrap = strstr(buf, "</Time-Dependent Wavefunction Frames>");
+    if (!close_wrap) { free(buf); free(mo_p); free(mo_p_im); return QTAIM_ERR_UNSUPPORTED; }
+
+    qtaim_strbuf sb = {0};
+    if (!qtaim_sb_append_n(&sb, buf, (size_t)(close_wrap - buf))) {
+        free(sb.data); free(buf); free(mo_p); free(mo_p_im);
+        return QTAIM_ERR_NOMEM;
+    }
+    char nf_elem[96];
+    int nf_len = snprintf(nf_elem, sizeof(nf_elem), "<Number of Frames>\n %d\n</Number of Frames>", old_count + 1);
+    if (strstr(sb.data, "<Number of Frames>")) {
+        if (!qtaim_sb_upsert_tag(&sb, "Number of Frames", nf_elem, (size_t)nf_len)) {
+            free(sb.data); free(buf); free(mo_p); free(mo_p_im);
+            return QTAIM_ERR_NOMEM;
+        }
+    }
+
+    FILE *fp = fopen(wfx_path, "wb");
+    if (!fp) {
+        free(sb.data); free(buf); free(mo_p); free(mo_p_im);
+        return QTAIM_ERR_IO;
+    }
+    fwrite(sb.data, 1, sb.len, fp);
+    qtaim_wfx_write_frame_block(fp, frame_wfn, meta, old_count, n_raw, mo_p, mo_p_im);
+    fwrite(close_wrap, 1, len - (size_t)(close_wrap - buf), fp);
+    fclose(fp);
+    free(sb.data); free(buf); free(mo_p); free(mo_p_im);
+    return QTAIM_OK;
 }

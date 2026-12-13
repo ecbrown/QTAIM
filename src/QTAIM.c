@@ -1247,7 +1247,7 @@ int32_t qtaim_wfn_set_rhf_exchange_cumulant(qtaim_wfn *wfn)
         wfn->xc_trunc_residual = 0.0;
         return qtaim_wfn_set_cumulant_modes(wfn, 0, NULL, NULL);
     }
-    size_t max_modes = (size_t)n_occ * ((size_t)n_occ + 1) / 2;
+    size_t max_modes = wfn->mo_C_im ? ((size_t)n_occ * (size_t)n_occ) : ((size_t)n_occ * ((size_t)n_occ + 1) / 2);
     size_t nao = (size_t)wfn->nao;
     double *lams = (double *)calloc(max_modes, sizeof(double));
     double *mats = (double *)calloc(max_modes * nao * nao, sizeof(double));
@@ -1273,16 +1273,32 @@ int32_t qtaim_wfn_set_rhf_exchange_cumulant(qtaim_wfn *wfn)
             int shared = na_a * na_b + nb_a * nb_b; /* spin channels holding both orbitals */
             if (shared == 0) continue;
             double fac = (a == b) ? 1.0 : sqrt(2.0);
+            const double *cr_a = wfn->no_C + (size_t)ia * nao;
+            const double *cr_b = wfn->no_C + (size_t)ib * nao;
+            const double *ci_a = wfn->mo_C_im ? wfn->mo_C_im + (size_t)ia * nao : NULL;
+            const double *ci_b = wfn->mo_C_im ? wfn->mo_C_im + (size_t)ib * nao : NULL;
             lams[m_idx] = -(double)shared;
             double *M = mats + (size_t)m_idx * nao * nao;
             for (size_t mu = 0; mu < nao; ++mu) {
                 for (size_t nu = 0; nu < nao; ++nu) {
-                    M[mu * nao + nu] = 0.5 * fac * (
-                        wfn->no_C[(size_t)ia * nao + mu] * wfn->no_C[(size_t)ib * nao + nu] +
-                        wfn->no_C[(size_t)ib * nao + mu] * wfn->no_C[(size_t)ia * nao + nu]);
+                    double v = cr_a[mu] * cr_b[nu] + cr_b[mu] * cr_a[nu];
+                    if (ci_a && ci_b) v += ci_a[mu] * ci_b[nu] + ci_b[mu] * ci_a[nu];
+                    M[mu * nao + nu] = 0.5 * fac * v;
                 }
             }
             ++m_idx;
+            if (ci_a && ci_b && a < b) {
+                lams[m_idx] = -(double)shared;
+                double *Mim = mats + (size_t)m_idx * nao * nao;
+                for (size_t mu = 0; mu < nao; ++mu) {
+                    for (size_t nu = 0; nu < nao; ++nu) {
+                        Mim[mu * nao + nu] = 0.5 * fac * (
+                            cr_a[mu] * ci_b[nu] + ci_b[mu] * cr_a[nu] -
+                            ci_a[mu] * cr_b[nu] - cr_b[mu] * ci_a[nu]);
+                    }
+                }
+                ++m_idx;
+            }
         }
     }
     free(occ_ids);
@@ -1563,6 +1579,11 @@ void qtaim_wfn_destroy(qtaim_wfn *wfn)
     free(wfn->no_spin);
     free(wfn->hcenters);
     free(wfn->herm_coeffs);
+    free(wfn->mo_C_im);
+    free(wfn->nuclear_vel);
+    free(wfn->em_pulse_modes);
+    qtaim_freq_rdm_blocks_free(wfn->freq1_blocks, wfn->n_freq1);
+    qtaim_freq_rdm_blocks_free(wfn->freq2_blocks, wfn->n_freq2);
     free(wfn);
 }
 
@@ -1757,40 +1778,42 @@ QTAIM_INTERNAL void qtaim_eval_density_point_buf(
     for (int32_t i = 0; i < n_no; ++i) {
         double occ = wfn->no_occ[i];
         if (occ == 0.0) continue;
-        const double *ci = wfn->no_C + (size_t)i * (size_t)nao;
-        double p0 = 0.0;
-        for (int32_t mu = 0; mu < nao; ++mu) p0 += ci[mu] * ao_scratch[mu];
-        rho += occ * p0 * p0;
+        for (int comp = 0; comp < (wfn->mo_C_im ? 2 : 1); ++comp) {
+            const double *ci = (comp == 0 ? wfn->no_C : wfn->mo_C_im) + (size_t)i * (size_t)nao;
+            double p0 = 0.0;
+            for (int32_t mu = 0; mu < nao; ++mu) p0 += ci[mu] * ao_scratch[mu];
+            rho += occ * p0 * p0;
 
-        if (req_order >= 1) {
-            double px = 0.0, py = 0.0, pz = 0.0;
-            for (int32_t mu = 0; mu < nao; ++mu) {
-                px += ci[mu] * ao_scratch[1 * nao + mu];
-                py += ci[mu] * ao_scratch[2 * nao + mu];
-                pz += ci[mu] * ao_scratch[3 * nao + mu];
-            }
-            gx += 2.0 * occ * p0 * px;
-            gy += 2.0 * occ * p0 * py;
-            gz += 2.0 * occ * p0 * pz;
-
-            if (req_order >= 2) {
-                double pxx = 0.0, pxy = 0.0, pxz = 0.0, pyy = 0.0, pyz = 0.0, pzz = 0.0;
+            if (req_order >= 1) {
+                double px = 0.0, py = 0.0, pz = 0.0;
                 for (int32_t mu = 0; mu < nao; ++mu) {
-                    pxx += ci[mu] * ao_scratch[4 * nao + mu];
-                    pxy += ci[mu] * ao_scratch[5 * nao + mu];
-                    pxz += ci[mu] * ao_scratch[6 * nao + mu];
-                    pyy += ci[mu] * ao_scratch[7 * nao + mu];
-                    pyz += ci[mu] * ao_scratch[8 * nao + mu];
-                    pzz += ci[mu] * ao_scratch[9 * nao + mu];
+                    px += ci[mu] * ao_scratch[1 * nao + mu];
+                    py += ci[mu] * ao_scratch[2 * nao + mu];
+                    pz += ci[mu] * ao_scratch[3 * nao + mu];
                 }
-                g_kin += 0.5 * occ * (px * px + py * py + pz * pz);
-                k_kin += -0.5 * occ * p0 * (pxx + pyy + pzz);
-                hxx += 2.0 * occ * (px * px + p0 * pxx);
-                hxy += 2.0 * occ * (px * py + p0 * pxy);
-                hxz += 2.0 * occ * (px * pz + p0 * pxz);
-                hyy += 2.0 * occ * (py * py + p0 * pyy);
-                hyz += 2.0 * occ * (py * pz + p0 * pyz);
-                hzz += 2.0 * occ * (pz * pz + p0 * pzz);
+                gx += 2.0 * occ * p0 * px;
+                gy += 2.0 * occ * p0 * py;
+                gz += 2.0 * occ * p0 * pz;
+
+                if (req_order >= 2) {
+                    double pxx = 0.0, pxy = 0.0, pxz = 0.0, pyy = 0.0, pyz = 0.0, pzz = 0.0;
+                    for (int32_t mu = 0; mu < nao; ++mu) {
+                        pxx += ci[mu] * ao_scratch[4 * nao + mu];
+                        pxy += ci[mu] * ao_scratch[5 * nao + mu];
+                        pxz += ci[mu] * ao_scratch[6 * nao + mu];
+                        pyy += ci[mu] * ao_scratch[7 * nao + mu];
+                        pyz += ci[mu] * ao_scratch[8 * nao + mu];
+                        pzz += ci[mu] * ao_scratch[9 * nao + mu];
+                    }
+                    g_kin += 0.5 * occ * (px * px + py * py + pz * pz);
+                    k_kin += -0.5 * occ * p0 * (pxx + pyy + pzz);
+                    hxx += 2.0 * occ * (px * px + p0 * pxx);
+                    hxy += 2.0 * occ * (px * py + p0 * pxy);
+                    hxz += 2.0 * occ * (px * pz + p0 * pxz);
+                    hyy += 2.0 * occ * (py * py + p0 * pyy);
+                    hyz += 2.0 * occ * (py * pz + p0 * pyz);
+                    hzz += 2.0 * occ * (pz * pz + p0 * pzz);
+                }
             }
         }
     }
@@ -2038,42 +2061,44 @@ static void qtaim_density_jet_eval(const qtaim_wfn *wfn, const double *xyz, int 
     for (int32_t i = 0; i < wfn->n_no; ++i) {
         double occ = wfn->no_occ[i];
         if (occ == 0.0) continue; /* as the density batch skips them: only an occupation of exactly zero */
-        const double *ci = wfn->no_C + (size_t)i * (size_t)nao;
-        /* the orbital's derivatives, and the errors of each from the basis functions and from the contraction */
-        double psi[QTAIM_JET_NCOMP_MAX], del[QTAIM_JET_NCOMP_MAX], eta[QTAIM_JET_NCOMP_MAX];
-        for (int k = 0; k < nc; ++k) {
-            double p = 0.0, rnd = 0.0, eb = 0.0, es = 0.0;
-            for (int32_t mu = 0; mu < nao; ++mu) {
-                size_t j = (size_t)k * (size_t)nao + (size_t)mu;
-                double t = ci[mu] * v[j];
-                p += t;
-                rnd += fabs(t) + fabs(p);
-                eb += fabs(ci[mu]) * bv[j];
-                es += fabs(ci[mu]) * ev[j];
+        for (int comp = 0; comp < (wfn->mo_C_im ? 2 : 1); ++comp) {
+            const double *ci = (comp == 0 ? wfn->no_C : wfn->mo_C_im) + (size_t)i * (size_t)nao;
+            /* the orbital's derivatives, and the errors of each from the basis functions and from the contraction */
+            double psi[QTAIM_JET_NCOMP_MAX], del[QTAIM_JET_NCOMP_MAX], eta[QTAIM_JET_NCOMP_MAX];
+            for (int k = 0; k < nc; ++k) {
+                double p = 0.0, rnd = 0.0, eb = 0.0, es = 0.0;
+                for (int32_t mu = 0; mu < nao; ++mu) {
+                    size_t j = (size_t)k * (size_t)nao + (size_t)mu;
+                    double t = ci[mu] * v[j];
+                    p += t;
+                    rnd += fabs(t) + fabs(p);
+                    eb += fabs(ci[mu]) * bv[j];
+                    es += fabs(ci[mu]) * ev[j];
+                }
+                psi[k] = p;
+                del[k] = eb + QTAIM_JET_UNIT_ROUNDOFF * rnd;
+                eta[k] = es + QTAIM_JET_UNIT_ROUNDOFF * rnd;
             }
-            psi[k] = p;
-            del[k] = eb + QTAIM_JET_UNIT_ROUNDOFF * rnd;
-            eta[k] = es + QTAIM_JET_UNIT_ROUNDOFF * rnd;
-        }
-        /* the product rule: d^a rho = sum_i occ_i sum_(b <= a) C(a, b) d^b psi_i d^(a - b) psi_i */
-        for (int k = 0; k < nc; ++k) {
-            double s = 0.0, rnd = 0.0, eb = 0.0, es = 0.0;
-            for (int x = 0; x <= ax[k]; ++x)
-                for (int y = 0; y <= ay[k]; ++y)
-                    for (int z = 0; z <= az[k]; ++z) {
-                        int p = QTAIM_AO_JET_INDEX(x, y, z);
-                        int q = QTAIM_AO_JET_INDEX(ax[k] - x, ay[k] - y, az[k] - z);
-                        double cm = binom[ax[k]][x] * binom[ay[k]][y] * binom[az[k]][z];
-                        double t = cm * psi[p] * psi[q];
-                        s += t;
-                        rnd += 2.0 * fabs(t) + fabs(s);
-                        eb += cm * (del[p] * (fabs(psi[q]) + del[q]) + fabs(psi[p]) * del[q]);
-                        es += cm * (eta[p] * fabs(psi[q]) + fabs(psi[p]) * eta[q]);
-                    }
-            D[k] += occ * s;
-            E[k] += fabs(occ) * eb;
-            S[k] += fabs(occ) * es;
-            R[k] += fabs(occ) * rnd + fabs(occ * s) + fabs(D[k]);
+            /* the product rule: d^a rho = sum_i occ_i sum_(b <= a) C(a, b) d^b psi_i d^(a - b) psi_i */
+            for (int k = 0; k < nc; ++k) {
+                double s = 0.0, rnd = 0.0, eb = 0.0, es = 0.0;
+                for (int x = 0; x <= ax[k]; ++x)
+                    for (int y = 0; y <= ay[k]; ++y)
+                        for (int z = 0; z <= az[k]; ++z) {
+                            int p = QTAIM_AO_JET_INDEX(x, y, z);
+                            int q = QTAIM_AO_JET_INDEX(ax[k] - x, ay[k] - y, az[k] - z);
+                            double cm = binom[ax[k]][x] * binom[ay[k]][y] * binom[az[k]][z];
+                            double t = cm * psi[p] * psi[q];
+                            s += t;
+                            rnd += 2.0 * fabs(t) + fabs(s);
+                            eb += cm * (del[p] * (fabs(psi[q]) + del[q]) + fabs(psi[p]) * del[q]);
+                            es += cm * (eta[p] * fabs(psi[q]) + fabs(psi[p]) * eta[q]);
+                        }
+                D[k] += occ * s;
+                E[k] += fabs(occ) * eb;
+                S[k] += fabs(occ) * es;
+                R[k] += fabs(occ) * rnd + fabs(occ * s) + fabs(D[k]);
+            }
         }
     }
     /* <EDF> core densities enter as densities, their terms charged as those of basis functions */
@@ -2822,6 +2847,18 @@ QTAIM_INTERNAL int32_t qtaim_eval_logdensity(const qtaim_wfn *wfn, const int32_t
         gx += 2.0 * occ * p[0] * p[1];
         gy += 2.0 * occ * p[0] * p[2];
         gz += 2.0 * occ * p[0] * p[3];
+        if (wfn->mo_C_im) {
+            const double *cim = wfn->mo_C_im + (size_t)i * (size_t)nao;
+            double pi[4] = {0.0};
+            for (int32_t mu = 0; mu < nao; ++mu) {
+                const double *ao = scratch + 4 * (size_t)mu;
+                for (int q = 0; q < 4; ++q) pi[q] += cim[mu] * ao[q];
+            }
+            rho += occ * pi[0] * pi[0];
+            gx += 2.0 * occ * pi[0] * pi[1];
+            gy += 2.0 * occ * pi[0] * pi[2];
+            gz += 2.0 * occ * pi[0] * pi[3];
+        }
     }
     for (int32_t k = 0; k < wfn->n_edf; ++k) {
         const qtaim_edf_term *et = &wfn->edf_terms[k];
@@ -2914,6 +2951,7 @@ static void qtaim_wfn_field_free(qtaim_wfn_field *u)
 static void qtaim_wfn_field_pack_orbitals(qtaim_wfn_field *u)
 {
     const qtaim_wfn *wfn = u->wfn;
+    if (wfn->mo_C_im) return;
     size_t total = (size_t)wfn->n_no * (size_t)wfn->nao, count = 0;
     for (size_t k = 0; k < total; ++k) count += wfn->no_C[k] != 0.0;
     if (count > total / 2) return;

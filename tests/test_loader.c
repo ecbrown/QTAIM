@@ -1764,6 +1764,138 @@ static void test_4c_iqa_correlated_k2rdm_and_unavailable(qtaim_ctx *ctx)
     qtaim_wfx_4c_density_destroy(dk);
 }
 
+static void test_4c_em_and_multiframe(void)
+{
+    const char *path = QTAIM_BINARY_DIR "/test_4c_em_traj.wfx";
+    const char *trunc_path = QTAIM_BINARY_DIR "/test_4c_em_traj_trunc.wfx";
+    const char *scalar_path = QTAIM_SOURCE_DIR "/tests/data/tetrahedrane_rhf_def2tzvp.wfx";
+    double c = 137.035999084;
+    double alpha = 0.5;
+    double c0 = pow(2.0 * alpha / 3.14159265358979323846, 0.75) / sqrt(1.0 + 3.0 / (4.0 * c * c));
+    double sc = c0 / (2.0 * c);
+    double c1 = pow(2.0 * 0.8 / 3.14159265358979323846, 0.75);
+
+    FILE *fp = fopen(path, "wb");
+    CHECK(fp != NULL, "create 4c multi-frame EM test wfx");
+    if (!fp) return;
+    fprintf(fp,
+        "<Title>\n 4c EM Multi-Frame Test\n</Title>\n"
+        "<Number of Nuclei>\n 1\n</Number of Nuclei>\n"
+        "<Number of Primitives>\n 1\n</Number of Primitives>\n"
+        "<Number of Electrons>\n 1\n</Number of Electrons>\n"
+        "<Nuclear Charges>\n 2.0\n</Nuclear Charges>\n"
+        "<Nuclear Cartesian Coordinates>\n 0.0 0.0 0.0\n</Nuclear Cartesian Coordinates>\n"
+        "<Primitive Centers>\n 1\n</Primitive Centers>\n"
+        "<Primitive Types>\n 1\n</Primitive Types>\n"
+        "<Primitive Exponents>\n %.15e\n</Primitive Exponents>\n"
+        "<Small Component Primitive Count>\n 3\n</Small Component Primitive Count>\n"
+        "<Small Component Primitive Centers>\n 1 1 1\n</Small Component Primitive Centers>\n"
+        "<Small Component Primitive Types>\n 2 3 4\n</Small Component Primitive Types>\n"
+        "<Small Component Primitive Exponents>\n %.15e %.15e %.15e\n</Small Component Primitive Exponents>\n"
+        "<Relativistic Hamiltonian>\n Dirac-Coulomb %.15e\n</Relativistic Hamiltonian>\n"
+        "<Relativistic 4c and X2C Spinor Blocks>\n 1\n</Relativistic 4c and X2C Spinor Blocks>\n"
+        "<Kramers Spinor Count>\n 1\n</Kramers Spinor Count>\n"
+        "<Quaternion Kramers Spinor Basis>\n"
+        "<Spinor Number>\n1\n</Spinor Number>\n"
+        "<Large Spinor AlphaRe AlphaIm BetaRe BetaIm>\n %.15e 0.0 0.0 0.0\n</Large Spinor AlphaRe AlphaIm BetaRe BetaIm>\n"
+        "<Small Spinor AlphaRe AlphaIm BetaRe BetaIm>\n 0.0 0.0 %.15e 0.0  0.0 0.0 0.0 %.15e  0.0 %.15e 0.0 0.0\n</Small Spinor AlphaRe AlphaIm BetaRe BetaIm>\n"
+        "</Quaternion Kramers Spinor Basis>\n"
+        "<Kramers State Specific Spinor 1-RDMs>\n"
+        " <KRDM Block>\n 1 DHF 1\n  <Real Part>\n 1.0\n </Real Part>\n  <Imag Part>\n 0.0\n </Imag Part>\n </KRDM Block>\n"
+        "</Kramers State Specific Spinor 1-RDMs>\n"
+        "<Field Gauge Origin>\n 0.0 0.0 1.0\n</Field Gauge Origin>\n"
+        "<London GIAO Flag>\n 1\n</London GIAO Flag>\n"
+        "<Frequency Dependent Electromagnetic Fields>\n 1\n"
+        " <EM Mode>\n CW 0.05 0.0 0.0 0.0 0.0  0.01 0.0 0.0  0.0 0.0 0.0  0.0 0.0 0.02  0.0 0.0 0.0  0.0 0.0 0.0  0.0 0.0 0.0\n </EM Mode>\n"
+        "</Frequency Dependent Electromagnetic Fields>\n"
+        "<Frequency Response 1-RDMs>\n <FRDM1 Block>\n MAGZ 0.05 0.0 1 1\n"
+        "  <Real Part>\n 0.25\n </Real Part>\n  <Imag Part>\n -0.5\n </Imag Part>\n </FRDM1 Block>\n</Frequency Response 1-RDMs>\n"
+        "<QTAIM Extended WFX Version>\n QTAIM-WFX-3.0\n</QTAIM Extended WFX Version>\n"
+        "<Time-Dependent Wavefunction Frames>\n<Number of Frames>\n 2\n</Number of Frames>\n"
+        "<Frame>\n<Time Step Index>\n 0\n</Time Step Index>\n<Time Units>\n AU\n</Time Units>\n<Time>\n 0.0\n</Time>\n"
+        "<External Field>\n 0.0 0.0 0.0  0.0 0.0 0.01\n</External Field>\n</Frame>\n"
+        "<Frame>\n<Time Step Index>\n 4\n</Time Step Index>\n<Time Units>\n FS\n</Time Units>\n<Time>\n 0.048377686531714\n</Time>\n"
+        "<Nuclear Velocities>\n 0.01 0.02 -0.03\n</Nuclear Velocities>\n"
+        "<External Field>\n 0.002 0.0 0.0  0.0 0.0 0.03\n</External Field>\n"
+        "<Primitive Exponents>\n 0.8\n</Primitive Exponents>\n"
+        "<Quaternion Kramers Spinor Basis>\n"
+        "<Spinor Number>\n1\n</Spinor Number>\n"
+        "<Large Spinor AlphaRe AlphaIm BetaRe BetaIm>\n %.15e 0.0 0.0 0.0\n</Large Spinor AlphaRe AlphaIm BetaRe BetaIm>\n"
+        "<Small Spinor AlphaRe AlphaIm BetaRe BetaIm>\n 0.0 0.0 0.0 0.0  0.0 0.0 0.0 0.0  0.0 0.0 0.0 0.0\n</Small Spinor AlphaRe AlphaIm BetaRe BetaIm>\n"
+        "</Quaternion Kramers Spinor Basis>\n</Frame>\n"
+        "</Time-Dependent Wavefunction Frames>\n<End of WFX File>\n",
+        alpha, alpha, alpha, alpha, c, c0, sc, sc, sc, c1);
+    fclose(fp);
+
+    int32_t st = QTAIM_ERR_PARSE;
+    CHECK(qtaim_wfx_4c_frame_count(scalar_path, &st) == -1 && st == QTAIM_ERR_UNSUPPORTED,
+          "4c frame_count rejects non-4c scalar wfx");
+    int32_t fc = qtaim_wfx_4c_frame_count(path, &st);
+    CHECK(fc == 2 && st == QTAIM_OK, "4c frame_count reports 2 frames");
+
+    qtaim_wfx_frame_meta m0 = {0}, m1 = {0};
+    qtaim_wfx_4c_density *d0 = qtaim_wfx_4c_load_frame(path, 0, 1, "DHF", &m0, &st);
+    qtaim_wfx_4c_density *d1 = qtaim_wfx_4c_load_frame(path, 1, 1, "DHF", &m1, &st);
+    CHECK(d0 != NULL && d1 != NULL && st == QTAIM_OK, "4c loads frames 0 and 1");
+    if (d0 && d1) {
+        qtaim_em_field_spec spec0 = {0}, spec1 = {0};
+        qtaim_em_pulse_mode pm0[1];
+        int32_t np0 = 0;
+        CHECK(qtaim_wfx_4c_density_get_em_field(d0, &spec0) == QTAIM_OK &&
+              qtaim_wfx_4c_density_get_em_field(d1, &spec1) == QTAIM_OK &&
+              qtaim_wfx_4c_density_get_em_pulse_modes(d0, &np0, 1, pm0) == QTAIM_OK,
+              "4c EM field and pulse getters succeed");
+        CHECK(np0 == 1 && spec0.has_gauge_origin == 1 && spec0.london_giao == 1 &&
+              fabs(spec0.bfield[2] - 0.01) < 1e-13 && fabs(spec0.time_au) < 1e-13,
+              "4c frame 0 EM metadata matches");
+        CHECK(m1.frame_index == 1 && m1.time_step_index == 4 && m1.has_nuclear_velocities == 1 &&
+              fabs(spec1.time_au - 2.0) < 1e-12 && fabs(spec1.efield[0] - 0.002) < 1e-13 &&
+              fabs(spec1.bfield[2] - 0.03) < 1e-13,
+              "4c frame 1 FS time conversion and field override match");
+        CHECK(qtaim_wfx_4c_density_freq_response_1rdm_count(d1) == 1 &&
+              qtaim_wfx_4c_density_freq_response_2rdm_count(d1) == 0,
+              "4c freq response counts match");
+        qtaim_freq_response_meta fmeta = {0};
+        double fre[1] = {0.0}, fim[1] = {0.0};
+        CHECK(qtaim_wfx_4c_density_get_freq_response_1rdm(d1, 0, &fmeta, 1, fre, fim) == QTAIM_OK &&
+              strcmp(fmeta.label, "MAGZ") == 0 && fmeta.is_4c == 1 &&
+              fabs(fre[0] - 0.25) < 1e-13 && fabs(fim[0] + 0.5) < 1e-13,
+              "4c freq response 1-RDM values match");
+
+        const double origin[3] = {0.0, 0.0, 0.0};
+        double rho0 = 0.0, rho1 = 0.0;
+        CHECK(qtaim_wfx_4c_density_eval_point(d0, origin, 0, &rho0, NULL, NULL) == QTAIM_OK &&
+              qtaim_wfx_4c_density_eval_point(d1, origin, 0, &rho1, NULL, NULL) == QTAIM_OK &&
+              rho1 > rho0 * 1.5,
+              "4c frame 1 tightened exponent increases nuclear density");
+    }
+    CHECK(qtaim_wfx_4c_load_frame(path, 2, 1, "DHF", NULL, &st) == NULL && st == QTAIM_ERR_RANGE,
+          "4c load_frame rejects out-of-range frame index");
+    {
+        FILE *fr = fopen(path, "rb");
+        CHECK(fr != NULL, "reopen 4c traj for truncation check");
+        if (fr) {
+            fseek(fr, 0, SEEK_END);
+            long sz = ftell(fr);
+            fseek(fr, 0, SEEK_SET);
+            char *fbuf = (char *)malloc((size_t)sz + 1);
+            if (fbuf && fread(fbuf, 1, (size_t)sz, fr) == (size_t)sz) {
+                FILE *fw = fopen(trunc_path, "wb");
+                if (fw) {
+                    fwrite(fbuf, 1, (size_t)(sz > 100 ? sz - 100 : sz / 2), fw);
+                    fclose(fw);
+                }
+            }
+            free(fbuf);
+            fclose(fr);
+            CHECK(qtaim_wfx_4c_frame_count(trunc_path, &st) == -1 && st == QTAIM_ERR_PARSE,
+                  "4c frame_count rejects truncated multi-frame wfx");
+        }
+    }
+    qtaim_wfx_4c_density_destroy(d0);
+    qtaim_wfx_4c_density_destroy(d1);
+}
+
 int main(void)
 {
     qtaim_ctx *ctx = qtaim_ctx_create(QTAIM_EXEC_OSTHREAD, QTAIM_TEST_THREAD_COUNT);
@@ -1778,6 +1910,7 @@ int main(void)
     test_4c_iqa_1e_self_interaction_and_complex(ctx);
     test_4c_iqa_closed_shell_2e_analytical_breit(ctx);
     test_4c_iqa_correlated_k2rdm_and_unavailable(ctx);
+    test_4c_em_and_multiframe();
     qtaim_ctx_destroy(ctx);
     printf("test_loader: %d failure(s)\n", n_fail);
     return n_fail ? 1 : 0;
