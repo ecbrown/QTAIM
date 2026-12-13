@@ -79,6 +79,9 @@ struct qtaim_ctx {
     qtaim_density_source guide;            /* qtaim_ctx_set_basin_guide (1.12.0): an approximate density that proposes the
                                             * brackets of the ray integrator; valid when has_guide */
     int32_t           has_guide;
+    qtaim_kinetic_eval_fn kinetic_eval;
+    void             *kinetic_user;
+    qtaim_int         kinetic_n_scratch;
 };
 
 /* Replaces malloc for the scratch of the workers of qtaim_eval_density_batch and qtaim_eval_maxwell_fields_batch (NULL

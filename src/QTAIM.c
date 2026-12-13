@@ -113,6 +113,15 @@ int32_t qtaim_ctx_set_custom_executor(qtaim_ctx *ctx, qtaim_executor_fn exec_fn,
     return QTAIM_OK;
 }
 
+int32_t qtaim_ctx_set_basin_kinetic(qtaim_ctx *ctx, qtaim_kinetic_eval_fn eval, void *user, qtaim_int n_scratch)
+{
+    if (!ctx || n_scratch < 0) return QTAIM_ERR_ARG;
+    ctx->kinetic_eval = eval;
+    ctx->kinetic_user = eval ? user : NULL;
+    ctx->kinetic_n_scratch = eval ? n_scratch : 0;
+    return QTAIM_OK;
+}
+
 int32_t qtaim_ctx_set_basin_guide(qtaim_ctx *ctx, const qtaim_density_source *guide)
 {
     if (!ctx) return QTAIM_ERR_ARG;

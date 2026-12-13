@@ -1795,6 +1795,16 @@ QTAIM_API int32_t qtaim_integrate_density_basins_flow_source(
     qtaim_basin_flow_result *basins_out,   /* [max_basins] */
     qtaim_density_basins_report *report);
 
+/* Optional kinetic energy density callback (G, K) for qtaim_integrate_density_basins_flow_source.
+ * Pass eval = NULL to clear. */
+typedef int32_t (*qtaim_kinetic_eval_fn)(void *user, const double xyz[3], double *scratch, double *G, double *K);
+
+QTAIM_API int32_t qtaim_ctx_set_basin_kinetic(
+    qtaim_ctx *ctx,
+    qtaim_kinetic_eval_fn eval,
+    void *user,
+    qtaim_int n_scratch);
+
 /* Explicit symmetry control for the BK path. C1 integrates every searched attractor with mirror sectors disabled.
  * MAXIMAL projects only when exact signed-coordinate operations are certified from the represented primitive basis,
  * occupied scalar/spinor channels, and EDF terms, and the complete attractor list forms matching orbits. Otherwise it

@@ -18,6 +18,9 @@ enum { QTAIM_FLOW_DIM = 10, QTAIM_FLOW_PROPERTIES = 6,
 typedef struct qtaim_flow_state {
     const qtaim_wfn *wfn;
     const qtaim_density_source *source;
+    qtaim_kinetic_eval_fn kinetic_eval;
+    void *kinetic_user;
+    double *kinetic_scratch;
     const double *origin;
     double *scratch;
     uint8_t mirror_axes;
@@ -49,6 +52,9 @@ typedef struct qtaim_flow_patch_rank {
 typedef struct qtaim_flow_eval_job {
     const qtaim_wfn *wfn;
     const qtaim_density_source *source;
+    qtaim_kinetic_eval_fn kinetic_eval;
+    void *kinetic_user;
+    qtaim_int kinetic_n_scratch;
     const double *center;
     const double *origin;
     double beta;
@@ -102,8 +108,15 @@ static void qtaim_flow_fields(const qtaim_flow_state *state, const double xyz[3]
         if (gradient) memcpy(gradient, g, sizeof(g));
         if (hessian) memcpy(hessian, h, sizeof(h));
         if (laplacian) *laplacian = h[0] + h[4] + h[8];
-        if (G) *G = 0.0;
-        if (K) *K = 0.0;
+        double g_val = 0.0, k_val = 0.0;
+        if (state->kinetic_eval) {
+            if (state->kinetic_eval(state->kinetic_user, xyz, state->kinetic_scratch, &g_val, &k_val) != QTAIM_OK) {
+                g_val = NAN;
+                k_val = NAN;
+            }
+        }
+        if (G) *G = g_val;
+        if (K) *K = k_val;
         return;
     }
     qtaim_eval_density_point_buf(state->wfn, xyz, 2, state->scratch, rho, gradient, hessian,
@@ -410,7 +423,7 @@ static int qtaim_flow_integrate_spherical(const qtaim_wfn *wfn, const double cen
         return QTAIM_ERR_NOMEM;
     }
 
-    qtaim_flow_state state = {wfn, NULL, origin, scratch, 0};
+    qtaim_flow_state state = {wfn, NULL, NULL, NULL, NULL, origin, scratch, 0};
     qtaim_flow_stream stream = {0};
     const double normal[3] = {0.0, 0.0, 1.0};
     double y[QTAIM_FLOW_DIM] = {center[0], center[1], center[2] + beta};
@@ -532,7 +545,18 @@ static void qtaim_flow_eval_range(qtaim_int begin, qtaim_int end, int32_t tid, v
         for (qtaim_int i = begin; i < end; ++i) job->streams[i].status = 1;
         return;
     }
+    double *kinetic_scratch = NULL;
+    if (job->kinetic_eval) {
+        const size_t k_elems = job->kinetic_n_scratch > 0 ? (size_t)job->kinetic_n_scratch : 1u;
+        kinetic_scratch = (double *)malloc(k_elems * sizeof(double));
+        if (!kinetic_scratch) {
+            free(scratch);
+            for (qtaim_int i = begin; i < end; ++i) job->streams[i].status = 1;
+            return;
+        }
+    }
     if ((size_t)job->max_radial_panels > SIZE_MAX / sizeof(qtaim_flow_radial_panel)) {
+        free(kinetic_scratch);
         free(scratch);
         for (qtaim_int i = begin; i < end; ++i) job->streams[i].status = 1;
         return;
@@ -540,11 +564,13 @@ static void qtaim_flow_eval_range(qtaim_int begin, qtaim_int end, int32_t tid, v
     qtaim_flow_radial_panel *radial_panels = (qtaim_flow_radial_panel *)malloc(
         (size_t)job->max_radial_panels * sizeof(*radial_panels));
     if (!radial_panels) {
+        free(kinetic_scratch);
         free(scratch);
         for (qtaim_int i = begin; i < end; ++i) job->streams[i].status = 1;
         return;
     }
-    qtaim_flow_state state = {job->wfn, job->source, job->origin, scratch, job->mirror_axes};
+    qtaim_flow_state state = {job->wfn, job->source, job->kinetic_eval, job->kinetic_user, kinetic_scratch,
+                              job->origin, scratch, job->mirror_axes};
     const size_t rays_per_patch = QTAIM_FLOW_ANGULAR_ORDER * QTAIM_FLOW_ANGULAR_ORDER;
     for (qtaim_int index = begin; index < end; ++index) {
         qtaim_flow_stream *stream = &job->streams[index];
@@ -584,6 +610,7 @@ static void qtaim_flow_eval_range(qtaim_int begin, qtaim_int end, int32_t tid, v
         }
     }
     free(radial_panels);
+    free(kinetic_scratch);
     free(scratch);
 }
 
@@ -606,7 +633,13 @@ static int qtaim_flow_evaluate_patches(qtaim_ctx *ctx, const qtaim_wfn *wfn,
     if (!(norm > 0.0) || !isfinite(norm)) { free(streams); return QTAIM_ERR_ARG; }
     qtaim_flow_eval_job job;
     memset(&job, 0, sizeof(job));
-    job.wfn = wfn; job.source = source; job.center = center; job.origin = origin; job.beta = beta;
+    job.wfn = wfn; job.source = source;
+    if (ctx && source) {
+        job.kinetic_eval = ctx->kinetic_eval;
+        job.kinetic_user = ctx->kinetic_user;
+        job.kinetic_n_scratch = ctx->kinetic_n_scratch;
+    }
+    job.center = center; job.origin = origin; job.beta = beta;
     job.rotation = rotation; job.cutoff = cutoff; job.step_tolerance = step_tolerance;
     job.radial_tolerance = radial_tolerance;
     job.mirror_axes = mirror_axes;
@@ -1249,7 +1282,7 @@ static int qtaim_flow_check_launch_sphere(const qtaim_wfn *wfn, const qtaim_dens
     if (scratch_elems == 0 || scratch_elems > SIZE_MAX / sizeof(double)) return 0;
     double *scratch = (double *)malloc(scratch_elems * sizeof(double));
     if (!scratch) return 0;
-    qtaim_flow_state state = {wfn, source, center, scratch, 0};
+    qtaim_flow_state state = {wfn, source, NULL, NULL, NULL, center, scratch, 0};
     const double golden_angle = QTAIM_PI * (3.0 - sqrt(5.0));
     const int spherical = source ? 0 : qtaim_flow_has_spherical_density(wfn, center);
     const int32_t n_sample = spherical ? 1 : N_SAMPLE;
@@ -1493,7 +1526,7 @@ static int32_t qtaim_integrate_density_basins_flow_mode(qtaim_ctx *ctx, const qt
     }
     for (int32_t a = 0; a < n_attractors; ++a) {
         qtaim_basin_flow_result *result = &basins_out[a];
-        if (source) {
+        if (source && !(ctx && ctx->kinetic_eval)) {
             result->G = NAN;
             result->K = NAN;
             result->L = NAN;
