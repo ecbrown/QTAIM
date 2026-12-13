@@ -18,12 +18,14 @@ header check). Tag `v1.11.1`, `master` and `dev-1.11.0` pushed to GitHub, Gitea 
 [RELEASE_1_11.md](RELEASE_1_11.md). Quick suite 168 of 168 on Linux (gcc, clang, icx, `zig cc`) and macOS (Apple clang,
 `zig cc`); full suites at `2cec420` on Linux (gcc, clang) and macOS (four configurations).
 
-AIM 1.12.0 on 2026-12-13: release notes [RELEASE_1_12.md](RELEASE_1_12.md). Final validation on Linux (i9-14900K): serial Stack 1 CTest 214 of 214 (2485.87 s), Wolfram Stack 2/3 CTest 21 of 21 (1176.93 s), native DIRAC 4c IQA benchmarks 3 of 3 (HF and UO2 states 1–2), manual check 45 of 45 (35/35 bounds), and 16 of 17 compiler/cross-OS/C++17 configurations with 0 warnings.
+AIM 1.12.0 on 2026-12-13: annotated, signed tag `v1.12.0` at `003c262` ("Build the AIM 1.12.0 website"), `master` and `dev-1.12.0` pushed to GitHub, GitLab and Gitea; site uploaded (`tools/upload.py --go`, 104 HTTPS URLs checked, 0 problems); GitHub Release published. Release notes: [RELEASE_1_12.md](RELEASE_1_12.md). Final validation on Linux (i9-14900K): serial Stack 1 CTest 214 of 214 (2485.87 s), Wolfram Stack 2/3 CTest 21 of 21 (1176.93 s), native DIRAC 4c IQA benchmarks 3 of 3 (HF and UO2 states 1–2), manual check 45 of 45 (35/35 bounds), and 16 of 17 compiler/cross-OS/C++17 configurations with 0 warnings.
 
 ## Focus: 1.12 series (`1.12.0` -> `1.12.1` -> `1.12.2` -> `1.12.3`)
 
-- **`1.12.0` (`dev-1.12.0`, validated & committed locally):** Core `libqtaim` & C17/WL features — `QTAIM-WFX-3.0` static/pulsed EM fields & response RDMs, 4c pair density & Coulomb+Gaunt+Breit IQA (`1e/2e` split, adaptive KD compression, `BK`/kinetic closures), clean `multipole_approx_density` / `superbasin_maximum` rename, `MC-QTAIM` prototype (`src/qtaim_mc.c`), `RUN_SERIAL` CTest enforcement, and cross-compiler/cross-OS build fixes (`gcc` `-O2/-O3`, `clang`, `icx`, `MinGW64`, `tcc`, `zig`, `C++17` headers).
-- **`1.12.1` (moved from `1.12.0`):** DIRAC QTAIM integration & test suite (`qtaim_asym_density`, `qtaim_restart`, `qtaim_kitchen_sink`, `test_dirac_wfx.py`, `uo2_native_4c_iqa`), aesthetic Standard + Molecule-Specific `.QTAIM` output with host/timing, and templated **DIRAC Zoo** (`zoo-dirac.html`, large `.wfx` assets via `upload.py --go`).
+- **`1.12.0` (`v1.12.0`, shipped):** Core `libqtaim` & C17/WL features — `QTAIM-WFX-3.0` static/pulsed EM fields & response RDMs, 4c pair density & Coulomb+Gaunt+Breit IQA (`1e/2e` split, adaptive KD compression, `BK`/kinetic closures), clean `multipole_approx_density` / `superbasin_maximum` rename, `MC-QTAIM` prototype (`src/qtaim_mc.c`), `RUN_SERIAL` CTest enforcement, and cross-compiler/cross-OS build fixes.
+- **`1.12.1` (active):** Open items (2):
+  1. Support two DIRAC CMake options (`ENABLE_QTAIM_WFX=ON` default for `.wfx` + `.wfx.h5` export without linking `libqtaim`; `ENABLE_QTAIM_DIRECT=OFF` optional direct Fortran hook synced with `libqtaim 1.12.1`), register `qtaim_wfx_export` (`utils/test_dirac_wfx.py`) with `RUN_SERIAL`, pass all DIRAC WFX/QTAIM CTests serially (`ctest -j1`), and produce isomorphic 4-file pairs (Input `.wfx`, Output-Augmented `.qtaim.wfx`, Input `.wfx.h5`, Output-Augmented `.qtaim.wfx.h5`) sharing identical Todd Keith-compatible tag/dataset names and information, plus standardized Standard + Molecule-Specific `.QTAIM` reports.
+  2. Update the templated **DIRAC Zoo** (`zoo-dirac.html`, `site/assets/dirac-zoo.js`, `site/data/zoo/dirac/`) so each case links all four downloadable files (Input WFX, Output-Augmented WFX, Input HDF5, Output-Augmented HDF5) with host/timing metadata, 2D/3D contours, and AIM analysis notes.
 - **`1.12.2` (moved back from `1.12.1`):** Performance, bug-hunting, and algorithmic optimization (concurrent while advancing to `dev-1.13.0`: `UO2` `prep+BK` & Pass 2 speedups, `LiH` natural flow, guide tuning) plus moved-back `HANDOFF.md` Part 12 backlog items (`1`–`19`).
 - **`1.12.3` (moved back from `1.12.2`):** Cross-architecture (`x86_64`, `ARM64`, `RISC-V`), SIMD & `-O3` optimizations, full target OS runtime CTests (Windows/macOS/ARM64/RISC-V/BSD/TCC), `BuildEvaluatedNotebook.wls` non-`build/` path policy, and CMake cross-`g++` / `zig` wrapper fixes.
 - **End of `1.12.*` series:** Five-host `QTAIM.{h,c}` amalgamation sync (`PySCF`, `CP2K`, `OpenMolcas`, `Dalton`, `DIRAC`) once `1.12.1`–`1.12.3` settle.
@@ -46,7 +48,8 @@ All non-shipped `1.11.1` / Part 12 items (`HANDOFF.md`, Part 12, items `1`–`19
 
 ## Checkouts
 
-- `~/src/QTAIM` on `dev-1.12.0` (`AIM 1.12.0` committed locally; push/tag/upload nothing without explicit maintainer go).
+- `~/src/QTAIM` on `dev-1.12.0` (started `1.12.1`; push/tag/upload nothing without explicit maintainer go).
+- `~/src/dirac` on `qtaim` (active `1.12.1` DIRAC QTAIM integration & test suite).
 - Agent worktrees in `.claude/worktrees/agent-*`: merged ones can be removed once their harness lock is released;
   the five stopped on 2026-12-12 hold the deferred partial work.
 - `TMPDIR` for ecbrown is `/run/media/ecbrown/ssd4t/ecbrown/tmp`.
