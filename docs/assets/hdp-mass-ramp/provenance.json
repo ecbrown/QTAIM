@@ -1,0 +1,53 @@
+{
+  "schema": "rfwb.hdp_mass_ramp_r2.v2",
+  "created_utc": "2026-12-03T18:26:53.441284+00:00",
+  "rfwb_commit": "6af34200dfaa6936dffb8ed5455177475dc04369",
+  "source_sha256": {
+    "nonbo3.py": "c4bc0ca5be98a85636d3b640f7207dbb71bd69785a76ba011fd9737d25e0c809",
+    "lchem_max_h2p.py": "724b28582e237bbf14e8c9d248b3fe521570da38bfeb1f7d28b7e4e22f76ba60",
+    "hdp_mass_ramp_r2.py": "957aebec53c10d26eb2b482857d34fcee28bcd46f9e831d665bd3f3b20f67014"
+  },
+  "R_fixed_bohr": 2.0,
+  "lambda_definition": "T_nuc(lambda)=lambda*T_nuc(physical); M_a(lambda)=M_a/ lambda",
+  "lambda_samples": [
+    0.0,
+    0.05,
+    0.075,
+    0.1,
+    0.15,
+    0.2,
+    0.3,
+    0.4,
+    0.55,
+    0.7,
+    0.85,
+    1.0
+  ],
+  "basis_check_lambdas": [
+    0.05,
+    0.075,
+    0.1,
+    0.15,
+    0.2,
+    0.3,
+    0.4,
+    0.55,
+    0.7,
+    0.85,
+    1.0
+  ],
+  "basis_density_check_lambdas": [
+    0.05,
+    0.3,
+    1.0
+  ],
+  "standard_basis_N": 36,
+  "elapsed_seconds": 36.71132016181946,
+  "parallel": {
+    "jobs_requested": 22,
+    "jobs_run": 44,
+    "workers": 22,
+    "blas_threads_per_worker": 1
+  },
+  "public_assets_exclude_full_meridian_density_arrays": true
+}

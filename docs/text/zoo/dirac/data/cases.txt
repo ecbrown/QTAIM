@@ -1,0 +1,1111 @@
+DIRAC Zoo case index (232 cases)
+DIRAC source revision: 30795b412d01f2124e6be82361aba434cc0e88d6
+DIRAC citation: https://doi.org/10.1063/5.0004844
+DIRAC license archive member: licenses/DIRAC-LICENSE
+DIRAC license scope: upstream checkout only; campaign inputs and dependencies are not certified.
+AIM replay library SHA-256: e7c131370a455968d3aeced4d2e0214a1aee8d321d44007fee362ec7153b8f75
+Values are raw outputs. Search flags and unrun cases are retained.
+
+001  O₂  | inventory=ready | WFX=exported | AIM=integrated | N/B/R/C=[2, 1, 0, 0] | Euler=1 | topology_status=0 | topology_flags=0 | basin_status=0 | basin_flags=0
+  Source: doc/development/diag.rst:42
+  Source input: test/fscc_highspin/hf.inp
+  Molecule geometry: test/fscc_highspin/O2.mol
+  Effective DIRAC WFX-export deck: cases/001/executed/aim.inp (SHA-256 00b379b04cd2f236ab51ed3687d6d42fc7a9b36de9c47f10ec0b5959c103092e)
+  Density: J0 = rho_L + rho_S | electrons=16.00000000000001 | raw closure=-2.2986424141890893e-07 e
+  Basin 1: N=7.999999885067885 e, charge=1.1493211538038395e-07 e, G=74.93819081509741 Ha, K=74.9381908230804 Ha, L=7.982990268828871e-09 Ha
+  Basin 2: N=7.999999885067885 e, charge=1.1493211538038395e-07 e, G=74.9381908150974 Ha, K=74.93819082308039 Ha, L=7.982990268828871e-09 Ha
+
+002  X₂ model, symmetry setting 1  | inventory=ready | WFX=exported | AIM=integration_warning | N/B/R/C=[2, 0, 0, 0] | Euler=2 | topology_status=-6 | topology_flags=1 | basin_status=-6 | basin_flags=1
+  Source: doc/development/diag.rst:65
+  Source input: test/fscc_highspin/dc.1el.2fs.inp
+  Molecule geometry: test/fscc_highspin/X2.1s1p1d.asd.mol
+  Effective DIRAC WFX-export deck: cases/002/executed/aim.inp (SHA-256 fa3c972fa311fa10f27bb173c818dc928d525c6994d5b71254798b4ae54e1364)
+  Density: J0 = rho_L + rho_S | electrons=16.000000000000007 | raw closure=4.547473508864641e-13 e
+  Basin 1: N=8.000000000000231 e, charge=68.99999999999977 e, G=16028.969029742526 Ha, K=16028.969029742511 Ha, L=-1.4551915228366852e-11 Ha
+  Basin 2: N=8.000000000000231 e, charge=68.99999999999977 e, G=16028.969029742526 Ha, K=16028.969029742511 Ha, L=-1.4551915228366852e-11 Ha
+  Topology alternative 1: N/B/R/C=[2, 1, 0, 0] | Euler=1 | bond_paths=1 | density_floor=1e-288 | box_margin=None | topology_status=0 | topology_flags=0 | replay=cases/002/topology-01-rho-1e-288-box-None/topology.json | bond_cp_density=4.90378486123144e-287 e/bohr^3
+
+003  X₂ model, symmetry setting 2  | inventory=ready | WFX=exported | AIM=integration_warning | N/B/R/C=[2, 0, 0, 0] | Euler=2 | topology_status=-6 | topology_flags=1 | basin_status=-6 | basin_flags=1
+  Source: doc/development/diag.rst:66
+  Source input: test/fscc_highspin/dc.1el.2fs.inp
+  Molecule geometry: test/fscc_highspin/X2.1s1p1d.D2h.mol
+  Effective DIRAC WFX-export deck: cases/003/executed/aim.inp (SHA-256 fa3c972fa311fa10f27bb173c818dc928d525c6994d5b71254798b4ae54e1364)
+  Density: J0 = rho_L + rho_S | electrons=16.00000000000001 | raw closure=4.654054919228656e-13 e
+  Basin 1: N=8.000000000000238 e, charge=68.99999999999976 e, G=16028.969029742555 Ha, K=16028.96902974249 Ha, L=-6.548361852765083e-11 Ha
+  Basin 2: N=8.000000000000238 e, charge=68.99999999999976 e, G=16028.969029742555 Ha, K=16028.96902974249 Ha, L=-6.548361852765083e-11 Ha
+  Topology alternative 1: N/B/R/C=[2, 1, 0, 0] | Euler=1 | bond_paths=1 | density_floor=1e-288 | box_margin=None | topology_status=0 | topology_flags=0 | replay=cases/003/topology-01-rho-1e-288-box-None/topology.json | bond_cp_density=4.9037848612322995e-287 e/bohr^3
+
+004  Pb  | inventory=ready | WFX=exported | AIM=integrated | N/B/R/C=[1, 0, 0, 0] | Euler=1 | topology_status=0 | topology_flags=64 | basin_status=0 | basin_flags=0
+  Source: doc/exercises/Corrientes2012/computer_dirac.rst:18
+  Source input: doc/exercises/Corrientes2012/Pb.dirac.inp
+  Effective DIRAC WFX-export deck: cases/004/executed/aim.inp (SHA-256 0668ba42e8c946d6e487f52331ed608ba4656ff15e873754081a66770d86e493)
+  Density: J0 = rho_L + rho_S | electrons=82.00000000000003 | raw closure=6.370346739004162e-08 e
+  Basin 1: N=82.0000000637035 e, charge=-6.370349581175105e-08 e, G=32776.152454259405 Ha, K=32776.152453764495 Ha, L=-4.949106369167566e-07 Ha
+  Topology alternative 1: N/B/R/C=[1, 0, 0, 0] | Euler=1 | bond_paths=0 | density_floor=1e-10 | box_margin=18.0 | topology_status=0 | topology_flags=0 | replay=cases/004/topology-01-rho-1e-10-box-18.0/topology.json
+  Input resolution: The exercise names Pb as the contender and gives the single-atom XYZ template; XX is replaced by Pb.
+
+005  Ne  | inventory=ready | WFX=exported | AIM=integrated | N/B/R/C=[1, 0, 0, 0] | Euler=1 | topology_status=0 | topology_flags=0 | basin_status=0 | basin_flags=0
+  Source: doc/exercises/TCCM2021/computer_dirac.rst:15
+  Source input: doc/exercises/TCCM2021/Ne.inp
+  Molecule geometry: doc/exercises/TCCM2021/Ne.xyz
+  Effective DIRAC WFX-export deck: cases/005/executed/aim.inp (SHA-256 ce93fa7414b1dc7d68358abb0efb96635bf8bd4920a394cbf4da16c9549225d9)
+  Density: J0 = rho_L + rho_S | electrons=9.999999999999998 | raw closure=3.2373716152278575e-08 e
+  Basin 1: N=10.000000032373714 e, charge=-3.2373714375921736e-08 e, G=129.61897447403828 Ha, K=129.61897444498234 Ha, L=-2.9055939876343473e-08 Ha
+  Input resolution: The introductory generic command is followed by the concrete Ne.inp and Ne.xyz example.
+
+006  Ne  | inventory=ready | WFX=exported | AIM=integrated | N/B/R/C=[1, 0, 0, 0] | Euler=1 | topology_status=0 | topology_flags=0 | basin_status=0 | basin_flags=0
+  Source: doc/exercises/TCCM2021/computer_dirac.rst:107
+  Source input: doc/exercises/TCCM2021/Ne.inp
+  Molecule geometry: doc/exercises/TCCM2021/Ne.xyz
+  Effective DIRAC WFX-export deck: cases/006/executed/aim.inp (SHA-256 ce93fa7414b1dc7d68358abb0efb96635bf8bd4920a394cbf4da16c9549225d9)
+  Density: J0 = rho_L + rho_S | electrons=9.999999999999998 | raw closure=3.2373716152278575e-08 e
+  Basin 1: N=10.000000032373714 e, charge=-3.2373714375921736e-08 e, G=129.61897447403828 Ha, K=129.61897444498234 Ha, L=-2.9055939876343473e-08 Ha
+
+007  CuH  | inventory=ready | WFX=exported | AIM=integrated | N/B/R/C=[2, 1, 0, 0] | Euler=1 | topology_status=0 | topology_flags=64 | basin_status=0 | basin_flags=0
+  Source: doc/exercises/TCCM2021/computer_dirac.rst:214
+  Source input: doc/exercises/TCCM2021/CuH.inp
+  Molecule geometry: doc/exercises/TCCM2021/CuH.xyz
+  Effective DIRAC WFX-export deck: cases/007/executed/aim.inp (SHA-256 94172aa8231e277fd26a0ff396ac871b910030f7e4037349a24e1ba3747757eb)
+  Density: J0 = rho_L + rho_S | electrons=30.000000000000075 | raw closure=2.3804183513220778e-08 e
+  Basin 1: N=28.81096319480803 e, charge=0.18903680519197152 e, G=1742.7591112930463 Ha, K=1742.7591112055234 Ha, L=-8.752294888836332e-08 Ha
+  Basin 2: N=1.18903682899623 e, charge=-0.1890368289962301 e, G=0.5710745053390781 Ha, K=0.5710744997255919 Ha, L=-5.613486231403897e-09 Ha
+  Topology alternative 1: N/B/R/C=[2, 1, 0, 0] | Euler=1 | bond_paths=1 | density_floor=1e-10 | box_margin=18.0 | topology_status=0 | topology_flags=0 | replay=cases/007/topology-01-rho-1e-10-box-18.0/topology.json | bond_cp_density=0.1361955309031199 e/bohr^3
+
+008  H2O  | inventory=input_not_a_tracked_local_deck | WFX=not_exported | AIM=no current-library AIM replay
+  Source: doc/installation/examples/hpc-unistra.rst:62
+
+009  <molfile>  | inventory=input_not_a_tracked_local_deck | WFX=not_exported | AIM=no current-library AIM replay
+  Source: doc/manual/wave_function/caspt2.rst:299
+
+010  LiH  | inventory=input_not_a_tracked_local_deck | WFX=not_exported | AIM=no current-library AIM replay
+  Source: doc/manual/wave_function/krmcscf.rst:421
+
+011  N2.ccpVDZ  | inventory=input_not_a_tracked_local_deck | WFX=not_exported | AIM=no current-library AIM replay
+  Source: doc/pam/mpi_command.rst:36
+
+012  CH4  | inventory=ready | WFX=exported | AIM=no current-library AIM replay
+  Source: doc/tutorials/analysis/projection_analysis.rst:65
+  Source input: test/tutorial_projection_analysis/PBE.inp
+  Molecule geometry: test/tutorial_projection_analysis/CH4.xyz
+  Effective DIRAC WFX-export deck: cases/012/executed/aim.inp (SHA-256 681e8e80727bbacf4ecc161e8aa5e9ddebe3b7358043287eb0f148fe52e0f638)
+
+013  H  | inventory=ready | WFX=exported | AIM=no current-library AIM replay
+  Source: doc/tutorials/analysis/projection_analysis.rst:82
+  Source input: test/tutorial_projection_analysis/H.inp
+  Molecule geometry: test/tutorial_projection_analysis/H.mol
+  Effective DIRAC WFX-export deck: cases/013/executed/aim.inp (SHA-256 9daf5d98ff37b619e6bed14c5e447dd94828bc8b626e8fe4c332081c23ff5af0)
+
+014  C  | inventory=ready | WFX=exported | AIM=no current-library AIM replay
+  Source: doc/tutorials/analysis/projection_analysis.rst:83
+  Source input: test/tutorial_projection_analysis/C.inp
+  Molecule geometry: test/tutorial_projection_analysis/C.mol
+  Effective DIRAC WFX-export deck: cases/014/executed/aim.inp (SHA-256 5f3a192a2544788a7bb2efed9dfab7a2d4e8f4f735edf1829432649a2091a7dc)
+
+015  CH4  | inventory=documented_file_dependencies | WFX=unresolved_dependencies | AIM=no current-library AIM replay
+  Source: doc/tutorials/analysis/projection_analysis.rst:106
+  Source input: test/tutorial_projection_analysis/prj.inp
+  Molecule geometry: test/tutorial_projection_analysis/CH4.xyz
+
+016  UO2  | inventory=source_mapping_pending | WFX=not_exported | AIM=no current-library AIM replay
+  Source: doc/tutorials/analysis/projection_analysis.rst:254
+  Input resolution: The source input and geometry are not archived in this candidate pending mapping correction.
+
+017  O  | inventory=ready | WFX=exported | AIM=no current-library AIM replay
+  Source: doc/tutorials/analysis/projection_analysis.rst:258
+  Source input: doc/tutorials/analysis/O.inp
+  Molecule geometry: doc/tutorials/analysis/O.mol
+  Effective DIRAC WFX-export deck: cases/017/executed/aim.inp (SHA-256 37d685aa288bb593b07fcf630a37d79ebc71473fbc718b9dead31c90a33adc34)
+
+018  U  | inventory=source_mapping_pending | WFX=excluded_pending_source_mapping | AIM=no current-library AIM replay
+  Source: doc/tutorials/analysis/projection_analysis.rst:280
+  Input resolution: The source input and geometry are not archived in this candidate pending mapping correction.
+
+019  UO2  | inventory=source_mapping_pending | WFX=unresolved_dependencies | AIM=no current-library AIM replay
+  Source: doc/tutorials/analysis/projection_analysis.rst:298
+  Input resolution: The source input and geometry are not archived in this candidate pending mapping correction.
+
+020  CO  | inventory=ready | WFX=exported | AIM=no current-library AIM replay
+  Source: doc/tutorials/atomic_shift/tutorial.rst:29
+  Source input: doc/tutorials/atomic_shift/CO.inp
+  Molecule geometry: doc/tutorials/atomic_shift/CO.xyz
+  Effective DIRAC WFX-export deck: cases/020/executed/aim.inp (SHA-256 8cdc1e9958169afdb45702ddcbd350a555dc42d7b54d9b6516fa447c4c77e745)
+
+021  C  | inventory=ready | WFX=exported | AIM=no current-library AIM replay
+  Source: doc/tutorials/atomic_shift/tutorial.rst:66
+  Source input: doc/tutorials/atomic_shift/C.inp
+  Molecule geometry: doc/tutorials/atomic_shift/C.xyz
+  Effective DIRAC WFX-export deck: cases/021/executed/aim.inp (SHA-256 674cfc17ea44f6d37366f56caade00348628201fcdba372abeb23529e5240f75)
+
+022  CO  | inventory=documented_file_dependencies | WFX=unresolved_dependencies | AIM=no current-library AIM replay
+  Source: doc/tutorials/atomic_shift/tutorial.rst:80
+  Source input: doc/tutorials/atomic_shift/COshift.inp
+  Molecule geometry: doc/tutorials/atomic_shift/CO.xyz
+
+023  H  | inventory=input_not_a_tracked_local_deck | WFX=not_exported | AIM=no current-library AIM replay
+  Source: doc/tutorials/atomic_start2.rst:58
+
+024  O  | inventory=input_not_a_tracked_local_deck | WFX=not_exported | AIM=no current-library AIM replay
+  Source: doc/tutorials/atomic_start2.rst:96
+
+025  Pu  | inventory=input_not_a_tracked_local_deck | WFX=not_exported | AIM=no current-library AIM replay
+  Source: doc/tutorials/atomic_start2.rst:137
+
+026  PuO2  | inventory=input_not_a_tracked_local_deck | WFX=not_exported | AIM=no current-library AIM replay
+  Source: doc/tutorials/atomic_start2.rst:233
+
+027  Cm  | inventory=ready | WFX=no_aim_density | AIM=no current-library AIM replay
+  Source: doc/tutorials/case_studies/CmF/CmF.rst:40
+  Source input: doc/tutorials/case_studies/CmF/Cm.inp
+  Molecule geometry: doc/tutorials/case_studies/CmF/Cm.xyz
+
+028  CmF  | inventory=geometry_not_resolved | WFX=not_exported | AIM=no current-library AIM replay
+  Source: doc/tutorials/case_studies/CmF/CmF.rst:56
+  Source input: doc/tutorials/case_studies/CmF/CmF_5f_frz.inp
+
+029  CmF  | inventory=geometry_not_resolved | WFX=not_exported | AIM=no current-library AIM replay
+  Source: doc/tutorials/case_studies/CmF/CmF.rst:74
+  Source input: doc/tutorials/case_studies/CmF/CmF_5f_frz.inp
+
+030  Ir.dyall v2z.lsym  | inventory=correlated_state_requires_selection | WFX=not_exported | AIM=no current-library AIM replay
+  Source: doc/tutorials/case_studies/Ir/Ir_16plus.rst:39
+  Source input: doc/tutorials/case_studies/Ir/Z61.x2c.2S12.scf_cc33e.2fs.inp
+  Molecule geometry: doc/tutorials/case_studies/Ir/Ir.dyall_v2z.lsym.mol
+
+031  Ir.dyall v2z.lsym  | inventory=correlated_state_requires_selection | WFX=not_exported | AIM=no current-library AIM replay
+  Source: doc/tutorials/case_studies/Ir/Ir_16plus.rst:40
+  Source input: doc/tutorials/case_studies/Ir/Z61.x2c.2S12.scf_cc33e_oe.2fs.inp
+  Molecule geometry: doc/tutorials/case_studies/Ir/Ir.dyall_v2z.lsym.mol
+
+032  Ir.dyall v2z.lsym  | inventory=correlated_state_requires_selection | WFX=not_exported | AIM=no current-library AIM replay
+  Source: doc/tutorials/case_studies/Ir/Ir_16plus.rst:57
+  Source input: doc/tutorials/case_studies/Ir/Z61.x2c.2P12.scf_cc33e.2fs.inp
+  Molecule geometry: doc/tutorials/case_studies/Ir/Ir.dyall_v2z.lsym.mol
+
+033  Ir.dyall v2z.lsym  | inventory=correlated_state_requires_selection | WFX=not_exported | AIM=no current-library AIM replay
+  Source: doc/tutorials/case_studies/Ir/Ir_16plus.rst:58
+  Source input: doc/tutorials/case_studies/Ir/Z61.x2c.2P12.scf_cc33e_oe.2fs.inp
+  Molecule geometry: doc/tutorials/case_studies/Ir/Ir.dyall_v2z.lsym.mol
+
+034  Ir.dyall v2z.lsym  | inventory=documented_file_dependencies | WFX=not_exported | AIM=no current-library AIM replay
+  Source: doc/tutorials/case_studies/Ir/Ir_16plus.rst:72
+  Source input: doc/tutorials/case_studies/Ir/Z61.x2c.2P32.scf_cc33e.2fs.inp
+  Molecule geometry: doc/tutorials/case_studies/Ir/Ir.dyall_v2z.lsym.mol
+
+035  Ir.dyall v2z.lsym  | inventory=documented_file_dependencies | WFX=not_exported | AIM=no current-library AIM replay
+  Source: doc/tutorials/case_studies/Ir/Ir_16plus.rst:73
+  Source input: doc/tutorials/case_studies/Ir/Z61.x2c.2P32.scf_cc33e_oe.2fs.inp
+  Molecule geometry: doc/tutorials/case_studies/Ir/Ir.dyall_v2z.lsym.mol
+
+036  Ir.dyall v2z.lsym  | inventory=correlated_state_requires_selection | WFX=not_exported | AIM=no current-library AIM replay
+  Source: doc/tutorials/case_studies/Ir/Ir_16plus.rst:92
+  Source input: doc/tutorials/case_studies/Ir/Z61.x2c.2Paver.scf_cc33e.2fs.inp
+  Molecule geometry: doc/tutorials/case_studies/Ir/Ir.dyall_v2z.lsym.mol
+
+037  Ir.dyall v2z.lsym  | inventory=correlated_state_requires_selection | WFX=not_exported | AIM=no current-library AIM replay
+  Source: doc/tutorials/case_studies/Ir/Ir_16plus.rst:93
+  Source input: doc/tutorials/case_studies/Ir/Z61.x2c.2Paver.scf_cc33e_oe.2fs.inp
+  Molecule geometry: doc/tutorials/case_studies/Ir/Ir.dyall_v2z.lsym.mol
+
+038  Ir.dyall v2z.lsym  | inventory=correlated_state_requires_selection | WFX=not_exported | AIM=no current-library AIM replay
+  Source: doc/tutorials/case_studies/Ir/Ir_16plus.rst:105
+  Source input: doc/tutorials/case_studies/Ir/Z61.x2c.2Paver.scf_cc33e_2P12.2fs.inp
+  Molecule geometry: doc/tutorials/case_studies/Ir/Ir.dyall_v2z.lsym.mol
+
+039  Ir.dyall v2z.lsym  | inventory=correlated_state_requires_selection | WFX=not_exported | AIM=no current-library AIM replay
+  Source: doc/tutorials/case_studies/Ir/Ir_16plus.rst:106
+  Source input: doc/tutorials/case_studies/Ir/Z61.x2c.2Paver.scf_cc33e_oe_2P12.2fs.inp
+  Molecule geometry: doc/tutorials/case_studies/Ir/Ir.dyall_v2z.lsym.mol
+
+040  Ir.dyall v2z.lsym  | inventory=correlated_state_requires_selection | WFX=not_exported | AIM=no current-library AIM replay
+  Source: doc/tutorials/case_studies/Ir/Ir_16plus.rst:119
+  Source input: doc/tutorials/case_studies/Ir/Z61.x2c.2Paver.scf_cc33e_2P32.2fs.inp
+  Molecule geometry: doc/tutorials/case_studies/Ir/Ir.dyall_v2z.lsym.mol
+
+041  Ir.dyall v2z.lsym  | inventory=correlated_state_requires_selection | WFX=not_exported | AIM=no current-library AIM replay
+  Source: doc/tutorials/case_studies/Ir/Ir_16plus.rst:120
+  Source input: doc/tutorials/case_studies/Ir/Z61.x2c.2Paver.scf_cc33e_oe_2P32.2fs.inp
+  Molecule geometry: doc/tutorials/case_studies/Ir/Ir.dyall_v2z.lsym.mol
+
+042  Ir.dyall v2z.lsym  | inventory=correlated_state_requires_selection | WFX=not_exported | AIM=no current-library AIM replay
+  Source: doc/tutorials/case_studies/Ir/Ir_16plus.rst:139
+  Source input: doc/tutorials/case_studies/Ir/Z61.x2c.scf_fscc01_33ce_5s5p.2fs.inp
+  Molecule geometry: doc/tutorials/case_studies/Ir/Ir.dyall_v2z.lsym.mol
+
+043  MnO6.crystal  | inventory=ready | WFX=no_aim_density | AIM=no current-library AIM replay
+  Source: doc/tutorials/case_studies/MnO6.rst:31
+  Source input: test/tutorial_MnO6/MnO6.x2c.bare_noacac.inp
+  Molecule geometry: test/tutorial_MnO6/MnO6.crystal.mol
+
+044  MnO6.crystal  | inventory=documented_file_dependencies | WFX=unresolved_dependencies | AIM=no current-library AIM replay
+  Source: doc/tutorials/case_studies/MnO6.rst:37
+  Source input: test/tutorial_MnO6/MnO6.x2c.wacac.inp
+  Molecule geometry: test/tutorial_MnO6/MnO6.crystal.mol
+
+045  MnO6.crystal  | inventory=documented_file_dependencies | WFX=unresolved_dependencies | AIM=no current-library AIM replay
+  Source: doc/tutorials/case_studies/MnO6.rst:44
+  Source input: test/tutorial_MnO6/MnO6.x2c.wacac_olvlshift.inp
+  Molecule geometry: test/tutorial_MnO6/MnO6.crystal.mol
+
+046  UF6  | inventory=input_not_a_tracked_local_deck | WFX=not_exported | AIM=no current-library AIM replay
+  Source: doc/tutorials/case_studies/UF6_anion/UF6_anion.rst:42
+  Molecule geometry: doc/tutorials/case_studies/UF6_anion/UF6.mol
+
+047  F  | inventory=ready | WFX=exported | AIM=no current-library AIM replay
+  Source: doc/tutorials/case_studies/UF6_anion/UF6_anion.rst:55
+  Source input: doc/tutorials/case_studies/UF6_anion/F.inp
+  Molecule geometry: doc/tutorials/case_studies/UF6_anion/F.mol
+  Effective DIRAC WFX-export deck: cases/047/executed/aim.inp (SHA-256 2e7b6df6d597ebdb88a46028c29e19920f06c885edc6a9e56b33c8131e4f0a84)
+
+048  U  | inventory=ready | WFX=no_aim_density | AIM=no current-library AIM replay
+  Source: doc/tutorials/case_studies/UF6_anion/UF6_anion.rst:71
+  Source input: doc/tutorials/case_studies/UF6_anion/U.inp
+  Molecule geometry: doc/tutorials/case_studies/UF6_anion/U.mol
+
+049  UF6  | inventory=documented_file_dependencies | WFX=unresolved_dependencies | AIM=no current-library AIM replay
+  Source: doc/tutorials/case_studies/UF6_anion/UF6_anion.rst:95
+  Source input: doc/tutorials/case_studies/UF6_anion/prj.inp
+  Molecule geometry: doc/tutorials/case_studies/UF6_anion/UF6.xyz
+
+050  UF6  | inventory=input_not_a_tracked_local_deck | WFX=not_exported | AIM=no current-library AIM replay
+  Source: doc/tutorials/case_studies/UF6_anion/UF6_anion.rst:124
+  Molecule geometry: doc/tutorials/case_studies/UF6_anion/UF6.mol
+
+051  UF6  | inventory=ready | WFX=exported | AIM=no current-library AIM replay
+  Source: doc/tutorials/case_studies/UF6_anion/UF6_anion2.rst:17
+  Source input: doc/tutorials/case_studies/UF6_anion/UF6neutral.inp
+  Molecule geometry: doc/tutorials/case_studies/UF6_anion/UF6.mol
+  Effective DIRAC WFX-export deck: cases/051/executed/aim.inp (SHA-256 20b923fd71120b29242405f0d82f487f8ba7afaf5403c1a8de11f631cb2197c8)
+
+052  UF6  | inventory=documented_file_dependencies | WFX=no_aim_density | AIM=no current-library AIM replay
+  Source: doc/tutorials/case_studies/UF6_anion/UF6_anion2.rst:25
+  Source input: doc/tutorials/case_studies/UF6_anion/UF6_anion_scfdamp.inp
+  Molecule geometry: doc/tutorials/case_studies/UF6_anion/UF6.mol
+
+053  UF6  | inventory=documented_file_dependencies | WFX=unresolved_dependencies | AIM=no current-library AIM replay
+  Source: doc/tutorials/case_studies/UF6_anion/UF6_anion2.rst:26
+  Source input: doc/tutorials/case_studies/UF6_anion/UF6_anion_scfdamp.inp
+  Molecule geometry: doc/tutorials/case_studies/UF6_anion/UF6.mol
+
+054  UF6  | inventory=documented_file_dependencies | WFX=unresolved_dependencies | AIM=no current-library AIM replay
+  Source: doc/tutorials/case_studies/UF6_anion/UF6_anion2.rst:40
+  Source input: doc/tutorials/case_studies/UF6_anion/UF6anion2.inp
+  Molecule geometry: doc/tutorials/case_studies/UF6_anion/UF6.mol
+
+055  UF6  | inventory=documented_file_dependencies | WFX=unresolved_dependencies | AIM=no current-library AIM replay
+  Source: doc/tutorials/case_studies/UF6_anion/UF6_anion2.rst:48
+  Source input: doc/tutorials/case_studies/UF6_anion/UF6anion.inp
+  Molecule geometry: doc/tutorials/case_studies/UF6_anion/UF6.mol
+
+056  UF6  | inventory=documented_file_dependencies | WFX=unresolved_dependencies | AIM=no current-library AIM replay
+  Source: doc/tutorials/case_studies/UF6_anion/UF6_anion2.rst:49
+  Source input: doc/tutorials/case_studies/UF6_anion/UF6anion3.inp
+  Molecule geometry: doc/tutorials/case_studies/UF6_anion/UF6.mol
+
+057  UO6  | inventory=ready | WFX=no_aim_density | AIM=no current-library AIM replay
+  Source: doc/tutorials/case_studies/UO6_6minus/UO6_6minus.rst:19
+  Source input: doc/tutorials/case_studies/UO6_6minus/UO6_6minus.x2c.scf_damp.inp
+  Molecule geometry: doc/tutorials/case_studies/UO6_6minus/UO6.mol
+
+058  UO6  | inventory=documented_file_dependencies | WFX=unresolved_dependencies | AIM=no current-library AIM replay
+  Source: doc/tutorials/case_studies/UO6_6minus/UO6_6minus.rst:25
+  Source input: doc/tutorials/case_studies/UO6_6minus/UO6_6minus.x2c.scf_damp.inp
+  Molecule geometry: doc/tutorials/case_studies/UO6_6minus/UO6.mol
+
+059  UO6  | inventory=documented_file_dependencies | WFX=unresolved_dependencies | AIM=no current-library AIM replay
+  Source: doc/tutorials/case_studies/UO6_6minus/UO6_6minus.rst:40
+  Source input: doc/tutorials/case_studies/UO6_6minus/UO6_5m.x2c.scf_2p3_damp.inp
+  Molecule geometry: doc/tutorials/case_studies/UO6_6minus/UO6.mol
+
+060  UO6  | inventory=documented_file_dependencies | WFX=unresolved_dependencies | AIM=no current-library AIM replay
+  Source: doc/tutorials/case_studies/UO6_6minus/UO6_6minus.rst:41
+  Source input: doc/tutorials/case_studies/UO6_6minus/UO6_5m.x2c.scf_2p3_damp.inp
+  Molecule geometry: doc/tutorials/case_studies/UO6_6minus/UO6.mol
+
+061  UO6  | inventory=documented_file_dependencies | WFX=unresolved_dependencies | AIM=no current-library AIM replay
+  Source: doc/tutorials/case_studies/UO6_6minus/UO6_6minus.rst:42
+  Source input: doc/tutorials/case_studies/UO6_6minus/UO6_5m.x2c.scf_2p3_damp.inp
+  Molecule geometry: doc/tutorials/case_studies/UO6_6minus/UO6.mol
+
+062  UO6  | inventory=documented_file_dependencies | WFX=unresolved_dependencies | AIM=no current-library AIM replay
+  Source: doc/tutorials/case_studies/UO6_6minus/UO6_6minus.rst:43
+  Source input: doc/tutorials/case_studies/UO6_6minus/UO6_5m.x2c.scf_2p3_damp.inp
+  Molecule geometry: doc/tutorials/case_studies/UO6_6minus/UO6.mol
+
+063  UO6  | inventory=documented_file_dependencies | WFX=unresolved_dependencies | AIM=no current-library AIM replay
+  Source: doc/tutorials/case_studies/UO6_6minus/UO6_6minus.rst:44
+  Source input: doc/tutorials/case_studies/UO6_6minus/UO6_5m.x2c.scf_2p3.inp
+  Molecule geometry: doc/tutorials/case_studies/UO6_6minus/UO6.mol
+
+064  H2O  | inventory=documented_file_dependencies | WFX=not_exported | AIM=no current-library AIM replay
+  Source: doc/tutorials/cc_memory_count/count_cc_memory.rst:33
+  Source input: doc/tutorials/cc_memory_count/H2O.ae4z.x2c.scf_countmem-relcc.inp
+  Molecule geometry: doc/tutorials/cc_memory_count/H2O.xyz
+
+065  H2O  | inventory=documented_file_dependencies | WFX=not_exported | AIM=no current-library AIM replay
+  Source: doc/tutorials/cc_memory_count/count_cc_memory.rst:51
+  Source input: doc/tutorials/cc_memory_count/H2O.ae4z.x2c.scf_relcc.inp
+  Molecule geometry: doc/tutorials/cc_memory_count/H2O.xyz
+
+066  He2Gh  | inventory=correlated_state_requires_selection | WFX=not_exported | AIM=no current-library AIM replay
+  Source: doc/tutorials/dft/bsse.rst:48
+  Source input: doc/tutorials/dft/MP2srLDA.inp
+  Molecule geometry: doc/tutorials/dft/He2Gh.mol
+
+067  HeGh  | inventory=documented_file_dependencies | WFX=not_exported | AIM=no current-library AIM replay
+  Source: doc/tutorials/dft/bsse.rst:72
+  Source input: doc/tutorials/dft/MP2srLDA_cp.inp
+  Molecule geometry: doc/tutorials/dft/HeGh.mol
+
+068  B.sto-3g.D2h  | inventory=input_not_a_tracked_local_deck | WFX=not_exported | AIM=no current-library AIM replay
+  Source: doc/tutorials/dusty_attic/open_shells.rst:42
+
+069  B.sto-3g.C2v  | inventory=input_not_a_tracked_local_deck | WFX=not_exported | AIM=no current-library AIM replay
+  Source: doc/tutorials/dusty_attic/open_shells.rst:48
+
+070  B.sto-3g.D2h  | inventory=input_not_a_tracked_local_deck | WFX=not_exported | AIM=no current-library AIM replay
+  Source: doc/tutorials/dusty_attic/open_shells.rst:69
+
+071  B.sto-3g.C1  | inventory=input_not_a_tracked_local_deck | WFX=not_exported | AIM=no current-library AIM replay
+  Source: doc/tutorials/dusty_attic/open_shells.rst:70
+
+072  B.sto-3g.D2h  | inventory=input_not_a_tracked_local_deck | WFX=not_exported | AIM=no current-library AIM replay
+  Source: doc/tutorials/dusty_attic/open_shells.rst:76
+
+073  B.sto-3g.C1  | inventory=input_not_a_tracked_local_deck | WFX=not_exported | AIM=no current-library AIM replay
+  Source: doc/tutorials/dusty_attic/open_shells.rst:77
+
+074  B.sto-3g.lsym  | inventory=input_not_a_tracked_local_deck | WFX=not_exported | AIM=no current-library AIM replay
+  Source: doc/tutorials/dusty_attic/open_shells.rst:85
+
+075  B.sto-3g.lsym  | inventory=input_not_a_tracked_local_deck | WFX=not_exported | AIM=no current-library AIM replay
+  Source: doc/tutorials/dusty_attic/open_shells.rst:86
+
+076  O  | inventory=ready | WFX=exported | AIM=no current-library AIM replay
+  Source: doc/tutorials/frozen_orbitals/tutorial.rst:34
+  Source input: doc/tutorials/frozen_orbitals/O.inp
+  Molecule geometry: doc/tutorials/frozen_orbitals/O.mol
+  Effective DIRAC WFX-export deck: cases/076/executed/aim.inp (SHA-256 b5b2ab619083e166b070dc3f49be5be66a2058e96f7d8827247b248fbe3fe4c3)
+
+077  H2O  | inventory=documented_file_dependencies | WFX=unresolved_dependencies | AIM=no current-library AIM replay
+  Source: doc/tutorials/frozen_orbitals/tutorial.rst:125
+  Source input: doc/tutorials/frozen_orbitals/H2O.inp
+  Molecule geometry: doc/tutorials/frozen_orbitals/H2O.mol
+
+078  methanol  | inventory=input_not_a_tracked_local_deck | WFX=not_exported | AIM=no current-library AIM replay
+  Source: doc/tutorials/getting_started.rst:58
+
+079  clf  | inventory=input_not_a_tracked_local_deck | WFX=not_exported | AIM=no current-library AIM replay
+  Source: doc/tutorials/getting_started.rst:107
+
+080  h2o  | inventory=ready | WFX=exported | AIM=no current-library AIM replay
+  Source: doc/tutorials/getting_started.rst:154
+  Source input: doc/tutorials/geo.inp
+  Molecule geometry: doc/tutorials/h2o.xyz
+  Effective DIRAC WFX-export deck: cases/080/executed/aim.inp (SHA-256 d8a83b81c5526bfbe5aa9505ad9bdf2dbe1144ad273d4f73b6b047a49a871011)
+
+081  NF3  | inventory=ready | WFX=exported | AIM=no current-library AIM replay
+  Source: doc/tutorials/lao_magnetizabilities/lao-magnetizabilities.rst:64
+  Source input: doc/tutorials/lao_magnetizabilities/scf.inp
+  Molecule geometry: doc/tutorials/lao_magnetizabilities/NF3.mol
+  Effective DIRAC WFX-export deck: cases/081/executed/aim.inp (SHA-256 a71568d257fa28144eb26f6ccb4577af9146b9bbb36007a5b7a564fca542e284)
+
+082  NF3  | inventory=documented_file_dependencies | WFX=exported | AIM=no current-library AIM replay
+  Source: doc/tutorials/lao_magnetizabilities/lao-magnetizabilities.rst:85
+  Source input: doc/tutorials/lao_magnetizabilities/cgo.inp
+  Molecule geometry: doc/tutorials/lao_magnetizabilities/NF3.mol
+  Effective DIRAC WFX-export deck: cases/082/executed/aim.inp (SHA-256 a7d5c52348108dcae2557b62ee9f07064c9b7e68dcbc0163b96e8bdb9aa441f0)
+
+083  CO2  | inventory=ready | WFX=exported | AIM=no current-library AIM replay
+  Source: doc/tutorials/localization/tutorial.rst:31
+  Source input: doc/tutorials/localization/CO2.inp
+  Molecule geometry: doc/tutorials/localization/CO2.xyz
+  Effective DIRAC WFX-export deck: cases/083/executed/aim.inp (SHA-256 6761acf078fabbbb37ba2efc6c3e72890daa2a3f23be78bd89ea950af8b117b3)
+
+084  CO2  | inventory=documented_file_dependencies | WFX=unresolved_dependencies | AIM=no current-library AIM replay
+  Source: doc/tutorials/localization/tutorial.rst:47
+  Source input: doc/tutorials/localization/loc.inp
+  Molecule geometry: doc/tutorials/localization/CO2.xyz
+
+085  CO2  | inventory=documented_file_dependencies | WFX=unresolved_dependencies | AIM=no current-library AIM replay
+  Source: doc/tutorials/localization/tutorial.rst:87
+  Source input: doc/tutorials/localization/atompop.inp
+  Molecule geometry: doc/tutorials/localization/CO2.xyz
+
+086  CO2  | inventory=documented_file_dependencies | WFX=unresolved_dependencies | AIM=no current-library AIM replay
+  Source: doc/tutorials/localization/tutorial.rst:231
+  Source input: doc/tutorials/localization/scf0.inp
+  Molecule geometry: doc/tutorials/localization/CO2.xyz
+
+087  CO2  | inventory=documented_file_dependencies | WFX=unresolved_dependencies | AIM=no current-library AIM replay
+  Source: doc/tutorials/localization/tutorial.rst:241
+  Source input: doc/tutorials/localization/expC.inp
+  Molecule geometry: doc/tutorials/localization/CO2.xyz
+
+088  CO2  | inventory=documented_file_dependencies | WFX=unresolved_dependencies | AIM=no current-library AIM replay
+  Source: doc/tutorials/localization/tutorial.rst:275
+  Source input: doc/tutorials/localization/exp.inp
+  Molecule geometry: doc/tutorials/localization/CO2.xyz
+
+089  U  | inventory=ready | WFX=no_aim_density | AIM=no current-library AIM replay
+  Source: doc/tutorials/nmr_uf3cl3/tutorial.rst:39
+  Source input: doc/tutorials/nmr_uf3cl3/UIII.inp
+  Molecule geometry: doc/tutorials/nmr_uf3cl3/U.mol
+
+090  F  | inventory=ready | WFX=no_aim_density | AIM=no current-library AIM replay
+  Source: doc/tutorials/nmr_uf3cl3/tutorial.rst:62
+  Source input: doc/tutorials/nmr_uf3cl3/F.inp
+  Molecule geometry: doc/tutorials/nmr_uf3cl3/F.mol
+
+091  Cl  | inventory=ready | WFX=no_aim_density | AIM=no current-library AIM replay
+  Source: doc/tutorials/nmr_uf3cl3/tutorial.rst:85
+  Source input: doc/tutorials/nmr_uf3cl3/Cl.inp
+  Molecule geometry: doc/tutorials/nmr_uf3cl3/Cl.mol
+
+092  UF3Cl3  | inventory=documented_file_dependencies | WFX=unresolved_dependencies | AIM=no current-library AIM replay
+  Source: doc/tutorials/nmr_uf3cl3/tutorial.rst:114
+  Source input: doc/tutorials/nmr_uf3cl3/SCFatom.inp
+  Molecule geometry: doc/tutorials/nmr_uf3cl3/UF3Cl3.mol
+
+093  UF3Cl3  | inventory=documented_file_dependencies | WFX=unresolved_dependencies | AIM=no current-library AIM replay
+  Source: doc/tutorials/nmr_uf3cl3/tutorial.rst:129
+  Source input: doc/tutorials/nmr_uf3cl3/SCF.inp
+  Molecule geometry: doc/tutorials/nmr_uf3cl3/UF3Cl3.mol
+
+094  H2O  | inventory=input_not_a_tracked_local_deck | WFX=not_exported | AIM=no current-library AIM replay
+  Source: doc/tutorials/pcm/pcm_response.rst:218
+
+095  H2O  | inventory=input_not_a_tracked_local_deck | WFX=not_exported | AIM=no current-library AIM replay
+  Source: doc/tutorials/pcm/pcm_response.rst:229
+
+096  CH4  | inventory=input_not_a_tracked_local_deck | WFX=not_exported | AIM=no current-library AIM replay
+  Source: doc/tutorials/pcm/pcm_scf.rst:99
+
+097  CH4  | inventory=input_not_a_tracked_local_deck | WFX=not_exported | AIM=no current-library AIM replay
+  Source: doc/tutorials/pcm/pcm_scf.rst:253
+
+098  h2o  | inventory=input_not_a_tracked_local_deck | WFX=not_exported | AIM=no current-library AIM replay
+  Source: doc/tutorials/polarizable_embedding/pe_response.rst:110
+
+099  h2o  | inventory=input_not_a_tracked_local_deck | WFX=not_exported | AIM=no current-library AIM replay
+  Source: doc/tutorials/polarizable_embedding/pe_scf.rst:86
+
+100  BeH.sto-2g.C2v  | inventory=documented_file_dependencies | WFX=not_exported | AIM=no current-library AIM replay
+  Source: doc/tutorials/properties/dipmom-polariz.rst:49
+  Source input: test/ffpt_dipmom_polariz_relcc/BeH.x2c_scf_relcc_ffz.inp
+  Molecule geometry: test/ffpt_dipmom_polariz_relcc/BeH.sto-2g.C2v.mol
+
+101  Mg  | inventory=ready | WFX=exported | AIM=no current-library AIM replay
+  Source: doc/tutorials/properties/scfexc/tutorial.rst:150
+  Source input: doc/tutorials/properties/scfexc/ed.inp
+  Molecule geometry: doc/tutorials/properties/scfexc/Mg.xyz
+  Effective DIRAC WFX-export deck: cases/101/executed/aim.inp (SHA-256 4abb7c2af7b7d730c1e26f6de061663ff2b1283e0cfd592397e29a0ae3737253)
+
+102  Mg  | inventory=documented_file_dependencies | WFX=unresolved_dependencies | AIM=no current-library AIM replay
+  Source: doc/tutorials/properties/scfexc/tutorial.rst:253
+  Source input: doc/tutorials/properties/scfexc/length.inp
+  Molecule geometry: doc/tutorials/properties/scfexc/Mg.xyz
+
+103  H2O2  | inventory=ready | WFX=exported | AIM=no current-library AIM replay
+  Source: doc/tutorials/pvcefg/tutorial.rst:44
+  Source input: doc/tutorials/pvcefg/efg_dc.inp
+  Molecule geometry: doc/tutorials/pvcefg/H2O2.mol
+  Effective DIRAC WFX-export deck: cases/103/executed/aim.inp (SHA-256 7f7acabf61736fc20d5c999df8ee1e18f9c100fc12fcc0bf4fb309d61052c0d6)
+
+104  H2O2  | inventory=ready | WFX=exported | AIM=no current-library AIM replay
+  Source: doc/tutorials/pvcsr/tutorial.rst:35
+  Source input: doc/tutorials/pvcsr/pvcsr.inp
+  Molecule geometry: doc/tutorials/pvcsr/H2O2.mol
+  Effective DIRAC WFX-export deck: cases/104/executed/aim.inp (SHA-256 3d99304e777d6c7c5f67b5a4c9b7050ef0debc3c10d3a844bac42d42862a3c1b)
+
+105  h2o  | inventory=correlated_state_requires_selection | WFX=not_exported | AIM=no current-library AIM replay
+  Source: doc/tutorials/relci_q_corrections/q_corrections.rst:42
+  Source input: doc/tutorials/relci_q_corrections/scf-casscf.inp
+  Molecule geometry: doc/tutorials/relci_q_corrections/h2o.xyz
+
+106  h2o  | inventory=documented_file_dependencies | WFX=not_exported | AIM=no current-library AIM replay
+  Source: doc/tutorials/relci_q_corrections/q_corrections.rst:58
+  Source input: doc/tutorials/relci_q_corrections/krci-q.inp
+  Molecule geometry: doc/tutorials/relci_q_corrections/h2o.xyz
+
+107  br2  | inventory=input_not_a_tracked_local_deck | WFX=not_exported | AIM=no current-library AIM replay
+  Source: doc/tutorials/restart/x2c.rst:51
+
+108  br2  | inventory=input_not_a_tracked_local_deck | WFX=not_exported | AIM=no current-library AIM replay
+  Source: doc/tutorials/restart/x2c.rst:86
+
+109  HF cv3z  | inventory=ready | WFX=exported | AIM=no current-library AIM replay
+  Source: doc/tutorials/rotg/tutorial.rst:47
+  Source input: doc/tutorials/rotg/rotg.inp
+  Molecule geometry: doc/tutorials/rotg/HF_cv3z.mol
+  Effective DIRAC WFX-export deck: cases/109/executed/aim.inp (SHA-256 3f66b956d1ebb85ab3a6b759b6f744073d3b79648a10f7a0100436aee3b0a5dd)
+
+110  HF cv3z  | inventory=ready | WFX=exported | AIM=no current-library AIM replay
+  Source: doc/tutorials/spinrot/tutorial.rst:68
+  Source input: doc/tutorials/spinrot/spinrot.inp
+  Molecule geometry: doc/tutorials/spinrot/HF_cv3z.mol
+  Effective DIRAC WFX-export deck: cases/110/executed/aim.inp (SHA-256 49cbea03acd1beee4aa52bd9c8c9b9c1b3ae5a2d8058740917537b2bb7075085)
+
+111  N  | inventory=input_not_a_tracked_local_deck | WFX=not_exported | AIM=no current-library AIM replay
+  Source: doc/tutorials/start_guess/atomic_start.rst:241
+
+112  ${atom}  | inventory=input_not_a_tracked_local_deck | WFX=not_exported | AIM=no current-library AIM replay
+  Source: doc/tutorials/start_guess/atomic_start.rst:285
+
+113  hg-porphyrin  | inventory=input_not_a_tracked_local_deck | WFX=not_exported | AIM=no current-library AIM replay
+  Source: doc/tutorials/start_guess/atomic_start.rst:339
+
+114  carbon  | inventory=input_not_a_tracked_local_deck | WFX=not_exported | AIM=no current-library AIM replay
+  Source: doc/tutorials/two_component_hamiltonians/x2c_mol_loc.rst:147
+
+115  AuCl4  | inventory=input_not_a_tracked_local_deck | WFX=not_exported | AIM=no current-library AIM replay
+  Source: doc/tutorials/two_component_hamiltonians/xamfX2C.rst:72
+  Molecule geometry: doc/tutorials/two_component_hamiltonians/AuCl4.xyz
+
+116  Au  | inventory=ready | WFX=exported | AIM=no current-library AIM replay
+  Source: doc/tutorials/two_component_hamiltonians/xamfX2C.rst:129
+  Source input: doc/tutorials/two_component_hamiltonians/Au.inp
+  Molecule geometry: doc/tutorials/two_component_hamiltonians/Au.xyz
+  Effective DIRAC WFX-export deck: cases/116/executed/aim.inp (SHA-256 25f118654ec5efa7fc64746b4c5b4518b49e1b1da076e9b4356d0c840f148bc0)
+
+117  Cl  | inventory=ready | WFX=exported | AIM=no current-library AIM replay
+  Source: doc/tutorials/two_component_hamiltonians/xamfX2C.rst:141
+  Source input: doc/tutorials/two_component_hamiltonians/Cl.inp
+  Molecule geometry: doc/tutorials/two_component_hamiltonians/Cl.xyz
+  Effective DIRAC WFX-export deck: cases/117/executed/aim.inp (SHA-256 20044c32a604d99f241b3dbbf64e4958a22cbd74dbd61f7d07f03b02c2f13696)
+
+118  AuCl4  | inventory=documented_file_dependencies | WFX=unresolved_dependencies | AIM=no current-library AIM replay
+  Source: doc/tutorials/two_component_hamiltonians/xamfX2C.rst:157
+  Source input: doc/tutorials/two_component_hamiltonians/amfX2C.inp
+  Molecule geometry: doc/tutorials/two_component_hamiltonians/AuCl4.xyz
+
+119  AuCl4  | inventory=documented_file_dependencies | WFX=unresolved_dependencies | AIM=no current-library AIM replay
+  Source: doc/tutorials/two_component_hamiltonians/xamfX2C.rst:251
+  Source input: doc/tutorials/two_component_hamiltonians/L2_amfX2C.inp
+  Molecule geometry: doc/tutorials/two_component_hamiltonians/AuCl4.xyz
+
+120  h  | inventory=input_not_a_tracked_local_deck | WFX=not_exported | AIM=no current-library AIM replay
+  Source: doc/tutorials/two_component_hamiltonians/xamfX2C.rst:377
+
+121  c  | inventory=input_not_a_tracked_local_deck | WFX=not_exported | AIM=no current-library AIM replay
+  Source: doc/tutorials/two_component_hamiltonians/xamfX2C.rst:429
+
+122  ch4  | inventory=input_not_a_tracked_local_deck | WFX=not_exported | AIM=no current-library AIM replay
+  Source: doc/tutorials/two_component_hamiltonians/xamfX2C.rst:491
+
+123  ch4  | inventory=input_not_a_tracked_local_deck | WFX=not_exported | AIM=no current-library AIM replay
+  Source: doc/tutorials/two_component_hamiltonians/xamfX2C.rst:528
+
+124  ch4  | inventory=geometry_not_resolved | WFX=not_exported | AIM=no current-library AIM replay
+  Source: doc/tutorials/two_component_hamiltonians/xamfX2C.rst:567
+  Source input: doc/tutorials/two_component_hamiltonians/amfX2C.inp
+
+125  ch4  | inventory=input_not_a_tracked_local_deck | WFX=not_exported | AIM=no current-library AIM replay
+  Source: doc/tutorials/two_component_hamiltonians/xamfX2C.rst:606
+
+126  ch4  | inventory=input_not_a_tracked_local_deck | WFX=not_exported | AIM=no current-library AIM replay
+  Source: doc/tutorials/two_component_hamiltonians/xamfX2C.rst:642
+
+127  benzene  | inventory=input_not_a_tracked_local_deck | WFX=not_exported | AIM=no current-library AIM replay
+  Source: doc/tutorials/visual/general/tutorial.rst:134
+
+128  benzene  | inventory=input_not_a_tracked_local_deck | WFX=not_exported | AIM=no current-library AIM replay
+  Source: doc/tutorials/visual/general/tutorial.rst:226
+
+129  benzene  | inventory=input_not_a_tracked_local_deck | WFX=not_exported | AIM=no current-library AIM replay
+  Source: doc/tutorials/visual/general/tutorial.rst:248
+
+130  benzene  | inventory=input_not_a_tracked_local_deck | WFX=not_exported | AIM=no current-library AIM replay
+  Source: doc/tutorials/visual/general/tutorial.rst:294
+
+131  benzene  | inventory=input_not_a_tracked_local_deck | WFX=not_exported | AIM=no current-library AIM replay
+  Source: doc/tutorials/visual/general/tutorial.rst:377
+
+132  benzene  | inventory=input_not_a_tracked_local_deck | WFX=not_exported | AIM=no current-library AIM replay
+  Source: doc/tutorials/visual/general/tutorial.rst:392
+
+133  benzaldehyde  | inventory=input_not_a_tracked_local_deck | WFX=not_exported | AIM=no current-library AIM replay
+  Source: doc/tutorials/visual/mep/tutorial.rst:53
+  Molecule geometry: doc/tutorials/visual/mep/benzaldehyde.mol
+
+134  benzaldehyde  | inventory=input_not_a_tracked_local_deck | WFX=not_exported | AIM=no current-library AIM replay
+  Source: doc/tutorials/visual/mep/tutorial.rst:93
+  Molecule geometry: doc/tutorials/visual/mep/benzaldehyde.mol
+
+135  Mg  | inventory=ready | WFX=exported | AIM=no current-library AIM replay
+  Source: doc/tutorials/visual/radial_distributions/tutorial.rst:26
+  Source input: doc/tutorials/visual/radial_distributions/Exc.inp
+  Molecule geometry: doc/tutorials/visual/radial_distributions/Mg.xyz
+  Effective DIRAC WFX-export deck: cases/135/executed/aim.inp (SHA-256 2cd35e7a1811b5c89586650a08ede5ad117ca027b455491413ecc42d810a8498)
+
+136  Mg  | inventory=documented_file_dependencies | WFX=no_aim_density | AIM=no current-library AIM replay
+  Source: doc/tutorials/visual/radial_distributions/tutorial.rst:94
+  Source input: doc/tutorials/visual/radial_distributions/dens.inp
+  Molecule geometry: doc/tutorials/visual/radial_distributions/Mg.xyz
+
+137  Mg  | inventory=documented_file_dependencies | WFX=unresolved_dependencies | AIM=no current-library AIM replay
+  Source: doc/tutorials/visual/radial_distributions/tutorial.rst:120
+  Source input: doc/tutorials/visual/radial_distributions/length.inp
+  Molecule geometry: doc/tutorials/visual/radial_distributions/Mg.xyz
+
+138  Mg  | inventory=documented_file_dependencies | WFX=unresolved_dependencies | AIM=no current-library AIM replay
+  Source: doc/tutorials/visual/radial_distributions/tutorial.rst:128
+  Source input: doc/tutorials/visual/radial_distributions/velocity.inp
+  Molecule geometry: doc/tutorials/visual/radial_distributions/Mg.xyz
+
+139  Ba  | inventory=ready | WFX=exported | AIM=no current-library AIM replay
+  Source: doc/tutorials/x_ray/BED_Ba/tutorial.rst:63
+  Source input: doc/tutorials/x_ray/BED_Ba/valence.inp
+  Molecule geometry: doc/tutorials/x_ray/BED_Ba/Ba.xyz
+  Effective DIRAC WFX-export deck: cases/139/executed/aim.inp (SHA-256 907f8469bcd3c46fbe4430e73146fd098b83a1b7f6f66731c4308ffa38c00415)
+
+140  Ba  | inventory=ready | WFX=exported | AIM=no current-library AIM replay
+  Source: doc/tutorials/x_ray/BED_Ba/tutorial.rst:138
+  Source input: doc/tutorials/x_ray/BED_Ba/core.inp
+  Molecule geometry: doc/tutorials/x_ray/BED_Ba/Ba.xyz
+  Effective DIRAC WFX-export deck: cases/140/executed/aim.inp (SHA-256 ce7a83b3cb8d2b291c46889a5d9f610b2a354740df56a05ac15284671b777152)
+
+141  CO  | inventory=ready | WFX=exported | AIM=no current-library AIM replay
+  Source: doc/tutorials/x_ray/CO_N2_IP1s/tutorial.rst:26
+  Source input: doc/tutorials/x_ray/CO_N2_IP1s/CO.inp
+  Molecule geometry: doc/tutorials/x_ray/CO_N2_IP1s/CO.mol
+  Effective DIRAC WFX-export deck: cases/141/executed/aim.inp (SHA-256 39ab149a19688b5466794b9970aacd9d881ba63bb680e8adcfa67d21cd825d64)
+
+142  CO  | inventory=documented_file_dependencies | WFX=exported | AIM=no current-library AIM replay
+  Source: doc/tutorials/x_ray/CO_N2_IP1s/tutorial.rst:40
+  Source input: doc/tutorials/x_ray/CO_N2_IP1s/CO_O1s.inp
+  Molecule geometry: doc/tutorials/x_ray/CO_N2_IP1s/CO.mol
+  Effective DIRAC WFX-export deck: cases/142/executed/aim.inp (SHA-256 5c464b19d304f258493cccba7959f481b474aecbce5a30005d9ba5223c7be860)
+
+143  CO  | inventory=documented_file_dependencies | WFX=exported | AIM=no current-library AIM replay
+  Source: doc/tutorials/x_ray/CO_N2_IP1s/tutorial.rst:53
+  Source input: doc/tutorials/x_ray/CO_N2_IP1s/CO_C1s.inp
+  Molecule geometry: doc/tutorials/x_ray/CO_N2_IP1s/CO.mol
+  Effective DIRAC WFX-export deck: cases/143/executed/aim.inp (SHA-256 bd4b646f95f42df81511788fada772771310a555c8220e1de91cb66e45e82d51)
+
+144  N2  | inventory=ready | WFX=exported | AIM=no current-library AIM replay
+  Source: doc/tutorials/x_ray/CO_N2_IP1s/tutorial.rst:74
+  Source input: doc/tutorials/x_ray/CO_N2_IP1s/N2.inp
+  Molecule geometry: doc/tutorials/x_ray/CO_N2_IP1s/N2.mol
+  Effective DIRAC WFX-export deck: cases/144/executed/aim.inp (SHA-256 80d290b94498ea5df13f11718bbbbad118ca28ff6e1a9f6ffeb7a5e762279213)
+
+145  N2  | inventory=documented_file_dependencies | WFX=exported | AIM=no current-library AIM replay
+  Source: doc/tutorials/x_ray/CO_N2_IP1s/tutorial.rst:84
+  Source input: doc/tutorials/x_ray/CO_N2_IP1s/N2_Kg.inp
+  Molecule geometry: doc/tutorials/x_ray/CO_N2_IP1s/N2.mol
+  Effective DIRAC WFX-export deck: cases/145/executed/aim.inp (SHA-256 87633aa2e4ad4ad9e99c8d3e36d81e3ec92bc101a52844821c52b7b2f0dacd18)
+
+146  N2 C1  | inventory=documented_file_dependencies | WFX=unresolved_dependencies | AIM=no current-library AIM replay
+  Source: doc/tutorials/x_ray/CO_N2_IP1s/tutorial.rst:108
+  Source input: doc/tutorials/x_ray/CO_N2_IP1s/N2loc.inp
+  Molecule geometry: doc/tutorials/x_ray/CO_N2_IP1s/N2_C1.mol
+
+147  N2 C1  | inventory=documented_file_dependencies | WFX=unresolved_dependencies | AIM=no current-library AIM replay
+  Source: doc/tutorials/x_ray/CO_N2_IP1s/tutorial.rst:116
+  Source input: doc/tutorials/x_ray/CO_N2_IP1s/N2_K.inp
+  Molecule geometry: doc/tutorials/x_ray/CO_N2_IP1s/N2_C1.mol
+
+148  N2 C2v  | inventory=documented_file_dependencies | WFX=unresolved_dependencies | AIM=no current-library AIM replay
+  Source: doc/tutorials/x_ray/CO_N2_IP1s/tutorial.rst:131
+  Source input: doc/tutorials/x_ray/CO_N2_IP1s/N2_KC2v.inp
+  Molecule geometry: doc/tutorials/x_ray/CO_N2_IP1s/N2_C2v.mol
+
+149  H2O  | inventory=ready | WFX=exported | AIM=no current-library AIM replay
+  Source: doc/tutorials/x_ray/water_Kedge/tutorial.rst:25
+  Source input: doc/tutorials/x_ray/water_Kedge/H2O.inp
+  Molecule geometry: doc/tutorials/x_ray/water_Kedge/H2O.mol
+  Effective DIRAC WFX-export deck: cases/149/executed/aim.inp (SHA-256 bd95b35258d1b8620ff0985ee8062617fa6a3a852f3faf633da509b22b971b26)
+
+150  H2O  | inventory=documented_file_dependencies | WFX=exported | AIM=no current-library AIM replay
+  Source: doc/tutorials/x_ray/water_Kedge/tutorial.rst:47
+  Source input: doc/tutorials/x_ray/water_Kedge/H2O_O1s.inp
+  Molecule geometry: doc/tutorials/x_ray/water_Kedge/H2O.mol
+  Effective DIRAC WFX-export deck: cases/150/executed/aim.inp (SHA-256 00e5e5f8de76b284e6bf9e899e4d784dd9377846066a0df925828a611db60eda)
+
+151  H2O  | inventory=documented_file_dependencies | WFX=exported | AIM=no current-library AIM replay
+  Source: doc/tutorials/x_ray/water_Kedge/tutorial.rst:90
+  Source input: doc/tutorials/x_ray/water_Kedge/cpp.inp
+  Molecule geometry: doc/tutorials/x_ray/water_Kedge/H2O.mol
+  Effective DIRAC WFX-export deck: cases/151/executed/aim.inp (SHA-256 60b3d557b0769d01f3e380fa8297a40becd45cb3b7a9d66486de349218061b9e)
+
+152  H2O  | inventory=documented_file_dependencies | WFX=exported | AIM=no current-library AIM replay
+  Source: doc/tutorials/x_ray/water_Kedge/tutorial.rst:129
+  Source input: doc/tutorials/x_ray/water_Kedge/H2O_1s.inp
+  Molecule geometry: doc/tutorials/x_ray/water_Kedge/H2O.mol
+  Effective DIRAC WFX-export deck: cases/152/executed/aim.inp (SHA-256 3a2720abb8dfab71a97192aecd4bcfbb4de8d41d73a45bf2fc7e03b7737c1032)
+
+153  H2O C1  | inventory=ready | WFX=exported | AIM=no current-library AIM replay
+  Source: doc/tutorials/x_ray/water_Kedge/tutorial.rst:176
+  Source input: doc/tutorials/x_ray/water_Kedge/H2O.inp
+  Molecule geometry: doc/tutorials/x_ray/water_Kedge/H2O_C1.mol
+  Effective DIRAC WFX-export deck: cases/153/executed/aim.inp (SHA-256 bd95b35258d1b8620ff0985ee8062617fa6a3a852f3faf633da509b22b971b26)
+
+154  H2O C1  | inventory=documented_file_dependencies | WFX=exported | AIM=no current-library AIM replay
+  Source: doc/tutorials/x_ray/water_Kedge/tutorial.rst:180
+  Source input: doc/tutorials/x_ray/water_Kedge/H2O_1s.inp
+  Molecule geometry: doc/tutorials/x_ray/water_Kedge/H2O_C1.mol
+  Effective DIRAC WFX-export deck: cases/154/executed/aim.inp (SHA-256 3a2720abb8dfab71a97192aecd4bcfbb4de8d41d73a45bf2fc7e03b7737c1032)
+
+155  H2O C1  | inventory=documented_file_dependencies | WFX=unresolved_dependencies | AIM=no current-library AIM replay
+  Source: doc/tutorials/x_ray/water_Kedge/tutorial.rst:190
+  Source input: doc/tutorials/x_ray/water_Kedge/stex.inp
+  Molecule geometry: doc/tutorials/x_ray/water_Kedge/H2O_C1.mol
+
+156  HI  | inventory=ready | WFX=exported | AIM=no current-library AIM replay
+  Source: doc/exercises/Corrientes2012/HI.dc.dirac.inp
+  Source input: doc/exercises/Corrientes2012/HI.dc.dirac.inp
+  Molecule geometry: doc/exercises/Corrientes2012/HI.xyz
+  Effective DIRAC WFX-export deck: cases/156/executed/aim.inp (SHA-256 b1cfc8453a0852f09a268371af3ec3a4c51b8035c8fea9df99b37154fb7d6236)
+
+157  HI  | inventory=ready | WFX=exported | AIM=no current-library AIM replay
+  Source: doc/exercises/Corrientes2012/HI.x2c.dirac.inp
+  Source input: doc/exercises/Corrientes2012/HI.x2c.dirac.inp
+  Molecule geometry: doc/exercises/Corrientes2012/HI.xyz
+  Effective DIRAC WFX-export deck: cases/157/executed/aim.inp (SHA-256 a42d5d8fb34afe84dd7acb1f0a5efaed1cfcac6d3ba3b9210514b734e993009f)
+
+158  HI  | inventory=ready | WFX=exported | AIM=no current-library AIM replay
+  Source: doc/exercises/Corrientes2012/HI.x2c.nopctr.dirac.inp
+  Source input: doc/exercises/Corrientes2012/HI.x2c.nopctr.dirac.inp
+  Molecule geometry: doc/exercises/Corrientes2012/HI.xyz
+  Effective DIRAC WFX-export deck: cases/158/executed/aim.inp (SHA-256 50c6a8e8b7795f0322f3f0a6cbfb908d1cab56d12901e3a96ff4608429647808)
+
+160  Se2  | inventory=ready | WFX=exported | AIM=no current-library AIM replay
+  Source: doc/exercises/Corrientes2012/Se2.dirac.inp
+  Source input: doc/exercises/Corrientes2012/Se2.dirac.inp
+  Molecule geometry: doc/exercises/Corrientes2012/Se2.xyz
+  Effective DIRAC WFX-export deck: cases/160/executed/aim.inp (SHA-256 bd472fded2aaa23a36d6aa22037b752814fe44eb691d3f7faa015a2a3ddaf510)
+
+161  grasp 113 j-dz  | inventory=other_program_or_input_fragment | WFX=not_exported | AIM=no current-library AIM replay
+  Source: doc/exercises/Corrientes2012/grasp_113_j-dz.inp
+  Source input: doc/exercises/Corrientes2012/grasp_113_j-dz.inp
+
+162  grasp 113 l-dz  | inventory=other_program_or_input_fragment | WFX=not_exported | AIM=no current-library AIM replay
+  Source: doc/exercises/Corrientes2012/grasp_113_l-dz.inp
+  Source input: doc/exercises/Corrientes2012/grasp_113_l-dz.inp
+
+163  grasp 1el atom  | inventory=other_program_or_input_fragment | WFX=not_exported | AIM=no current-library AIM replay
+  Source: doc/exercises/Corrientes2012/grasp_1el_atom.inp
+  Source input: doc/exercises/Corrientes2012/grasp_1el_atom.inp
+
+164  grasp Au  | inventory=other_program_or_input_fragment | WFX=not_exported | AIM=no current-library AIM replay
+  Source: doc/exercises/Corrientes2012/grasp_Au.inp
+  Source input: doc/exercises/Corrientes2012/grasp_Au.inp
+
+165  grasp Bi  | inventory=other_program_or_input_fragment | WFX=not_exported | AIM=no current-library AIM replay
+  Source: doc/exercises/Corrientes2012/grasp_Bi.inp
+  Source input: doc/exercises/Corrientes2012/grasp_Bi.inp
+
+166  grasp Bi dz  | inventory=other_program_or_input_fragment | WFX=not_exported | AIM=no current-library AIM replay
+  Source: doc/exercises/Corrientes2012/grasp_Bi_dz.inp
+  Source input: doc/exercises/Corrientes2012/grasp_Bi_dz.inp
+
+167  grasp Bi qz  | inventory=other_program_or_input_fragment | WFX=not_exported | AIM=no current-library AIM replay
+  Source: doc/exercises/Corrientes2012/grasp_Bi_qz.inp
+  Source input: doc/exercises/Corrientes2012/grasp_Bi_qz.inp
+
+168  grasp Bi tz  | inventory=other_program_or_input_fragment | WFX=not_exported | AIM=no current-library AIM replay
+  Source: doc/exercises/Corrientes2012/grasp_Bi_tz.inp
+  Source input: doc/exercises/Corrientes2012/grasp_Bi_tz.inp
+
+169  grasp Cu  | inventory=other_program_or_input_fragment | WFX=not_exported | AIM=no current-library AIM replay
+  Source: doc/exercises/Corrientes2012/grasp_Cu.inp
+  Source input: doc/exercises/Corrientes2012/grasp_Cu.inp
+
+170  grasp Cu aver  | inventory=other_program_or_input_fragment | WFX=not_exported | AIM=no current-library AIM replay
+  Source: doc/exercises/Corrientes2012/grasp_Cu_aver.inp
+  Source input: doc/exercises/Corrientes2012/grasp_Cu_aver.inp
+
+171  grasp Si  | inventory=other_program_or_input_fragment | WFX=not_exported | AIM=no current-library AIM replay
+  Source: doc/exercises/Corrientes2012/grasp_Si.inp
+  Source input: doc/exercises/Corrientes2012/grasp_Si.inp
+
+172  grasp Tl dz nonrel  | inventory=other_program_or_input_fragment | WFX=not_exported | AIM=no current-library AIM replay
+  Source: doc/exercises/Corrientes2012/grasp_Tl_dz_nonrel.inp
+  Source input: doc/exercises/Corrientes2012/grasp_Tl_dz_nonrel.inp
+
+173  grasp Tl dz rel  | inventory=other_program_or_input_fragment | WFX=not_exported | AIM=no current-library AIM replay
+  Source: doc/exercises/Corrientes2012/grasp_Tl_dz_rel.inp
+  Source input: doc/exercises/Corrientes2012/grasp_Tl_dz_rel.inp
+
+174  UIII  | inventory=geometry_not_resolved | WFX=not_exported | AIM=no current-library AIM replay
+  Source: doc/tutorials/analysis/UIII.inp
+  Source input: doc/tutorials/analysis/UIII.inp
+
+175  UO2 HF  | inventory=geometry_not_resolved | WFX=not_exported | AIM=no current-library AIM replay
+  Source: doc/tutorials/analysis/UO2_HF.inp
+  Source input: doc/tutorials/analysis/UO2_HF.inp
+
+176  U KPSELE  | inventory=geometry_not_resolved | WFX=not_exported | AIM=no current-library AIM replay
+  Source: doc/tutorials/analysis/U_KPSELE.inp
+  Source input: doc/tutorials/analysis/U_KPSELE.inp
+
+177  convert  | inventory=geometry_not_resolved | WFX=not_exported | AIM=no current-library AIM replay
+  Source: doc/tutorials/analysis/convert.inp
+  Source input: doc/tutorials/analysis/convert.inp
+
+178  prj UO2  | inventory=geometry_not_resolved | WFX=not_exported | AIM=no current-library AIM replay
+  Source: doc/tutorials/analysis/prj_UO2.inp
+  Source input: doc/tutorials/analysis/prj_UO2.inp
+
+179  PbQED  | inventory=other_program_or_input_fragment | WFX=not_exported | AIM=no current-library AIM replay
+  Source: doc/tutorials/atomic_shift/PbQED.ginp
+  Source input: doc/tutorials/atomic_shift/PbQED.ginp
+
+180  CmF 5f relax  | inventory=geometry_not_resolved | WFX=not_exported | AIM=no current-library AIM replay
+  Source: doc/tutorials/case_studies/CmF/CmF_5f_relax.inp
+  Source input: doc/tutorials/case_studies/CmF/CmF_5f_relax.inp
+
+181  CmIII  | inventory=geometry_not_resolved | WFX=not_exported | AIM=no current-library AIM replay
+  Source: doc/tutorials/case_studies/CmF/CmIII.inp
+  Source input: doc/tutorials/case_studies/CmF/CmIII.inp
+
+182  Cm  | inventory=ready | WFX=exported | AIM=no current-library AIM replay
+  Source: doc/tutorials/case_studies/CmF/Cm_KPSELE.inp
+  Source input: doc/tutorials/case_studies/CmF/Cm_KPSELE.inp
+  Molecule geometry: doc/tutorials/case_studies/CmF/Cm.xyz
+  Effective DIRAC WFX-export deck: cases/182/executed/aim.inp (SHA-256 c6add6551c24aee614a1e899b8801d9a6deb2dce6d2833c9b0de1ae8e7af7068)
+
+183  UIII  | inventory=geometry_not_resolved | WFX=not_exported | AIM=no current-library AIM replay
+  Source: doc/tutorials/case_studies/UF6_anion/UIII.inp
+  Source input: doc/tutorials/case_studies/UF6_anion/UIII.inp
+
+184  U KPSELE  | inventory=geometry_not_resolved | WFX=not_exported | AIM=no current-library AIM replay
+  Source: doc/tutorials/case_studies/UF6_anion/U_KPSELE.inp
+  Source input: doc/tutorials/case_studies/UF6_anion/U_KPSELE.inp
+
+185  N2  | inventory=ready | WFX=exported | AIM=no current-library AIM replay
+  Source: doc/tutorials/dft/N2spf.inp
+  Source input: doc/tutorials/dft/N2spf.inp
+  Molecule geometry: doc/tutorials/dft/N2.mol
+  Effective DIRAC WFX-export deck: cases/185/executed/aim.inp (SHA-256 087bf0638dba738ede408368a6cf3d3afbf29c735ebad1559411ccc808fbb2bb)
+
+186  CO  | inventory=ready | WFX=exported | AIM=no current-library AIM replay
+  Source: doc/tutorials/dft/SCF.inp
+  Source input: doc/tutorials/dft/SCF.inp
+  Molecule geometry: doc/tutorials/dft/CO.mol
+  Effective DIRAC WFX-export deck: cases/186/executed/aim.inp (SHA-256 66eec74e72e88b119e5dff0e83429fb552c59fd53c77ddeabd3b7a75a6db42c3)
+
+187  CO  | inventory=ready | WFX=exported | AIM=no current-library AIM replay
+  Source: doc/tutorials/dft/TDDFT.inp
+  Source input: doc/tutorials/dft/TDDFT.inp
+  Molecule geometry: doc/tutorials/dft/CO.mol
+  Effective DIRAC WFX-export deck: cases/187/executed/aim.inp (SHA-256 a0f3dc38b720851bf1c06d2ce596b09f524df4ef7536dee520787b29f41b89a5)
+
+188  TiCl4  | inventory=ready | WFX=no_aim_density | AIM=no current-library AIM replay
+  Source: doc/tutorials/dft/TiCl4_exc.inp
+  Source input: doc/tutorials/dft/TiCl4_exc.inp
+  Molecule geometry: doc/tutorials/dft/TiCl4.xyz
+
+189  TlCl4 PBE0  | inventory=geometry_not_resolved | WFX=not_exported | AIM=no current-library AIM replay
+  Source: doc/tutorials/dft/TlCl4_PBE0.inp
+  Source input: doc/tutorials/dft/TlCl4_PBE0.inp
+
+190  ghost  | inventory=geometry_not_resolved | WFX=not_exported | AIM=no current-library AIM replay
+  Source: doc/tutorials/dft/ghost.inp
+  Source input: doc/tutorials/dft/ghost.inp
+
+191  CC  | inventory=geometry_not_resolved | WFX=not_exported | AIM=no current-library AIM replay
+  Source: doc/tutorials/ecp/CC.inp
+  Source input: doc/tutorials/ecp/CC.inp
+
+192  COSCI  | inventory=geometry_not_resolved | WFX=not_exported | AIM=no current-library AIM replay
+  Source: doc/tutorials/ecp/COSCI.inp
+  Source input: doc/tutorials/ecp/COSCI.inp
+
+193  HF  | inventory=geometry_not_resolved | WFX=not_exported | AIM=no current-library AIM replay
+  Source: doc/tutorials/ecp/HF.inp
+  Source input: doc/tutorials/ecp/HF.inp
+
+194  geopt HF  | inventory=geometry_not_resolved | WFX=not_exported | AIM=no current-library AIM replay
+  Source: doc/tutorials/ecp/geopt_HF.inp
+  Source input: doc/tutorials/ecp/geopt_HF.inp
+
+195  x2c.scf prop  | inventory=geometry_not_resolved | WFX=not_exported | AIM=no current-library AIM replay
+  Source: doc/tutorials/ecp/x2c.scf_prop.inp
+  Source input: doc/tutorials/ecp/x2c.scf_prop.inp
+
+196  x2c.scf prop nopctr  | inventory=geometry_not_resolved | WFX=not_exported | AIM=no current-library AIM replay
+  Source: doc/tutorials/ecp/x2c.scf_prop_nopctr.inp
+  Source input: doc/tutorials/ecp/x2c.scf_prop_nopctr.inp
+
+197  x2c sf.scf prop  | inventory=geometry_not_resolved | WFX=not_exported | AIM=no current-library AIM replay
+  Source: doc/tutorials/ecp/x2c_sf.scf_prop.inp
+  Source input: doc/tutorials/ecp/x2c_sf.scf_prop.inp
+
+200  shield  | inventory=geometry_not_resolved | WFX=not_exported | AIM=no current-library AIM replay
+  Source: doc/tutorials/fde_nmr/shield.inp
+  Source input: doc/tutorials/fde_nmr/shield.inp
+
+206  geo ultra  | inventory=geometry_not_resolved | WFX=not_exported | AIM=no current-library AIM replay
+  Source: doc/tutorials/geo_ultra.inp
+  Source input: doc/tutorials/geo_ultra.inp
+
+207  dc.1el.2fs  | inventory=geometry_not_resolved | WFX=not_exported | AIM=no current-library AIM replay
+  Source: doc/tutorials/highspin_cc/dc.1el.2fs.inp
+  Source input: doc/tutorials/highspin_cc/dc.1el.2fs.inp
+
+208  O₂  | inventory=correlated_state_requires_selection | WFX=not_exported | AIM=no current-library AIM replay
+  Source: doc/tutorials/highspin_cc/fsccsd.inp
+  Source input: doc/tutorials/highspin_cc/fsccsd.inp
+  Molecule geometry: doc/tutorials/highspin_cc/O2.mol
+
+209  O₂  | inventory=correlated_state_requires_selection | WFX=not_exported | AIM=no current-library AIM replay
+  Source: doc/tutorials/highspin_cc/fsccsd_IE2.inp
+  Source input: doc/tutorials/highspin_cc/fsccsd_IE2.inp
+  Molecule geometry: doc/tutorials/highspin_cc/O2.mol
+
+210  O₂  | inventory=ready | WFX=exported | AIM=integrated | N/B/R/C=[2, 1, 0, 0] | Euler=1 | topology_status=0 | topology_flags=0 | basin_status=0 | basin_flags=0
+  Source: doc/tutorials/highspin_cc/hf.inp
+  Source input: doc/tutorials/highspin_cc/hf.inp
+  Molecule geometry: doc/tutorials/highspin_cc/O2.mol
+  Effective DIRAC WFX-export deck: cases/210/executed/aim.inp (SHA-256 01963fc122e3d73b7529bdc77b385e74178f3f6bfe56329c7423ca921af6d645)
+  Density: J0 = rho_L + rho_S | electrons=16.00000000000001 | raw closure=-2.2986424141890893e-07 e
+  Basin 1: N=7.999999885067885 e, charge=1.1493211538038395e-07 e, G=74.93819081509741 Ha, K=74.9381908230804 Ha, L=7.982990268828871e-09 Ha
+  Basin 2: N=7.999999885067885 e, charge=1.1493211538038395e-07 e, G=74.9381908150974 Ha, K=74.93819082308039 Ha, L=7.982990268828871e-09 Ha
+
+211  O₂  | inventory=correlated_state_requires_selection | WFX=not_exported | AIM=no current-library AIM replay
+  Source: doc/tutorials/highspin_cc/uccsd.inp
+  Source input: doc/tutorials/highspin_cc/uccsd.inp
+  Molecule geometry: doc/tutorials/highspin_cc/O2.mol
+
+212  O₂  | inventory=correlated_state_requires_selection | WFX=not_exported | AIM=no current-library AIM replay
+  Source: doc/tutorials/highspin_cc/uccsd_linsym.inp
+  Source input: doc/tutorials/highspin_cc/uccsd_linsym.inp
+  Molecule geometry: doc/tutorials/highspin_cc/O2.mol
+
+213  NF3  | inventory=ready | WFX=no_aim_density | AIM=no current-library AIM replay
+  Source: doc/tutorials/lao_magnetizabilities/lao.inp
+  Source input: doc/tutorials/lao_magnetizabilities/lao.inp
+  Molecule geometry: doc/tutorials/lao_magnetizabilities/NF3.mol
+
+214  NF3  | inventory=ready | WFX=no_aim_density | AIM=no current-library AIM replay
+  Source: doc/tutorials/lao_magnetizabilities/shift.inp
+  Source input: doc/tutorials/lao_magnetizabilities/shift.inp
+  Molecule geometry: doc/tutorials/lao_magnetizabilities/NF3.mol
+
+215  h2o  | inventory=ready | WFX=no_aim_density | AIM=no current-library AIM replay
+  Source: doc/tutorials/natural-orbital/fno++_generation_nr_mean.inp
+  Source input: doc/tutorials/natural-orbital/fno++_generation_nr_mean.inp
+  Molecule geometry: doc/tutorials/natural-orbital/h2o.xyz
+
+218  NMR  | inventory=geometry_not_resolved | WFX=not_exported | AIM=no current-library AIM replay
+  Source: doc/tutorials/nmr_uf3cl3/NMR.inp
+  Source input: doc/tutorials/nmr_uf3cl3/NMR.inp
+
+219  argon  | inventory=other_program_or_input_fragment | WFX=not_exported | AIM=no current-library AIM replay
+  Source: doc/tutorials/polprp/argon.inp
+  Source input: doc/tutorials/polprp/argon.inp
+  Molecule geometry: doc/tutorials/polprp/argon.mol
+
+220  oscom  | inventory=ready | WFX=timeout | AIM=no current-library AIM replay
+  Source: doc/tutorials/polprp/oscom.inp
+  Source input: doc/tutorials/polprp/oscom.inp
+  Molecule geometry: doc/tutorials/polprp/oscom.mol
+
+221  ueh fg  | inventory=geometry_not_resolved | WFX=not_exported | AIM=no current-library AIM replay
+  Source: doc/tutorials/qed/ueh_fg.inp
+  Source input: doc/tutorials/qed/ueh_fg.inp
+
+222  ueh fg exp  | inventory=geometry_not_resolved | WFX=not_exported | AIM=no current-library AIM replay
+  Source: doc/tutorials/qed/ueh_fg_exp.inp
+  Source input: doc/tutorials/qed/ueh_fg_exp.inp
+
+223  ueh pz  | inventory=geometry_not_resolved | WFX=not_exported | AIM=no current-library AIM replay
+  Source: doc/tutorials/qed/ueh_pz.inp
+  Source input: doc/tutorials/qed/ueh_pz.inp
+
+224  ueh pz exp  | inventory=geometry_not_resolved | WFX=not_exported | AIM=no current-library AIM replay
+  Source: doc/tutorials/qed/ueh_pz_exp.inp
+  Source input: doc/tutorials/qed/ueh_pz_exp.inp
+
+227  LuF3  | inventory=ready | WFX=timeout | AIM=no current-library AIM replay
+  Source: doc/tutorials/start_guess/PBE.inp
+  Source input: doc/tutorials/start_guess/PBE.inp
+  Molecule geometry: doc/tutorials/start_guess/LuF3.xyz
+
+228  LuF3  | inventory=ready | WFX=no_aim_density | AIM=no current-library AIM replay
+  Source: doc/tutorials/start_guess/PBEhuc.inp
+  Source input: doc/tutorials/start_guess/PBEhuc.inp
+  Molecule geometry: doc/tutorials/start_guess/LuF3.xyz
+
+233  N2 Ku  | inventory=geometry_not_resolved | WFX=not_exported | AIM=no current-library AIM replay
+  Source: doc/tutorials/x_ray/CO_N2_IP1s/N2_Ku.inp
+  Source input: doc/tutorials/x_ray/CO_N2_IP1s/N2_Ku.inp
+
+234  h2o  | inventory=documented_file_dependencies | WFX=unresolved_dependencies | AIM=no current-library AIM replay
+  Source: doc/tutorials/fde_nmr/getfrozen.run:4
+  Source input: doc/tutorials/fde_nmr/getfrozen.inp
+  Molecule geometry: doc/tutorials/fde_nmr/h2o.mol
+
+235  h2o  | inventory=documented_file_dependencies | WFX=unresolved_dependencies | AIM=no current-library AIM replay
+  Source: doc/tutorials/fde_nmr/getfrozenpert.run:2
+  Source input: doc/tutorials/fde_nmr/getfrozenpert.inp
+  Molecule geometry: doc/tutorials/fde_nmr/h2o.mol
+
+236  h2se  | inventory=documented_file_dependencies | WFX=unresolved_dependencies | AIM=no current-library AIM replay
+  Source: doc/tutorials/fde_nmr/shield_v.run:4
+  Source input: doc/tutorials/fde_nmr/shield_v.inp
+  Molecule geometry: doc/tutorials/fde_nmr/h2se.mol
+
+237  h2se  | inventory=documented_file_dependencies | WFX=unresolved_dependencies | AIM=no current-library AIM replay
+  Source: doc/tutorials/fde_nmr/shield_v_w11.run:4
+  Source input: doc/tutorials/fde_nmr/shield_v_w11.inp
+  Molecule geometry: doc/tutorials/fde_nmr/h2se.mol
+
+238  h2se  | inventory=documented_file_dependencies | WFX=unresolved_dependencies | AIM=no current-library AIM replay
+  Source: doc/tutorials/fde_nmr/shield_v_w11_w12.run:4
+  Source input: doc/tutorials/fde_nmr/shield_v_w11_w12.inp
+  Molecule geometry: doc/tutorials/fde_nmr/h2se.mol
+
+239  h2se  | inventory=documented_file_dependencies | WFX=unresolved_dependencies | AIM=no current-library AIM replay
+  Source: doc/tutorials/fde_nmr/shield_v_w11_w12_nocoulomb.run:4
+  Source input: doc/tutorials/fde_nmr/shield_v_w11_w12_nocoulomb.inp
+  Molecule geometry: doc/tutorials/fde_nmr/h2se.mol
+
+240  h2se  | inventory=documented_file_dependencies | WFX=unresolved_dependencies | AIM=no current-library AIM replay
+  Source: doc/tutorials/fde_nmr/updatefrozen.run:4
+  Source input: doc/tutorials/fde_nmr/updatefrozen.inp
+  Molecule geometry: doc/tutorials/fde_nmr/h2se.mol
+
+241  hf  | inventory=ready | WFX=no_aim_density | AIM=no current-library AIM replay
+  Source: doc/tutorials/natural-orbital/mp2no.rst:34
+  Source input: doc/tutorials/natural-orbital/hf_nr.inp
+  Molecule geometry: doc/tutorials/natural-orbital/hf.xyz
+
+242  hf  | inventory=documented_file_dependencies | WFX=unresolved_dependencies | AIM=no current-library AIM replay
+  Source: doc/tutorials/natural-orbital/mp2no.rst:56
+  Source input: doc/tutorials/natural-orbital/property_nr.inp
+  Molecule geometry: doc/tutorials/natural-orbital/hf.xyz
+
+243  hf  | inventory=documented_file_dependencies | WFX=unresolved_dependencies | AIM=no current-library AIM replay
+  Source: doc/tutorials/simple_magnetic_balance/response.run:1
+  Source input: doc/tutorials/simple_magnetic_balance/response.inp
+  Molecule geometry: doc/tutorials/simple_magnetic_balance/hf.mol
+
+244  hf  | inventory=ready | WFX=exported | AIM=no current-library AIM replay
+  Source: doc/tutorials/simple_magnetic_balance/scf.run:1
+  Source input: doc/tutorials/simple_magnetic_balance/scf.inp
+  Molecule geometry: doc/tutorials/simple_magnetic_balance/hf.mol
+  Effective DIRAC WFX-export deck: cases/244/executed/aim.inp (SHA-256 61e46edbcf1be209d366597929dd5bf5804eadf1177e10974a2588e2b72cd035)
+
+245  h2o  | inventory=documented_file_dependencies | WFX=unresolved_dependencies | AIM=no current-library AIM replay
+  Source: doc/tutorials/visual/magnetizability_density/density.run:1
+  Source input: doc/tutorials/visual/magnetizability_density/density.inp
+  Molecule geometry: doc/tutorials/visual/magnetizability_density/h2o.mol
+
+246  h2o  | inventory=ready | WFX=exported | AIM=no current-library AIM replay
+  Source: doc/tutorials/visual/magnetizability_density/magnetizability.run:1
+  Source input: doc/tutorials/visual/magnetizability_density/magnetizability.inp
+  Molecule geometry: doc/tutorials/visual/magnetizability_density/h2o.mol
+  Effective DIRAC WFX-export deck: cases/246/executed/aim.inp (SHA-256 e38de8debcd3b896f7b42da5c1a703cdec9b6812e8f2254a63d9cb003d32aef1)
+
+247  h2o  | inventory=documented_file_dependencies | WFX=unresolved_dependencies | AIM=no current-library AIM replay
+  Source: doc/tutorials/visual/orbital_densities/density.run:1
+  Source input: doc/tutorials/visual/orbital_densities/density.inp
+  Molecule geometry: doc/tutorials/visual/orbital_densities/h2o.mol
+
+248  h2o  | inventory=ready | WFX=exported | AIM=no current-library AIM replay
+  Source: doc/tutorials/visual/orbital_densities/scf.run:1
+  Source input: doc/tutorials/visual/orbital_densities/scf.inp
+  Molecule geometry: doc/tutorials/visual/orbital_densities/h2o.mol
+  Effective DIRAC WFX-export deck: cases/248/executed/aim.inp (SHA-256 d6fcee2f054ec96c3b82b2f3b4e9f2cc690053426f94511e8d17a473531560cd)
+

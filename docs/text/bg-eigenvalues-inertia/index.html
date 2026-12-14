@@ -1,0 +1,227 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Eigenvalues, quadratic forms and Sylvester’s law of inertia</title></head><body><main>
+<header>
+  <div>Reference · Linear algebra and critical points</div>
+  <h1>Eigenvalues, Quadratic Forms and Sylvester&#x27;s Law of Inertia</h1>
+  <p>Which features of the second derivatives of a density at a critical point survive a change of coordinates?</p>
+  <p><b>Prerequisites.</b> A first calculus course and <a href="../bg-div-grad-curl/">gradient, divergence, curl</a> (partial derivatives, the chain rule, equal mixed derivatives, the gradient). No linear algebra is assumed.</p>
+</header>
+
+<section>
+  <h2>1. Second Derivatives Make a Quadratic Form</h2>
+  <p>Throughout, a function <code>f</code> is assumed to have continuous second derivatives near the point under discussion. A <b>critical point</b> of <code>f</code> is a point <code>𝒓_(0)</code> where <code>∇ f = 0</code>. To see the shape of <code>f</code> nearby, walk along a line: <code>g (t) = f (𝒓_(0) + t 𝒖)</code>.</p>
+  <ol>
+    <li>By the chain rule <code>g^(′) (t) = ∑_(i) u_(i)   ∂_(i) f</code>.</li>
+    <li>Once more, <code>g^(″) (t) = ∑_(i j) u_(i) u_(j)   ∂_(i) ∂_(j) f</code>.</li>
+    <li>Taylor&#x27;s theorem in one variable, with <code>g^(′) (0) = 0</code> at a critical point, gives <code>g (t) = g (0) + (1)/(2) g^(″) (0)   t^(2) + …</code></li>
+  </ol>
+  <div><pre>f (𝒓_(0) + 𝒖) = f (𝒓_(0)) + (1)/(2) ∑_(i j) H_(i j) u_(i) u_(j) + …,
+H_(i j) = ∂_(i) ∂_(j) f (𝒓_(0)).</pre></div>
+  <p>The array <code>H</code> is the <b>Hessian</b>. It is symmetric, <code>H_(i j) = H_(j i)</code>, because mixed derivatives commute. The expression <code>q (𝒖) = ∑_(i j) H_(i j) u_(i) u_(j)</code> is a <b>quadratic form</b>.</p>
+</section>
+
+<section>
+  <h2>2. Matrices, Vectors and One Counting Fact</h2>
+  <p>A matrix <code>A</code> with entries <code>A_(i j)</code> sends a column vector <code>𝒗</code> to <code>(A 𝒗)_(i) = ∑_(j) A_(i j) v_(j)</code>. The product <code>A B</code> means first <code>B</code>, then <code>A</code>: <code>(A B)_(i k) = ∑_(j) A_(i j) B_(j k)</code>. The transpose has <code>(A^(T))_(i j) = A_(j i)</code>, and <code>(A B)^(T) = B^(T) A^(T)</code> follows from the definitions. The dot product is <code>𝒖^(T) 𝒗</code>, so <code>q (𝒖) = 𝒖^(T) H 𝒖</code>.</p>
+  <p><b>Counting lemma.</b> <code>m</code> homogeneous linear equations in <code>n &gt; m</code> unknowns have a solution other than all zeros.</p>
+  <ol>
+    <li>With no equations (<code>m = 0</code>) any nonzero vector will do. Suppose the claim holds for <code>m − 1</code> equations.</li>
+    <li>If <code>x_(1)</code> appears in no equation, set <code>x_(1) = 1</code> and the others to zero.</li>
+    <li>Otherwise solve one equation containing <code>x_(1)</code> for <code>x_(1)</code> and substitute into the other <code>m − 1</code>. They involve <code>n − 1 &gt; m − 1</code> unknowns, so they have a nonzero solution. Compute <code>x_(1)</code> from it.</li>
+  </ol>
+  <p>Vectors <code>𝒘_(1), …, 𝒘_(k)</code> are <b>independent</b> if <code>∑ a_(i) 𝒘_(i) = 0</code> forces all <code>a_(i) = 0</code>. Their combinations form a <b>subspace</b> <code>W</code> of dimension <code>k</code>, with these vectors as a basis. By the lemma, more than <code>k</code> combinations of <code>k</code> vectors are always dependent, so every basis of <code>W</code> has <code>k</code> members. In <code>ℝ^(n)</code> at most <code>n</code> vectors are independent, and <code>n</code> independent ones span everything.</p>
+  <p>A square matrix is <b>invertible</b> when <code>A 𝒗 = 0</code> only for <code>𝒗 = 0</code>; then its columns are independent. This happens exactly when the determinant <code>det A</code> is nonzero (a standard fact, used here without proof). For a 2 × 2 matrix <code>det (a | b
+c | d) = a d − b c</code>. For a 3 × 3 matrix expand along the first row: <pre>det (a | b | c
+d | e | f
+g | h | k) = a (e k − f h) − b (d k − f g) + c (d h − e g).</pre> The rules <code>det (X Y) = det X   det Y</code> and <code>det X^(T) = det X</code> are also used without proof. The identity matrix <code>I</code> has ones on the diagonal and zeros elsewhere.</p>
+</section>
+
+<section>
+  <h2>3. Eigenvalues</h2>
+  <p>A nonzero <code>𝒗</code> with <code>A 𝒗 = λ 𝒗</code> is an <b>eigenvector</b> with <b>eigenvalue</b> <code>λ</code>: along it the matrix only stretches. The equation <code>(A − λ I) 𝒗 = 0</code> has a nonzero solution exactly when <code>det (A − λ I) = 0</code>.</p>
+  <ol>
+    <li>For <code>A = (2 | 1
+1 | 2)</code>: <code>det (A − λ I) = (2 − λ)^(2) − 1 = (λ − 1) (λ − 3)</code>.</li>
+    <li><code>λ = 3</code>: the equations read <code>− v_(1) + v_(2) = 0</code>, so <code>𝒗 = (1, 1) / sqrt(2)</code>.</li>
+    <li><code>λ = 1</code>: <code>v_(1) + v_(2) = 0</code>, so <code>𝒗 = (1, − 1) / sqrt(2)</code>. The two are perpendicular.</li>
+  </ol>
+</section>
+
+<section>
+  <h2>4. Symmetric Matrices: The Spectral Theorem</h2>
+  <p><b>Theorem.</b> A real symmetric <code>n × n</code> matrix has <code>n</code> real eigenvalues with mutually perpendicular unit eigenvectors.</p>
+  <ol>
+    <li>The function <code>q (𝒖) = 𝒖^(T) A 𝒖</code> is continuous, so on the unit sphere <code>| 𝒖 | = 1</code> it attains a maximum at some <code>𝒗</code> (the extreme value theorem, here on a sphere in <code>n</code> dimensions, used without proof).</li>
+    <li>Take any unit <code>𝒘</code> perpendicular to <code>𝒗</code>. The vectors <code>𝒗 cos t + 𝒘 sin t</code> stay on the sphere, and <pre>q = cos^(2) t   𝒗^(T) A 𝒗 + 2 sin t cos t   𝒘^(T) A 𝒗 + sin^(2) t
+𝒘^(T) A 𝒘.</pre> Symmetry of <code>A</code> merged the two cross terms.</li>
+    <li>The maximum is at <code>t = 0</code>, so the derivative there vanishes: <code>2   𝒘^(T) A 𝒗 = 0</code>.</li>
+    <li>So <code>A 𝒗</code> is perpendicular to every vector perpendicular to <code>𝒗</code>. Hence <code>A 𝒗 = λ 𝒗</code>, and <code>λ = 𝒗^(T) A 𝒗</code> is real.</li>
+    <li>Let <code>V</code> be the vectors perpendicular to <code>𝒗</code>. If <code>𝒘 ∈ V</code> then <code>𝒗^(T) A 𝒘 = (A 𝒗)^(T) 𝒘 = λ   𝒗^(T) 𝒘 = 0</code>, so <code>A 𝒘 ∈ V</code> too.</li>
+    <li>Repeat steps 1 to 4 inside <code>V</code>, whose dimension is one less. After <code>n</code> rounds there are <code>n</code> perpendicular unit eigenvectors.</li>
+  </ol>
+</section>
+
+<section>
+  <h2>5. Diagonalization</h2>
+  <p>Put the eigenvectors in the columns of <code>Q</code> and the eigenvalues on the diagonal of <code>Λ</code>. Perpendicular unit columns mean <code>Q^(T) Q = I</code> (an <b>orthogonal</b> matrix, a rotation possibly with a reflection), and <code>A Q = Q Λ</code>. Perpendicular unit vectors are independent (dot a vanishing combination with each of them), so the <code>n</code> columns span everything: every vector is some <code>Q 𝒚</code>, and <code>Q Q^(T) Q 𝒚 = Q 𝒚</code>; hence <code>Q Q^(T) = I</code> as well and <code>A = Q Λ Q^(T)</code>. Therefore</p>
+  <div><pre>Q^(T) A Q = Λ,   q (Q 𝒚) = λ_(1) y_(1)^(2) + λ_(2) y_(2)^(2) + … + λ_(n)
+y_(n)^(2).</pre></div>
+  <p>In the rotated coordinates <code>𝒚</code> all cross terms are gone. The determinant of a product is the product of the determinants, and <code>det Q = ± 1</code>, so <code>det A = λ_(1) λ_(2) ⋯ λ_(n)</code>. The trace is <code>t r   A = ∑_(i) A_(i i)</code>. Since <code>∑_(i j) X_(i j) Y_(j i) = ∑_(i j) Y_(j i) X_(i j)</code>, we have <code>t r (X Y) = t r (Y X)</code>, so <code>t r   A = t r (Λ Q^(T) Q) = ∑ λ_(i)</code>. For a Hessian in Cartesian coordinates the trace is the Laplacian.</p>
+  <figure>
+[Diagram: Level curves of two quadratic forms in the plane with their eigenvector axes: ellipses for two positive eigenvalues and hyperbolas for eigenvalues of opposite sign]
+    <figcaption>Level curves of two forms: left <code>2 x^(2) + 2 x y + 2 y^(2)</code>, eigenvalues 3 and 1; right <code>x^(2) + 4 x y + y^(2)</code>, eigenvalues 3 and −1. Black: the zero level. Dashed: eigenvector axes.</figcaption>
+  </figure>
+</section>
+
+<section>
+  <h2>6. Changing Coordinates</h2>
+  <p>Nothing forces the coordinates to be Cartesian. Write <code>𝒓 = 𝒓_(0) + M 𝒖</code> with any invertible <code>M</code>, whose columns may be bond vectors of different lengths and at odd angles. Then <code>q (M 𝒖) = 𝒖^(T) (M^(T) H M) 𝒖</code>, so the Hessian in the new coordinates is</p>
+  <div><pre>H^(′) = M^(T) H M.</pre></div>
+  <p>Two symmetric matrices related in this way are <b>congruent</b>. This differs from the similarity <code>M^(− 1) H M</code>: congruence multiplies by the transpose of <code>M</code> on the left, similarity by its inverse. The two rules agree when <code>M</code> is orthogonal. In general the eigenvalues of <code>H^(′)</code> differ from those of <code>H</code>.</p>
+  <p><b>Curved coordinates</b>, <code>x_(i) = x_(i) (u_(1), u_(2), u_(3))</code>. Differentiate <code>f</code> twice by the chain and product rules:</p>
+  <ol>
+    <li><code>∂ f / ∂ u_(a) = ∑_(i) (∂_(i) f)   ∂ x_(i) / ∂ u_(a)</code>.</li>
+    <li><pre>(∂^(2) f)/(∂ u_(a) ∂ u_(b)) = ∑_(i j) (∂ x_(i))/(∂ u_(a)) H_(i j) (∂
+x_(j))/(∂ u_(b)) + ∑_(i) (∂_(i) f)   (∂^(2) x_(i))/(∂ u_(a) ∂ u_(b)).</pre></li>
+    <li>At a critical point the second sum vanishes. With <code>M_(i a) = ∂ x_(i) / ∂ u_(a)</code>, invertible where the coordinates are good, the Hessian again transforms by congruence.</li>
+  </ol>
+  <p>Away from a critical point the second sum need not vanish, so the matrix of second derivatives does not in general transform by congruence, and it has no coordinate-free meaning of this kind.</p>
+</section>
+
+<section>
+  <h2>7. Sylvester&#x27;s Law of Inertia</h2>
+  <p>The <b>inertia</b> of a symmetric matrix is the triple <code>(n_(+), n_(−), n_(0))</code> of the numbers of positive, negative and zero eigenvalues.</p>
+  <div><span>Sylvester&#x27;s law of inertia</span><p>For every invertible <code>M</code>, the matrices <code>A</code> and <code>M^(T) A M</code> have the same inertia.</p></div>
+  <p><b>Proof.</b> The idea is to describe <code>n_(+)</code> without mentioning eigenvalues.</p>
+  <ol>
+    <li>Let <code>P</code> be the span of the eigenvectors with positive eigenvalue. By section 5, <code>q (𝒖) &gt; 0</code> for every nonzero <code>𝒖 ∈ P</code>. So there is a subspace of dimension <code>n_(+)</code> on which <code>q</code> is positive.</li>
+    <li>Let <code>U</code> be the span of the other eigenvectors, of dimension <code>n − n_(+)</code>. On it <code>q ≤ 0</code>.</li>
+    <li>Suppose <code>q &gt; 0</code> on a subspace <code>W</code> of dimension <code>k &gt; n_(+)</code>, with basis <code>𝒘_(i)</code>, and let <code>𝒖_(j)</code> be the basis of <code>U</code>. The equation <code>∑ a_(i) 𝒘_(i) − ∑ b_(j) 𝒖_(j) = 0</code> is <code>n</code> equations in <code>k + n − n_(+) &gt; n</code> unknowns.</li>
+    <li>By the counting lemma it has a nonzero solution. Then <code>𝒛 = ∑ a_(i) 𝒘_(i) = ∑ b_(j) 𝒖_(j)</code> is nonzero, for if <code>𝒛 = 0</code> independence would force every <code>a_(i)</code> and <code>b_(j)</code> to vanish.</li>
+    <li>Now <code>𝒛 ∈ W</code> gives <code>q (𝒛) &gt; 0</code> and <code>𝒛 ∈ U</code> gives <code>q (𝒛) ≤ 0</code>. Contradiction. So <code>n_(+)</code> is the <i>largest dimension of a subspace on which <code>q</code> is positive</i>.</li>
+    <li>The form of <code>B = M^(T) A M</code> is <code>q_(B) (𝒖) = q_(A) (M 𝒖)</code>. Because <code>M</code> is invertible, <code>W ↦ M W</code> matches the subspaces on which <code>q_(B)</code> is positive with those on which <code>q_(A)</code> is positive, dimension for dimension. Hence <code>n_(+) (B) = n_(+) (A)</code>.</li>
+    <li>Applied to <code>− A</code>, the same gives <code>n_(−)</code>, and <code>n_(0) = n − n_(+) − n_(−)</code>. ∎</li>
+  </ol>
+</section>
+
+<section>
+  <h2>8. Completing the Square Reads Off the Inertia</h2>
+  <p>Completing the square removes cross terms one variable at a time. First suppose that every successive pivot is nonzero.</p>
+  <ol>
+    <li>If <code>A_(11) ≠ 0</code>, then <code>q (𝒖) = A_(11) (u_(1) + ∑_(j &gt; 1) (A_(1 j))/(A_(11)) u_(j))^(2) + q^(′) (u_(2), …, u_(n))</code>, where <code>q^(′)</code> has the matrix <code>A_(i j) − A_(i 1) A_(1 j) / A_(11)</code>, as expanding the square shows.</li>
+    <li>Repeat on <code>q^(′)</code>. The result is <code>q = ∑_(k) d_(k) y_(k)^(2)</code>, where each <code>y_(k)</code> is <code>u_(k)</code> plus multiples of later variables. The numbers <code>d_(k)</code> are the <b>pivots</b>.</li>
+    <li>The map <code>𝒖 ↦ 𝒚</code> is triangular with ones on the diagonal, hence invertible. With <code>D</code> the diagonal matrix of pivots, <code>A</code> and <code>D</code> are therefore congruent.</li>
+    <li>By Sylvester, the signs of the pivots count the signs of the eigenvalues. No eigenvalue needs to be computed.</li>
+  </ol>
+  <p>If a pivot is zero, there are two cases. When the whole row of the remaining form is zero, that variable no longer appears and contributes a zero pivot, so it is set aside. Otherwise, reorder the remaining variables, or first mix two of them, and continue; both operations are congruences. For example: <code>2 x y = (1)/(2) (x + y)^(2) − (1)/(2) (x − y)^(2)</code>.</p>
+</section>
+
+<section>
+  <h2>9. Rank and Signature of a Critical Point</h2>
+  <p>The <b>rank</b> is <code>ω = n_(+) + n_(−)</code> and the <b>signature</b> is <code>σ = n_(+) − n_(−)</code>. A critical point of <code>ρ</code> is labeled <code>(ω, σ)</code>. Sections 6 and 7 together give the result this page is after:</p>
+  <div><span>The label is a property of the point</span><p>At a critical point, a change of coordinates with continuous second derivatives and an invertible matrix of first derivatives transforms the Hessian by congruence, so <code>(ω, σ)</code> is the same before and after. Orthogonal changes also preserve the eigenvalues and the trace of the Hessian; other changes in general do not.</p></div>
+  <p>The analysis of atoms in molecules studies the electron density <code>ρ (𝒓)</code>, the number of electrons per unit volume. The calculation supplies the fields, and the action gives balance laws for every region without choosing the regions. The selector postulate takes the electron number density in the rest frame of the nuclei as the selector field, and under its stated hypotheses the determination theorem fixes the basins of that field up to sets of zero volume. For nonrelativistic electrons the field is <code>ρ</code> and its basins are Bader’s atoms. Atomic properties are reported as computed on those basins; this page treats only the critical points of <code>ρ</code>.</p>
+  <p>With <code>ω = 3</code> there are four cases: <code>(3, − 3)</code>, a maximum; <code>(3, − 1)</code>, called a bond point; <code>(3, + 1)</code>, called a ring point; and <code>(3, + 3)</code>, a minimum, called a cage point. For <code>ω = 3</code> the quadratic term decides the local shape. The remainder of the second-order Taylor expansion, divided by the squared displacement, tends to zero with the displacement. When all the eigenvalues have the same sign, the bound <code>| λ | ≥ c &gt; 0</code> lets the quadratic term dominate the remainder in every direction, and <code>f</code> has a strict extremum. When the signs are mixed, <code>f</code> rises along one eigendirection and falls along another, so the point is a saddle. With <code>ω &lt; 3</code> the quadratic term need not decide the local type. The functions <code>x^(4)</code> and <code>x^(3)</code> both have zero second derivative at the origin, and only the first has a minimum there.</p>
+</section>
+
+<section>
+  <h2>10. Worked Example by Hand</h2>
+  <p>Take <code>H = (− 1 | 2 | 0
+2 | − 1 | 2
+0 | 2 | − 1)</code>, so <code>q = − x^(2) − y^(2) − z^(2) + 4 x y + 4 y z</code>.</p>
+  <ol>
+    <li>Expand along the first row: <pre>det (H − λ I) | = (− 1 − λ) [(− 1 − λ)^(2) − 4]
+ | − 2 [2 (− 1 − λ)]
+ | = (− 1 − λ) [(λ + 1)^(2) − 8].</pre></li>
+    <li>Eigenvalues: <code>λ = − 1 − 2 sqrt(2),   − 1,   − 1 + 2 sqrt(2)</code>, about −3.828, −1 and 1.828.</li>
+    <li>Eigenvectors: for <code>λ = − 1</code>, <code>(1, 0, − 1) / sqrt(2)</code>. For <code>λ = − 1 ± 2 sqrt(2)</code>, <code>(1, ± sqrt(2), 1) / 2</code>. Check: <pre>H (1, sqrt(2), 1)^(T) | = (2 sqrt(2) − 1,   4 − sqrt(2),   2 sqrt(2) −
+1)^(T)
+ | = (2 sqrt(2) − 1) (1, sqrt(2), 1)^(T).</pre></li>
+    <li>Inertia <code>(1, 2, 0)</code>: a <code>(3, − 1)</code> point.</li>
+    <li>Now complete the square. All terms with <code>x</code>: <code>− x^(2) + 4 x y = − (x − 2 y)^(2) + 4 y^(2)</code>, so <code>q = − (x − 2 y)^(2) + 3 y^(2) + 4 y z − z^(2)</code>.</li>
+    <li>Next <code>y</code>: <code>3 y^(2) + 4 y z = 3 (y + (2)/(3) z)^(2) − (4)/(3) z^(2)</code>.</li>
+    <li>Hence <code>q = − (x − 2 y)^(2) + 3 (y + (2)/(3) z)^(2) − (7)/(3) z^(2)</code>.</li>
+    <li>Pivots <code>− 1,   3,   − (7)/(3)</code>: one positive, two negative, as in step 4. Their product 7 equals <code>det H</code> and the product of the eigenvalues, <code>(− 1) (1 − 8)</code>. The pivots themselves are not the eigenvalues.</li>
+  </ol>
+</section>
+
+<section>
+  <h2>11. A Computed Example: Cyclopropane</h2>
+  <p>Cyclopropane, C<sub>3</sub>H<sub>6</sub>, is a triangle of carbon atoms, each carrying one hydrogen above and one below the plane of the triangle. Its density here comes from a standard approximate calculation of the electrons: the converged neutral singlet solution of restricted Hartree–Fock, with the set of Gaussian functions named cc-pVTZ, in the program PySCF 2.15.0 (energy −117.101111 hartree). All that matters for this page is that the result is a smooth function <code>ρ</code> whose derivatives can be evaluated. For nonrelativistic electrons ρ is the selector field, whose basins are the atoms; this page uses only its critical points. The geometry is chosen, not optimized: C–C 1.501 Å, C–H 1.083 Å, H–C–H 114.5°. Lengths below are in bohr, about 0.529 Å. Critical points were found by Newton&#x27;s method, solving <code>H 𝒔 = − ∇ ρ</code> for a step <code>𝒔</code> and repeating, from starting places suggested by symmetry: the center of the ring, outside the middle of a C–C side, on a C–H line and at the nuclei. One representative of each class is listed. This is not a proof that no other critical points exist. The maximum belonging to a hydrogen does not sit on the proton; it lies a small distance from it, toward the carbon.</p>
+  <p><b>Critical points of the cyclopropane density, atomic units.</b></p><div><table><thead><tr><th scope="col">Records</th></tr></thead><tbody><tr><td><p><strong>Point: ring</strong></p><p><strong>Copies:</strong> 1</p><p><strong>x, y, z (bohr):</strong> (0.0000, 0.0000, 0.0000)</p><p><strong>ρ:</strong> 0.20611</p><p><strong>λ1, λ2, λ3:</strong> (−0.4107, 0.2571, 0.2571)</p><p><strong>(ω, σ):</strong> (3, +1)</p></td></tr><tr><td><p><strong>Point: C–C bond</strong></p><p><strong>Copies:</strong> 3</p><p><strong>x, y, z (bohr):</strong> (−0.9056, 0.0000, 0.0000)</p><p><strong>ρ:</strong> 0.25135</p><p><strong>λ1, λ2, λ3:</strong> (−0.5203, −0.3372, 0.2572)</p><p><strong>(ω, σ):</strong> (3, −1)</p></td></tr><tr><td><p><strong>Point: C–H bond</strong></p><p><strong>Copies:</strong> 6</p><p><strong>x, y, z (bohr):</strong> (2.3311, 0.0000, 1.0873)</p><p><strong>ρ:</strong> 0.29665</p><p><strong>λ1, λ2, λ3:</strong> (−0.8079, −0.7893, 0.3655)</p><p><strong>(ω, σ):</strong> (3, −1)</p></td></tr><tr><td><p><strong>Point: maximum near C</strong></p><p><strong>Copies:</strong> 3</p><p><strong>x, y, z (bohr):</strong> (1.6376, 0.0000, 0.0000)</p><p><strong>ρ:</strong> 120.90824</p><p><strong>λ1, λ2, λ3:</strong> (−247879, −247878, −247878)</p><p><strong>(ω, σ):</strong> (3, −3)</p></td></tr><tr><td><p><strong>Point: maximum near H</strong></p><p><strong>Copies:</strong> 6</p><p><strong>x, y, z (bohr):</strong> (2.7265, 0.0000, 1.6934)</p><p><strong>ρ:</strong> 0.43542</p><p><strong>λ1, λ2, λ3:</strong> (−8.558, −8.554, −7.710)</p><p><strong>(ω, σ):</strong> (3, −3)</p></td></tr></tbody></table></div>
+  <p>The copies are the images of each representative under the rotations and reflections of the molecule; the gradient and the signature were evaluated at every one. In all there are 9 maxima, 9 bond points and 1 ring point among those found. The large curvatures at the carbon maxima are those of this Gaussian-basis density, which has no nuclear cusp.</p>
+  <figure>
+[Diagram: Molecular graph of cyclopropane with its bond critical points and ring critical point, and the three Hessian eigenvectors at one carbon carbon bond point]
+    <figcaption>The molecular graph, the critical points joined by bond paths, in an oblique view: from each bond point, the two curves that follow <code>∇ ρ</code> uphill to maxima (bond paths). Those of the ring bow outward. At one C–C bond point: <code>𝒗_(1)</code> (λ1, normal to the ring), <code>𝒗_(2)</code> (λ2, in the ring plane, away from the ring axis) and <code>𝒗_(3)</code> (λ3, along the bond path).</figcaption>
+  </figure>
+  <h3>One Point, Three Sets of Axes</h3>
+  <p>At the C–C bond point <code>𝒓_(0)</code> take the molecular axes, a frame turned from them by 0.7 radian about the direction (1, 2, 3), and skewed axes <code>𝒓 = 𝒓_(0) + M 𝒖</code> whose columns are half a C–C vector, a C–H vector and the vector from <code>𝒓_(0)</code> to the third carbon:</p>
+  <div><pre>M = (0.0000 | − 0.5536 | 2.5432
+− 1.4182 | 0.9588 | 0.0000
+0.0000 | 1.7212 | 0.0000)   bohr</pre></div>
+  <div><pre>H = (− 0.33723 | 0.00000 | 0.00000
+0.00000 | 0.25725 | 0.00000
+0.00000 | 0.00000 | − 0.52031)</pre> <pre>M^(T) H M = (0.51742 | − 0.34981 | 0.00000
+− 0.34981 | − 1.40838 | 0.47476
+0.00000 | 0.47476 | − 2.18112)</pre></div>
+  <p><b>The same critical point in three coordinate systems (rotated and skewed frames as defined above).</b></p><div><table><thead><tr><th scope="col">Records</th></tr></thead><tbody><tr><td><p><strong>Frame: molecular axes</strong></p><p><strong>Eigenvalues:</strong> (−0.52031, −0.33723, 0.25725)</p><p><strong>Pivots in the order of the axes:</strong> (−0.33723, 0.25725, −0.52031)</p><p><strong>Trace:</strong> −0.60029</p><p><strong>det H′:</strong> 0.045137</p><p><strong>det H′ / (det M)²:</strong> 0.045137</p></td></tr><tr><td><p><strong>Frame: rotated axes</strong></p><p><strong>Eigenvalues:</strong> (−0.52031, −0.33723, 0.25725)</p><p><strong>Pivots in the order of the axes:</strong> (−0.17314, 0.53570, −0.48664)</p><p><strong>Trace:</strong> −0.60029</p><p><strong>det H′:</strong> 0.045137</p><p><strong>det H′ / (det M)²:</strong> 0.045137</p></td></tr><tr><td><p><strong>Frame: skewed axes</strong></p><p><strong>Eigenvalues:</strong> (−2.41478, −1.23885, 0.58155)</p><p><strong>Pivots in the order of the axes:</strong> (0.51742, −1.64487, −2.04409)</p><p><strong>Trace:</strong> −3.07208</p><p><strong>det H′:</strong> 1.739718</p><p><strong>det H′ / (det M)²:</strong> 0.045137</p></td></tr></tbody></table></div>
+  <p>Rotation keeps eigenvalues and trace. Skewing changes both. The skew coordinates <code>𝒖</code> are dimensionless, because the columns of <code>M</code> are lengths. The Cartesian Hessian has units of density divided by length squared; the Hessian with respect to <code>𝒖</code> has units of density. In all three frames there is one positive and two negative numbers, in the eigenvalue column and in the pivot column alike, although the pivots do not come in the same order. Finite differences of the density in the new coordinates agree with <code>M^(T) H M</code> to 1.6 × 10<sup>−6</sup>.</p>
+  <h3>Curved Coordinates: On and Off the Critical Point</h3>
+  <p>In cylindrical coordinates <code>(s, φ, z)</code> about the ring axis, second derivatives of ρ were taken by finite differences and compared with <code>J^(T) H J</code>, where <code>J_(i a) = ∂ x_(i) / ∂ u_(a)</code>. At the bond point the largest difference of any entry is 6.1 × 10<sup>−8</sup>. At a point displaced from it, where the gradient is not zero, the <code>φ φ</code> entry is 0.02696 by finite differences and 0.06889 from <code>J^(T) H J</code>. The first minus the second is the second sum of section 6, here <code>− (x   ∂_(x) ρ + y   ∂_(y) ρ)</code> = −0.04193.</p>
+  <h3>Where the Inertia Changes</h3>
+  <figure>
+[Diagram: The three Hessian eigenvalues of the cyclopropane density along the line from the ring point to a carbon carbon bond point; the middle one changes sign once]
+    <figcaption>Eigenvalues of the Hessian along the straight segment from the ring point to a C–C bond point. These are not critical points except at the two ends.</figcaption>
+  </figure>
+  <p>Eigenvalues vary continuously, so the inertia can change only where one of them reaches zero. On the samples of this segment the number of sign changes among all three eigenvalues is 1: λ2 crosses zero 0.4843 bohr from the ring point, turning (2, 1, 0) at the ring point into (1, 2, 0) at the bond point. Off the critical points these counts depend on using Cartesian-type coordinates, as just seen.</p>
+</section>
+
+<section>
+  <h2>12. Exercises</h2>
+  <ol>
+    <li>Find the eigenvalues and inertia of <code>(0 | 1
+1 | 0)</code>.
+      <details><summary>Answer</summary><p><code>λ^(2) = 1</code>, so ±1; inertia (1, 1, 0). The first pivot is zero, so complete the square after mixing: <code>2 x y = (1)/(2) (x + y)^(2) − (1)/(2) (x − y)^(2)</code>.</p></details></li>
+    <li>What are the rank and signature of <code>(− 2 | 1 | 1
+1 | − 2 | 1
+1 | 1 | − 2)</code>?
+      <details><summary>Answer</summary><p><code>(1, 1, 1)</code> is an eigenvector with eigenvalue 0; any vector perpendicular to it has eigenvalue −3, twice. Rank 2, signature −2.</p></details></li>
+    <li>For <code>f = x^(2) − y^(2)</code> use <code>x = 2 u</code>, <code>y = u + v</code>. Give the new Hessian, its determinant and its inertia.
+      <details><summary>Answer</summary><p><code>f = 3 u^(2) − 2 u v − v^(2)</code>, so <code>H^(′) = (6 | − 2
+− 2 | − 2)</code> with determinant −16. A negative determinant of a 2 × 2 matrix means inertia (1, 1, 0), as before.</p></details></li>
+    <li>Show that a point with <code>(3, − 3)</code> has a negative Laplacian in every Cartesian frame. Does a negative Laplacian imply <code>(3, − 3)</code>?
+      <details><summary>Answer</summary><p>The trace is the sum of three negative eigenvalues. The converse fails: the C–C bond point above has a negative Laplacian and signature −1.</p></details></li>
+    <li>Can a change of coordinates turn a <code>(3, − 1)</code> point of ρ into a <code>(3, + 1)</code> point? Can replacing ρ by −ρ?
+      <details><summary>Answer</summary><p>No, by Sylvester. Replacing ρ by −ρ negates <code>H</code> and exchanges <code>n_(+)</code> and <code>n_(−)</code>, but it is a different function.</p></details></li>
+  </ol>
+</section>
+
+<section>
+  <h2>Provenance</h2>
+  <p>All numbers and figures of section 11 come from one calculation script and its saved output, kept with the project’s records. No basin integration or population is involved.</p>
+</section>
+
+<section>
+  <h2>Further Reading</h2>
+  <p>Nothing above depends on these.</p>
+  <ul>
+    <li><a href="../bg-completing-square/">Completing the square</a>: the same rewriting used on integrals and fields.</li>
+    <li><a href="../bg-critical-points/">Critical points and the molecular graph</a>: the chemical reading of the four types and a relation between their numbers, against which the counts above can be checked.</li>
+    <li><a href="../bg-gradient-flows/">Gradient flows</a>: what bond paths are.</li>
+  </ul>
+</section>
+
+<section>
+  <b>References</b>
+  <ul>
+    <li>J. J. Sylvester, <i>Phil. Mag.</i> <b>4</b>, 138 (1852) <span>[record]</span>.</li>
+    <li>R. A. Horn and C. R. Johnson, <i>Matrix Analysis</i>, 2nd ed. (Cambridge University Press, 2013) <span>[record]</span>.</li>
+    <li>R. F. W. Bader, <i>Atoms in Molecules: A Quantum Theory</i> (Oxford University Press, 1990), ch. 2 <span>[record]</span>.</li>
+  </ul>
+</section>
+
+<footer>
+  <span>AIM · Reference</span>
+  <span><a href="../#section-background">Mathematical reference</a> · <a href="../bg-gradient-flows/">Next: Gradient Flows</a></span>
+</footer>
+<footer><hr><p><a href="../../bg-eigenvalues-inertia/">Visual original</a> · <a href="../">Text directory</a></p></footer></main></body></html>

@@ -1,0 +1,990 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="darkreader-lock">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='11' cy='16' r='5' fill='%236a3fb0'/%3E%3Ccircle cx='21' cy='16' r='5' fill='%232459a6'/%3E%3Cline x1='16' y1='4' x2='16' y2='28' stroke='%23d08a2e' stroke-width='2.4'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="../assets/fonts/fonts.css?v=b932d427ce37">
+<title>The Interacting Quantum Atoms Model: Oviedo IQA and AIM IQA · AIM</title>
+<meta name="description" content="Building on the basins of the selector away from equilibrium: underbracketed derivations and geometric diagrams of Oviedo IQA alongside AIM IQA, joined by Green's theorem on a punctured atom and anchored in ETOs on H₂⁺ and HeH⁺." />
+<style>:root {
+  --bg: #f2f5f7; --surface: #ffffff; --fg: #18202a; --muted: #56626e; --rule: #d5dce3; --chip: #e7ecf1; --inset: #f7f9fb;
+  --atom: #6a3fb0; --cm: #2459a6; --charge: #b8342a; --target: #b3680d; --diff: #0d7a83;
+  --mono: "JetBrains Mono", ui-monospace, Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #0f1419; --surface: #161d24; --fg: #e3e9ef; --muted: #98a3ae; --rule: #2a333c; --chip: #1f2830; --inset: #121920;
+  --atom: #b291ef; --cm: #78a8ef; --charge: #ef7a6e; --target: #e9a24a; --diff: #47bcc5; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #0f1419; --surface: #161d24; --fg: #e3e9ef; --muted: #98a3ae; --rule: #2a333c; --chip: #1f2830; --inset: #121920;
+  --atom: #b291ef; --cm: #78a8ef; --charge: #ef7a6e; --target: #e9a24a; --diff: #47bcc5; color-scheme: dark }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.65 var(--body);
+  padding: 20px max(16px, env(safe-area-inset-left, 0px)) 64px max(16px, env(safe-area-inset-right, 0px)); }
+main.article { max-width: 920px; margin: 0 auto; display: grid; gap: 28px; }
+h1, h2, h3 { font-family: var(--display); font-weight: 600; margin: 0; letter-spacing: -0.01em; text-wrap: balance; }
+h1 { font-size: clamp(26px, 4vw, 38px); line-height: 1.14; }
+h2 { font-size: 21px; padding-top: 6px; }
+h3 { font-size: 17px; line-height: 1.32; }
+p { margin: 0; max-width: 72ch; }
+ul, ol { margin: 0; padding-left: 22px; display: grid; gap: 8px; max-width: 72ch; }
+li { line-height: 1.6; }
+a { color: var(--cm); }
+code { font-family: var(--mono); font-size: 0.91em; background: var(--chip); padding: 1px 5px; border-radius: 4px; }
+math [mathvariant="bold"] { font-weight: 700; }
+math munder mtext { font-family: var(--body); font-size: 0.78em; color: var(--muted); }
+header.art-head { display: grid; gap: 12px; padding-bottom: 16px; border-bottom: 1px solid var(--rule); }
+.eyebrow { font: 500 12px var(--mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+.lede { font-size: 18px; color: var(--muted); line-height: 1.55; max-width: 66ch; }
+.prose-sec { display: grid; gap: 14px; }
+.punctured-tutorial pre { margin: 0; padding: 14px 18px; background: var(--inset); border: 1px solid var(--rule);
+  border-radius: 10px; font: 0.88rem/1.7 var(--mono); white-space: pre-wrap; overflow-wrap: break-word; }
+.math-steps { background: var(--inset); border: 1px solid var(--rule); border-radius: 10px; padding: 12px 18px 12px 36px; display: grid; gap: 10px; max-width: 78ch; }
+.math-steps li { line-height: 1.65; }
+.diagram-box { background: var(--surface); border: 1px solid var(--rule); border-radius: 10px; padding: 14px 18px; display: grid; gap: 8px; }
+.diagram-box svg { width: 100%; max-width: 700px; height: auto; display: block; margin: 0 auto; }
+.diagram-box figcaption { font-size: 13.5px; color: var(--muted); line-height: 1.5; }
+.eq-box { background: var(--surface); border: 1px solid var(--rule); border-radius: 10px; padding: 14px 18px; overflow-x: auto; display: grid; gap: 6px; }
+.eq-box .eq-label { font: 500 11.5px var(--mono); color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; }
+.dual-eq { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+.dual-col { background: var(--surface); border: 1px solid var(--rule); border-radius: 10px; padding: 13px 16px; overflow-x: auto; display: grid; gap: 6px; align-content: start; }
+.dual-col.dyad { border-top: 2.5px solid var(--cm); }
+.dual-col.ga { border-top: 2.5px solid var(--atom); }
+.dual-col .eq-label { font: 600 11px var(--mono); color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; }
+.callout { border-left: 3px solid var(--cm); background: var(--surface); border-radius: 8px; padding: 12px 16px; display: grid; gap: 6px; font-size: 15px; }
+.callout ol, .callout ul { gap: 4px; }
+.callout.warm { border-left-color: var(--atom); }
+.callout.bridge { border-left-color: var(--diff); }
+.callout b { font-family: var(--display); font-weight: 600; }
+.compare-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
+.compare-card { background: var(--surface); border: 1px solid var(--rule); border-radius: 10px; padding: 14px 16px; display: grid; gap: 8px; align-content: start; }
+.compare-card h3 { color: var(--fg); }
+.compare-card p { font-size: 14.5px; color: var(--muted); }
+.tablewrap { overflow-x: auto; background: var(--surface); border: 1px solid var(--rule); border-radius: 10px; padding: 10px 14px; }
+table { border-collapse: collapse; width: 100%; font-size: 14px; }
+caption { font-family: var(--display); font-size: 13px; color: var(--muted); text-align: left; padding-bottom: 6px; }
+th, td { padding: 7px 10px; border-bottom: 1px solid var(--rule); text-align: left; vertical-align: top; }
+tr:last-child td { border-bottom: 0; }
+th { font-family: var(--display); font-weight: 600; font-size: 13px; color: var(--muted); }
+td.num, th.num { text-align: right; font-family: var(--mono); font-size: 13px; white-space: nowrap; }
+.refs { border-top: 1px solid var(--rule); padding-top: 16px; font-size: 13.5px; color: var(--muted); display: grid; gap: 8px; }
+.refs ul { font-size: 13.5px; gap: 6px; }
+.tag { font: 500 11px var(--mono); background: var(--chip); color: var(--muted); padding: 1px 6px; border-radius: 999px; margin-left: 4px; }
+footer.art-foot { border-top: 1px solid var(--rule); padding-top: 14px; font-size: 13px; color: var(--muted); display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; }
+
+/* math inside uppercased labels must keep its own case */
+.eq-label math, .eyebrow math, .eq-label sub, .eyebrow sub { text-transform: none; }
+
+/* wide media must shrink with the column */
+.article > *, .prose-sec, .prose-sec > *, .diagram-box { min-width: 0; max-width: 100%; }
+.article { grid-template-columns: minmax(0, 1fr); }
+.diagram-box video, .diagram-box img { display: block; width: 100%; max-width: 100%; height: auto; }
+</style>
+<style>:root { --body: Georgia, "Noto Serif", "Times New Roman", serif; --display: var(--body); }
+.site-nav { max-width: var(--reading-width, 1120px); margin: 0 auto 22px auto; padding: 10px 14px; background: var(--surface);
+  border: 1px solid var(--rule); border-radius: 10px; display: flex; flex-wrap: wrap; align-items: center;
+  justify-content: space-between; gap: 8px 16px; font-family: var(--display); font-size: 13.5px; }
+.site-nav .nav-brand { font-weight: 600; color: var(--fg); text-decoration: none; letter-spacing: -0.01em; }
+.site-nav .nav-brand:hover { text-decoration: underline; }
+.site-nav .nav-links { display: flex; flex-wrap: wrap; gap: 4px 6px; align-items: center; }
+.site-nav .nav-links a { color: var(--muted); text-decoration: none; padding: 4px 9px; border-radius: 999px; font-weight: 500; }
+.site-nav .nav-links a:hover { color: var(--fg); background: var(--inset); }
+.site-nav .nav-links a[aria-current="page"] { color: var(--fg); background: var(--chip); font-weight: 600; }
+.site-crumb { max-width: var(--reading-width, 1120px); margin: -12px auto 18px auto; padding: 0 4px; font: 500 12.5px var(--mono); color: var(--muted); }
+.site-crumb a { color: var(--cm); text-decoration: none; }
+.site-crumb a:hover { text-decoration: underline; }
+@media (max-width: 600px) {
+  main { grid-template-columns: minmax(0, 1fr); }
+  main .panel, main .pair, main .pair2, main .col { grid-template-columns: minmax(0, 1fr); }
+  main .col p:has(> math) { overflow-x: auto; }
+  .controls label, .slider-wrap { max-width: 100%; min-width: 0; flex-wrap: wrap; }
+  .slider-wrap input[type="range"] { min-width: 0; }
+}</style>
+</head>
+<body>
+<nav class="site-nav" aria-label="Site sections"><a class="nav-brand" href="../">AIM</a><div class="nav-links"><a href="../calculation/">Calculation</a><a href="../action/">Action</a><a href="../atoms/">Selector and atoms</a><a href="../properties/" aria-current="page">Atomic properties</a><a href="../research/">Spacetime</a><a href="../ladder/">Examples</a><a href="../zoo/">Zoo</a><a href="../library/">Library</a><a href="../background/">Reference</a><a href="../questions/">Questions</a><a href="../essays/">Essays</a><a href="../new/">What’s New</a><a href="../first-principles/">First Principles</a><a href="../glossary/">Glossary</a><a href="../text/iqa-model/">Text version</a></div></nav>
+<div class="site-crumb"><a href="../properties/">← The atoms and their properties</a></div>
+<main class="article">
+<header class="art-head">
+  <div class="eyebrow">Interacting Quantum Atoms · Atomic Potential Energy</div>
+  <h1>The Interacting Quantum Atoms Model: Oviedo IQA and AIM IQA</h1>
+  <p class="lede">In <a href="../bo-spine/">Bader's atoms and Schwinger's action principle</a>, the selector fixed the atoms: the gradient flow of the electron density cuts space into open atomic basins <math><msub><mi>Ω</mi><mi>A</mi></msub></math>, whose boundaries obey the zero-flux condition <math><mrow><mo>∇</mo><mi>ρ</mi><mo stretchy="false">(</mo><mi>𝐫</mi><mo stretchy="false">)</mo><mo>⋅</mo><msub><mi>𝐧</mi><mi>A</mi></msub><mo>=</mo><mn>0</mn></mrow></math>, and on those basins each atom's kinetic energy is <math><mrow><msup><mi>T</mi><mi>A</mi></msup><mo>=</mo><mi>G</mi><mo stretchy="false">(</mo><msub><mi>Ω</mi><mi>A</mi></msub><mo stretchy="false">)</mo><mo>=</mo><mi>K</mi><mo stretchy="false">(</mo><msub><mi>Ω</mi><mi>A</mi></msub><mo stretchy="false">)</mo></mrow></math>, with exact equilibrium energies <math><mrow><mo>−</mo><msup><mi>T</mi><mi>A</mi></msup></mrow></math> when <math><mrow><mi>d</mi><mi>E</mi><mo>/</mo><mi>d</mi><mi>R</mi><mo>=</mo><mn>0</mn></mrow></math>. Away from equilibrium, how does the Coulomb potential energy <math><mrow><mi>V</mi><mo>=</mo><mo stretchy="false">⟨</mo><msub><mover><mi>V</mi><mo lspace="0" rspace="0">^</mo></mover><mtext>BO</mtext></msub><mo stretchy="false">⟩</mo></mrow></math> partition across the basins at every bond length? In the four steps of that page, the potential energy of an atom belongs to the last: it is an atomic property, an integral over a basin that the selector has already fixed, and its surface terms cancel between neighboring basins, which share their boundaries with opposite normals. Here we work step by step—with underbracketed terms, numbered steps, and a punctured-basin diagram—through <b>Oviedo IQA</b> (Blanco, Martín Pendás, and Francisco) and <b>AIM IQA</b>, prove the surface-flux bridge between them, and show why this page presents Oviedo IQA first and then uses AIM IQA for the stated nonrelativistic Born–Oppenheimer model.</p>
+</header>
+
+<nav class="callout" aria-label="Chapters in this article">
+  <b>Sections of this page</b>
+  <ol>
+    <li><a href="#ch1">Partitioning V<sub>BO</sub> on Bader's basins: Oviedo IQA (Blanco, Martín Pendás, and Francisco)</a></li>
+    <li><a href="#ch2">The terms 1/r<sub>12</sub> and −Z<sub>A</sub>/r<sub>iA</sub> from the scalar potential: numbered steps eliminating φ</a></li>
+    <li><a href="#ch3">AIM IQA: partitioning the 3D electric field inside Ω<sub>A</sub> before crossing ∂Ω<sub>A</sub></a></li>
+    <li><a href="#ch4">Green's theorem on a punctured atom &amp; ETO benchmarks (H₂⁺ and HeH⁺)</a></li>
+  </ol>
+</nav>
+
+<section class="prose-sec" id="ch1">
+  <h2>1. Partitioning <math><msub><mi>V</mi><mtext>BO</mtext></msub></math> on Bader's Basins: Oviedo IQA (2005)</h2>
+  <p>At the University of Oviedo, Blanco, Martín Pendás, and Francisco partitioned <math><mrow><mi>V</mi><mo>=</mo><mo stretchy="false">⟨</mo><mi>Ψ</mi><mo stretchy="false">|</mo><msub><mover><mi>V</mi><mo lspace="0" rspace="0">^</mo></mover><mtext>BO</mtext></msub><mo stretchy="false">|</mo><mi>Ψ</mi><mo stretchy="false">⟩</mo></mrow></math> across all geometries in three clean moves:</p>
+
+  <ol class="math-steps">
+    <li><b>Insert basin indicator functions <math><mrow><mn>1</mn><mo>=</mo><msub><mo>∑</mo><mi>A</mi></msub><msub><mi>Θ</mi><mi>A</mi></msub><mo stretchy="false">(</mo><mi>𝐫</mi><mo stretchy="false">)</mo></mrow></math>:</b> every 3D integral splits over single basins <math><msub><mi>Ω</mi><mi>A</mi></msub></math>, and every 6D two-electron integral splits over basin pairs <math><mrow><msub><mi>Ω</mi><mi>A</mi></msub><mo>×</mo><msub><mi>Ω</mi><mi>B</mi></msub></mrow></math>.</li>
+    <li><b>Separate classical density from quantum exchange–correlation:</b> write the spinless pair density <math><mrow><msub><mi>ρ</mi><mn>2</mn></msub><mo stretchy="false">(</mo><msub><mi>𝐫</mi><mn>1</mn></msub><mo>,</mo><msub><mi>𝐫</mi><mn>2</mn></msub><mo stretchy="false">)</mo><mo>=</mo><mi>N</mi><mo stretchy="false">(</mo><mi>N</mi><mo>−</mo><mn>1</mn><mo stretchy="false">)</mo><msub><mo>∑</mo><mrow><msub><mi>σ</mi><mn>1</mn></msub><mo>,</mo><msub><mi>σ</mi><mn>2</mn></msub></mrow></msub><mo>∫</mo><msup><mrow><mo stretchy="false">|</mo><mi>Ψ</mi><mo stretchy="false">|</mo></mrow><mn>2</mn></msup><mi>d</mi><msub><mi>x</mi><mn>3</mn></msub><mo>⋯</mo><mi>d</mi><msub><mi>x</mi><mi>N</mi></msub></mrow></math> as <math><mrow><msub><mi>ρ</mi><mn>2</mn></msub><mo stretchy="false">(</mo><msub><mi>𝐫</mi><mn>1</mn></msub><mo>,</mo><msub><mi>𝐫</mi><mn>2</mn></msub><mo stretchy="false">)</mo><mo>=</mo><mi>ρ</mi><mo stretchy="false">(</mo><msub><mi>𝐫</mi><mn>1</mn></msub><mo stretchy="false">)</mo><mi>ρ</mi><mo stretchy="false">(</mo><msub><mi>𝐫</mi><mn>2</mn></msub><mo stretchy="false">)</mo><mo>+</mo><msub><mi>ρ</mi><mtext>xc</mtext></msub><mo stretchy="false">(</mo><msub><mi>𝐫</mi><mn>1</mn></msub><mo>,</mo><msub><mi>𝐫</mi><mn>2</mn></msub><mo stretchy="false">)</mo></mrow></math> (with a plus sign here so <math><msub><mi>ρ</mi><mtext>xc</mtext></msub></math> is negative on average; several Oviedo papers write <math><mrow><msub><mi>ρ</mi><mn>2</mn></msub><mo>=</mo><mi>ρ</mi><mi>ρ</mi><mo>−</mo><msub><mi>ρ</mi><mi>X</mi></msub></mrow></math>).</li>
+    <li><b>Group into intra-atomic self-energies and symmetric <math><mrow><mn>1</mn><mo>/</mo><mn>2</mn></mrow></math> pair shares:</b> gather each atom's total charge density <math><mrow><msubsup><mi>ρ</mi><mtext>tot</mtext><mi>A</mi></msubsup><mo>=</mo><msub><mi>Z</mi><mi>A</mi></msub><mi>δ</mi><mo stretchy="false">(</mo><mi>𝐫</mi><mo>−</mo><msub><mi>𝐑</mi><mi>A</mi></msub><mo stretchy="false">)</mo><mo>−</mo><msub><mi>Θ</mi><mi>A</mi></msub><mi>ρ</mi></mrow></math> so nuclear repulsion <math><msubsup><mi>V</mi><mrow><mi>n</mi><mi>n</mi></mrow><mrow><mi>A</mi><mi>B</mi></mrow></msubsup></math>, cross-attractions <math><mrow><msubsup><mi>V</mi><mrow><mi>n</mi><mi>e</mi></mrow><mrow><mi>A</mi><mi>B</mi></mrow></msubsup><mo>+</mo><msubsup><mi>V</mi><mrow><mi>e</mi><mi>n</mi></mrow><mrow><mi>A</mi><mi>B</mi></mrow></msubsup></mrow></math>, and Hartree repulsion combine into one classical electrostatic term <math><msubsup><mi>V</mi><mtext>cl</mtext><mrow><mi>A</mi><mi>B</mi></mrow></msubsup></math>:</li>
+  </ol>
+
+  <div class="eq-box">
+    <span class="eq-label">Oviedo IQA (Blanco, Martín Pendás, and Francisco) — each piece named</span>
+    <math display="block">
+      <mrow>
+        <mi>E</mi><mo>=</mo>
+        <munder>
+          <munder>
+            <mrow><munder><mo>∑</mo><mi>A</mi></munder><msubsup><mi>E</mi><mtext>net</mtext><mi>A</mi></msubsup></mrow>
+            <mo stretchy="true">&#x23DF;</mo>
+          </munder>
+          <mtext>intra-atomic self-energies</mtext>
+        </munder>
+        <mo>+</mo>
+        <munder><mo>∑</mo><mrow><mi>A</mi><mo>&lt;</mo><mi>B</mi></mrow></munder>
+        <mrow><mo stretchy="false">(</mo>
+          <munder>
+            <munder><msubsup><mi>V</mi><mtext>cl</mtext><mrow><mi>A</mi><mi>B</mi></mrow></msubsup><mo stretchy="true">&#x23DF;</mo></munder>
+            <mtext>classical ionicity</mtext>
+          </munder>
+          <mo>+</mo>
+          <munder>
+            <munder><msubsup><mi>V</mi><mtext>xc</mtext><mrow><mi>A</mi><mi>B</mi></mrow></msubsup><mo stretchy="true">&#x23DF;</mo></munder>
+            <mtext>quantum covalency</mtext>
+          </munder>
+        <mo stretchy="false">)</mo></mrow>
+        <mo>,</mo><mspace width="1.0em"/>
+        <msubsup><mi>E</mi><mtext>Oviedo</mtext><mi>A</mi></msubsup>
+        <mo>=</mo><msubsup><mi>E</mi><mtext>net</mtext><mi>A</mi></msubsup>
+        <mo>+</mo>
+        <munder>
+          <munder>
+            <mrow><mfrac><mn>1</mn><mn>2</mn></mfrac><munder><mo>∑</mo><mrow><mi>B</mi><mo>≠</mo><mi>A</mi></mrow></munder><mrow><mo stretchy="false">(</mo><msubsup><mi>V</mi><mtext>cl</mtext><mrow><mi>A</mi><mi>B</mi></mrow></msubsup><mo>+</mo><msubsup><mi>V</mi><mtext>xc</mtext><mrow><mi>A</mi><mi>B</mi></mrow></msubsup><mo stretchy="false">)</mo></mrow></mrow>
+            <mo stretchy="true">&#x23DF;</mo>
+          </munder>
+          <mtext>symmetric 1/2 share of pair interactions</mtext>
+        </munder>
+      </mrow>
+    </math>
+  </div>
+</section>
+
+<section class="prose-sec" id="ch2">
+  <h2>2. The Terms <math><mrow><mn>1</mn><mo>/</mo><msub><mi>r</mi><mn>12</mn></msub></mrow></math> and <math><mrow><mo>−</mo><msub><mi>Z</mi><mi>A</mi></msub><mo>/</mo><msub><mi>r</mi><mrow><mi>i</mi><mi>A</mi></mrow></msub></mrow></math> from the Scalar Potential: Numbered Steps Eliminating <math><mi>φ</mi></math></h2>
+  <p>The action-at-a-distance operator <math><msub><mi>V</mi><mtext>BO</mtext></msub></math> comes from the electrostatic field.
+    In electrostatics (<math><mrow><mi>𝐄</mi><mo>=</mo><mo>−</mo><mo>∇</mo><mi>φ</mi></mrow></math>), attraction and repulsion sit locally inside the scalar potential <math><mrow><mi>φ</mi><mo stretchy="false">(</mo><mi>𝐫</mi><mo stretchy="false">)</mo></mrow></math> coupled to the microscopic net charge density <math><mrow><msub><mi>ρ</mi><mi>c</mi></msub><mo stretchy="false">(</mo><mi>𝐫</mi><mo stretchy="false">)</mo><mo>=</mo><msub><mo>∑</mo><mi>A</mi></msub><msub><mi>Z</mi><mi>A</mi></msub><mi>δ</mi><mo stretchy="false">(</mo><mi>𝐫</mi><mo>−</mo><msub><mi>𝐑</mi><mi>A</mi></msub><mo stretchy="false">)</mo><mo>−</mo><msubsup><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>N</mi></msubsup><mi>δ</mi><mo stretchy="false">(</mo><mi>𝐫</mi><mo>−</mo><msub><mi>𝐫</mi><mi>i</mi></msub><mo stretchy="false">)</mo></mrow></math>:</p>
+
+  <div class="eq-box">
+    <span class="eq-label">Electrostatic integral L<sub>φ</sub>[φ; Ω] = ∫<sub>Ω</sub> ℒ<sub>φ</sub>(<b>r</b>) dV — and its calculus parabola warm-up</span>
+    <math display="block">
+      <mrow>
+        <msub><mi mathvariant="normal">L</mi><mi>φ</mi></msub><mrow><mo stretchy="false">[</mo><mi>φ</mi><mo>;</mo><mi>Ω</mi><mo stretchy="false">]</mo></mrow>
+        <mo>=</mo>
+        <msub><mo>∫</mo><mi>Ω</mi></msub><msub><mi>ℒ</mi><mi>φ</mi></msub><mo stretchy="false">(</mo><mi>𝐫</mi><mo stretchy="false">)</mo><mspace width="0.1em"/><mi>d</mi><mi>V</mi>
+        <mo>=</mo>
+        <msub><mo>∫</mo><mi>Ω</mi></msub>
+        <mrow><mo>[</mo>
+          <munder>
+            <munder><mrow><mfrac><mn>1</mn><mrow><mn>8</mn><mi>π</mi></mrow></mfrac><msup><mrow><mo stretchy="false">|</mo><mo>∇</mo><mi>φ</mi><mo stretchy="false">(</mo><mi>𝐫</mi><mo stretchy="false">)</mo><mo stretchy="false">|</mo></mrow><mn>2</mn></msup></mrow><mo stretchy="true">&#x23DF;</mo></munder>
+            <mtext>quadratic field energy</mtext>
+          </munder>
+          <mo>−</mo>
+          <munder>
+            <munder><mrow><msub><mi>ρ</mi><mi>c</mi></msub><mo stretchy="false">(</mo><mi>𝐫</mi><mo stretchy="false">)</mo><mspace width="0.1em"/><mi>φ</mi><mo stretchy="false">(</mo><mi>𝐫</mi><mo stretchy="false">)</mo></mrow><mo stretchy="true">&#x23DF;</mo></munder>
+            <mtext>linear charge×potential coupling</mtext>
+          </munder>
+        <mo>]</mo></mrow>
+        <mspace width="0.12em"/><mi>d</mi><mi>V</mi>
+        <mo>,</mo><mspace width="1.1em"/>
+        <mfrac><mn>1</mn><mn>2</mn></mfrac><mi>a</mi><msup><mi>x</mi><mn>2</mn></msup><mo>−</mo><mi>b</mi><mi>x</mi>
+        <mo>=</mo>
+        <munder>
+          <munder><mrow><mfrac><mn>1</mn><mn>2</mn></mfrac><mi>a</mi><msup><mrow><mo stretchy="false">(</mo><mi>x</mi><mo>−</mo><msub><mi>x</mi><mo lspace="0" rspace="0">⋆</mo></msub><mo stretchy="false">)</mo></mrow><mn>2</mn></msup></mrow><mo stretchy="true">&#x23DF;</mo></munder>
+          <mtext>vanishes at x = x_⋆</mtext>
+        </munder>
+        <mo>−</mo>
+        <munder>
+          <munder><mrow><mfrac><mn>1</mn><mn>2</mn></mfrac><mi>b</mi><mspace width="0.1em"/><msub><mi>x</mi><mo lspace="0" rspace="0">⋆</mo></msub></mrow><mo stretchy="true">&#x23DF;</mo></munder>
+          <mrow><mtext>surviving −</mtext><msub><mi>V</mi><mtext>BO</mtext></msub></mrow>
+        </munder>
+      </mrow>
+    </math>
+  </div>
+
+  <p>Because <math><mi>φ</mi></math> has no time derivative in Coulomb gauge (<math><mrow><mo>∇</mo><mo>⋅</mo><mi>𝐀</mi><mo>=</mo><mn>0</mn></mrow></math>), eliminating <math><mi>φ</mi></math> over <math><msup><mi>ℝ</mi><mn>3</mn></msup></math> uses the 3D integration-by-parts model form <math><mrow><msub><mo>∫</mo><mi>Ω</mi></msub><mi>𝐮</mi><mo>⋅</mo><mo stretchy="false">(</mo><mo>∇</mo><mi>v</mi><mo stretchy="false">)</mo><mspace width="0.1em"/><mi>d</mi><mi>V</mi><mo>=</mo><msub><mo>∮</mo><mrow><mo>∂</mo><mi>Ω</mi></mrow></msub><mi>v</mi><mo stretchy="false">(</mo><mi>𝐮</mi><mo>⋅</mo><mi>𝐧</mi><mo stretchy="false">)</mo><mspace width="0.1em"/><mi>d</mi><mi>S</mi><mo>−</mo><msub><mo>∫</mo><mi>Ω</mi></msub><mi>v</mi><mo stretchy="false">(</mo><mo>∇</mo><mo>⋅</mo><mi>𝐮</mi><mo stretchy="false">)</mo><mspace width="0.1em"/><mi>d</mi><mi>V</mi></mrow></math> (the 3D counterpart of <math><mrow><mo>∫</mo><mi>u</mi><mspace width="0.1em"/><mi>d</mi><mi>v</mi><mo>=</mo><mo stretchy="false">[</mo><mi>u</mi><mi>v</mi><mo stretchy="false">]</mo><mo>−</mo><mo>∫</mo><mi>v</mi><mspace width="0.1em"/><mi>d</mi><mi>u</mi></mrow></math>) step by step in five numbered steps:</p>
+
+  <ol class="math-steps">
+    <li><b>Write the parabola dictionary (<math><mrow><mi>φ</mi><mo>→</mo><mn>0</mn></mrow></math> at infinity):</b> <math><mrow><mi>x</mi><mo>↔</mo><mi>φ</mi><mo stretchy="false">(</mo><mi>𝐫</mi><mo stretchy="false">)</mo></mrow></math>, <math><mrow><mi>a</mi><mo>↔</mo><mo>−</mo><msup><mrow><mo stretchy="false">(</mo><mn>4</mn><mi>π</mi><mo stretchy="false">)</mo></mrow><mrow><mo>−</mo><mn>1</mn></mrow></msup><msup><mo>∇</mo><mn>2</mn></msup></mrow></math>, <math><mrow><mi>b</mi><mo>↔</mo><msub><mi>ρ</mi><mi>c</mi></msub><mo stretchy="false">(</mo><mi>𝐫</mi><mo stretchy="false">)</mo></mrow></math>, and <math><mrow><mi>a</mi><msub><mi>x</mi><mo lspace="0" rspace="0">⋆</mo></msub><mo>=</mo><mi>b</mi><mo>↔</mo><mo>−</mo><msup><mrow><mo stretchy="false">(</mo><mn>4</mn><mi>π</mi><mo stretchy="false">)</mo></mrow><mrow><mo>−</mo><mn>1</mn></mrow></msup><msup><mo>∇</mo><mn>2</mn></msup><msub><mi>φ</mi><mo lspace="0" rspace="0">⋆</mo></msub><mo>=</mo><msub><mi>ρ</mi><mi>c</mi></msub></mrow></math> (Poisson's equation, solved by <math><mrow><msub><mi>φ</mi><mo lspace="0" rspace="0">⋆</mo></msub><mo stretchy="false">(</mo><mi>𝐫</mi><mo stretchy="false">)</mo><mo>=</mo><msub><mo>∫</mo><msup><mi>ℝ</mi><mn>3</mn></msup></msub><mo stretchy="false">(</mo><msub><mi>ρ</mi><mi>c</mi></msub><mo stretchy="false">(</mo><msup><mi>𝐫</mi><mo>′</mo></msup><mo stretchy="false">)</mo><mo>/</mo><mrow><mo stretchy="false">|</mo><mi>𝐫</mi><mo>−</mo><msup><mi>𝐫</mi><mo>′</mo></msup><mo stretchy="false">|</mo></mrow><mo stretchy="false">)</mo><mspace width="0.1em"/><mi>d</mi><msup><mi>V</mi><mo>′</mo></msup></mrow></math>).</li>
+    <li><b>Expand around <math><msub><mi>φ</mi><mo lspace="0" rspace="0">⋆</mo></msub></math>:</b> set <math><mrow><mi>φ</mi><mo>=</mo><msub><mi>φ</mi><mo lspace="0" rspace="0">⋆</mo></msub><mo>+</mo><mi>δ</mi><mi>φ</mi></mrow></math> so <math><mrow><msup><mrow><mo stretchy="false">|</mo><mo>∇</mo><mi>φ</mi><mo stretchy="false">|</mo></mrow><mn>2</mn></msup><mo>=</mo><msup><mrow><mo stretchy="false">|</mo><mo>∇</mo><msub><mi>φ</mi><mo lspace="0" rspace="0">⋆</mo></msub><mo stretchy="false">|</mo></mrow><mn>2</mn></msup><mo>+</mo><mn>2</mn><mo stretchy="false">(</mo><mo>∇</mo><msub><mi>φ</mi><mo lspace="0" rspace="0">⋆</mo></msub><mo stretchy="false">)</mo><mo>⋅</mo><mo stretchy="false">(</mo><mo>∇</mo><mi>δ</mi><mi>φ</mi><mo stretchy="false">)</mo><mo>+</mo><msup><mrow><mo stretchy="false">|</mo><mo>∇</mo><mi>δ</mi><mi>φ</mi><mo stretchy="false">|</mo></mrow><mn>2</mn></msup></mrow></math>.</li>
+    <li><b>First integration by parts (cancel the linear <math><mrow><mi>δ</mi><mi>φ</mi></mrow></math> cross-term) — match <math><mrow><mi>𝐮</mi><mo>,</mo><mo>∇</mo><mi>v</mi><mo>,</mo><mo>∇</mo><mo>⋅</mo><mi>𝐮</mi><mo>,</mo><mi>v</mi></mrow></math>:</b> set <math><mrow><mi>𝐮</mi><mo>=</mo><mo>∇</mo><msub><mi>φ</mi><mo lspace="0" rspace="0">⋆</mo></msub><mo>⟹</mo><mo>∇</mo><mo>⋅</mo><mi>𝐮</mi><mo>=</mo><msup><mo>∇</mo><mn>2</mn></msup><msub><mi>φ</mi><mo lspace="0" rspace="0">⋆</mo></msub><mo>=</mo><mo>−</mo><mn>4</mn><mi>π</mi><msub><mi>ρ</mi><mi>c</mi></msub></mrow></math> and <math><mrow><mo>∇</mo><mi>v</mi><mo>=</mo><mo>∇</mo><mo stretchy="false">(</mo><mi>δ</mi><mi>φ</mi><mo stretchy="false">)</mo><mo>⟹</mo><mi>v</mi><mo>=</mo><mi>δ</mi><mi>φ</mi></mrow></math>. Plugging into the model form on <math><msub><mi>B</mi><mi>R</mi></msub></math> gives <math><mrow><msup><mrow><mo stretchy="false">(</mo><mn>4</mn><mi>π</mi><mo stretchy="false">)</mo></mrow><mrow><mo>−</mo><mn>1</mn></mrow></msup><mo>∫</mo><mo stretchy="false">(</mo><mo>∇</mo><msub><mi>φ</mi><mo lspace="0" rspace="0">⋆</mo></msub><mo stretchy="false">)</mo><mo>⋅</mo><mo stretchy="false">(</mo><mo>∇</mo><mi>δ</mi><mi>φ</mi><mo stretchy="false">)</mo><mspace width="0.1em"/><mi>d</mi><mi>V</mi><mo>=</mo><msup><mrow><mo stretchy="false">(</mo><mn>4</mn><mi>π</mi><mo stretchy="false">)</mo></mrow><mrow><mo>−</mo><mn>1</mn></mrow></msup><msub><mo>∮</mo><msub><mi>S</mi><mi>R</mi></msub></msub><mi>δ</mi><mi>φ</mi><mo stretchy="false">(</mo><mo>∇</mo><msub><mi>φ</mi><mo lspace="0" rspace="0">⋆</mo></msub><mo>⋅</mo><mi>𝐧</mi><mo stretchy="false">)</mo><mspace width="0.1em"/><mi>d</mi><mi>S</mi><mo>+</mo><mo>∫</mo><msub><mi>ρ</mi><mi>c</mi></msub><mi>δ</mi><mi>φ</mi><mspace width="0.1em"/><mi>d</mi><mi>V</mi></mrow></math>; as <math><mrow><mi>R</mi><mo>→</mo><mi>∞</mi></mrow></math>, the sphere term vanishes as <math><mrow><msup><mi>R</mi><mrow><mo>−</mo><mn>1</mn></mrow></msup><mo>⋅</mo><msup><mi>R</mi><mrow><mo>−</mo><mn>2</mn></mrow></msup><mo>⋅</mo><mn>4</mn><mi>π</mi><msup><mi>R</mi><mn>2</mn></msup><mo>∼</mo><msup><mi>R</mi><mrow><mo>−</mo><mn>1</mn></mrow></msup><mo>→</mo><mn>0</mn></mrow></math>, and <math><mrow><mo>+</mo><mo>∫</mo><msub><mi>ρ</mi><mi>c</mi></msub><mi>δ</mi><mi>φ</mi><mspace width="0.1em"/><mi>d</mi><mi>V</mi></mrow></math> cancels <math><mrow><mo>−</mo><mo>∫</mo><msub><mi>ρ</mi><mi>c</mi></msub><mi>δ</mi><mi>φ</mi><mspace width="0.1em"/><mi>d</mi><mi>V</mi></mrow></math>.</li>
+    <li><b>Second integration by parts (evaluate <math><msup><mrow><mo stretchy="false">|</mo><mo>∇</mo><msub><mi>φ</mi><mo lspace="0" rspace="0">⋆</mo></msub><mo stretchy="false">|</mo></mrow><mn>2</mn></msup></math>) — match <math><mrow><mi>𝐮</mi><mo>,</mo><mo>∇</mo><mi>v</mi><mo>,</mo><mo>∇</mo><mo>⋅</mo><mi>𝐮</mi><mo>,</mo><mi>v</mi></mrow></math>:</b> set <math><mrow><mi>𝐮</mi><mo>=</mo><mo>∇</mo><msub><mi>φ</mi><mo lspace="0" rspace="0">⋆</mo></msub><mo>⟹</mo><mo>∇</mo><mo>⋅</mo><mi>𝐮</mi><mo>=</mo><mo>−</mo><mn>4</mn><mi>π</mi><msub><mi>ρ</mi><mi>c</mi></msub></mrow></math> and <math><mrow><mo>∇</mo><mi>v</mi><mo>=</mo><mo>∇</mo><msub><mi>φ</mi><mo lspace="0" rspace="0">⋆</mo></msub><mo>⟹</mo><mi>v</mi><mo>=</mo><msub><mi>φ</mi><mo lspace="0" rspace="0">⋆</mo></msub></mrow></math>, giving <math><mrow><msup><mrow><mo stretchy="false">(</mo><mn>8</mn><mi>π</mi><mo stretchy="false">)</mo></mrow><mrow><mo>−</mo><mn>1</mn></mrow></msup><msub><mo>∫</mo><msub><mi>B</mi><mi>R</mi></msub></msub><msup><mrow><mo stretchy="false">|</mo><mo>∇</mo><msub><mi>φ</mi><mo lspace="0" rspace="0">⋆</mo></msub><mo stretchy="false">|</mo></mrow><mn>2</mn></msup><mi>d</mi><mi>V</mi><mo>=</mo><msup><mrow><mo stretchy="false">(</mo><mn>8</mn><mi>π</mi><mo stretchy="false">)</mo></mrow><mrow><mo>−</mo><mn>1</mn></mrow></msup><msub><mo>∮</mo><msub><mi>S</mi><mi>R</mi></msub></msub><msub><mi>φ</mi><mo lspace="0" rspace="0">⋆</mo></msub><mo stretchy="false">(</mo><mo>∇</mo><msub><mi>φ</mi><mo lspace="0" rspace="0">⋆</mo></msub><mo>⋅</mo><mi>𝐧</mi><mo stretchy="false">)</mo><mspace width="0.1em"/><mi>d</mi><mi>S</mi><mo>+</mo><mo stretchy="false">(</mo><mn>1</mn><mo>/</mo><mn>2</mn><mo stretchy="false">)</mo><msub><mo>∫</mo><msub><mi>B</mi><mi>R</mi></msub></msub><msub><mi>ρ</mi><mi>c</mi></msub><msub><mi>φ</mi><mo lspace="0" rspace="0">⋆</mo></msub><mspace width="0.1em"/><mi>d</mi><mi>V</mi></mrow></math>.</li>
+    <li><b>Send <math><mrow><mi>R</mi><mo>→</mo><mi>∞</mi></mrow></math> and subtract bare point-particle self-energies:</b> <math><mrow><mo stretchy="false">(</mo><mn>1</mn><mo>/</mo><mn>2</mn><mo stretchy="false">)</mo><mo>−</mo><mn>1</mn><mo>=</mo><mo>−</mo><mo stretchy="false">(</mo><mn>1</mn><mo>/</mo><mn>2</mn><mo stretchy="false">)</mo></mrow></math> leaves <math><mrow><mo>−</mo><mo stretchy="false">(</mo><mn>1</mn><mo>/</mo><mn>2</mn><mo stretchy="false">)</mo><mo>∬</mo><msub><mi>ρ</mi><mi>c</mi></msub><mo stretchy="false">(</mo><mi>𝐫</mi><mo stretchy="false">)</mo><msub><mi>ρ</mi><mi>c</mi></msub><mo stretchy="false">(</mo><msup><mi>𝐫</mi><mo>′</mo></msup><mo stretchy="false">)</mo><mo>/</mo><mrow><mo stretchy="false">|</mo><mi>𝐫</mi><mo>−</mo><msup><mi>𝐫</mi><mo>′</mo></msup><mo stretchy="false">|</mo></mrow><mspace width="0.1em"/><mi>d</mi><mi>V</mi><mi>d</mi><msup><mi>V</mi><mo>′</mo></msup></mrow></math>; dropping <math><mrow><mi>i</mi><mo>=</mo><mi>j</mi></mrow></math> and <math><mrow><mi>A</mi><mo>=</mo><mi>B</mi></mrow></math> self-terms produces <math><mrow><mo>−</mo><msub><mi>V</mi><mtext>BO</mtext></msub></mrow></math> in <math><msub><mi mathvariant="normal">L</mi><mtext>BO</mtext></msub></math> (and <math><mrow><mo>+</mo><msub><mi>V</mi><mtext>BO</mtext></msub></mrow></math> in <math><msub><mover><mi>H</mi><mo lspace="0" rspace="0">^</mo></mover><mtext>BO</mtext></msub></math>). Over a <i>finite</i> basin <math><msub><mi>Ω</mi><mi>A</mi></msub></math>, however, the boundary integral <math><mrow><mo>−</mo><msup><mrow><mo stretchy="false">(</mo><mn>8</mn><mi>π</mi><mo stretchy="false">)</mo></mrow><mrow><mo>−</mo><mn>1</mn></mrow></msup><msub><mo>∮</mo><mrow><mo>∂</mo><msub><mi>Ω</mi><mi>A</mi></msub></mrow></msub><msub><mi>φ</mi><mo lspace="0" rspace="0">⋆</mo></msub><mo stretchy="false">(</mo><msub><mi>𝐄</mi><mo lspace="0" rspace="0">⋆</mo></msub><mo>⋅</mo><msub><mi>𝐧</mi><mi>A</mi></msub><mo stretchy="false">)</mo><mspace width="0.1em"/><mi>d</mi><mi>S</mi></mrow></math> sits right between bonded nuclei and does <i>not</i> vanish when the bond is polar.</li>
+  </ol>
+</section>
+
+<section class="prose-sec" id="ch3">
+  <h2>3. AIM IQA: Partitioning the 3D Electric Field Inside <math><msub><mi>Ω</mi><mi>A</mi></msub></math> Before Crossing <math><mrow><mo>∂</mo><msub><mi>Ω</mi><mi>A</mi></msub></mrow></math></h2>
+  <p>Partitioning space into the basins <math><msub><mi>Ω</mi><mi>A</mi></msub></math> of the selector (for the nonrelativistic density, Bader's zero-flux basins) <i>before</i> integrating <math><msup><mrow><mo stretchy="false">|</mo><mo>∇</mo><msub><mi>φ</mi><mo lspace="0" rspace="0">⋆</mo></msub><mo stretchy="false">|</mo></mrow><mn>2</mn></msup></math> across interatomic surfaces defines <b>AIM IQA</b>.
+    With nuclear fields <math><mrow><msubsup><mi>𝐄</mi><mi>C</mi><mtext>nuc</mtext></msubsup><mo>=</mo><mo>−</mo><mo>∇</mo><mo stretchy="false">(</mo><msub><mi>Z</mi><mi>C</mi></msub><mo>/</mo><msub><mi>r</mi><mi>C</mi></msub><mo stretchy="false">)</mo></mrow></math>, mean total field <math><mrow><msub><mi>𝐄</mi><mtext>tot</mtext></msub><mo>=</mo><msub><mo>∑</mo><mi>C</mi></msub><msubsup><mi>𝐄</mi><mi>C</mi><mtext>nuc</mtext></msubsup><mo>−</mo><mo>∇</mo><msub><mi>φ</mi><mi>e</mi></msub></mrow></math> (<math><mrow><msub><mi>φ</mi><mi>e</mi></msub><mo stretchy="false">(</mo><mi>𝐫</mi><mo stretchy="false">)</mo><mo>=</mo><mo>−</mo><mo>∫</mo><mi>ρ</mi><mo stretchy="false">(</mo><msup><mi>𝐫</mi><mo>′</mo></msup><mo stretchy="false">)</mo><mo>/</mo><mrow><mo stretchy="false">|</mo><mi>𝐫</mi><mo>−</mo><msup><mi>𝐫</mi><mo>′</mo></msup><mo stretchy="false">|</mo></mrow><mspace width="0.1em"/><mi>d</mi><msup><mi>V</mi><mo>′</mo></msup></mrow></math>), and spectral cumulant modes <math><mrow><msub><mi>ρ</mi><mtext>xc</mtext></msub><mo stretchy="false">(</mo><msub><mi>𝐫</mi><mn>1</mn></msub><mo>,</mo><msub><mi>𝐫</mi><mn>2</mn></msub><mo stretchy="false">)</mo><mo>=</mo><msub><mo>∑</mo><mi>ν</mi></msub><msub><mi>λ</mi><mi>ν</mi></msub><msub><mi>g</mi><mi>ν</mi></msub><mo stretchy="false">(</mo><msub><mi>𝐫</mi><mn>1</mn></msub><mo stretchy="false">)</mo><msub><mi>g</mi><mi>ν</mi></msub><mo stretchy="false">(</mo><msub><mi>𝐫</mi><mn>2</mn></msub><mo stretchy="false">)</mo></mrow></math> carrying mode fields <math><mrow><msub><mi>𝐄</mi><mi>ν</mi></msub><mo>=</mo><mo>−</mo><mo>∇</mo><msub><mi>φ</mi><mi>ν</mi></msub></mrow></math> (<math><mrow><msub><mi>φ</mi><mi>ν</mi></msub><mo stretchy="false">(</mo><mi>𝐫</mi><mo stretchy="false">)</mo><mo>=</mo><mo>∫</mo><msub><mi>g</mi><mi>ν</mi></msub><mo stretchy="false">(</mo><msup><mi>𝐫</mi><mo>′</mo></msup><mo stretchy="false">)</mo><mo>/</mo><mrow><mo stretchy="false">|</mo><mi>𝐫</mi><mo>−</mo><msup><mi>𝐫</mi><mo>′</mo></msup><mo stretchy="false">|</mo></mrow><mspace width="0.1em"/><mi>d</mi><msup><mi>V</mi><mo>′</mo></msup></mrow></math>):</p>
+
+  <div class="eq-box">
+    <span class="eq-label">AIM IQA: V<sub>AIM</sub>(Ω<sub>A</sub>) and E<sub>AIM</sub><sup>A</sup> = T<sup>A</sup> + V<sub>AIM</sub>(Ω<sub>A</sub>)</span>
+    <math display="block">
+      <mrow>
+        <msub><mi>V</mi><mtext>AIM</mtext></msub><mrow><mo stretchy="false">(</mo><msub><mi>Ω</mi><mi>A</mi></msub><mo stretchy="false">)</mo></mrow>
+        <mo>=</mo>
+        <mfrac><mn>1</mn><mrow><mn>8</mn><mi>π</mi></mrow></mfrac>
+        <msub><mo>∫</mo><msub><mi>Ω</mi><mi>A</mi></msub></msub>
+        <mrow><mo>[</mo>
+          <munder>
+            <munder><msup><mrow><mo stretchy="false">|</mo><msub><mi>𝐄</mi><mtext>tot</mtext></msub><mo stretchy="false">(</mo><mi>𝐫</mi><mo stretchy="false">)</mo><mo stretchy="false">|</mo></mrow><mn>2</mn></msup><mo stretchy="true">&#x23DF;</mo></munder>
+            <mtext>mean molecular field</mtext>
+          </munder>
+          <mo>−</mo>
+          <munder>
+            <munder><mrow><munder><mo>∑</mo><mi>C</mi></munder><msup><mrow><mo stretchy="false">|</mo><msubsup><mi>𝐄</mi><mi>C</mi><mtext>nuc</mtext></msubsup><mo stretchy="false">(</mo><mi>𝐫</mi><mo stretchy="false">)</mo><mo stretchy="false">|</mo></mrow><mn>2</mn></msup></mrow><mo stretchy="true">&#x23DF;</mo></munder>
+            <mtext>bare nuclear self-fields</mtext>
+          </munder>
+          <mo>+</mo>
+          <munder>
+            <munder><mrow><munder><mo>∑</mo><mi>ν</mi></munder><msub><mi>λ</mi><mi>ν</mi></msub><msup><mrow><mo stretchy="false">|</mo><msub><mi>𝐄</mi><mi>ν</mi></msub><mo stretchy="false">(</mo><mi>𝐫</mi><mo stretchy="false">)</mo><mo stretchy="false">|</mo></mrow><mn>2</mn></msup></mrow><mo stretchy="true">&#x23DF;</mo></munder>
+            <mtext>xc fluctuation modes</mtext>
+          </munder>
+        <mo>]</mo></mrow>
+        <mspace width="0.12em"/><mi>d</mi><mi>V</mi>
+        <mo>,</mo><mspace width="0.8em"/>
+        <msubsup><mi>E</mi><mtext>AIM</mtext><mi>A</mi></msubsup><mo>=</mo><msup><mi>T</mi><mi>A</mi></msup><mo>+</mo><msub><mi>V</mi><mtext>AIM</mtext></msub><mrow><mo stretchy="false">(</mo><msub><mi>Ω</mi><mi>A</mi></msub><mo stretchy="false">)</mo></mrow>
+      </mrow>
+    </math>
+  </div>
+
+  <p>Near <math><msub><mi>𝐑</mi><mi>A</mi></msub></math>, <math><mrow><msup><mrow><mo stretchy="false">|</mo><msub><mi>𝐄</mi><mtext>tot</mtext></msub><mo stretchy="false">|</mo></mrow><mn>2</mn></msup><mo>−</mo><msup><mrow><mo stretchy="false">|</mo><msubsup><mi>𝐄</mi><mi>A</mi><mtext>nuc</mtext></msubsup><mo stretchy="false">|</mo></mrow><mn>2</mn></msup></mrow></math> cancels <math><mrow><mn>1</mn><mo>/</mo><msubsup><mi>r</mi><mi>A</mi><mn>4</mn></msubsup></mrow></math> and leaves <math><mrow><mi>O</mi><mo stretchy="false">(</mo><mn>1</mn><mo>/</mo><msubsup><mi>r</mi><mi>A</mi><mn>2</mn></msubsup><mo stretchy="false">)</mo></mrow></math>, which integrates finitely against spherical shell area <math><mrow><mn>4</mn><mi>π</mi><msubsup><mi>r</mi><mi>A</mi><mn>2</mn></msubsup><mspace width="0.1em"/><mi>d</mi><msub><mi>r</mi><mi>A</mi></msub></mrow></math>.
+    In the divergence-equivalent family <math><mrow><msub><mi>u</mi><mi>λ</mi></msub><mo>=</mo><msup><mrow><mo stretchy="false">(</mo><mn>8</mn><mi>π</mi><mo stretchy="false">)</mo></mrow><mrow><mo>−</mo><mn>1</mn></mrow></msup><msup><mrow><mo stretchy="false">|</mo><mi>𝐄</mi><mo stretchy="false">|</mo></mrow><mn>2</mn></msup><mo>+</mo><mo stretchy="false">(</mo><mi>λ</mi><mo>/</mo><mn>4</mn><mi>π</mi><mo stretchy="false">)</mo><mo>∇</mo><mo>⋅</mo><mo stretchy="false">(</mo><mi>φ</mi><mi>𝐄</mi><mo stretchy="false">)</mo></mrow></math>, <math><mrow><mi>λ</mi><mo>=</mo><mn>1</mn><mo>/</mo><mn>2</mn></mrow></math> is Oviedo IQA (resolving pairwise <math><msubsup><mi>V</mi><mtext>cl</mtext><mrow><mi>A</mi><mi>B</mi></mrow></msubsup></math> and <math><msubsup><mi>V</mi><mtext>xc</mtext><mrow><mi>A</mi><mi>B</mi></mrow></msubsup></math>) while <math><mrow><mi>λ</mi><mo>=</mo><mn>0</mn></mrow></math> is AIM IQA. We place Oviedo IQA here so both decompositions stand side by side, and use <b>AIM IQA</b> for the stated nonrelativistic BO model. The basin-resolved field-energy strategy suggests possible extensions, but external fields, dynamics, quantum nuclei, and relativity require separate derivations of their energy densities and boundary terms.</p>
+</section>
+
+<section class="prose-sec" id="ch4">
+  <h2>4. Green's Theorem on a Punctured Atom &amp; ETO Benchmarks (<math><msubsup><mtext>H</mtext><mn>2</mn><mo lspace="0" rspace="0">+</mo></msubsup></math> and <math><msup><mtext>HeH</mtext><mo lspace="0" rspace="0">+</mo></msup></math>)</h2>
+
+  <figure class="diagram-box">
+    <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 679.992 229.997" role="img" aria-label="Punctured atomic basin, the basin minus a tiny ball around its nucleus, showing the inward normal on the inner sphere and an electric field crossing the polar zero-flux surface" style="width:100%;height:auto;display:block;">
+<defs>
+<g>
+<g id="fig-iqa-model-0-glyph-0-0">
+<path d="M 8.859375 -7.046875 C 8.859375 -9.09375 7.703125 -10.203125 5.578125 -10.203125 L 1.0625 -10.203125 L 1.0625 0 L 3.15625 0 L 3.15625 -3.640625 L 5.78125 -3.640625 C 7.65625 -3.640625 8.859375 -4.96875 8.859375 -7.046875 Z M 6.765625 -6.921875 C 6.765625 -5.875 6.25 -5.390625 5.125 -5.390625 L 3.15625 -5.390625 L 3.15625 -8.453125 L 5.125 -8.453125 C 6.25 -8.453125 6.765625 -7.96875 6.765625 -6.921875 Z M 6.765625 -6.921875 "/>
+</g>
+<g id="fig-iqa-model-0-glyph-0-1">
+<path d="M 7.578125 0 L 7.578125 -7.5625 L 5.609375 -7.5625 L 5.609375 -3.03125 C 5.609375 -2.125 4.984375 -1.546875 4.03125 -1.546875 C 3.1875 -1.546875 2.765625 -1.984375 2.765625 -2.890625 L 2.765625 -7.5625 L 0.8125 -7.5625 L 0.8125 -2.484375 C 0.8125 -0.828125 1.734375 0.125 3.34375 0.125 C 4.375 0.125 5.046875 -0.25 5.609375 -1 L 5.609375 0 Z M 7.578125 0 "/>
+</g>
+<g id="fig-iqa-model-0-glyph-0-2">
+<path d="M 7.640625 0 L 7.640625 -5.0625 C 7.640625 -6.734375 6.71875 -7.6875 5.109375 -7.6875 C 4.09375 -7.6875 3.40625 -7.3125 2.84375 -6.46875 L 2.84375 -7.5625 L 0.875 -7.5625 L 0.875 0 L 2.84375 0 L 2.84375 -4.53125 C 2.84375 -5.4375 3.46875 -6.015625 4.421875 -6.015625 C 5.265625 -6.015625 5.6875 -5.5625 5.6875 -4.65625 L 5.6875 0 Z M 7.640625 0 "/>
+</g>
+<g id="fig-iqa-model-0-glyph-0-3">
+<path d="M 7.3125 -2.625 L 5.4375 -2.625 C 5.1875 -1.828125 4.78125 -1.453125 4.03125 -1.453125 C 3.03125 -1.453125 2.4375 -2.25 2.4375 -3.71875 C 2.4375 -5.109375 2.796875 -6.109375 4.03125 -6.109375 C 4.828125 -6.109375 5.203125 -5.71875 5.4375 -4.734375 L 7.3125 -4.734375 C 7.171875 -6.578125 5.9375 -7.6875 4.046875 -7.6875 C 1.796875 -7.6875 0.46875 -6.296875 0.46875 -3.71875 C 0.46875 -1.234375 1.78125 0.125 4.015625 0.125 C 5.859375 0.125 7.125 -1.015625 7.3125 -2.625 Z M 7.3125 -2.625 "/>
+</g>
+<g id="fig-iqa-model-0-glyph-0-4">
+<path d="M 4.21875 0 L 4.21875 -1.375 C 4.015625 -1.34375 3.90625 -1.328125 3.765625 -1.328125 C 3.25 -1.328125 3.125 -1.484375 3.125 -2.15625 L 3.125 -6.109375 L 4.21875 -6.109375 L 4.21875 -7.40625 L 3.125 -7.40625 L 3.125 -9.4375 L 1.15625 -9.4375 L 1.15625 -7.40625 L 0.203125 -7.40625 L 0.203125 -6.109375 L 1.15625 -6.109375 L 1.15625 -1.625 C 1.15625 -0.4375 1.796875 0.0625 3.078125 0.0625 C 3.515625 0.0625 3.859375 0.015625 4.21875 0 Z M 4.21875 0 "/>
+</g>
+<g id="fig-iqa-model-0-glyph-0-5">
+<path d="M 5.1875 -5.6875 L 5.1875 -7.671875 C 5.0625 -7.6875 5 -7.6875 4.9375 -7.6875 C 4.046875 -7.6875 3.265625 -7.09375 2.84375 -6.078125 L 2.84375 -7.5625 L 0.875 -7.5625 L 0.875 0 L 2.84375 0 L 2.84375 -4.015625 C 2.84375 -5.171875 3.421875 -5.734375 4.5625 -5.734375 C 4.78125 -5.734375 4.90625 -5.71875 5.1875 -5.6875 Z M 5.1875 -5.6875 "/>
+</g>
+<g id="fig-iqa-model-0-glyph-0-6">
+<path d="M 7.34375 -3.5 C 7.34375 -6.109375 6.03125 -7.6875 3.8125 -7.6875 C 1.640625 -7.6875 0.3125 -6.21875 0.3125 -3.6875 C 0.3125 -1.265625 1.625 0.125 3.765625 0.125 C 5.453125 0.125 6.828125 -0.640625 7.265625 -2.125 L 5.328125 -2.125 C 5.171875 -1.578125 4.546875 -1.375 3.84375 -1.375 C 2.90625 -1.375 2.328125 -1.796875 2.265625 -3.265625 L 7.34375 -3.265625 Z M 5.3125 -4.5625 L 2.296875 -4.5625 C 2.421875 -5.609375 2.90625 -6.1875 3.78125 -6.1875 C 4.625 -6.1875 5.203125 -5.640625 5.3125 -4.5625 Z M 5.3125 -4.5625 "/>
+</g>
+<g id="fig-iqa-model-0-glyph-0-7">
+<path d="M 7.625 0 L 7.625 -10.203125 L 5.671875 -10.203125 L 5.671875 -6.578125 C 5.1875 -7.34375 4.515625 -7.6875 3.578125 -7.6875 C 1.78125 -7.6875 0.40625 -6.046875 0.40625 -3.765625 C 0.40625 -1.625 1.578125 0.125 3.578125 0.125 C 4.515625 0.125 5.1875 -0.21875 5.671875 -0.875 L 5.671875 0 Z M 5.671875 -3.734375 C 5.671875 -2.359375 5 -1.515625 4.015625 -1.515625 C 3.03125 -1.515625 2.359375 -2.375 2.359375 -3.765625 C 2.359375 -5.171875 3.03125 -6.046875 4.015625 -6.046875 C 5.015625 -6.046875 5.671875 -5.1875 5.671875 -3.734375 Z M 5.671875 -3.734375 "/>
+</g>
+<g id="fig-iqa-model-0-glyph-0-8">
+<path d="M 8.046875 -3.6875 C 8.046875 -5.828125 6.859375 -7.6875 4.875 -7.6875 C 3.9375 -7.6875 3.265625 -7.34375 2.78125 -6.578125 L 2.78125 -10.203125 L 0.828125 -10.203125 L 0.828125 0 L 2.78125 0 L 2.78125 -0.875 C 3.265625 -0.21875 3.921875 0.125 4.875 0.125 C 6.671875 0.125 8.046875 -1.40625 8.046875 -3.6875 Z M 6.09375 -3.765625 C 6.09375 -2.390625 5.40625 -1.515625 4.4375 -1.515625 C 3.4375 -1.515625 2.78125 -2.359375 2.78125 -3.8125 C 2.78125 -5.1875 3.453125 -6.046875 4.4375 -6.046875 C 5.40625 -6.046875 6.09375 -5.171875 6.09375 -3.765625 Z M 6.09375 -3.765625 "/>
+</g>
+<g id="fig-iqa-model-0-glyph-0-9">
+<path d="M 7.34375 0 L 7.34375 -0.234375 C 6.984375 -0.5625 6.890625 -0.765625 6.890625 -1.15625 L 6.890625 -5.359375 C 6.890625 -6.90625 5.84375 -7.6875 3.796875 -7.6875 C 1.75 -7.6875 0.6875 -6.8125 0.5625 -5.0625 L 2.453125 -5.0625 C 2.546875 -5.859375 2.875 -6.109375 3.84375 -6.109375 C 4.59375 -6.109375 4.96875 -5.859375 4.96875 -5.34375 C 4.96875 -4.546875 4.375 -4.640625 3.40625 -4.46875 L 2.625 -4.328125 C 1.125 -4.0625 0.390625 -3.421875 0.390625 -2.046875 C 0.390625 -0.578125 1.421875 0.125 2.6875 0.125 C 3.53125 0.125 4.296875 -0.234375 4.984375 -0.953125 C 4.984375 -0.5625 5.03125 -0.21875 5.203125 0 Z M 4.96875 -3.234375 C 4.96875 -2.09375 4.40625 -1.453125 3.421875 -1.453125 C 2.765625 -1.453125 2.359375 -1.703125 2.359375 -2.265625 C 2.359375 -2.84375 2.65625 -3.046875 3.46875 -3.203125 L 4.140625 -3.328125 C 4.65625 -3.4375 4.75 -3.453125 4.96875 -3.5625 Z M 4.96875 -3.234375 "/>
+</g>
+<g id="fig-iqa-model-0-glyph-0-10">
+<path d="M 7.28125 -2.234375 L 7.28125 -2.34375 C 7.28125 -3.203125 6.796875 -3.84375 5.796875 -4.140625 L 3.3125 -4.859375 C 2.765625 -5.015625 2.625 -5.140625 2.625 -5.453125 C 2.625 -5.859375 3.078125 -6.140625 3.765625 -6.140625 C 4.703125 -6.140625 5.171875 -5.8125 5.1875 -5.125 L 7.0625 -5.125 C 7.046875 -6.71875 5.8125 -7.6875 3.78125 -7.6875 C 1.859375 -7.6875 0.671875 -6.71875 0.671875 -5.171875 C 0.671875 -4.234375 0.921875 -3.734375 2.328125 -3.296875 L 4.65625 -2.578125 C 5.15625 -2.421875 5.3125 -2.265625 5.3125 -2.0625 C 5.3125 -1.59375 4.78125 -1.40625 3.859375 -1.40625 C 2.96875 -1.40625 2.484375 -1.578125 2.328125 -2.390625 L 0.40625 -2.390625 C 0.46875 -0.734375 1.6875 0.125 3.96875 0.125 C 6.109375 0.125 7.28125 -0.71875 7.28125 -2.234375 Z M 7.28125 -2.234375 "/>
+</g>
+<g id="fig-iqa-model-0-glyph-0-11">
+<path d="M 2.890625 0 L 2.890625 -7.5625 L 0.9375 -7.5625 L 0.9375 0 Z M 2.921875 -8.46875 L 2.921875 -10.4375 L 0.96875 -10.4375 L 0.96875 -8.46875 Z M 2.921875 -8.46875 "/>
+</g>
+<g id="fig-iqa-model-0-glyph-1-0">
+<path d="M 9.484375 -2.265625 L 9.125 -2.265625 C 9.0625 -1.90625 9 -1.578125 8.875 -1.25 C 8.8125 -1.015625 8.765625 -0.90625 7.953125 -0.90625 L 6.828125 -0.90625 C 7.015625 -1.6875 7.453125 -2.359375 8.078125 -3.296875 C 8.734375 -4.28125 9.3125 -5.25 9.3125 -6.359375 C 9.3125 -8.296875 7.421875 -9.875 5.046875 -9.875 C 2.640625 -9.875 0.78125 -8.28125 0.78125 -6.359375 C 0.78125 -5.25 1.359375 -4.28125 2.015625 -3.296875 C 2.625 -2.359375 3.078125 -1.6875 3.265625 -0.90625 L 2.140625 -0.90625 C 1.328125 -0.90625 1.28125 -1.015625 1.21875 -1.234375 C 1.109375 -1.546875 1.03125 -1.921875 0.96875 -2.265625 L 0.609375 -2.265625 L 1.078125 0 L 3.3125 0 C 3.625 0 3.671875 0 3.671875 -0.296875 C 3.671875 -1.28125 3.234375 -2.5 2.90625 -3.40625 C 2.625 -4.21875 2.21875 -5.3125 2.21875 -6.375 C 2.21875 -8.609375 3.765625 -9.5625 5.046875 -9.5625 C 6.390625 -9.5625 7.875 -8.546875 7.875 -6.375 C 7.875 -5.3125 7.484375 -4.25 7.078125 -3.109375 C 6.875 -2.515625 6.421875 -1.265625 6.421875 -0.296875 C 6.421875 0 6.46875 0 6.796875 0 L 9.015625 0 Z M 9.484375 -2.265625 "/>
+</g>
+<g id="fig-iqa-model-0-glyph-1-1">
+<path d="M 7.171875 1.15625 C 7.171875 1.109375 7.15625 1.046875 7.125 1.015625 L 1.296875 -8.3125 C 1.25 -8.390625 1.15625 -8.4375 1.0625 -8.4375 C 0.90625 -8.4375 0.78125 -8.3125 0.78125 -8.15625 C 0.78125 -8.109375 0.796875 -8.046875 0.828125 -8.015625 L 6.65625 1.3125 C 6.703125 1.390625 6.796875 1.4375 6.890625 1.4375 C 7.046875 1.4375 7.171875 1.3125 7.171875 1.15625 Z M 7.171875 1.15625 "/>
+</g>
+<g id="fig-iqa-model-0-glyph-1-2">
+<path d="M 10.578125 -7.625 C 10.578125 -8.671875 9.65625 -9.5625 7.984375 -9.5625 L 3.28125 -9.5625 C 3.015625 -9.5625 2.875 -9.5625 2.875 -9.28125 C 2.875 -9.125 3 -9.125 3.265625 -9.125 C 3.265625 -9.125 3.5625 -9.125 3.796875 -9.09375 C 4.046875 -9.078125 4.171875 -9.0625 4.171875 -8.875 C 4.171875 -8.8125 4.15625 -8.78125 4.109375 -8.609375 L 2.234375 -1.09375 C 2.09375 -0.546875 2.078125 -0.4375 0.96875 -0.4375 C 0.734375 -0.4375 0.59375 -0.4375 0.59375 -0.15625 C 0.59375 0 0.71875 0 0.96875 0 L 5.96875 0 C 8.171875 0 9.828125 -1.65625 9.828125 -3.03125 C 9.828125 -4.03125 9.015625 -4.84375 7.65625 -5 C 9.109375 -5.265625 10.578125 -6.296875 10.578125 -7.625 Z M 9.3125 -7.6875 C 9.3125 -6.453125 8.109375 -5.125 6.390625 -5.125 L 4.359375 -5.125 L 5.21875 -8.59375 C 5.34375 -9.09375 5.375 -9.125 5.984375 -9.125 L 7.78125 -9.125 C 9.015625 -9.125 9.3125 -8.296875 9.3125 -7.6875 Z M 8.53125 -3.171875 C 8.53125 -1.796875 7.28125 -0.4375 5.625 -0.4375 L 3.71875 -0.4375 C 3.53125 -0.4375 3.5 -0.4375 3.421875 -0.453125 C 3.28125 -0.46875 3.234375 -0.46875 3.234375 -0.59375 C 3.234375 -0.625 3.234375 -0.65625 3.296875 -0.90625 L 4.265625 -4.8125 L 6.921875 -4.8125 C 8.265625 -4.8125 8.53125 -3.78125 8.53125 -3.171875 Z M 8.53125 -3.171875 "/>
+</g>
+<g id="fig-iqa-model-0-glyph-1-3">
+<path d="M 4.640625 3.328125 C 4.640625 3.296875 4.625 3.25 4.59375 3.21875 C 3.140625 2.125 2.171875 -0.671875 2.171875 -2.90625 L 2.171875 -4.09375 C 2.171875 -6.328125 3.140625 -9.125 4.59375 -10.21875 C 4.625 -10.25 4.640625 -10.296875 4.640625 -10.328125 C 4.640625 -10.40625 4.578125 -10.46875 4.515625 -10.46875 C 4.484375 -10.46875 4.453125 -10.453125 4.421875 -10.4375 C 2.890625 -9.28125 1.40625 -6.484375 1.40625 -4.09375 L 1.40625 -2.90625 C 1.40625 -0.515625 2.890625 2.28125 4.421875 3.4375 C 4.453125 3.453125 4.484375 3.46875 4.515625 3.46875 C 4.578125 3.46875 4.640625 3.40625 4.640625 3.328125 Z M 4.640625 3.328125 "/>
+</g>
+<g id="fig-iqa-model-0-glyph-1-4">
+<path d="M 4.03125 -2.90625 L 4.03125 -4.09375 C 4.03125 -6.484375 2.5625 -9.28125 1.015625 -10.4375 C 1 -10.453125 0.96875 -10.46875 0.9375 -10.46875 C 0.875 -10.46875 0.796875 -10.40625 0.796875 -10.328125 C 0.796875 -10.296875 0.828125 -10.25 0.859375 -10.21875 C 2.3125 -9.125 3.28125 -6.328125 3.28125 -4.09375 L 3.28125 -2.90625 C 3.28125 -0.671875 2.3125 2.125 0.859375 3.21875 C 0.828125 3.25 0.796875 3.296875 0.796875 3.328125 C 0.796875 3.40625 0.875 3.46875 0.9375 3.46875 C 0.96875 3.46875 1 3.453125 1.015625 3.4375 C 2.5625 2.28125 4.03125 -0.515625 4.03125 -2.90625 Z M 4.03125 -2.90625 "/>
+</g>
+<g id="fig-iqa-model-0-glyph-2-0">
+<path d="M 7.0625 -0.203125 C 7.0625 -0.296875 6.96875 -0.296875 6.84375 -0.296875 C 6.234375 -0.296875 6.234375 -0.375 6.203125 -0.65625 L 5.609375 -6.78125 C 5.578125 -6.96875 5.578125 -7.015625 5.421875 -7.015625 C 5.265625 -7.015625 5.21875 -6.953125 5.15625 -6.84375 L 1.75 -1.125 C 1.359375 -0.46875 0.984375 -0.328125 0.546875 -0.296875 C 0.4375 -0.296875 0.34375 -0.296875 0.34375 -0.109375 C 0.34375 -0.046875 0.390625 0 0.46875 0 C 0.734375 0 1.03125 -0.03125 1.3125 -0.03125 C 1.640625 -0.03125 1.984375 0 2.296875 0 C 2.34375 0 2.484375 0 2.484375 -0.1875 C 2.484375 -0.296875 2.390625 -0.296875 2.328125 -0.296875 C 2.09375 -0.328125 1.859375 -0.40625 1.859375 -0.640625 C 1.859375 -0.765625 1.921875 -0.875 2 -1.015625 C 2.0625 -1.125 2.078125 -1.125 2.75 -2.265625 L 5.203125 -2.265625 C 5.21875 -2.0625 5.359375 -0.71875 5.359375 -0.625 C 5.359375 -0.328125 4.84375 -0.296875 4.65625 -0.296875 C 4.515625 -0.296875 4.421875 -0.296875 4.421875 -0.109375 C 4.421875 0 4.5625 0 4.5625 0 C 4.953125 0 5.375 -0.03125 5.78125 -0.03125 C 6.03125 -0.03125 6.640625 0 6.890625 0 C 6.953125 0 7.0625 0 7.0625 -0.203125 Z M 5.171875 -2.5625 L 2.921875 -2.5625 L 4.859375 -5.796875 Z M 5.171875 -2.5625 "/>
+</g>
+<g id="fig-iqa-model-0-glyph-2-1">
+<path d="M 4.203125 -3.875 C 4.203125 -4.0625 3.609375 -4.4375 2.9375 -4.4375 C 1.8125 -4.4375 0.75 -3.78125 0.75 -3.03125 C 0.75 -2.609375 1.109375 -2.375 1.140625 -2.34375 C 0.5625 -2.015625 0.25 -1.46875 0.25 -1.015625 C 0.25 -0.375 0.8125 0.21875 1.859375 0.21875 C 3.140625 0.21875 3.6875 -0.640625 3.6875 -0.796875 C 3.6875 -0.859375 3.640625 -0.890625 3.578125 -0.890625 C 3.53125 -0.890625 3.5 -0.859375 3.484375 -0.828125 C 3.34375 -0.59375 3.109375 -0.234375 1.9375 -0.234375 C 1.34375 -0.234375 0.515625 -0.375 0.515625 -1.078125 C 0.515625 -1.40625 0.78125 -1.9375 1.375 -2.21875 C 1.703125 -2.09375 1.984375 -2.09375 2.21875 -2.09375 C 2.484375 -2.09375 3.015625 -2.09375 3.015625 -2.390625 C 3.015625 -2.625 2.671875 -2.65625 2.296875 -2.65625 C 2.09375 -2.65625 1.75 -2.640625 1.390625 -2.46875 C 1.171875 -2.59375 1 -2.765625 1 -3.03125 C 1 -3.640625 1.953125 -3.984375 2.84375 -3.984375 C 3 -3.984375 3.34375 -3.984375 3.75 -3.71875 C 3.84375 -3.640625 3.875 -3.609375 3.9375 -3.609375 C 4.0625 -3.609375 4.203125 -3.75 4.203125 -3.875 Z M 2.765625 -2.375 C 2.609375 -2.3125 2.59375 -2.296875 2.21875 -2.296875 C 2.015625 -2.296875 1.890625 -2.296875 1.703125 -2.34375 C 1.9375 -2.421875 2.140625 -2.4375 2.296875 -2.4375 C 2.546875 -2.4375 2.59375 -2.421875 2.765625 -2.375 Z M 2.765625 -2.375 "/>
+</g>
+<g id="fig-iqa-model-0-glyph-3-0">
+<path d="M 9.484375 0 L 9.484375 -0.375 C 9.15625 -0.5625 9.03125 -0.765625 9.03125 -1.21875 C 8.96875 -4.234375 8.921875 -4.375 7.609375 -4.921875 C 8.765625 -5.375 9.34375 -6.203125 9.34375 -7.453125 C 9.34375 -9.03125 8.40625 -10.203125 6.59375 -10.203125 L 1.125 -10.203125 L 1.125 0 L 3.21875 0 L 3.21875 -4.046875 L 5.625 -4.046875 C 6.53125 -4.046875 6.9375 -3.6875 6.9375 -2.828125 L 6.90625 -1.75 C 6.90625 -0.796875 6.953125 -0.484375 7.21875 0 Z M 7.234375 -7.15625 C 7.234375 -6.25 6.9375 -5.796875 5.75 -5.796875 L 3.21875 -5.796875 L 3.21875 -8.453125 L 5.75 -8.453125 C 6.90625 -8.453125 7.234375 -8.03125 7.234375 -7.15625 Z M 7.234375 -7.15625 "/>
+</g>
+<g id="fig-iqa-model-0-glyph-4-0">
+<path d="M 2.65625 0 L 2.65625 -9.109375 L 0.78125 -9.109375 L 0.78125 0 Z M 2.65625 0 "/>
+</g>
+<g id="fig-iqa-model-0-glyph-4-1">
+<path d="M 6.828125 0 L 6.828125 -4.53125 C 6.828125 -6.015625 6 -6.859375 4.5625 -6.859375 C 3.65625 -6.859375 3.03125 -6.53125 2.53125 -5.78125 L 2.53125 -6.75 L 0.78125 -6.75 L 0.78125 0 L 2.53125 0 L 2.53125 -4.046875 C 2.53125 -4.84375 3.09375 -5.375 3.953125 -5.375 C 4.703125 -5.375 5.078125 -4.96875 5.078125 -4.15625 L 5.078125 0 Z M 6.828125 0 "/>
+</g>
+<g id="fig-iqa-model-0-glyph-4-2">
+<path d="M 6.5625 -3.125 C 6.5625 -5.453125 5.390625 -6.859375 3.40625 -6.859375 C 1.46875 -6.859375 0.28125 -5.546875 0.28125 -3.28125 C 0.28125 -1.125 1.453125 0.109375 3.359375 0.109375 C 4.875 0.109375 6.09375 -0.578125 6.484375 -1.90625 L 4.765625 -1.90625 C 4.609375 -1.40625 4.0625 -1.21875 3.421875 -1.21875 C 2.59375 -1.21875 2.078125 -1.59375 2.03125 -2.90625 L 6.546875 -2.90625 Z M 4.734375 -4.078125 L 2.046875 -4.078125 C 2.15625 -5.015625 2.59375 -5.53125 3.375 -5.53125 C 4.125 -5.53125 4.65625 -5.03125 4.734375 -4.078125 Z M 4.734375 -4.078125 "/>
+</g>
+<g id="fig-iqa-model-0-glyph-4-3">
+<path d="M 4.625 -5.078125 L 4.625 -6.84375 C 4.53125 -6.859375 4.46875 -6.859375 4.40625 -6.859375 C 3.609375 -6.859375 2.90625 -6.34375 2.53125 -5.421875 L 2.53125 -6.75 L 0.78125 -6.75 L 0.78125 0 L 2.53125 0 L 2.53125 -3.59375 C 2.53125 -4.609375 3.046875 -5.125 4.078125 -5.125 C 4.265625 -5.125 4.390625 -5.109375 4.625 -5.078125 Z M 4.625 -5.078125 "/>
+</g>
+<g id="fig-iqa-model-0-glyph-4-4">
+<path d="M 6.5 -2 L 6.5 -2.09375 C 6.5 -2.859375 6.0625 -3.4375 5.171875 -3.703125 L 2.96875 -4.34375 C 2.46875 -4.46875 2.34375 -4.59375 2.34375 -4.859375 C 2.34375 -5.234375 2.75 -5.484375 3.359375 -5.484375 C 4.203125 -5.484375 4.609375 -5.1875 4.625 -4.578125 L 6.3125 -4.578125 C 6.28125 -6 5.1875 -6.859375 3.375 -6.859375 C 1.65625 -6.859375 0.59375 -6 0.59375 -4.609375 C 0.59375 -3.78125 0.828125 -3.34375 2.078125 -2.953125 L 4.15625 -2.296875 C 4.59375 -2.15625 4.75 -2.03125 4.75 -1.84375 C 4.75 -1.421875 4.265625 -1.265625 3.453125 -1.265625 C 2.65625 -1.265625 2.21875 -1.40625 2.078125 -2.140625 L 0.359375 -2.140625 C 0.40625 -0.65625 1.5 0.109375 3.546875 0.109375 C 5.453125 0.109375 6.5 -0.640625 6.5 -2 Z M 6.5 -2 "/>
+</g>
+<g id="fig-iqa-model-0-glyph-4-5">
+<path d="M 7.171875 -3.375 C 7.171875 -5.375 6.109375 -6.859375 4.34375 -6.859375 C 3.5 -6.859375 2.90625 -6.5 2.46875 -5.75 L 2.46875 -6.75 L 0.71875 -6.75 L 0.71875 2.71875 L 2.46875 2.71875 L 2.46875 -0.90625 C 2.90625 -0.15625 3.5 0.109375 4.34375 0.109375 C 5.96875 0.109375 7.171875 -1.328125 7.171875 -3.375 Z M 5.421875 -3.34375 C 5.421875 -2.125 4.8125 -1.34375 3.953125 -1.34375 C 3.078125 -1.34375 2.46875 -2.109375 2.46875 -3.375 C 2.46875 -4.640625 3.078125 -5.40625 3.953125 -5.40625 C 4.84375 -5.40625 5.421875 -4.640625 5.421875 -3.34375 Z M 5.421875 -3.34375 "/>
+</g>
+<g id="fig-iqa-model-0-glyph-4-6">
+<path d="M 6.765625 0 L 6.765625 -4.53125 C 6.765625 -6.09375 5.84375 -6.859375 4.5625 -6.859375 C 3.703125 -6.859375 3.078125 -6.515625 2.59375 -5.78125 L 2.59375 -9.109375 L 0.84375 -9.109375 L 0.84375 0 L 2.59375 0 L 2.59375 -4.046875 C 2.59375 -4.828125 3.15625 -5.375 3.9375 -5.375 C 4.5625 -5.375 5.015625 -5.03125 5.015625 -4.125 L 5.015625 0 Z M 6.765625 0 "/>
+</g>
+<g id="fig-iqa-model-0-glyph-4-7">
+<path d="M 3.78125 2.5 C 2.46875 -0.078125 2.03125 -1.46875 2.03125 -3.3125 C 2.03125 -5.140625 2.46875 -6.5625 3.78125 -9.109375 L 2.53125 -9.109375 C 1.09375 -6.953125 0.5 -5.21875 0.5 -3.3125 C 0.5 -1.390625 1.09375 0.34375 2.53125 2.5 Z M 3.78125 2.5 "/>
+</g>
+<g id="fig-iqa-model-0-glyph-4-8">
+<path d="M 7.109375 -3.328125 C 7.109375 -5.609375 5.875 -6.859375 3.765625 -6.859375 C 1.703125 -6.859375 0.4375 -5.59375 0.4375 -3.375 C 0.4375 -1.15625 1.703125 0.109375 3.78125 0.109375 C 5.828125 0.109375 7.109375 -1.15625 7.109375 -3.328125 Z M 5.359375 -3.34375 C 5.359375 -2.09375 4.71875 -1.296875 3.78125 -1.296875 C 2.828125 -1.296875 2.1875 -2.09375 2.1875 -3.375 C 2.1875 -4.65625 2.828125 -5.453125 3.78125 -5.453125 C 4.734375 -5.453125 5.359375 -4.671875 5.359375 -3.34375 Z M 5.359375 -3.34375 "/>
+</g>
+<g id="fig-iqa-model-0-glyph-4-9">
+<path d="M 10.296875 0 L 10.296875 -4.78125 C 10.296875 -6.09375 9.5 -6.859375 8.15625 -6.859375 C 7.296875 -6.859375 6.703125 -6.5625 6.171875 -5.859375 C 5.84375 -6.5 5.171875 -6.859375 4.34375 -6.859375 C 3.5625 -6.859375 3.0625 -6.59375 2.484375 -5.90625 L 2.484375 -6.75 L 0.75 -6.75 L 0.75 0 L 2.5 0 L 2.5 -4.046875 C 2.5 -4.875 2.953125 -5.375 3.703125 -5.375 C 4.28125 -5.375 4.65625 -5.03125 4.65625 -4.5 L 4.65625 0 L 6.40625 0 L 6.40625 -4.046875 C 6.40625 -4.875 6.84375 -5.375 7.59375 -5.375 C 8.1875 -5.375 8.546875 -5.03125 8.546875 -4.5 L 8.546875 0 Z M 10.296875 0 "/>
+</g>
+<g id="fig-iqa-model-0-glyph-4-10">
+<path d="M 6.546875 0 L 6.546875 -0.21875 C 6.234375 -0.5 6.15625 -0.6875 6.15625 -1.03125 L 6.15625 -4.78125 C 6.15625 -6.15625 5.21875 -6.859375 3.390625 -6.859375 C 1.5625 -6.859375 0.609375 -6.09375 0.5 -4.53125 L 2.1875 -4.53125 C 2.28125 -5.21875 2.5625 -5.453125 3.421875 -5.453125 C 4.09375 -5.453125 4.4375 -5.21875 4.4375 -4.78125 C 4.4375 -4.0625 3.90625 -4.140625 3.03125 -3.984375 L 2.34375 -3.859375 C 1 -3.625 0.34375 -3.046875 0.34375 -1.828125 C 0.34375 -0.515625 1.28125 0.109375 2.40625 0.109375 C 3.15625 0.109375 3.84375 -0.21875 4.453125 -0.84375 C 4.453125 -0.5 4.484375 -0.203125 4.65625 0 Z M 4.4375 -2.890625 C 4.4375 -1.875 3.9375 -1.296875 3.046875 -1.296875 C 2.46875 -1.296875 2.09375 -1.53125 2.09375 -2.03125 C 2.09375 -2.53125 2.375 -2.71875 3.09375 -2.859375 L 3.703125 -2.96875 C 4.15625 -3.0625 4.234375 -3.09375 4.4375 -3.1875 Z M 4.4375 -2.890625 "/>
+</g>
+<g id="fig-iqa-model-0-glyph-4-11">
+<path d="M 2.59375 0 L 2.59375 -9.109375 L 0.84375 -9.109375 L 0.84375 0 Z M 2.59375 0 "/>
+</g>
+<g id="fig-iqa-model-0-glyph-4-12">
+<path d="M 3.5625 -3.296875 C 3.5625 -5.21875 2.96875 -6.953125 1.53125 -9.109375 L 0.28125 -9.109375 C 1.59375 -6.53125 2.03125 -5.140625 2.03125 -3.296875 C 2.03125 -1.46875 1.59375 -0.046875 0.28125 2.5 L 1.53125 2.5 C 2.96875 0.34375 3.5625 -1.390625 3.5625 -3.296875 Z M 3.5625 -3.296875 "/>
+</g>
+<g id="fig-iqa-model-0-glyph-4-13">
+<path d="M 3.03125 0 L 3.03125 -1.828125 L 1.15625 -1.828125 L 1.15625 0 Z M 3.03125 -4.671875 L 3.03125 -6.5 L 1.15625 -6.5 L 1.15625 -4.671875 Z M 3.03125 -4.671875 "/>
+</g>
+<g id="fig-iqa-model-0-glyph-4-14">
+<path d="M 6.765625 0 L 6.765625 -6.75 L 5.015625 -6.75 L 5.015625 -2.703125 C 5.015625 -1.90625 4.453125 -1.375 3.59375 -1.375 C 2.84375 -1.375 2.46875 -1.78125 2.46875 -2.59375 L 2.46875 -6.75 L 0.71875 -6.75 L 0.71875 -2.21875 C 0.71875 -0.734375 1.546875 0.109375 2.984375 0.109375 C 3.90625 0.109375 4.515625 -0.21875 5.015625 -0.890625 L 5.015625 0 Z M 6.765625 0 "/>
+</g>
+<g id="fig-iqa-model-0-glyph-4-15">
+<path d="M 3.765625 0 L 3.765625 -1.21875 C 3.59375 -1.203125 3.484375 -1.1875 3.359375 -1.1875 C 2.90625 -1.1875 2.78125 -1.328125 2.78125 -1.921875 L 2.78125 -5.453125 L 3.765625 -5.453125 L 3.765625 -6.609375 L 2.78125 -6.609375 L 2.78125 -8.421875 L 1.03125 -8.421875 L 1.03125 -6.609375 L 0.171875 -6.609375 L 0.171875 -5.453125 L 1.03125 -5.453125 L 1.03125 -1.453125 C 1.03125 -0.390625 1.59375 0.046875 2.75 0.046875 C 3.140625 0.046875 3.453125 0.015625 3.765625 0 Z M 3.765625 0 "/>
+</g>
+<g id="fig-iqa-model-0-glyph-4-16">
+<path d="M 9.578125 -6.75 L 7.765625 -6.75 L 6.734375 -2.03125 L 5.71875 -6.75 L 3.96875 -6.75 L 2.953125 -2.03125 L 1.875 -6.75 L 0.0625 -6.75 L 1.96875 0 L 3.765625 0 L 4.84375 -4.765625 L 5.84375 0 L 7.65625 0 Z M 9.578125 -6.75 "/>
+</g>
+<g id="fig-iqa-model-0-glyph-4-17">
+<path d="M 6.8125 0 L 6.8125 -9.109375 L 5.0625 -9.109375 L 5.0625 -5.875 C 4.625 -6.546875 4.03125 -6.859375 3.203125 -6.859375 C 1.59375 -6.859375 0.359375 -5.40625 0.359375 -3.359375 C 0.359375 -1.453125 1.40625 0.109375 3.203125 0.109375 C 4.03125 0.109375 4.625 -0.203125 5.0625 -0.78125 L 5.0625 0 Z M 5.0625 -3.34375 C 5.0625 -2.109375 4.46875 -1.34375 3.59375 -1.34375 C 2.71875 -1.34375 2.109375 -2.125 2.109375 -3.359375 C 2.109375 -4.609375 2.71875 -5.40625 3.59375 -5.40625 C 4.46875 -5.40625 5.0625 -4.625 5.0625 -3.34375 Z M 5.0625 -3.34375 "/>
+</g>
+<g id="fig-iqa-model-0-glyph-5-0">
+<path d="M 8.0625 -8.6875 C 8.0625 -8.71875 8.03125 -8.8125 7.921875 -8.8125 C 7.859375 -8.8125 7.84375 -8.796875 7.703125 -8.625 L 7.09375 -7.90625 C 6.78125 -8.5 6.125 -8.8125 5.3125 -8.8125 C 3.71875 -8.8125 2.21875 -7.375 2.21875 -5.859375 C 2.21875 -4.84375 2.890625 -4.28125 3.53125 -4.09375 L 4.859375 -3.734375 C 5.328125 -3.625 6.015625 -3.4375 6.015625 -2.40625 C 6.015625 -1.28125 4.984375 -0.109375 3.765625 -0.109375 C 2.96875 -0.109375 1.578125 -0.390625 1.578125 -1.9375 C 1.578125 -2.234375 1.640625 -2.53125 1.65625 -2.609375 C 1.65625 -2.65625 1.671875 -2.703125 1.671875 -2.703125 C 1.671875 -2.828125 1.59375 -2.84375 1.53125 -2.84375 C 1.46875 -2.84375 1.4375 -2.828125 1.40625 -2.78125 C 1.34375 -2.734375 0.65625 0.109375 0.65625 0.15625 C 0.65625 0.21875 0.71875 0.28125 0.78125 0.28125 C 0.84375 0.28125 0.859375 0.265625 1.015625 0.09375 L 1.625 -0.625 C 2.15625 0.09375 3.015625 0.28125 3.734375 0.28125 C 5.4375 0.28125 6.90625 -1.390625 6.90625 -2.9375 C 6.90625 -3.796875 6.484375 -4.21875 6.296875 -4.40625 C 6.015625 -4.6875 5.828125 -4.734375 4.71875 -5.03125 L 3.875 -5.25 C 3.53125 -5.359375 3.109375 -5.71875 3.109375 -6.390625 C 3.109375 -7.40625 4.109375 -8.46875 5.296875 -8.46875 C 6.34375 -8.46875 7.09375 -7.921875 7.09375 -6.53125 C 7.09375 -6.125 7.046875 -5.90625 7.046875 -5.828125 C 7.046875 -5.828125 7.046875 -5.703125 7.203125 -5.703125 C 7.328125 -5.703125 7.34375 -5.734375 7.390625 -5.953125 Z M 8.0625 -8.6875 "/>
+</g>
+<g id="fig-iqa-model-0-glyph-5-1">
+<path d="M 9.03125 -3.125 C 9.03125 -3.265625 8.90625 -3.375 8.78125 -3.375 L 0.953125 -3.375 C 0.8125 -3.375 0.703125 -3.265625 0.703125 -3.125 C 0.703125 -2.984375 0.8125 -2.875 0.953125 -2.875 L 8.78125 -2.875 C 8.90625 -2.875 9.03125 -2.984375 9.03125 -3.125 Z M 9.03125 -3.125 "/>
+</g>
+<g id="fig-iqa-model-0-glyph-5-2">
+<path d="M -1.03125 -7.59375 C -1.71875 -8.203125 -2.484375 -8.71875 -3.296875 -9.171875 C -4.109375 -8.71875 -4.875 -8.203125 -5.578125 -7.59375 L -5.421875 -7.34375 C -4.703125 -7.65625 -3.984375 -8.015625 -3.296875 -8.40625 C -2.609375 -8.015625 -1.90625 -7.65625 -1.171875 -7.34375 Z M -1.03125 -7.59375 "/>
+</g>
+<g id="fig-iqa-model-0-glyph-5-3">
+<path d="M 5.890625 -2.0625 L 5.890625 -2.453125 L 4.640625 -2.453125 L 4.640625 -8.140625 C 4.640625 -8.390625 4.640625 -8.46875 4.4375 -8.46875 C 4.328125 -8.46875 4.28125 -8.46875 4.1875 -8.3125 L 0.34375 -2.453125 L 0.34375 -2.0625 L 3.671875 -2.0625 L 3.671875 -0.96875 C 3.671875 -0.53125 3.65625 -0.390625 2.71875 -0.390625 L 2.46875 -0.390625 L 2.46875 0 C 2.96875 -0.03125 3.625 -0.03125 4.15625 -0.03125 C 4.671875 -0.03125 5.34375 -0.03125 5.84375 0 L 5.84375 -0.390625 L 5.59375 -0.390625 C 4.65625 -0.390625 4.640625 -0.53125 4.640625 -0.96875 L 4.640625 -2.0625 Z M 3.75 -2.453125 L 0.703125 -2.453125 L 3.75 -7.109375 Z M 3.75 -2.453125 "/>
+</g>
+<g id="fig-iqa-model-0-glyph-5-4">
+<path d="M 7.09375 -5.09375 C 7.09375 -5.390625 6.828125 -5.390625 6.59375 -5.390625 L 2.40625 -5.390625 C 2.125 -5.390625 1.65625 -5.390625 1.09375 -4.796875 C 0.65625 -4.3125 0.34375 -3.734375 0.34375 -3.671875 C 0.34375 -3.671875 0.34375 -3.546875 0.484375 -3.546875 C 0.59375 -3.546875 0.609375 -3.59375 0.6875 -3.703125 C 1.296875 -4.65625 2.03125 -4.65625 2.28125 -4.65625 L 2.984375 -4.65625 C 2.59375 -3.15625 1.90625 -1.640625 1.390625 -0.5 C 1.28125 -0.3125 1.28125 -0.28125 1.28125 -0.203125 C 1.28125 0.03125 1.484375 0.140625 1.65625 0.140625 C 2.03125 0.140625 2.125 -0.21875 2.28125 -0.671875 C 2.453125 -1.25 2.453125 -1.28125 2.609375 -1.90625 L 3.3125 -4.65625 L 4.71875 -4.65625 C 4.3125 -2.8125 4.203125 -2.28125 4.203125 -1.4375 C 4.203125 -1.25 4.203125 -0.90625 4.296875 -0.484375 C 4.421875 0.0625 4.5625 0.140625 4.75 0.140625 C 5 0.140625 5.265625 -0.09375 5.265625 -0.34375 C 5.265625 -0.40625 5.265625 -0.4375 5.1875 -0.609375 C 4.828125 -1.515625 4.828125 -2.328125 4.828125 -2.671875 C 4.828125 -3.34375 4.90625 -4.015625 5.046875 -4.65625 L 6.46875 -4.65625 C 6.640625 -4.65625 7.09375 -4.65625 7.09375 -5.09375 Z M 7.09375 -5.09375 "/>
+</g>
+<g id="fig-iqa-model-0-glyph-5-5">
+<path d="M 5.359375 -4.953125 C 5.359375 -5.1875 4.59375 -5.65625 3.75 -5.65625 C 2.3125 -5.65625 0.96875 -4.828125 0.96875 -3.875 C 0.96875 -3.34375 1.40625 -3.03125 1.46875 -2.984375 C 0.71875 -2.578125 0.328125 -1.875 0.328125 -1.296875 C 0.328125 -0.484375 1.03125 0.28125 2.359375 0.28125 C 4.015625 0.28125 4.71875 -0.828125 4.71875 -1.015625 C 4.71875 -1.09375 4.65625 -1.140625 4.578125 -1.140625 C 4.515625 -1.140625 4.46875 -1.09375 4.453125 -1.046875 C 4.28125 -0.765625 3.96875 -0.296875 2.46875 -0.296875 C 1.71875 -0.296875 0.65625 -0.484375 0.65625 -1.375 C 0.65625 -1.796875 1 -2.46875 1.765625 -2.84375 C 2.171875 -2.65625 2.53125 -2.65625 2.84375 -2.65625 C 3.15625 -2.65625 3.84375 -2.65625 3.84375 -3.046875 C 3.84375 -3.34375 3.40625 -3.390625 2.9375 -3.390625 C 2.671875 -3.390625 2.234375 -3.359375 1.78125 -3.15625 C 1.484375 -3.296875 1.28125 -3.53125 1.28125 -3.875 C 1.28125 -4.640625 2.5 -5.09375 3.625 -5.09375 C 3.828125 -5.09375 4.28125 -5.09375 4.78125 -4.734375 C 4.90625 -4.640625 4.9375 -4.609375 5.03125 -4.609375 C 5.1875 -4.609375 5.359375 -4.78125 5.359375 -4.953125 Z M 3.53125 -3.03125 C 3.34375 -2.953125 3.3125 -2.9375 2.84375 -2.9375 C 2.5625 -2.9375 2.40625 -2.9375 2.171875 -3 C 2.46875 -3.09375 2.71875 -3.109375 2.9375 -3.109375 C 3.25 -3.109375 3.296875 -3.09375 3.53125 -3.03125 Z M 3.53125 -3.03125 "/>
+</g>
+<g id="fig-iqa-model-0-glyph-5-6">
+<path d="M 2.40625 -3.125 C 2.40625 -3.484375 2.09375 -3.78125 1.734375 -3.78125 C 1.375 -3.78125 1.078125 -3.484375 1.078125 -3.125 C 1.078125 -2.765625 1.375 -2.46875 1.734375 -2.46875 C 2.09375 -2.46875 2.40625 -2.765625 2.40625 -3.125 Z M 2.40625 -3.125 "/>
+</g>
+<g id="fig-iqa-model-0-glyph-5-7">
+<path d="M 9.03125 -8.421875 C 9.03125 -8.53125 8.96875 -8.53125 8.71875 -8.53125 L 3.453125 -8.53125 C 3.15625 -8.53125 3.140625 -8.53125 3.0625 -8.28125 L 2.375 -6.03125 C 2.34375 -5.96875 2.34375 -5.859375 2.34375 -5.859375 C 2.34375 -5.859375 2.34375 -5.71875 2.484375 -5.71875 C 2.59375 -5.71875 2.625 -5.8125 2.65625 -5.84375 C 3.125 -7.328125 3.78125 -8.15625 5.71875 -8.15625 L 7.765625 -8.15625 L 0.78125 -0.34375 C 0.78125 -0.34375 0.71875 -0.15625 0.71875 -0.109375 C 0.71875 0 0.8125 0 1.03125 0 L 6.46875 0 C 6.78125 0 6.78125 -0.015625 6.859375 -0.25 L 7.75 -3.015625 C 7.765625 -3.0625 7.796875 -3.15625 7.796875 -3.203125 C 7.796875 -3.265625 7.75 -3.34375 7.640625 -3.34375 C 7.53125 -3.34375 7.515625 -3.28125 7.421875 -3.03125 C 6.875 -1.328125 6.28125 -0.421875 4.15625 -0.421875 L 2.015625 -0.421875 L 9 -8.234375 C 9.015625 -8.28125 9.03125 -8.34375 9.03125 -8.421875 Z M 9.03125 -8.421875 "/>
+</g>
+<g id="fig-iqa-model-0-glyph-5-8">
+<path d="M 5.5625 -9.125 C 5.5625 -9.265625 5.453125 -9.375 5.3125 -9.375 C 5.203125 -9.375 5.109375 -9.3125 5.078125 -9.21875 L 0.71875 2.78125 C 0.703125 2.8125 0.703125 2.84375 0.703125 2.875 C 0.703125 3.015625 0.8125 3.125 0.953125 3.125 C 1.0625 3.125 1.15625 3.0625 1.1875 2.96875 L 5.546875 -9.03125 C 5.5625 -9.0625 5.5625 -9.09375 5.5625 -9.125 Z M 5.5625 -9.125 "/>
+</g>
+<g id="fig-iqa-model-0-glyph-5-9">
+<path d="M 9.03125 -4.34375 C 9.03125 -4.46875 8.90625 -4.59375 8.78125 -4.59375 L 0.953125 -4.59375 C 0.8125 -4.59375 0.703125 -4.46875 0.703125 -4.34375 C 0.703125 -4.203125 0.8125 -4.09375 0.953125 -4.09375 L 8.78125 -4.09375 C 8.90625 -4.09375 9.03125 -4.203125 9.03125 -4.34375 Z M 9.03125 -1.90625 C 9.03125 -2.046875 8.90625 -2.15625 8.78125 -2.15625 L 0.953125 -2.15625 C 0.8125 -2.15625 0.703125 -2.046875 0.703125 -1.90625 C 0.703125 -1.78125 0.8125 -1.65625 0.953125 -1.65625 L 8.78125 -1.65625 C 8.90625 -1.65625 9.03125 -1.78125 9.03125 -1.90625 Z M 9.03125 -1.90625 "/>
+</g>
+<g id="fig-iqa-model-0-glyph-5-10">
+<path d="M 9.25 -5.453125 C 9.25 -7.46875 7.921875 -8.8125 6.0625 -8.8125 C 3.359375 -8.8125 0.609375 -5.96875 0.609375 -3.0625 C 0.609375 -0.984375 2.015625 0.28125 3.8125 0.28125 C 6.46875 0.28125 9.25 -2.46875 9.25 -5.453125 Z M 8.140625 -5.9375 C 8.140625 -5.03125 7.796875 -3.09375 6.5625 -1.546875 C 5.96875 -0.78125 4.9375 -0.046875 3.890625 -0.046875 C 2.65625 -0.046875 1.78125 -1.0625 1.78125 -2.71875 C 1.78125 -3.265625 1.953125 -5.09375 2.90625 -6.546875 C 3.78125 -7.84375 5 -8.5 5.984375 -8.5 C 7.015625 -8.5 8.140625 -7.796875 8.140625 -5.9375 Z M 8.140625 -5.9375 "/>
+</g>
+<g id="fig-iqa-model-0-glyph-5-11">
+<path d="M 4.15625 2.96875 C 4.15625 2.9375 4.125 2.90625 4.09375 2.875 C 2.796875 1.90625 1.9375 -0.59375 1.9375 -2.59375 L 1.9375 -3.65625 C 1.9375 -5.65625 2.796875 -8.15625 4.09375 -9.125 C 4.125 -9.15625 4.15625 -9.1875 4.15625 -9.21875 C 4.15625 -9.28125 4.09375 -9.34375 4.03125 -9.34375 C 4 -9.34375 3.96875 -9.34375 3.953125 -9.328125 C 2.578125 -8.28125 1.265625 -5.78125 1.265625 -3.65625 L 1.265625 -2.59375 C 1.265625 -0.46875 2.578125 2.03125 3.953125 3.078125 C 3.96875 3.09375 4 3.09375 4.03125 3.09375 C 4.09375 3.09375 4.15625 3.03125 4.15625 2.96875 Z M 4.15625 2.96875 "/>
+</g>
+<g id="fig-iqa-model-0-glyph-5-12">
+<path d="M 5.234375 0 L 5.234375 -0.390625 L 4.84375 -0.390625 C 3.71875 -0.390625 3.671875 -0.53125 3.671875 -0.984375 L 3.671875 -8 C 3.671875 -8.296875 3.671875 -8.328125 3.390625 -8.328125 C 2.609375 -7.53125 1.515625 -7.53125 1.109375 -7.53125 L 1.109375 -7.140625 C 1.359375 -7.140625 2.09375 -7.140625 2.75 -7.46875 L 2.75 -0.984375 C 2.75 -0.53125 2.71875 -0.390625 1.59375 -0.390625 L 1.1875 -0.390625 L 1.1875 0 C 1.625 -0.03125 2.71875 -0.03125 3.21875 -0.03125 C 3.71875 -0.03125 4.796875 -0.03125 5.234375 0 Z M 5.234375 0 "/>
+</g>
+<g id="fig-iqa-model-0-glyph-5-13">
+<path d="M 3.59375 -2.59375 L 3.59375 -3.65625 C 3.59375 -5.78125 2.28125 -8.28125 0.90625 -9.328125 C 0.890625 -9.34375 0.859375 -9.34375 0.84375 -9.34375 C 0.78125 -9.34375 0.71875 -9.28125 0.71875 -9.21875 C 0.71875 -9.1875 0.734375 -9.15625 0.765625 -9.125 C 2.0625 -8.15625 2.921875 -5.65625 2.921875 -3.65625 L 2.921875 -2.59375 C 2.921875 -0.59375 2.0625 1.90625 0.765625 2.875 C 0.734375 2.90625 0.71875 2.9375 0.71875 2.96875 C 0.71875 3.03125 0.78125 3.09375 0.84375 3.09375 C 0.859375 3.09375 0.890625 3.09375 0.90625 3.078125 C 2.28125 2.03125 3.59375 -0.46875 3.59375 -2.59375 Z M 3.59375 -2.59375 "/>
+</g>
+<g id="fig-iqa-model-0-glyph-5-14">
+<path d="M 7.078125 -5.71875 C 7.078125 -7.703125 5.90625 -8.953125 4.375 -8.953125 C 2.5625 -8.953125 1.984375 -7.328125 1.984375 -6.96875 C 1.984375 -6.796875 2.09375 -6.53125 2.46875 -6.53125 C 2.875 -6.53125 3.140625 -6.90625 3.140625 -7.203125 C 3.140625 -7.640625 2.75 -7.640625 2.546875 -7.640625 C 3.09375 -8.5625 3.984375 -8.640625 4.34375 -8.640625 C 5.265625 -8.640625 6.140625 -7.984375 6.140625 -6.375 C 6.140625 -5.890625 6.0625 -5.25 5.78125 -4.234375 C 5.65625 -5.015625 5.15625 -5.71875 4.171875 -5.71875 C 3.40625 -5.71875 2.59375 -5.515625 1.625 -4.53125 C 0.59375 -3.5 0.5 -2.34375 0.5 -1.953125 C 0.5 -1.171875 1.046875 0.28125 2.796875 0.28125 C 5.78125 0.28125 7.078125 -3.921875 7.078125 -5.71875 Z M 5.5625 -3.78125 C 5.5625 -2.890625 4.765625 -0.078125 2.84375 -0.078125 C 1.46875 -0.078125 1.46875 -1.359375 1.46875 -1.484375 C 1.46875 -1.828125 1.78125 -3.578125 2.28125 -4.328125 C 2.78125 -5.03125 3.40625 -5.4375 4.171875 -5.4375 C 5.53125 -5.4375 5.5625 -4.03125 5.5625 -3.78125 Z M 5.5625 -3.78125 "/>
+</g>
+<g id="fig-iqa-model-0-glyph-5-15">
+<path d="M 8.46875 -2.03125 L 8.15625 -2.03125 C 8.09375 -1.703125 8.03125 -1.40625 7.921875 -1.109375 C 7.859375 -0.90625 7.828125 -0.8125 7.09375 -0.8125 L 6.09375 -0.8125 C 6.265625 -1.515625 6.65625 -2.109375 7.21875 -2.9375 C 7.796875 -3.828125 8.3125 -4.6875 8.3125 -5.671875 C 8.3125 -7.40625 6.625 -8.8125 4.515625 -8.8125 C 2.359375 -8.8125 0.703125 -7.390625 0.703125 -5.671875 C 0.703125 -4.6875 1.21875 -3.828125 1.796875 -2.9375 C 2.34375 -2.109375 2.75 -1.515625 2.90625 -0.8125 L 1.90625 -0.8125 C 1.1875 -0.8125 1.15625 -0.90625 1.09375 -1.09375 C 0.984375 -1.390625 0.921875 -1.71875 0.859375 -2.03125 L 0.546875 -2.03125 L 0.96875 0 L 2.96875 0 C 3.234375 0 3.28125 0 3.28125 -0.265625 C 3.28125 -1.140625 2.890625 -2.234375 2.59375 -3.03125 C 2.34375 -3.765625 1.984375 -4.75 1.984375 -5.6875 C 1.984375 -7.6875 3.359375 -8.53125 4.5 -8.53125 C 5.703125 -8.53125 7.03125 -7.640625 7.03125 -5.6875 C 7.03125 -4.75 6.6875 -3.796875 6.328125 -2.78125 C 6.140625 -2.25 5.734375 -1.125 5.734375 -0.265625 C 5.734375 0 5.78125 0 6.0625 0 L 8.046875 0 Z M 8.46875 -2.03125 "/>
+</g>
+<g id="fig-iqa-model-0-glyph-6-0">
+<path d="M 3.75 -3.46875 C 3.75 -3.625 3.21875 -3.96875 2.625 -3.96875 C 1.625 -3.96875 0.671875 -3.375 0.671875 -2.71875 C 0.671875 -2.34375 0.984375 -2.125 1.03125 -2.09375 C 0.5 -1.796875 0.234375 -1.3125 0.234375 -0.90625 C 0.234375 -0.34375 0.71875 0.1875 1.65625 0.1875 C 2.8125 0.1875 3.296875 -0.578125 3.296875 -0.703125 C 3.296875 -0.765625 3.25 -0.796875 3.203125 -0.796875 C 3.15625 -0.796875 3.125 -0.765625 3.109375 -0.734375 C 3 -0.53125 2.78125 -0.203125 1.734375 -0.203125 C 1.203125 -0.203125 0.453125 -0.34375 0.453125 -0.96875 C 0.453125 -1.265625 0.703125 -1.71875 1.234375 -1.984375 C 1.515625 -1.859375 1.78125 -1.859375 1.984375 -1.859375 C 2.21875 -1.859375 2.6875 -1.859375 2.6875 -2.140625 C 2.6875 -2.34375 2.390625 -2.375 2.0625 -2.375 C 1.875 -2.375 1.5625 -2.359375 1.25 -2.203125 C 1.046875 -2.3125 0.890625 -2.46875 0.890625 -2.71875 C 0.890625 -3.25 1.75 -3.5625 2.53125 -3.5625 C 2.671875 -3.5625 3 -3.5625 3.34375 -3.3125 C 3.4375 -3.25 3.453125 -3.234375 3.515625 -3.234375 C 3.625 -3.234375 3.75 -3.34375 3.75 -3.46875 Z M 2.46875 -2.125 C 2.34375 -2.0625 2.3125 -2.0625 1.984375 -2.0625 C 1.796875 -2.0625 1.6875 -2.0625 1.515625 -2.09375 C 1.71875 -2.171875 1.90625 -2.171875 2.0625 -2.171875 C 2.28125 -2.171875 2.3125 -2.171875 2.46875 -2.125 Z M 2.46875 -2.125 "/>
+</g>
+<g id="fig-iqa-model-0-glyph-6-1">
+<path d="M 6.3125 -0.171875 C 6.3125 -0.265625 6.21875 -0.265625 6.109375 -0.265625 C 5.5625 -0.265625 5.5625 -0.328125 5.53125 -0.59375 L 5 -6.0625 C 4.984375 -6.234375 4.984375 -6.265625 4.84375 -6.265625 C 4.703125 -6.265625 4.65625 -6.203125 4.609375 -6.109375 L 1.5625 -1 C 1.21875 -0.421875 0.875 -0.296875 0.484375 -0.265625 C 0.390625 -0.265625 0.3125 -0.265625 0.3125 -0.09375 C 0.3125 -0.046875 0.34375 0 0.421875 0 C 0.65625 0 0.921875 -0.03125 1.171875 -0.03125 C 1.46875 -0.03125 1.765625 0 2.046875 0 C 2.09375 0 2.21875 0 2.21875 -0.171875 C 2.21875 -0.265625 2.140625 -0.265625 2.078125 -0.265625 C 1.875 -0.28125 1.65625 -0.359375 1.65625 -0.578125 C 1.65625 -0.6875 1.71875 -0.78125 1.78125 -0.90625 C 1.84375 -1 1.859375 -1 2.453125 -2.015625 L 4.640625 -2.015625 C 4.65625 -1.84375 4.78125 -0.640625 4.78125 -0.5625 C 4.78125 -0.296875 4.328125 -0.265625 4.15625 -0.265625 C 4.03125 -0.265625 3.953125 -0.265625 3.953125 -0.09375 C 3.953125 0 4.0625 0 4.0625 0 C 4.421875 0 4.796875 -0.03125 5.15625 -0.03125 C 5.375 -0.03125 5.9375 0 6.15625 0 C 6.203125 0 6.3125 0 6.3125 -0.171875 Z M 4.625 -2.296875 L 2.609375 -2.296875 L 4.34375 -5.1875 Z M 4.625 -2.296875 "/>
+</g>
+<g id="fig-iqa-model-0-glyph-6-2">
+<path d="M 3.921875 -1.515625 L 3.703125 -1.515625 C 3.671875 -1.265625 3.609375 -0.875 3.515625 -0.75 C 3.453125 -0.671875 2.875 -0.671875 2.6875 -0.671875 L 1.109375 -0.671875 L 2.03125 -1.578125 C 3.40625 -2.78125 3.921875 -3.25 3.921875 -4.125 C 3.921875 -5.125 3.140625 -5.828125 2.078125 -5.828125 C 1.078125 -5.828125 0.4375 -5.015625 0.4375 -4.25 C 0.4375 -3.75 0.875 -3.75 0.90625 -3.75 C 1.046875 -3.75 1.359375 -3.859375 1.359375 -4.21875 C 1.359375 -4.4375 1.203125 -4.671875 0.890625 -4.671875 C 0.828125 -4.671875 0.8125 -4.671875 0.78125 -4.65625 C 0.984375 -5.234375 1.453125 -5.5625 1.953125 -5.5625 C 2.75 -5.5625 3.125 -4.84375 3.125 -4.125 C 3.125 -3.4375 2.6875 -2.734375 2.21875 -2.203125 L 0.53125 -0.328125 C 0.4375 -0.234375 0.4375 -0.203125 0.4375 0 L 3.6875 0 Z M 3.921875 -1.515625 "/>
+</g>
+<g id="fig-iqa-model-0-glyph-7-0">
+<path d="M 4.625 -5.078125 L 4.625 -6.84375 C 4.53125 -6.859375 4.46875 -6.859375 4.40625 -6.859375 C 3.609375 -6.859375 2.90625 -6.34375 2.53125 -5.421875 L 2.53125 -6.75 L 0.78125 -6.75 L 0.78125 0 L 2.53125 0 L 2.53125 -3.59375 C 2.53125 -4.609375 3.046875 -5.125 4.078125 -5.125 C 4.265625 -5.125 4.390625 -5.109375 4.625 -5.078125 Z M 4.625 -5.078125 "/>
+</g>
+<g id="fig-iqa-model-0-glyph-7-1">
+<path d="M 6.828125 0 L 6.828125 -4.53125 C 6.828125 -6.015625 6 -6.859375 4.5625 -6.859375 C 3.65625 -6.859375 3.03125 -6.53125 2.53125 -5.78125 L 2.53125 -6.75 L 0.78125 -6.75 L 0.78125 0 L 2.53125 0 L 2.53125 -4.046875 C 2.53125 -4.84375 3.09375 -5.375 3.953125 -5.375 C 4.703125 -5.375 5.078125 -4.96875 5.078125 -4.15625 L 5.078125 0 Z M 6.828125 0 "/>
+</g>
+<g id="fig-iqa-model-0-glyph-8-0">
+<path d="M 7.28125 -5.78125 C 7.28125 -7.46875 6.328125 -8.390625 4.578125 -8.390625 L 0.875 -8.390625 L 0.875 0 L 2.59375 0 L 2.59375 -2.984375 L 4.75 -2.984375 C 6.296875 -2.984375 7.28125 -4.078125 7.28125 -5.78125 Z M 5.546875 -5.6875 C 5.546875 -4.828125 5.125 -4.421875 4.203125 -4.421875 L 2.59375 -4.421875 L 2.59375 -6.953125 L 4.203125 -6.953125 C 5.125 -6.953125 5.546875 -6.546875 5.546875 -5.6875 Z M 5.546875 -5.6875 "/>
+</g>
+<g id="fig-iqa-model-0-glyph-8-1">
+<path d="M 6.546875 -3.0625 C 6.546875 -5.15625 5.40625 -6.3125 3.46875 -6.3125 C 1.5625 -6.3125 0.40625 -5.140625 0.40625 -3.109375 C 0.40625 -1.0625 1.5625 0.109375 3.46875 0.109375 C 5.359375 0.109375 6.546875 -1.0625 6.546875 -3.0625 Z M 4.9375 -3.078125 C 4.9375 -1.921875 4.328125 -1.203125 3.46875 -1.203125 C 2.59375 -1.203125 2.015625 -1.921875 2.015625 -3.109375 C 2.015625 -4.296875 2.59375 -5.015625 3.46875 -5.015625 C 4.359375 -5.015625 4.9375 -4.296875 4.9375 -3.078125 Z M 4.9375 -3.078125 "/>
+</g>
+<g id="fig-iqa-model-0-glyph-8-2">
+<path d="M 2.375 0 L 2.375 -8.390625 L 0.765625 -8.390625 L 0.765625 0 Z M 2.375 0 "/>
+</g>
+<g id="fig-iqa-model-0-glyph-8-3">
+<path d="M 6.03125 0 L 6.03125 -0.203125 C 5.734375 -0.453125 5.65625 -0.625 5.65625 -0.953125 L 5.65625 -4.40625 C 5.65625 -5.671875 4.796875 -6.3125 3.109375 -6.3125 C 1.4375 -6.3125 0.5625 -5.59375 0.453125 -4.15625 L 2.015625 -4.15625 C 2.09375 -4.8125 2.359375 -5.015625 3.15625 -5.015625 C 3.765625 -5.015625 4.078125 -4.8125 4.078125 -4.390625 C 4.078125 -3.734375 3.59375 -3.8125 2.796875 -3.671875 L 2.15625 -3.546875 C 0.921875 -3.328125 0.328125 -2.8125 0.328125 -1.671875 C 0.328125 -0.46875 1.171875 0.109375 2.203125 0.109375 C 2.890625 0.109375 3.53125 -0.203125 4.09375 -0.78125 C 4.09375 -0.453125 4.125 -0.1875 4.28125 0 Z M 4.078125 -2.65625 C 4.078125 -1.71875 3.625 -1.203125 2.8125 -1.203125 C 2.265625 -1.203125 1.9375 -1.40625 1.9375 -1.859375 C 1.9375 -2.328125 2.1875 -2.5 2.859375 -2.640625 L 3.40625 -2.734375 C 3.828125 -2.8125 3.90625 -2.84375 4.078125 -2.9375 Z M 4.078125 -2.65625 "/>
+</g>
+<g id="fig-iqa-model-0-glyph-8-4">
+<path d="M 4.25 -4.671875 L 4.25 -6.296875 C 4.15625 -6.3125 4.109375 -6.3125 4.0625 -6.3125 C 3.328125 -6.3125 2.671875 -5.828125 2.328125 -4.984375 L 2.328125 -6.203125 L 0.71875 -6.203125 L 0.71875 0 L 2.328125 0 L 2.328125 -3.296875 C 2.328125 -4.25 2.8125 -4.71875 3.75 -4.71875 C 3.921875 -4.71875 4.03125 -4.703125 4.25 -4.671875 Z M 4.25 -4.671875 "/>
+</g>
+<g id="fig-iqa-model-0-glyph-8-5">
+<path d="M 5.375 0 L 5.375 -1.296875 L 2.234375 -1.296875 L 5.28125 -4.90625 L 5.28125 -6.203125 L 0.453125 -6.203125 L 0.453125 -4.90625 L 3.3125 -4.90625 L 0.234375 -1.296875 L 0.234375 0 Z M 5.375 0 "/>
+</g>
+<g id="fig-iqa-model-0-glyph-8-6">
+<path d="M 6.03125 -2.875 C 6.03125 -5.015625 4.953125 -6.3125 3.125 -6.3125 C 1.34375 -6.3125 0.25 -5.109375 0.25 -3.03125 C 0.25 -1.03125 1.328125 0.109375 3.09375 0.109375 C 4.484375 0.109375 5.609375 -0.53125 5.96875 -1.75 L 4.375 -1.75 C 4.25 -1.296875 3.734375 -1.125 3.15625 -1.125 C 2.390625 -1.125 1.90625 -1.46875 1.859375 -2.671875 L 6.03125 -2.671875 Z M 4.359375 -3.75 L 1.890625 -3.75 C 1.984375 -4.609375 2.390625 -5.078125 3.109375 -5.078125 C 3.796875 -5.078125 4.28125 -4.640625 4.359375 -3.75 Z M 4.359375 -3.75 "/>
+</g>
+<g id="fig-iqa-model-0-glyph-8-7">
+<path d="M 3.421875 -2.375 L 3.421875 -3.9375 L 0.296875 -3.9375 L 0.296875 -2.375 Z M 3.421875 -2.375 "/>
+</g>
+<g id="fig-iqa-model-0-glyph-8-8">
+<path d="M 3.59375 -5.015625 L 3.59375 -6.078125 L 2.640625 -6.078125 L 2.640625 -6.6875 C 2.640625 -7.015625 2.78125 -7.171875 3.078125 -7.171875 C 3.21875 -7.171875 3.40625 -7.171875 3.546875 -7.140625 L 3.546875 -8.34375 C 3.25 -8.375 2.84375 -8.390625 2.625 -8.390625 C 1.546875 -8.390625 1.03125 -7.875 1.03125 -6.828125 L 1.03125 -6.078125 L 0.15625 -6.078125 L 0.15625 -5.015625 L 1.03125 -5.015625 L 1.03125 0 L 2.640625 0 L 2.640625 -5.015625 Z M 6.203125 0 L 6.203125 -8.390625 L 4.59375 -8.390625 L 4.59375 0 Z M 6.203125 0 "/>
+</g>
+<g id="fig-iqa-model-0-glyph-8-9">
+<path d="M 6.21875 0 L 6.21875 -6.203125 L 4.609375 -6.203125 L 4.609375 -2.484375 C 4.609375 -1.75 4.09375 -1.265625 3.3125 -1.265625 C 2.625 -1.265625 2.28125 -1.640625 2.28125 -2.375 L 2.28125 -6.203125 L 0.671875 -6.203125 L 0.671875 -2.046875 C 0.671875 -0.671875 1.421875 0.109375 2.75 0.109375 C 3.59375 0.109375 4.15625 -0.203125 4.609375 -0.8125 L 4.609375 0 Z M 6.21875 0 "/>
+</g>
+<g id="fig-iqa-model-0-glyph-8-10">
+<path d="M 6.15625 0 L 4.078125 -3.125 L 6.109375 -6.203125 L 4.171875 -6.203125 L 3.171875 -4.328125 L 2.15625 -6.203125 L 0.234375 -6.203125 L 2.25 -3.125 L 0.1875 0 L 2.109375 0 L 3.171875 -1.9375 L 4.21875 0 Z M 6.15625 0 "/>
+</g>
+<g id="fig-iqa-model-0-glyph-8-11">
+<path d="M 5.984375 -1.84375 L 5.984375 -1.921875 C 5.984375 -2.640625 5.578125 -3.15625 4.765625 -3.40625 L 2.71875 -3.984375 C 2.28125 -4.109375 2.15625 -4.21875 2.15625 -4.46875 C 2.15625 -4.8125 2.53125 -5.046875 3.09375 -5.046875 C 3.859375 -5.046875 4.25 -4.765625 4.25 -4.203125 L 5.8125 -4.203125 C 5.78125 -5.515625 4.765625 -6.3125 3.109375 -6.3125 C 1.53125 -6.3125 0.546875 -5.515625 0.546875 -4.25 C 0.546875 -3.484375 0.765625 -3.078125 1.90625 -2.71875 L 3.828125 -2.109375 C 4.234375 -1.984375 4.375 -1.859375 4.375 -1.6875 C 4.375 -1.3125 3.921875 -1.15625 3.171875 -1.15625 C 2.4375 -1.15625 2.046875 -1.296875 1.90625 -1.96875 L 0.328125 -1.96875 C 0.375 -0.609375 1.375 0.109375 3.265625 0.109375 C 5.015625 0.109375 5.984375 -0.59375 5.984375 -1.84375 Z M 5.984375 -1.84375 "/>
+</g>
+<g id="fig-iqa-model-0-glyph-8-12">
+<path d="M 3.59375 -5.015625 L 3.59375 -6.078125 L 2.640625 -6.078125 L 2.640625 -6.6875 C 2.640625 -7.015625 2.78125 -7.171875 3.078125 -7.171875 C 3.21875 -7.171875 3.40625 -7.171875 3.546875 -7.140625 L 3.546875 -8.34375 C 3.25 -8.375 2.84375 -8.390625 2.625 -8.390625 C 1.546875 -8.390625 1.03125 -7.875 1.03125 -6.828125 L 1.03125 -6.078125 L 0.15625 -6.078125 L 0.15625 -5.015625 L 1.03125 -5.015625 L 1.03125 0 L 2.640625 0 L 2.640625 -5.015625 Z M 3.59375 -5.015625 "/>
+</g>
+<g id="fig-iqa-model-0-glyph-8-13">
+<path d="M 6 -2.15625 L 4.46875 -2.15625 C 4.25 -1.5 3.9375 -1.203125 3.3125 -1.203125 C 2.5 -1.203125 2 -1.84375 2 -3.0625 C 2 -4.203125 2.296875 -5.015625 3.3125 -5.015625 C 3.96875 -5.015625 4.28125 -4.703125 4.46875 -3.890625 L 6 -3.890625 C 5.890625 -5.40625 4.875 -6.3125 3.328125 -6.3125 C 1.46875 -6.3125 0.390625 -5.171875 0.390625 -3.0625 C 0.390625 -1.015625 1.453125 0.109375 3.296875 0.109375 C 4.8125 0.109375 5.859375 -0.828125 6 -2.15625 Z M 6 -2.15625 "/>
+</g>
+<g id="fig-iqa-model-0-glyph-8-14">
+<path d="M 3.484375 2.296875 C 2.265625 -0.0625 1.875 -1.359375 1.875 -3.046875 C 1.875 -4.71875 2.265625 -6.03125 3.484375 -8.390625 L 2.328125 -8.390625 C 1.015625 -6.390625 0.453125 -4.8125 0.453125 -3.046875 C 0.453125 -1.28125 1.015625 0.3125 2.328125 2.296875 Z M 3.484375 2.296875 "/>
+</g>
+<g id="fig-iqa-model-0-glyph-8-15">
+<path d="M 3.28125 -3.03125 C 3.28125 -4.8125 2.71875 -6.390625 1.40625 -8.390625 L 0.25 -8.390625 C 1.46875 -6.015625 1.859375 -4.71875 1.859375 -3.03125 C 1.859375 -1.359375 1.46875 -0.046875 0.25 2.296875 L 1.40625 2.296875 C 2.71875 0.3125 3.28125 -1.28125 3.28125 -3.03125 Z M 3.28125 -3.03125 "/>
+</g>
+<g id="fig-iqa-model-0-glyph-8-16">
+<path d="M 7.171875 0 L 7.171875 -1.4375 L 2.640625 -1.4375 L 2.640625 -3.609375 L 6.640625 -3.609375 L 6.640625 -5.046875 L 2.640625 -5.046875 L 2.640625 -6.953125 L 6.96875 -6.953125 L 6.96875 -8.390625 L 0.90625 -8.390625 L 0.90625 0 Z M 7.171875 0 "/>
+</g>
+<g id="fig-iqa-model-0-glyph-8-17">
+<path d="M 3.46875 0 L 3.46875 -1.125 C 3.296875 -1.109375 3.203125 -1.09375 3.09375 -1.09375 C 2.671875 -1.09375 2.5625 -1.21875 2.5625 -1.765625 L 2.5625 -5.015625 L 3.46875 -5.015625 L 3.46875 -6.078125 L 2.5625 -6.078125 L 2.5625 -7.75 L 0.953125 -7.75 L 0.953125 -6.078125 L 0.15625 -6.078125 L 0.15625 -5.015625 L 0.953125 -5.015625 L 0.953125 -1.328125 C 0.953125 -0.359375 1.46875 0.046875 2.53125 0.046875 C 2.890625 0.046875 3.171875 0.015625 3.46875 0 Z M 3.46875 0 "/>
+</g>
+<g id="fig-iqa-model-0-glyph-8-18">
+<path d="M 2.375 0 L 2.375 -6.203125 L 0.765625 -6.203125 L 0.765625 0 Z M 2.40625 -6.953125 L 2.40625 -8.5625 L 0.796875 -8.5625 L 0.796875 -6.953125 Z M 2.40625 -6.953125 "/>
+</g>
+<g id="fig-iqa-model-0-glyph-8-19">
+<path d="M 3.59375 -5.015625 L 3.59375 -6.078125 L 2.640625 -6.078125 L 2.640625 -6.6875 C 2.640625 -7.015625 2.78125 -7.171875 3.078125 -7.171875 C 3.21875 -7.171875 3.40625 -7.171875 3.546875 -7.140625 L 3.546875 -8.34375 C 3.25 -8.375 2.84375 -8.390625 2.625 -8.390625 C 1.546875 -8.390625 1.03125 -7.875 1.03125 -6.828125 L 1.03125 -6.078125 L 0.15625 -6.078125 L 0.15625 -5.015625 L 1.03125 -5.015625 L 1.03125 0 L 2.640625 0 L 2.640625 -5.015625 Z M 6.203125 0 L 6.203125 -6.203125 L 4.59375 -6.203125 L 4.59375 0 Z M 6.203125 -6.953125 L 6.203125 -8.5625 L 4.59375 -8.5625 L 4.59375 -6.953125 Z M 6.203125 -6.953125 "/>
+</g>
+<g id="fig-iqa-model-0-glyph-8-20">
+<path d="M 6.265625 0 L 6.265625 -8.390625 L 4.65625 -8.390625 L 4.65625 -5.40625 C 4.25 -6.03125 3.71875 -6.3125 2.9375 -6.3125 C 1.453125 -6.3125 0.328125 -4.96875 0.328125 -3.09375 C 0.328125 -1.328125 1.296875 0.109375 2.9375 0.109375 C 3.71875 0.109375 4.25 -0.1875 4.65625 -0.71875 L 4.65625 0 Z M 4.65625 -3.078125 C 4.65625 -1.9375 4.109375 -1.234375 3.296875 -1.234375 C 2.5 -1.234375 1.9375 -1.953125 1.9375 -3.09375 C 1.9375 -4.25 2.5 -4.96875 3.296875 -4.96875 C 4.109375 -4.96875 4.65625 -4.25 4.65625 -3.078125 Z M 4.65625 -3.078125 "/>
+</g>
+<g id="fig-iqa-model-0-glyph-9-0">
+<path d="M 6.515625 -5.25 C 6.515625 -7.078125 5.4375 -8.234375 4.03125 -8.234375 C 2.359375 -8.234375 1.828125 -6.734375 1.828125 -6.421875 C 1.828125 -6.25 1.921875 -6.015625 2.265625 -6.015625 C 2.640625 -6.015625 2.890625 -6.359375 2.890625 -6.625 C 2.890625 -7.03125 2.53125 -7.03125 2.34375 -7.03125 C 2.859375 -7.875 3.671875 -7.953125 4 -7.953125 C 4.84375 -7.953125 5.640625 -7.34375 5.640625 -5.859375 C 5.640625 -5.421875 5.578125 -4.828125 5.328125 -3.90625 C 5.203125 -4.609375 4.734375 -5.25 3.84375 -5.25 C 3.140625 -5.25 2.390625 -5.078125 1.5 -4.171875 C 0.546875 -3.21875 0.453125 -2.15625 0.453125 -1.796875 C 0.453125 -1.078125 0.96875 0.25 2.578125 0.25 C 5.3125 0.25 6.515625 -3.609375 6.515625 -5.25 Z M 5.125 -3.484375 C 5.125 -2.65625 4.375 -0.0625 2.609375 -0.0625 C 1.34375 -0.0625 1.34375 -1.25 1.34375 -1.375 C 1.34375 -1.671875 1.640625 -3.28125 2.109375 -3.984375 C 2.5625 -4.640625 3.125 -5 3.84375 -5 C 5.09375 -5 5.125 -3.71875 5.125 -3.484375 Z M 5.125 -3.484375 "/>
+</g>
+<g id="fig-iqa-model-0-glyph-9-1">
+<path d="M 7.78125 -1.859375 L 7.5 -1.859375 C 7.4375 -1.5625 7.390625 -1.296875 7.296875 -1.03125 C 7.234375 -0.84375 7.203125 -0.75 6.53125 -0.75 L 5.609375 -0.75 C 5.765625 -1.390625 6.125 -1.9375 6.640625 -2.703125 C 7.171875 -3.515625 7.640625 -4.3125 7.640625 -5.21875 C 7.640625 -6.8125 6.09375 -8.109375 4.15625 -8.109375 C 2.171875 -8.109375 0.640625 -6.796875 0.640625 -5.21875 C 0.640625 -4.3125 1.109375 -3.515625 1.65625 -2.703125 C 2.15625 -1.9375 2.53125 -1.390625 2.671875 -0.75 L 1.765625 -0.75 C 1.09375 -0.75 1.0625 -0.84375 1 -1.015625 C 0.90625 -1.28125 0.84375 -1.578125 0.796875 -1.859375 L 0.5 -1.859375 L 0.890625 0 L 2.71875 0 C 2.984375 0 3.015625 0 3.015625 -0.234375 C 3.015625 -1.046875 2.65625 -2.0625 2.390625 -2.796875 C 2.15625 -3.46875 1.828125 -4.375 1.828125 -5.234375 C 1.828125 -7.078125 3.09375 -7.859375 4.140625 -7.859375 C 5.25 -7.859375 6.46875 -7.03125 6.46875 -5.234375 C 6.46875 -4.375 6.15625 -3.5 5.8125 -2.546875 C 5.640625 -2.0625 5.28125 -1.03125 5.28125 -0.234375 C 5.28125 0 5.3125 0 5.578125 0 L 7.40625 0 Z M 7.78125 -1.859375 "/>
+</g>
+<g id="fig-iqa-model-0-glyph-9-2">
+<path d="M 9.03125 -7.765625 C 9.03125 -7.859375 8.953125 -7.859375 8.78125 -7.859375 L 0.796875 -7.859375 C 0.609375 -7.859375 0.546875 -7.859375 0.546875 -7.765625 C 0.546875 -7.765625 0.546875 -7.734375 0.59375 -7.625 L 4.484375 0.171875 C 4.5625 0.328125 4.59375 0.375 4.78125 0.375 C 4.984375 0.375 5 0.328125 5.078125 0.171875 L 8.96875 -7.625 C 9.03125 -7.734375 9.03125 -7.765625 9.03125 -7.765625 Z M 8.28125 -7.03125 L 5.125 -0.703125 L 1.953125 -7.03125 Z M 8.28125 -7.03125 "/>
+</g>
+<g id="fig-iqa-model-0-glyph-9-3">
+<path d="M 5.765625 -3.203125 C 5.765625 -4.421875 5.015625 -5.078125 4.171875 -5.078125 C 3.0625 -5.078125 1.84375 -3.9375 1.5 -2.53125 L 0.375 1.984375 C 0.34375 2.125 0.34375 2.171875 0.34375 2.171875 C 0.34375 2.34375 0.46875 2.484375 0.671875 2.484375 C 0.90625 2.484375 1.046875 2.28125 1.0625 2.25 C 1.125 2.140625 1.5 0.59375 1.8125 -0.640625 C 2.03125 -0.1875 2.40625 0.125 2.9375 0.125 C 4.296875 0.125 5.765625 -1.5 5.765625 -3.203125 Z M 4.9375 -3.703125 C 4.9375 -3.078125 4.609375 -1.78125 4.296875 -1.21875 C 3.921875 -0.5 3.375 -0.125 2.9375 -0.125 C 2.125 -0.125 1.9375 -1.046875 1.9375 -1.15625 C 1.9375 -1.203125 2 -1.421875 2.03125 -1.578125 C 2.359375 -2.859375 2.46875 -3.28125 2.71875 -3.734375 C 3.21875 -4.578125 3.796875 -4.828125 4.15625 -4.828125 C 4.578125 -4.828125 4.9375 -4.5 4.9375 -3.703125 Z M 4.9375 -3.703125 "/>
+</g>
+<g id="fig-iqa-model-0-glyph-9-4">
+<path d="M 2.203125 -2.875 C 2.203125 -3.203125 1.9375 -3.484375 1.59375 -3.484375 C 1.265625 -3.484375 0.984375 -3.203125 0.984375 -2.875 C 0.984375 -2.546875 1.265625 -2.265625 1.59375 -2.265625 C 1.9375 -2.265625 2.203125 -2.546875 2.203125 -2.875 Z M 2.203125 -2.875 "/>
+</g>
+<g id="fig-iqa-model-0-glyph-9-5">
+<path d="M 8.296875 -3.984375 C 8.296875 -4.109375 8.203125 -4.21875 8.078125 -4.21875 L 0.875 -4.21875 C 0.75 -4.21875 0.640625 -4.109375 0.640625 -3.984375 C 0.640625 -3.859375 0.75 -3.765625 0.875 -3.765625 L 8.078125 -3.765625 C 8.203125 -3.765625 8.296875 -3.859375 8.296875 -3.984375 Z M 8.296875 -1.765625 C 8.296875 -1.890625 8.203125 -1.984375 8.078125 -1.984375 L 0.875 -1.984375 C 0.75 -1.984375 0.640625 -1.890625 0.640625 -1.765625 C 0.640625 -1.640625 0.75 -1.53125 0.875 -1.53125 L 8.078125 -1.53125 C 8.203125 -1.53125 8.296875 -1.640625 8.296875 -1.765625 Z M 8.296875 -1.765625 "/>
+</g>
+<g id="fig-iqa-model-0-glyph-9-6">
+<path d="M 5.296875 -3.6875 C 5.296875 -4.59375 5.234375 -5.515625 4.828125 -6.375 C 4.296875 -7.46875 3.359375 -7.65625 2.875 -7.65625 C 2.1875 -7.65625 1.34375 -7.359375 0.875 -6.296875 C 0.5 -5.5 0.453125 -4.59375 0.453125 -3.6875 C 0.453125 -2.8125 0.5 -1.78125 0.96875 -0.90625 C 1.453125 0.015625 2.296875 0.25 2.859375 0.25 C 3.484375 0.25 4.359375 0.015625 4.859375 -1.078125 C 5.234375 -1.875 5.296875 -2.765625 5.296875 -3.6875 Z M 4.328125 -3.8125 C 4.328125 -2.953125 4.328125 -2.171875 4.203125 -1.4375 C 4.03125 -0.34375 3.375 0 2.859375 0 C 2.421875 0 1.734375 -0.28125 1.53125 -1.390625 C 1.40625 -2.078125 1.40625 -3.140625 1.40625 -3.8125 C 1.40625 -4.546875 1.40625 -5.3125 1.5 -5.9375 C 1.71875 -7.296875 2.578125 -7.40625 2.859375 -7.40625 C 3.25 -7.40625 4 -7.203125 4.21875 -6.0625 C 4.328125 -5.421875 4.328125 -4.546875 4.328125 -3.8125 Z M 4.328125 -3.8125 "/>
+</g>
+<g id="fig-iqa-model-0-glyph-9-7">
+<path d="M 8.296875 -1.765625 C 8.296875 -1.890625 8.203125 -1.984375 8.078125 -1.984375 L 4.390625 -1.984375 L 5.03125 -3.765625 L 8.078125 -3.765625 C 8.203125 -3.765625 8.296875 -3.859375 8.296875 -3.984375 C 8.296875 -4.109375 8.203125 -4.21875 8.078125 -4.21875 L 5.203125 -4.21875 L 6.609375 -8.078125 C 6.625 -8.109375 6.640625 -8.140625 6.640625 -8.171875 C 6.640625 -8.296875 6.53125 -8.390625 6.40625 -8.390625 C 6.296875 -8.390625 6.203125 -8.34375 6.1875 -8.25 L 4.71875 -4.21875 L 0.875 -4.21875 C 0.75 -4.21875 0.640625 -4.109375 0.640625 -3.984375 C 0.640625 -3.859375 0.75 -3.765625 0.875 -3.765625 L 4.546875 -3.765625 L 3.90625 -1.984375 L 0.875 -1.984375 C 0.75 -1.984375 0.640625 -1.890625 0.640625 -1.765625 C 0.640625 -1.640625 0.75 -1.53125 0.875 -1.53125 L 3.734375 -1.53125 L 2.328125 2.328125 C 2.328125 2.359375 2.328125 2.390625 2.328125 2.421875 C 2.328125 2.546875 2.421875 2.640625 2.546875 2.640625 C 2.640625 2.640625 2.734375 2.59375 2.765625 2.5 L 4.234375 -1.53125 L 8.078125 -1.53125 C 8.203125 -1.53125 8.296875 -1.640625 8.296875 -1.765625 Z M 8.296875 -1.765625 "/>
+</g>
+<g id="fig-iqa-model-0-glyph-9-8">
+<path d="M 10.796875 -2.875 C 10.796875 -2.9375 10.75 -3 10.6875 -3.03125 C 9.859375 -3.25 9.15625 -3.71875 8.53125 -4.25 C 8.03125 -4.703125 7.59375 -5.25 7.296875 -5.859375 C 7.25 -5.9375 7.171875 -5.984375 7.078125 -5.984375 C 6.953125 -5.984375 6.859375 -5.875 6.859375 -5.75 C 6.859375 -5.71875 6.859375 -5.6875 6.875 -5.640625 C 7.15625 -5.125 7.5 -4.640625 7.90625 -4.21875 L 0.921875 -4.21875 C 0.796875 -4.21875 0.6875 -4.109375 0.6875 -3.984375 C 0.6875 -3.859375 0.796875 -3.765625 0.921875 -3.765625 L 8.40625 -3.765625 C 8.859375 -3.390625 9.375 -3.09375 9.921875 -2.875 C 9.375 -2.65625 8.859375 -2.359375 8.40625 -1.984375 L 0.921875 -1.984375 C 0.796875 -1.984375 0.6875 -1.890625 0.6875 -1.765625 C 0.6875 -1.640625 0.796875 -1.53125 0.921875 -1.53125 L 7.90625 -1.53125 C 7.5 -1.109375 7.15625 -0.625 6.875 -0.109375 C 6.859375 -0.0625 6.859375 -0.03125 6.859375 0 C 6.859375 0.125 6.953125 0.234375 7.078125 0.234375 C 7.171875 0.234375 7.25 0.1875 7.296875 0.109375 C 7.59375 -0.5 8.03125 -1.046875 8.53125 -1.5 C 9.15625 -2.03125 9.859375 -2.5 10.6875 -2.71875 C 10.75 -2.75 10.796875 -2.8125 10.796875 -2.875 Z M 10.796875 -2.875 "/>
+</g>
+<g id="fig-iqa-model-0-glyph-9-9">
+<path d="M 9.03125 -0.09375 C 9.03125 -0.09375 9.03125 -0.125 8.96875 -0.234375 L 5.078125 -8.03125 C 5 -8.171875 4.984375 -8.234375 4.78125 -8.234375 C 4.59375 -8.234375 4.5625 -8.171875 4.484375 -8.03125 L 0.59375 -0.234375 C 0.546875 -0.125 0.546875 -0.09375 0.546875 -0.09375 C 0.546875 0 0.609375 0 0.796875 0 L 8.78125 0 C 8.953125 0 9.03125 0 9.03125 -0.09375 Z M 7.515625 -0.875 L 1.3125 -0.875 L 4.421875 -7.078125 Z M 7.515625 -0.875 "/>
+</g>
+<g id="fig-iqa-model-0-glyph-9-10">
+<path d="M 8.84375 -7.71875 C 8.84375 -7.8125 8.78125 -7.859375 8.6875 -7.859375 C 8.390625 -7.859375 8.0625 -7.8125 7.75 -7.8125 C 7.375 -7.8125 6.984375 -7.859375 6.609375 -7.859375 C 6.546875 -7.859375 6.390625 -7.859375 6.390625 -7.640625 C 6.390625 -7.515625 6.5 -7.5 6.578125 -7.5 C 6.890625 -7.46875 7.109375 -7.359375 7.109375 -7.125 C 7.109375 -6.953125 6.9375 -6.6875 6.9375 -6.6875 L 3.40625 -1.0625 L 2.625 -7.15625 C 2.625 -7.34375 2.890625 -7.5 3.421875 -7.5 C 3.578125 -7.5 3.703125 -7.5 3.703125 -7.734375 C 3.703125 -7.828125 3.609375 -7.859375 3.546875 -7.859375 C 3.078125 -7.859375 2.59375 -7.8125 2.109375 -7.8125 C 1.90625 -7.8125 1.6875 -7.828125 1.484375 -7.828125 C 1.28125 -7.828125 1.0625 -7.859375 0.859375 -7.859375 C 0.78125 -7.859375 0.640625 -7.859375 0.640625 -7.640625 C 0.640625 -7.5 0.75 -7.5 0.9375 -7.5 C 1.578125 -7.5 1.59375 -7.390625 1.625 -7.109375 L 2.53125 -0.015625 C 2.5625 0.21875 2.609375 0.25 2.765625 0.25 C 2.9375 0.25 2.984375 0.203125 3.078125 0.046875 L 7.21875 -6.546875 C 7.78125 -7.4375 8.265625 -7.46875 8.6875 -7.5 C 8.828125 -7.515625 8.84375 -7.71875 8.84375 -7.71875 Z M 8.84375 -7.71875 "/>
+</g>
+<g id="fig-iqa-model-0-glyph-10-0">
+<path d="M 6.515625 -0.171875 C 6.515625 -0.296875 6.421875 -0.296875 6.296875 -0.296875 C 5.828125 -0.296875 5.8125 -0.359375 5.78125 -0.546875 L 5.078125 -5.515625 C 5.046875 -5.6875 5.03125 -5.734375 4.890625 -5.734375 C 4.734375 -5.734375 4.6875 -5.671875 4.609375 -5.546875 L 1.65625 -0.96875 C 1.375 -0.53125 1.125 -0.328125 0.640625 -0.296875 C 0.5625 -0.28125 0.453125 -0.28125 0.453125 -0.125 C 0.453125 -0.03125 0.53125 0 0.578125 0 C 0.78125 0 1.046875 -0.03125 1.265625 -0.03125 C 1.515625 -0.03125 1.84375 0 2.09375 0 C 2.125 0 2.25 0 2.25 -0.171875 C 2.25 -0.28125 2.15625 -0.296875 2.109375 -0.296875 C 2.046875 -0.296875 1.765625 -0.3125 1.765625 -0.53125 C 1.765625 -0.625 1.84375 -0.765625 1.890625 -0.84375 L 2.53125 -1.828125 L 4.828125 -1.828125 L 5.015625 -0.5 C 4.984375 -0.421875 4.9375 -0.296875 4.46875 -0.296875 C 4.375 -0.296875 4.25 -0.296875 4.25 -0.109375 C 4.25 -0.078125 4.28125 0 4.390625 0 C 4.625 0 5.1875 -0.03125 5.421875 -0.03125 L 5.890625 -0.03125 C 6.046875 -0.015625 6.21875 0 6.359375 0 C 6.46875 0 6.515625 -0.0625 6.515625 -0.171875 Z M 4.78125 -2.125 L 2.71875 -2.125 L 4.40625 -4.75 Z M 4.78125 -2.125 "/>
+</g>
+<g id="fig-iqa-model-0-glyph-11-0">
+<path d="M 6.28125 0 L 6.28125 -4.15625 C 6.28125 -5.53125 5.515625 -6.3125 4.203125 -6.3125 C 3.359375 -6.3125 2.796875 -6 2.328125 -5.3125 L 2.328125 -6.203125 L 0.71875 -6.203125 L 0.71875 0 L 2.328125 0 L 2.328125 -3.71875 C 2.328125 -4.46875 2.859375 -4.9375 3.640625 -4.9375 C 4.328125 -4.9375 4.671875 -4.5625 4.671875 -3.828125 L 4.671875 0 Z M 6.28125 0 "/>
+</g>
+<g id="fig-iqa-model-0-glyph-11-1">
+<path d="M 7.171875 0 L 7.171875 -1.4375 L 2.640625 -1.4375 L 2.640625 -3.609375 L 6.640625 -3.609375 L 6.640625 -5.046875 L 2.640625 -5.046875 L 2.640625 -6.953125 L 6.96875 -6.953125 L 6.96875 -8.390625 L 0.90625 -8.390625 L 0.90625 0 Z M 7.171875 0 "/>
+</g>
+<g id="fig-iqa-model-0-glyph-12-0">
+<path d="M 3.6875 -1.1875 C 3.6875 -1.8125 3.34375 -2.125 2.5 -2.328125 L 1.859375 -2.484375 C 1.3125 -2.609375 1.078125 -2.78125 1.078125 -3.078125 C 1.078125 -3.46875 1.421875 -3.71875 1.96875 -3.71875 C 2.515625 -3.71875 2.796875 -3.484375 2.8125 -3.046875 L 3.53125 -3.046875 C 3.515625 -3.875 2.96875 -4.34375 2 -4.34375 C 1.015625 -4.34375 0.375 -3.828125 0.375 -3.046875 C 0.375 -2.390625 0.71875 -2.078125 1.71875 -1.828125 L 2.34375 -1.6875 C 2.8125 -1.5625 3 -1.4375 3 -1.125 C 3 -0.734375 2.59375 -0.5 2.015625 -0.5 C 1.40625 -0.5 1.0625 -0.640625 0.984375 -1.28125 L 0.28125 -1.28125 C 0.3125 -0.3125 0.859375 0.125 1.953125 0.125 C 3.015625 0.125 3.6875 -0.375 3.6875 -1.1875 Z M 3.6875 -1.1875 "/>
+</g>
+<g id="fig-iqa-model-0-glyph-12-1">
+<path d="M 3.875 0 L 3.875 -4.21875 L 3.203125 -4.21875 L 3.203125 -1.890625 C 3.203125 -1.03125 2.765625 -0.46875 2.0625 -0.46875 C 1.53125 -0.46875 1.1875 -0.78125 1.1875 -1.296875 L 1.1875 -4.21875 L 0.515625 -4.21875 L 0.515625 -1.03125 C 0.515625 -0.328125 1.046875 0.125 1.859375 0.125 C 2.484375 0.125 2.875 -0.09375 3.28125 -0.65625 L 3.28125 0 Z M 3.875 0 "/>
+</g>
+<g id="fig-iqa-model-0-glyph-12-2">
+<path d="M 2.578125 -3.625 L 2.578125 -4.3125 C 2.46875 -4.328125 2.40625 -4.34375 2.328125 -4.34375 C 1.890625 -4.34375 1.5625 -4.078125 1.171875 -3.453125 L 1.171875 -4.21875 L 0.5625 -4.21875 L 0.5625 0 L 1.234375 0 L 1.234375 -2.1875 C 1.234375 -3.140625 1.546875 -3.609375 2.578125 -3.625 Z M 2.578125 -3.625 "/>
+</g>
+<g id="fig-iqa-model-0-glyph-12-3">
+<path d="M 2.078125 -3.671875 L 2.078125 -4.21875 L 1.375 -4.21875 L 1.375 -4.875 C 1.375 -5.15625 1.53125 -5.296875 1.84375 -5.296875 C 1.90625 -5.296875 1.921875 -5.296875 2.078125 -5.296875 L 2.078125 -5.84375 C 1.921875 -5.875 1.828125 -5.890625 1.703125 -5.890625 C 1.078125 -5.890625 0.703125 -5.53125 0.703125 -4.9375 L 0.703125 -4.21875 L 0.140625 -4.21875 L 0.140625 -3.671875 L 0.703125 -3.671875 L 0.703125 0 L 1.375 0 L 1.375 -3.671875 Z M 2.078125 -3.671875 "/>
+</g>
+</g>
+<clipPath id="fig-iqa-model-0-clip-0">
+<path clip-rule="nonzero" d="M 0 0 L 679.984375 0 L 679.984375 229.992188 L 0 229.992188 Z M 0 0 "/>
+</clipPath>
+</defs>
+<g clip-path="url(#fig-iqa-model-0-clip-0)">
+<path fill-rule="nonzero" fill="#ffffff" fill-opacity="1" d="M 0 0 L 0 229.996094 L 679.992188 229.996094 L 679.992188 0 Z M 0 0 "/>
+</g>
+<path fill-rule="nonzero" fill="#f7f9fb" fill-opacity="1" stroke-width="1" stroke-linecap="butt" stroke-linejoin="miter" stroke="#d5dce3" stroke-opacity="1" stroke-miterlimit="4" d="M 7.99967 -16.000209 L 7.99967 -213.998885 C 7.99967 -218.416911 11.581748 -221.998989 15.999774 -221.998989 L 664.000414 -221.998989 C 668.41844 -221.998989 672.000518 -218.416911 672.000518 -213.998885 L 672.000518 -16.000209 C 672.000518 -11.582182 668.41844 -8.000104 664.000414 -8.000104 L 15.999774 -8.000104 C 11.581748 -8.000104 7.99967 -11.582182 7.99967 -16.000209 Z M 7.99967 -16.000209 " transform="matrix(0.999987, 0, 0, -0.999987, 0.000434783, 0)"/>
+<path fill="none" stroke-width="1.7" stroke-linecap="butt" stroke-linejoin="miter" stroke="#0d7a83" stroke-opacity="1" stroke-miterlimit="4" d="M 225.998607 -88.001148 C 285.999389 -70.000913 355.000289 -68.000887 468.001763 -92.0012 " transform="matrix(0.999987, 0, 0, -0.999987, 0.000434783, 0)"/>
+<path fill-rule="nonzero" fill="#0d7a83" fill-opacity="1" d="M 460.859375 86.3125 L 469.992188 92.421875 L 459.164062 94.292969 Z M 460.859375 86.3125 "/>
+<path fill="none" stroke-width="1.7" stroke-linecap="butt" stroke-linejoin="miter" stroke="#0d7a83" stroke-opacity="1" stroke-miterlimit="4" d="M 225.998607 -142.001852 C 285.999389 -160.002087 355.000289 -162.002113 468.001763 -138.0018 " transform="matrix(0.999987, 0, 0, -0.999987, 0.000434783, 0)"/>
+<path fill-rule="nonzero" fill="#0d7a83" fill-opacity="1" d="M 459.164062 135.703125 L 469.992188 137.574219 L 460.859375 143.683594 Z M 459.164062 135.703125 "/>
+<path fill="none" stroke-width="3.00003" stroke-linecap="butt" stroke-linejoin="miter" stroke="#6a3fb0" stroke-opacity="1" stroke-miterlimit="4" d="M 410.001007 -18.000235 C 366.66841 -82.665141 366.66841 -147.333953 410.001007 -211.998859 " transform="matrix(0.999987, 0, 0, -0.999987, 0.000434783, 0)"/>
+<path fill-rule="nonzero" fill="#000000" fill-opacity="1" stroke-width="2.20001" stroke-linecap="butt" stroke-linejoin="miter" stroke="#b8342a" stroke-opacity="1" stroke-miterlimit="4" d="M 378.000589 -68.000887 L 430.001268 -55.000717 " transform="matrix(0.999987, 0, 0, -0.999987, 0.000434783, 0)"/>
+<path fill-rule="nonzero" fill="#b8342a" fill-opacity="1" d="M 418.46875 52.4375 L 432.554688 54.359375 L 421.03125 62.683594 Z M 418.46875 52.4375 "/>
+<path fill-rule="nonzero" fill="#ffffff" fill-opacity="1" stroke-width="2.20001" stroke-linecap="butt" stroke-linejoin="miter" stroke="#b3680d" stroke-opacity="1" stroke-dasharray="5.00005 3.00003" stroke-miterlimit="4" d="M 229.002552 -115.0015 C 229.002552 -96.223911 213.779697 -81.001057 195.002109 -81.001057 C 176.220614 -81.001057 161.001665 -96.223911 161.001665 -115.0015 C 161.001665 -133.779089 176.220614 -149.001944 195.002109 -149.001944 C 213.779697 -149.001944 229.002552 -133.779089 229.002552 -115.0015 Z M 229.002552 -115.0015 " transform="matrix(0.999987, 0, 0, -0.999987, 0.000434783, 0)"/>
+<path fill-rule="nonzero" fill="#2459a6" fill-opacity="1" d="M 200.5 115 C 200.5 111.960938 198.035156 109.5 195 109.5 C 191.960938 109.5 189.5 111.960938 189.5 115 C 189.5 118.035156 191.960938 120.5 195 120.5 C 198.035156 120.5 200.5 118.035156 200.5 115 Z M 200.5 115 "/>
+<path fill="none" stroke-width="2.00002" stroke-linecap="butt" stroke-linejoin="miter" stroke="#b8342a" stroke-opacity="1" stroke-miterlimit="4" d="M 228.998646 -115.0015 L 205.998346 -115.0015 " transform="matrix(0.999987, 0, 0, -0.999987, 0.000434783, 0)"/>
+<path fill-rule="nonzero" fill="#b8342a" fill-opacity="1" d="M 215.597656 119.796875 L 203.597656 115 L 215.597656 110.199219 Z M 215.597656 119.796875 "/>
+<path fill-rule="nonzero" fill="#2459a6" fill-opacity="1" d="M 510.496094 115 C 510.496094 111.960938 508.03125 109.5 504.996094 109.5 C 501.957031 109.5 499.496094 111.960938 499.496094 115 C 499.496094 118.035156 501.957031 120.5 504.996094 120.5 C 508.03125 120.5 510.496094 118.035156 510.496094 115 Z M 510.496094 115 "/>
+<g fill="#18202a" fill-opacity="1">
+<use xlink:href="#fig-iqa-model-0-glyph-0-0" x="28.00007" y="33.998557"/>
+<use xlink:href="#fig-iqa-model-0-glyph-0-1" x="37.337941" y="33.998557"/>
+<use xlink:href="#fig-iqa-model-0-glyph-0-2" x="45.891823" y="33.998557"/>
+<use xlink:href="#fig-iqa-model-0-glyph-0-3" x="54.445706" y="33.998557"/>
+<use xlink:href="#fig-iqa-model-0-glyph-0-4" x="62.229599" y="33.998557"/>
+<use xlink:href="#fig-iqa-model-0-glyph-0-1" x="66.891534" y="33.998557"/>
+<use xlink:href="#fig-iqa-model-0-glyph-0-5" x="75.445417" y="33.998557"/>
+</g>
+<g fill="#18202a" fill-opacity="1">
+<use xlink:href="#fig-iqa-model-0-glyph-0-6" x="80.961341" y="33.998557"/>
+<use xlink:href="#fig-iqa-model-0-glyph-0-7" x="88.745234" y="33.998557"/>
+</g>
+<g fill="#18202a" fill-opacity="1">
+<use xlink:href="#fig-iqa-model-0-glyph-0-8" x="101.191063" y="33.998557"/>
+<use xlink:href="#fig-iqa-model-0-glyph-0-9" x="109.744945" y="33.998557"/>
+<use xlink:href="#fig-iqa-model-0-glyph-0-10" x="117.528838" y="33.998557"/>
+<use xlink:href="#fig-iqa-model-0-glyph-0-11" x="125.312731" y="33.998557"/>
+<use xlink:href="#fig-iqa-model-0-glyph-0-2" x="129.204677" y="33.998557"/>
+</g>
+<g fill="#18202a" fill-opacity="1">
+<use xlink:href="#fig-iqa-model-0-glyph-1-0" x="141.650587" y="33.998557"/>
+</g>
+<g fill="#18202a" fill-opacity="1">
+<use xlink:href="#fig-iqa-model-0-glyph-2-0" x="151.758455" y="37.456511"/>
+</g>
+<g fill="#18202a" fill-opacity="1">
+<use xlink:href="#fig-iqa-model-0-glyph-1-1" x="163.003309" y="33.998557"/>
+</g>
+<g fill="#18202a" fill-opacity="1">
+<use xlink:href="#fig-iqa-model-0-glyph-1-2" x="174.063156" y="33.998557"/>
+</g>
+<g fill="#18202a" fill-opacity="1">
+<use xlink:href="#fig-iqa-model-0-glyph-2-1" x="184.692026" y="37.456511"/>
+</g>
+<g fill="#18202a" fill-opacity="1">
+<use xlink:href="#fig-iqa-model-0-glyph-1-3" x="190.041956" y="33.998557"/>
+</g>
+<g fill="#18202a" fill-opacity="1">
+<use xlink:href="#fig-iqa-model-0-glyph-3-0" x="195.487885" y="33.998557"/>
+</g>
+<g fill="#18202a" fill-opacity="1">
+<use xlink:href="#fig-iqa-model-0-glyph-2-0" x="205.595753" y="37.456511"/>
+</g>
+<g fill="#18202a" fill-opacity="1">
+<use xlink:href="#fig-iqa-model-0-glyph-1-4" x="213.729647" y="33.998557"/>
+</g>
+<g fill="#b3680d" fill-opacity="1">
+<use xlink:href="#fig-iqa-model-0-glyph-4-0" x="35.999965" y="167.995809"/>
+<use xlink:href="#fig-iqa-model-0-glyph-4-1" x="39.47492" y="167.995809"/>
+<use xlink:href="#fig-iqa-model-0-glyph-4-1" x="47.11232" y="167.995809"/>
+<use xlink:href="#fig-iqa-model-0-glyph-4-2" x="54.749721" y="167.995809"/>
+<use xlink:href="#fig-iqa-model-0-glyph-4-3" x="61.69963" y="167.995809"/>
+</g>
+<g fill="#b3680d" fill-opacity="1">
+<use xlink:href="#fig-iqa-model-0-glyph-4-4" x="70.037021" y="167.995809"/>
+<use xlink:href="#fig-iqa-model-0-glyph-4-5" x="76.986931" y="167.995809"/>
+<use xlink:href="#fig-iqa-model-0-glyph-4-6" x="84.624331" y="167.995809"/>
+<use xlink:href="#fig-iqa-model-0-glyph-4-2" x="92.261731" y="167.995809"/>
+<use xlink:href="#fig-iqa-model-0-glyph-4-3" x="99.211641" y="167.995809"/>
+</g>
+<g fill="#b3680d" fill-opacity="1">
+<use xlink:href="#fig-iqa-model-0-glyph-4-2" x="104.136576" y="167.995809"/>
+</g>
+<g fill="#b3680d" fill-opacity="1">
+<use xlink:href="#fig-iqa-model-0-glyph-5-0" x="114.56094" y="167.995809"/>
+</g>
+<g fill="#b3680d" fill-opacity="1">
+<use xlink:href="#fig-iqa-model-0-glyph-6-0" x="122.223841" y="171.082768"/>
+</g>
+<g fill="#b3680d" fill-opacity="1">
+<use xlink:href="#fig-iqa-model-0-glyph-4-7" x="130.475733" y="167.995809"/>
+<use xlink:href="#fig-iqa-model-0-glyph-4-1" x="134.638179" y="167.995809"/>
+<use xlink:href="#fig-iqa-model-0-glyph-4-8" x="142.275579" y="167.995809"/>
+<use xlink:href="#fig-iqa-model-0-glyph-4-3" x="149.912979" y="167.995809"/>
+<use xlink:href="#fig-iqa-model-0-glyph-4-9" x="154.775416" y="167.995809"/>
+<use xlink:href="#fig-iqa-model-0-glyph-4-10" x="165.887771" y="167.995809"/>
+<use xlink:href="#fig-iqa-model-0-glyph-4-11" x="172.83768" y="167.995809"/>
+</g>
+<g fill="#b3680d" fill-opacity="1">
+<use xlink:href="#fig-iqa-model-0-glyph-5-1" x="179.78809" y="167.995809"/>
+</g>
+<g fill="#b3680d" fill-opacity="1">
+<use xlink:href="#fig-iqa-model-0-glyph-5-2" x="194.374899" y="166.757825"/>
+</g>
+<g fill="#b3680d" fill-opacity="1">
+<use xlink:href="#fig-iqa-model-0-glyph-7-0" x="189.512963" y="167.995809"/>
+</g>
+<g fill="#b3680d" fill-opacity="1">
+<use xlink:href="#fig-iqa-model-0-glyph-6-1" x="194.374899" y="171.082768"/>
+</g>
+<g fill="#b3680d" fill-opacity="1">
+<use xlink:href="#fig-iqa-model-0-glyph-4-12" x="201.637805" y="167.995809"/>
+<use xlink:href="#fig-iqa-model-0-glyph-4-13" x="205.80025" y="167.995809"/>
+</g>
+<g fill="#b3680d" fill-opacity="1">
+<use xlink:href="#fig-iqa-model-0-glyph-5-3" x="214.595636" y="167.995809"/>
+<use xlink:href="#fig-iqa-model-0-glyph-5-4" x="220.845554" y="167.995809"/>
+</g>
+<g fill="#b3680d" fill-opacity="1">
+<use xlink:href="#fig-iqa-model-0-glyph-5-5" x="228.282957" y="167.995809"/>
+</g>
+<g fill="#b3680d" fill-opacity="1">
+<use xlink:href="#fig-iqa-model-0-glyph-6-2" x="234.107381" y="163.457868"/>
+</g>
+<g fill="#b3680d" fill-opacity="1">
+<use xlink:href="#fig-iqa-model-0-glyph-5-6" x="241.960279" y="167.995809"/>
+</g>
+<g fill="#b3680d" fill-opacity="1">
+<use xlink:href="#fig-iqa-model-0-glyph-5-7" x="248.210197" y="167.995809"/>
+</g>
+<g fill="#b3680d" fill-opacity="1">
+<use xlink:href="#fig-iqa-model-0-glyph-6-1" x="256.750086" y="171.082768"/>
+</g>
+<g fill="#b3680d" fill-opacity="1">
+<use xlink:href="#fig-iqa-model-0-glyph-5-8" x="264.012991" y="167.995809"/>
+<use xlink:href="#fig-iqa-model-0-glyph-5-5" x="270.26291" y="167.995809"/>
+</g>
+<g fill="#b3680d" fill-opacity="1">
+<use xlink:href="#fig-iqa-model-0-glyph-6-2" x="276.087834" y="163.457868"/>
+</g>
+<g fill="#b3680d" fill-opacity="1">
+<use xlink:href="#fig-iqa-model-0-glyph-5-9" x="284.634722" y="167.995809"/>
+</g>
+<g fill="#b3680d" fill-opacity="1">
+<use xlink:href="#fig-iqa-model-0-glyph-5-10" x="297.82205" y="167.995809"/>
+</g>
+<g fill="#b3680d" fill-opacity="1">
+<use xlink:href="#fig-iqa-model-0-glyph-5-11" x="307.421925" y="167.995809"/>
+<use xlink:href="#fig-iqa-model-0-glyph-5-12" x="312.284361" y="167.995809"/>
+<use xlink:href="#fig-iqa-model-0-glyph-5-13" x="318.53428" y="167.995809"/>
+</g>
+<g fill="#b8342a" fill-opacity="1">
+<use xlink:href="#fig-iqa-model-0-glyph-4-8" x="435.989748" y="56.998257"/>
+<use xlink:href="#fig-iqa-model-0-glyph-4-14" x="443.627148" y="56.998257"/>
+<use xlink:href="#fig-iqa-model-0-glyph-4-15" x="451.264549" y="56.998257"/>
+<use xlink:href="#fig-iqa-model-0-glyph-4-16" x="455.426994" y="56.998257"/>
+</g>
+<g fill="#b8342a" fill-opacity="1">
+<use xlink:href="#fig-iqa-model-0-glyph-4-10" x="465.089368" y="56.998257"/>
+<use xlink:href="#fig-iqa-model-0-glyph-4-3" x="472.039278" y="56.998257"/>
+<use xlink:href="#fig-iqa-model-0-glyph-4-17" x="476.901714" y="56.998257"/>
+</g>
+<g fill="#b8342a" fill-opacity="1">
+<use xlink:href="#fig-iqa-model-0-glyph-7-1" x="488.014069" y="56.998257"/>
+</g>
+<g fill="#b8342a" fill-opacity="1">
+<use xlink:href="#fig-iqa-model-0-glyph-6-1" x="495.65097" y="60.085216"/>
+</g>
+<g fill="#b8342a" fill-opacity="1">
+<use xlink:href="#fig-iqa-model-0-glyph-4-8" x="506.38883" y="56.998257"/>
+<use xlink:href="#fig-iqa-model-0-glyph-4-1" x="514.02623" y="56.998257"/>
+</g>
+<g fill="#b8342a" fill-opacity="1">
+<use xlink:href="#fig-iqa-model-0-glyph-5-14" x="525.138585" y="56.998257"/>
+</g>
+<g fill="#b8342a" fill-opacity="1">
+<use xlink:href="#fig-iqa-model-0-glyph-5-15" x="532.563488" y="56.998257"/>
+</g>
+<g fill="#b8342a" fill-opacity="1">
+<use xlink:href="#fig-iqa-model-0-glyph-6-1" x="541.58837" y="60.085216"/>
+</g>
+<g fill="#6a3fb0" fill-opacity="1">
+<use xlink:href="#fig-iqa-model-0-glyph-8-0" x="417.989983" y="205.994313"/>
+</g>
+<g fill="#6a3fb0" fill-opacity="1">
+<use xlink:href="#fig-iqa-model-0-glyph-8-1" x="425.487885" y="205.994313"/>
+<use xlink:href="#fig-iqa-model-0-glyph-8-2" x="432.514293" y="205.994313"/>
+<use xlink:href="#fig-iqa-model-0-glyph-8-3" x="435.711252" y="205.994313"/>
+<use xlink:href="#fig-iqa-model-0-glyph-8-4" x="442.105168" y="205.994313"/>
+</g>
+<g fill="#6a3fb0" fill-opacity="1">
+<use xlink:href="#fig-iqa-model-0-glyph-8-5" x="449.775568" y="205.994313"/>
+<use xlink:href="#fig-iqa-model-0-glyph-8-6" x="455.525493" y="205.994313"/>
+<use xlink:href="#fig-iqa-model-0-glyph-8-4" x="461.91941" y="205.994313"/>
+<use xlink:href="#fig-iqa-model-0-glyph-8-1" x="466.392851" y="205.994313"/>
+<use xlink:href="#fig-iqa-model-0-glyph-8-7" x="473.41926" y="205.994313"/>
+<use xlink:href="#fig-iqa-model-0-glyph-8-8" x="477.24871" y="205.994313"/>
+<use xlink:href="#fig-iqa-model-0-glyph-8-9" x="484.275118" y="205.994313"/>
+<use xlink:href="#fig-iqa-model-0-glyph-8-10" x="491.301526" y="205.994313"/>
+</g>
+<g fill="#6a3fb0" fill-opacity="1">
+<use xlink:href="#fig-iqa-model-0-glyph-8-11" x="500.892401" y="205.994313"/>
+<use xlink:href="#fig-iqa-model-0-glyph-8-9" x="507.286318" y="205.994313"/>
+<use xlink:href="#fig-iqa-model-0-glyph-8-4" x="514.312726" y="205.994313"/>
+</g>
+<g fill="#6a3fb0" fill-opacity="1">
+<use xlink:href="#fig-iqa-model-0-glyph-8-12" x="519.016165" y="205.994313"/>
+<use xlink:href="#fig-iqa-model-0-glyph-8-3" x="522.845615" y="205.994313"/>
+<use xlink:href="#fig-iqa-model-0-glyph-8-13" x="529.239532" y="205.994313"/>
+<use xlink:href="#fig-iqa-model-0-glyph-8-6" x="535.633448" y="205.994313"/>
+</g>
+<g fill="#6a3fb0" fill-opacity="1">
+<use xlink:href="#fig-iqa-model-0-glyph-9-0" x="545.224323" y="205.994313"/>
+</g>
+<g fill="#6a3fb0" fill-opacity="1">
+<use xlink:href="#fig-iqa-model-0-glyph-9-1" x="552.055234" y="205.994313"/>
+</g>
+<g fill="#6a3fb0" fill-opacity="1">
+<use xlink:href="#fig-iqa-model-0-glyph-10-0" x="560.358126" y="208.835276"/>
+</g>
+<g fill="#6a3fb0" fill-opacity="1">
+<use xlink:href="#fig-iqa-model-0-glyph-8-14" x="571.113985" y="205.994313"/>
+</g>
+<g fill="#6a3fb0" fill-opacity="1">
+<use xlink:href="#fig-iqa-model-0-glyph-9-2" x="574.942935" y="205.994313"/>
+<use xlink:href="#fig-iqa-model-0-glyph-9-3" x="584.52231" y="205.994313"/>
+</g>
+<g fill="#6a3fb0" fill-opacity="1">
+<use xlink:href="#fig-iqa-model-0-glyph-9-4" x="593.170198" y="205.994313"/>
+</g>
+<g fill="#6a3fb0" fill-opacity="1">
+<use xlink:href="#fig-iqa-model-0-glyph-11-0" x="598.925623" y="205.994313"/>
+</g>
+<g fill="#6a3fb0" fill-opacity="1">
+<use xlink:href="#fig-iqa-model-0-glyph-10-0" x="605.951531" y="208.835276"/>
+</g>
+<g fill="#6a3fb0" fill-opacity="1">
+<use xlink:href="#fig-iqa-model-0-glyph-9-5" x="616.705391" y="205.994313"/>
+</g>
+<g fill="#6a3fb0" fill-opacity="1">
+<use xlink:href="#fig-iqa-model-0-glyph-9-6" x="628.837732" y="205.994313"/>
+</g>
+<g fill="#6a3fb0" fill-opacity="1">
+<use xlink:href="#fig-iqa-model-0-glyph-8-15" x="634.596157" y="205.994313"/>
+</g>
+<g fill="#0d7a83" fill-opacity="1">
+<use xlink:href="#fig-iqa-model-0-glyph-8-16" x="24.000122" y="206.9943"/>
+<use xlink:href="#fig-iqa-model-0-glyph-8-2" x="31.670522" y="206.9943"/>
+<use xlink:href="#fig-iqa-model-0-glyph-8-6" x="34.86748" y="206.9943"/>
+<use xlink:href="#fig-iqa-model-0-glyph-8-13" x="41.261397" y="206.9943"/>
+<use xlink:href="#fig-iqa-model-0-glyph-8-17" x="47.655313" y="206.9943"/>
+<use xlink:href="#fig-iqa-model-0-glyph-8-4" x="51.484763" y="206.9943"/>
+<use xlink:href="#fig-iqa-model-0-glyph-8-18" x="55.958205" y="206.9943"/>
+<use xlink:href="#fig-iqa-model-0-glyph-8-13" x="59.155163" y="206.9943"/>
+</g>
+<g fill="#0d7a83" fill-opacity="1">
+<use xlink:href="#fig-iqa-model-0-glyph-8-19" x="68.746038" y="206.9943"/>
+<use xlink:href="#fig-iqa-model-0-glyph-8-6" x="75.772446" y="206.9943"/>
+<use xlink:href="#fig-iqa-model-0-glyph-8-2" x="82.166363" y="206.9943"/>
+<use xlink:href="#fig-iqa-model-0-glyph-8-20" x="85.363321" y="206.9943"/>
+</g>
+<g fill="#0d7a83" fill-opacity="1">
+<use xlink:href="#fig-iqa-model-0-glyph-11-1" x="95.586188" y="206.9943"/>
+</g>
+<g fill="#0d7a83" fill-opacity="1">
+<use xlink:href="#fig-iqa-model-0-glyph-8-13" x="106.454046" y="206.9943"/>
+<use xlink:href="#fig-iqa-model-0-glyph-8-4" x="112.847963" y="206.9943"/>
+<use xlink:href="#fig-iqa-model-0-glyph-8-1" x="117.321404" y="206.9943"/>
+<use xlink:href="#fig-iqa-model-0-glyph-8-11" x="124.347813" y="206.9943"/>
+<use xlink:href="#fig-iqa-model-0-glyph-8-11" x="130.741729" y="206.9943"/>
+<use xlink:href="#fig-iqa-model-0-glyph-8-6" x="137.135646" y="206.9943"/>
+<use xlink:href="#fig-iqa-model-0-glyph-8-11" x="143.529563" y="206.9943"/>
+</g>
+<g fill="#0d7a83" fill-opacity="1">
+<use xlink:href="#fig-iqa-model-0-glyph-8-11" x="153.120438" y="206.9943"/>
+<use xlink:href="#fig-iqa-model-0-glyph-8-9" x="159.514354" y="206.9943"/>
+<use xlink:href="#fig-iqa-model-0-glyph-8-4" x="166.540762" y="206.9943"/>
+</g>
+<g fill="#0d7a83" fill-opacity="1">
+<use xlink:href="#fig-iqa-model-0-glyph-8-12" x="171.244201" y="206.9943"/>
+<use xlink:href="#fig-iqa-model-0-glyph-8-3" x="175.073651" y="206.9943"/>
+<use xlink:href="#fig-iqa-model-0-glyph-8-13" x="181.467568" y="206.9943"/>
+<use xlink:href="#fig-iqa-model-0-glyph-8-6" x="187.861484" y="206.9943"/>
+</g>
+<g fill="#0d7a83" fill-opacity="1">
+<use xlink:href="#fig-iqa-model-0-glyph-8-14" x="197.452359" y="206.9943"/>
+</g>
+<g fill="#0d7a83" fill-opacity="1">
+<use xlink:href="#fig-iqa-model-0-glyph-11-1" x="201.281809" y="206.9943"/>
+</g>
+<g fill="#0d7a83" fill-opacity="1">
+<use xlink:href="#fig-iqa-model-0-glyph-9-4" x="211.507676" y="206.9943"/>
+</g>
+<g fill="#0d7a83" fill-opacity="1">
+<use xlink:href="#fig-iqa-model-0-glyph-11-0" x="217.259601" y="206.9943"/>
+</g>
+<g fill="#0d7a83" fill-opacity="1">
+<use xlink:href="#fig-iqa-model-0-glyph-10-0" x="224.286509" y="209.835263"/>
+</g>
+<g fill="#0d7a83" fill-opacity="1">
+<use xlink:href="#fig-iqa-model-0-glyph-9-7" x="235.039369" y="206.9943"/>
+</g>
+<g fill="#0d7a83" fill-opacity="1">
+<use xlink:href="#fig-iqa-model-0-glyph-9-6" x="247.171711" y="206.9943"/>
+</g>
+<g fill="#0d7a83" fill-opacity="1">
+<use xlink:href="#fig-iqa-model-0-glyph-9-8" x="256.118594" y="206.9943"/>
+</g>
+<g fill="#0d7a83" fill-opacity="1">
+<use xlink:href="#fig-iqa-model-0-glyph-9-9" x="270.815402" y="206.9943"/>
+<use xlink:href="#fig-iqa-model-0-glyph-9-10" x="280.394777" y="206.9943"/>
+</g>
+<g fill="#0d7a83" fill-opacity="1">
+<use xlink:href="#fig-iqa-model-0-glyph-12-0" x="287.10269" y="209.835263"/>
+<use xlink:href="#fig-iqa-model-0-glyph-12-1" x="291.127612" y="209.835263"/>
+<use xlink:href="#fig-iqa-model-0-glyph-12-2" x="295.603326" y="209.835263"/>
+</g>
+<g fill="#0d7a83" fill-opacity="1">
+<use xlink:href="#fig-iqa-model-0-glyph-12-3" x="298.485171" y="209.835263"/>
+</g>
+<g fill="#0d7a83" fill-opacity="1">
+<use xlink:href="#fig-iqa-model-0-glyph-9-7" x="304.561462" y="206.9943"/>
+</g>
+<g fill="#0d7a83" fill-opacity="1">
+<use xlink:href="#fig-iqa-model-0-glyph-9-6" x="316.693804" y="206.9943"/>
+</g>
+<g fill="#0d7a83" fill-opacity="1">
+<use xlink:href="#fig-iqa-model-0-glyph-8-15" x="322.453229" y="206.9943"/>
+</g>
+</svg>
+    <figcaption><b>Graphical bookkeeping of the Punctured-Ball Bridge Theorem:</b> scooping out <math><mrow><msub><mi>B</mi><mi>ε</mi></msub><mo stretchy="false">(</mo><msub><mi>𝐑</mi><mi>A</mi></msub><mo stretchy="false">)</mo></mrow></math> gives two boundaries—the inner sphere <math><msub><mi>S</mi><mi>ε</mi></msub></math> (which supplies the missing half of nuclear Coulomb energy as <math><mrow><mi>ε</mi><mo>→</mo><msup><mn>0</mn><mo lspace="0" rspace="0">+</mo></msup></mrow></math>) and the outer zero-flux surface <math><mrow><mo>∂</mo><msub><mi>Ω</mi><mi>A</mi></msub></mrow></math> (where <math><mrow><mo>∇</mo><mi>ρ</mi><mo>⋅</mo><msub><mi>𝐧</mi><mi>A</mi></msub><mo>=</mo><mn>0</mn></mrow></math>, yet <math><mrow><mi>𝐄</mi><mo>⋅</mo><msub><mi>𝐧</mi><mi>A</mi></msub><mo>≠</mo><mn>0</mn></mrow></math> in a polar bond).</figcaption>
+  </figure>
+
+  <ol class="math-steps">
+    <li><b>Product rule on <math><mrow><msub><mi>Ω</mi><mi>A</mi></msub><mo>∖</mo><msub><mi>B</mi><mi>ε</mi></msub><mo stretchy="false">(</mo><msub><mi>𝐑</mi><mi>A</mi></msub><mo stretchy="false">)</mo></mrow></math>:</b> for <math><mrow><mi>𝐄</mi><mo>=</mo><mo>−</mo><mo>∇</mo><mi>φ</mi></mrow></math> with <math><mrow><mo>∇</mo><mo>⋅</mo><mi>𝐄</mi><mo>=</mo><mn>4</mn><mi>π</mi><msub><mi>ρ</mi><mtext>src</mtext></msub></mrow></math>, <math><mrow><msup><mrow><mo stretchy="false">|</mo><mi>𝐄</mi><mo stretchy="false">|</mo></mrow><mn>2</mn></msup><mo>=</mo><mo>−</mo><mo>∇</mo><mo>⋅</mo><mo stretchy="false">(</mo><mi>φ</mi><mi>𝐄</mi><mo stretchy="false">)</mo><mo>+</mo><mn>4</mn><mi>π</mi><msub><mi>ρ</mi><mtext>src</mtext></msub><mi>φ</mi></mrow></math>.</li>
+    <li><b>Divergence theorem:</b> <math><mrow><msup><mrow><mo stretchy="false">(</mo><mn>8</mn><mi>π</mi><mo stretchy="false">)</mo></mrow><mrow><mo>−</mo><mn>1</mn></mrow></msup><mo>∫</mo><msup><mrow><mo stretchy="false">|</mo><mi>𝐄</mi><mo stretchy="false">|</mo></mrow><mn>2</mn></msup><mi>d</mi><mi>V</mi><mo>=</mo><mo stretchy="false">(</mo><mn>1</mn><mo>/</mo><mn>2</mn><mo stretchy="false">)</mo><mo>∫</mo><msub><mi>ρ</mi><mtext>src</mtext></msub><mi>φ</mi><mspace width="0.1em"/><mi>d</mi><mi>V</mi><mo>−</mo><msup><mrow><mo stretchy="false">(</mo><mn>8</mn><mi>π</mi><mo stretchy="false">)</mo></mrow><mrow><mo>−</mo><mn>1</mn></mrow></msup><msub><mo>∮</mo><mrow><mo>∂</mo><msub><mi>Ω</mi><mi>A</mi></msub></mrow></msub><mi>φ</mi><mi>𝐄</mi><mo>⋅</mo><msub><mi>𝐧</mi><mi>A</mi></msub><mspace width="0.1em"/><mi>d</mi><mi>S</mi><mo>−</mo><msup><mrow><mo stretchy="false">(</mo><mn>8</mn><mi>π</mi><mo stretchy="false">)</mo></mrow><mrow><mo>−</mo><mn>1</mn></mrow></msup><msub><mo>∮</mo><msub><mi>S</mi><mi>ε</mi></msub></msub><mi>φ</mi><mi>𝐄</mi><mo>⋅</mo><mo stretchy="false">(</mo><mo>−</mo><msub><mover accent="true"><mi>𝐫</mi><mo>^</mo></mover><mi>A</mi></msub><mo stretchy="false">)</mo><mspace width="0.1em"/><mi>d</mi><mi>S</mi></mrow></math>.</li>
+    <li><b>Improper limit on <math><msub><mi>S</mi><mi>ε</mi></msub></math>:</b> subtracting <math><mrow><msubsup><mi>φ</mi><mi>A</mi><mtext>nuc</mtext></msubsup><msubsup><mi>𝐄</mi><mi>A</mi><mtext>nuc</mtext></msubsup></mrow></math>, <math><mrow><mo stretchy="false">(</mo><msub><mi>Z</mi><mi>A</mi></msub><mo>/</mo><msup><mi>ε</mi><mn>2</mn></msup><mo stretchy="false">)</mo><mo>⋅</mo><mn>4</mn><mi>π</mi><msup><mi>ε</mi><mn>2</mn></msup></mrow></math> hands back <math><mrow><mo>+</mo><mo stretchy="false">(</mo><mn>1</mn><mo>/</mo><mn>2</mn><mo stretchy="false">)</mo><msubsup><mi>V</mi><mrow><mi>n</mi><mi>e</mi></mrow><mrow><mi>A</mi><mi>A</mi></mrow></msubsup><mo>+</mo><mo stretchy="false">(</mo><mn>1</mn><mo>/</mo><mn>2</mn><mo stretchy="false">)</mo><msub><mo>∑</mo><mrow><mi>B</mi><mo>≠</mo><mi>A</mi></mrow></msub><mo stretchy="false">(</mo><msubsup><mi>V</mi><mrow><mi>n</mi><mi>n</mi></mrow><mrow><mi>A</mi><mi>B</mi></mrow></msubsup><mo>+</mo><msubsup><mi>V</mi><mrow><mi>n</mi><mi>e</mi></mrow><mrow><mi>A</mi><mi>B</mi></mrow></msubsup><mo stretchy="false">)</mo></mrow></math> (full details in <a href="../bg-punctured-greens/">Green's theorem on a punctured atomic basin</a>).</li>
+    <li><b>Sum volume + <math><msub><mi>S</mi><mi>ε</mi></msub></math> + <math><mrow><mo>∂</mo><msub><mi>Ω</mi><mi>A</mi></msub></mrow></math>:</b> opposite normals <math><mrow><msub><mi>𝐧</mi><mi>B</mi></msub><mo>=</mo><mo>−</mo><msub><mi>𝐧</mi><mi>A</mi></msub></mrow></math> cancel shared interatomic surfaces in pairs (<math><mrow><msub><mo>∑</mo><mi>A</mi></msub><mi>Δ</mi><msub><mi>V</mi><mtext>surf</mtext></msub><mo stretchy="false">(</mo><msub><mi>Ω</mi><mi>A</mi></msub><mo stretchy="false">)</mo><mo>=</mo><mn>0</mn></mrow></math>):</li>
+  </ol>
+
+  <div class="eq-box">
+    <span class="eq-label">The Exact Bridge Theorem between Oviedo IQA and AIM IQA</span>
+    <math display="block">
+      <mrow>
+        <munder>
+          <munder><msubsup><mi>E</mi><mtext>AIM</mtext><mi>A</mi></msubsup><mo stretchy="true">&#x23DF;</mo></munder>
+          <mtext>3D field partition</mtext>
+        </munder>
+        <mo>=</mo>
+        <munder>
+          <munder><msubsup><mi>E</mi><mtext>Oviedo</mtext><mi>A</mi></msubsup><mo stretchy="true">&#x23DF;</mo></munder>
+          <mtext>6D pairwise partition</mtext>
+        </munder>
+        <mo>−</mo>
+        <munder>
+          <munder>
+            <mrow>
+              <mfrac><mn>1</mn><mrow><mn>8</mn><mi>π</mi></mrow></mfrac>
+              <msub><mo>∮</mo><mrow><mo>∂</mo><msub><mi>Ω</mi><mi>A</mi></msub></mrow></msub>
+              <mrow><mo>[</mo>
+                <msub><mi>φ</mi><mtext>tot</mtext></msub><msub><mi>𝐄</mi><mtext>tot</mtext></msub>
+                <mo>−</mo><munder><mo>∑</mo><mi>C</mi></munder><msubsup><mi>φ</mi><mi>C</mi><mtext>nuc</mtext></msubsup><msubsup><mi>𝐄</mi><mi>C</mi><mtext>nuc</mtext></msubsup>
+                <mo>+</mo><munder><mo>∑</mo><mi>ν</mi></munder><msub><mi>λ</mi><mi>ν</mi></msub><msub><mi>φ</mi><mi>ν</mi></msub><msub><mi>𝐄</mi><mi>ν</mi></msub>
+              <mo>]</mo></mrow>
+              <mo>⋅</mo><msub><mi>𝐧</mi><mi>A</mi></msub><mspace width="0.12em"/><mi>d</mi><mi>S</mi>
+            </mrow>
+            <mo stretchy="true">&#x23DF;</mo>
+          </munder>
+          <mrow><mtext>interatomic Maxwell flux Δ</mtext><msub><mi>V</mi><mtext>surf</mtext></msub><mtext>(</mtext><msub><mi>Ω</mi><mtext>A</mtext></msub><mtext>)</mtext></mrow>
+        </munder>
+      </mrow>
+    </math>
+  </div>
+
+  <div class="callout warm">
+    <b>Why AIM IQA is better—and what IQA means beyond these benchmark comparisons:</b>
+    <span>Oviedo IQA must divide every interatomic pair interaction <math><mrow><msubsup><mi>V</mi><mtext>cl</mtext><mrow><mi>A</mi><mi>B</mi></mrow></msubsup><mo>+</mo><msubsup><mi>V</mi><mtext>xc</mtext><mrow><mi>A</mi><mi>B</mi></mrow></msubsup></mrow></math> by an arbitrary <math><mrow><mn>1</mn><mo>/</mo><mn>2</mn><mo>:</mo><mn>1</mn><mo>/</mo><mn>2</mn></mrow></math> convention even when <math><mi>A</mi></math> and <math><mi>B</mi></math> are strongly unequal, requires six-dimensional integration over <math><mrow><msub><mi>Ω</mi><mi>A</mi></msub><mo>×</mo><msub><mi>Ω</mi><mi>B</mi></msub></mrow></math>, and rests on globally eliminating <math><mi>φ</mi></math> before partitioning. <b>AIM IQA</b> makes no pairwise splitting choice—within the stated nonrelativistic BO model, each zero-flux basin <math><msub><mi>Ω</mi><mi>A</mi></msub></math> receives its three-dimensional field-energy integral, which reduces the calculation to local basin integrals. Applying this partition to external fields, real-time dynamics, quantum nuclei, or a relativistic Maxwell density requires additional derivations and is not established here. We compare Oviedo IQA and AIM IQA side by side here and on the two foundational <math><mrow><mi>Δ</mi><mi>R</mi><mo>=</mo><mn>0.05</mn><mspace width="0.12em"/><mtext>bohr</mtext></mrow></math> ETO benchmarks (<span class="unlinked" title="in review">H₂⁺</span> and <span class="unlinked" title="in review">HeH⁺</span>) below; everywhere else on this site and on every subsequent molecule, <b>IQA refers directly to AIM IQA</b>.</span>
+  </div>
+
+  <p class="audit-scope"><b>Implementation scope:</b> the equations below define the IQA partition, but that identity alone does not validate a library implementation. The libqtaim 1.5.0 per-atom energy results failed total-energy closure; this page does not claim that a later implementation has passed an independent closure check.</p>
+  <p>Two companion benchmarks in Exponential-Type Orbitals (ETOs) at <math><mrow><mi>Δ</mi><mi>R</mi><mo>=</mo><mn>0.05</mn><mspace width="0.12em"/><mtext>bohr</mtext></mrow></math>—using finite ETO expansions, which approximate rather than impose Kato's nuclear cusps—test every term side by side:</p>
+
+  <div class="compare-grid">
+    <div class="compare-card">
+      <h3><span class="unlinked" title="in review">H₂⁺ in ETOs (Homonuclear, 1 Electron)</span></h3>
+      <p>Variationally optimized Slater ETOs across <math><mrow><mi>R</mi><mo>∈</mo><mo stretchy="false">[</mo><mn>1.00</mn><mo>,</mo><mn>7.00</mn><mo stretchy="false">]</mo><mspace width="0.12em"/><mtext>bohr</mtext></mrow></math>: pointwise one-electron self-interaction cancellation, mirror symmetry <math><mrow><mi>Δ</mi><msub><mi>V</mi><mtext>surf</mtext></msub><mo>=</mo><mn>0</mn><mo>⟹</mo><msubsup><mi>E</mi><mtext>AIM</mtext><mi>A</mi></msubsup><mo>=</mo><msubsup><mi>E</mi><mtext>Oviedo</mtext><mi>A</mi></msubsup></mrow></math> at every <math><mi>R</mi></math>, and Bader's virial <math><mrow><mo>−</mo><msup><mi>T</mi><mi>A</mi></msup></mrow></math> meeting both curves at <math><mrow><msub><mi>R</mi><mi>e</mi></msub><mo>≈</mo><mn>1.9972</mn><mspace width="0.12em"/><mtext>bohr</mtext></mrow></math>. <span class="unlinked" title="in review">Open interactive study →</span></p>
+    </div>
+    <div class="compare-card">
+      <h3><span class="unlinked" title="in review">HeH⁺ in Full-CI ETOs (Polar, 2 Electrons)</span></h3>
+      <p>Where low-level Gaussian approximations can lose the proton's <math><mrow><mo stretchy="false">(</mo><mn>3</mn><mo>,</mo><mo>−</mo><mn>3</mn><mo stretchy="false">)</mo></mrow></math> peak altogether, finite-basis Singlet Full CI in Exponential-Type Orbitals represents the Kato cusps approximately; this calculation does not impose an exact cusp constraint across <math><mrow><mi>R</mi><mo>∈</mo><mo stretchy="false">[</mo><mn>0.80</mn><mo>,</mo><mn>5.00</mn><mo stretchy="false">]</mo><mspace width="0.12em"/><mtext>bohr</mtext></mrow></math> and verifies <math><mrow><msub><mi>V</mi><mtext>AIM</mtext></msub><mo>=</mo><msub><mi>V</mi><mtext>Oviedo</mtext></msub><mo>−</mo><mi>Δ</mi><msub><mi>V</mi><mtext>surf</mtext></msub></mrow></math> with nonzero <math><mrow><mi>Δ</mi><msub><mi>V</mi><mtext>surf</mtext></msub><mo stretchy="false">(</mo><msub><mi>Ω</mi><mi>A</mi></msub><mo stretchy="false">)</mo></mrow></math>. <span class="unlinked" title="in review">Open interactive study →</span></p>
+    </div>
+  </div>
+
+  <div class="callout bridge">
+    <b>Connecting to the chemical Lagrangian and the interactive studies:</b>
+    <span>See <a href="../lchem/"><b>From ℒ<sub>BO</sub> to ℒ<sub>chem</sub> →</b></a> for the sorted roadmap of every field, nuclear, and relativistic term added step by step beyond Born–Oppenheimer, and explore the interactive studies in <a href="../ladder/"><b>The Ladder →</b></a>.</span>
+  </div>
+</section>
+
+<section class="refs">
+  <b>References</b>
+  <p>Provenance tags indicate whether the primary text (<code>[read]</code>), publisher abstract (<code>[abstract]</code>), or DOI bibliographic record (<code>[record]</code>) was checked directly during preparation.</p>
+  <ul>
+    <li>M. A. Blanco, A. Martín Pendás, and E. Francisco, <i>J. Chem. Theory Comput.</i> <b>1</b>, 1096 (2005) <span class="tag">[abstract]</span>; E. Francisco, A. Martín Pendás, and M. A. Blanco, <i>J. Chem. Theory Comput.</i> <b>2</b>, 90 (2006) <span class="tag">[abstract]</span>; <i>J. Chem. Phys.</i> <b>126</b>, 094102 (2007) <span class="tag">[abstract]</span>.</li>
+    <li>R. F. W. Bader, <i>Atoms in Molecules: A Quantum Theory</i> (Oxford University Press, 1990), chs. 6 &amp; 8 <span class="tag">[read]</span>; R. F. W. Bader and P. M. Beddall, <i>J. Chem. Phys.</i> <b>56</b>, 3320 (1972) <span class="tag">[record]</span>.</li>
+    <li>T. Kato, <i>Commun. Pure Appl. Math.</i> <b>10</b>, 151 (1957) <span class="tag">[record]</span>; W. Kołos and L. Wolniewicz, <i>J. Chem. Phys.</i> <b>43</b>, 2429 (1965) <span class="tag">[record]</span>.</li>
+    <li>M. in het Panhuis, P. L. A. Popelier, R. W. Munn, and J. G. Ángyán, <i>J. Chem. Phys.</i> <b>114</b>, 7951 (2001) <span class="tag">[read]</span>.</li>
+  </ul>
+</section>
+
+<footer class="art-foot">
+  <span>AIM · Interacting Quantum Atoms</span>
+  <span><a href="../bo-spine/">← Bader's Atoms and Schwinger</a> · <a href="../lchem/">← From ℒ<sub>BO</sub> to ℒ<sub>chem</sub></a> · <a href="../ladder/">The Ladder →</a></span>
+</footer>
+</main>
+<p class="contribute" style="max-width:1060px;margin:28px auto 0;padding:14px 0;border-top:1px solid var(--rule);font-size:13.5px;color:var(--muted)">Comments, questions or contributions? Please open an <a href="https://github.com/ecbrown/QTAIM/issues">issue</a> or a <a href="https://github.com/ecbrown/QTAIM/pulls">pull request</a> on GitHub.</p>
+</body>
+</html>

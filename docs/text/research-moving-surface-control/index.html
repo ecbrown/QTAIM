@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Moving zero-flux surface continuity and a laser-control model</title></head><body><main>
+<header>
+  <div>Research · Real-Time Open Quantum Subsystems &amp; Control</div>
+  <h1>Moving Zero-Flux Surface Continuity and Two-Channel H₂⁺ Control: Scope and Limits</h1>
+  <p>What does the population balance of an atom with a moving interatomic surface contain, and what do two models of H₂⁺ show about control? The calculation supplies the density. The atoms are the basins of the selector. The <a href="../glossary/#selector">selector postulate</a> takes the electron number density <code>J^(0) = ψ^(†) ψ</code> in the rest frame of the nuclei. For a clamped-nuclei electronic density its basins are Bader&#x27;s zero-flux atoms. The balance law holds for any region whose boundary moves regularly. For a smooth time-dependent density and a moving region, Reynolds&#x27;s transport theorem together with the local continuity equation gives a population balance containing both the probability current and the surface velocity. This page records that identity, the zero-flux kinetic surface relation, and an algebraic transition-dipole decomposition. It distinguishes a clamped-nuclei electronic calculation with a density-defined moving interatomic surface from a separate nuclear wavepacket model on two BO potential curves built from fixed-R electronic states. Their prior numerical results remain withdrawn from this article pending an updated independent review; neither model by itself establishes a causal link between Bader-basin transfer and dissociation.</p>
+</header>
+
+<nav>
+  <b>Overview of this research paper</b>
+  <ol>
+    <li><a href="#sec1">Moving-boundary Reynolds continuity and the zero-flux kinetic identity</a></li>
+    <li><a href="#sec2">Fixed-R electronic calculation of a moving interatomic surface</a></li>
+    <li><a href="#sec3">Transition-dipole decomposition and the fixed basin projector</a></li>
+    <li><a href="#sec4">Status of the optimal-control claims</a></li>
+    <li><a href="#refs">References</a></li>
+  </ol>
+</nav>
+
+<section id="sec1">
+  <h2>1. Moving-Boundary Reynolds Continuity and the Zero-Flux Kinetic Identity</h2>
+  <p>Applying Reynolds&#x27;s moving-domain transport theorem to <code>N_(A) (t) = ∫_(Ω_(A) (t)) ρ (𝐫, t)   d V</code> and substituting the Schrödinger continuity balance <code>∂_(t) ρ + ∇ ⋅ 𝐣 = − 2   Im [ψ^(*) (hat(H) ψ − i ∂_(t) ψ)]</code> separates physical probability current <code>𝐣 = ρ 𝐯_(Bohm)</code> from the normal velocity <code>u_(n) = 𝐮_(S) ⋅ 𝐧_(A)</code> of the moving zero-flux surface (Bader 1990, eqs. 8.202, 8.223):</p>
+
+  <div>
+    <span>Moving-domain population balance with local continuity residual</span>
+    <pre>(d N_(A) (t))/(d t) = − ∮_(∂ Ω_(A) (t)) [𝐣 (𝐫, t) − ρ (𝐫, t) 𝐮_(S) (𝐫,
+t)] ⋅ 𝐧_(A)   d S + R_(cont, A)^(basis) (t)</pre>
+  </div>
+
+  <p>Here <code>R_(cont, A)^(basis)</code> is the basin integral of the local continuity source shown above. It vanishes for an exact solution of the local Schrödinger equation; an approximate finite-basis evolution can leave a nonzero raw residual, which must be evaluated from that state and its evolution. For a smooth, regular axisymmetric zero-flux surface, its normal velocity can be found along a surface branch by solving the Melnikov transport ODE <code>‖ ∇ ρ ‖   ∂_(l) u_(n) + H_(n n) u_(n) = − ∂_(n) (∂_(t) ρ)</code>, where <code>l</code> is arc length along the surface branch, measured from the bond critical point in the direction of decreasing density, <code>∂_(n)</code> is the derivative along the unit normal <code>𝐧</code> of the surface (reversing <code>𝐧</code> changes the sign of both sides), and <code>H_(n n)</code> is the normal-normal component of the density Hessian, with the bond-saddle condition <code>u_(n) (0, t) = − ∂_(3) (∂_(t) ρ) / λ_(3)</code> for the stated axial geometry, where <code>∂_(3)</code> is the derivative along the axis and <code>λ_(3)</code> is the positive Hessian eigenvalue along the axis at the bond critical point. The equation follows from keeping <code>∇ ρ ⋅ 𝐧 = 0</code> on the moved surface. A surface point that moves with velocity <code>u_(n) 𝐧</code> changes <code>∇ ρ ⋅ 𝐧</code> at the rate <code>∂_(n) (∂_(t) ρ) + H_(n n) u_(n) − (∇_(S) u_(n)) ⋅ ∇ ρ</code>, because the normal turns at the rate <code>− ∇_(S) u_(n)</code> (<code>∇_(S)</code> is the gradient along the surface), and along the branch <code>(∇_(S) u_(n)) ⋅ ∇ ρ = − ‖ ∇ ρ ‖   ∂_(l) u_(n)</code>. At the bond critical point <code>∇ ρ = 0</code> and the normal is the axial direction, so the equation reduces to the bond-saddle condition, which is also the axial velocity of the critical point itself, obtained from <code>∇ ρ (𝐫_(c) (t), t) = 0</code>. At regular zero-flux points, <code>∇ ρ (𝐫, t) ⋅ 𝐧_(A) (𝐫, t) = 0</code>, so the integrated identity <code>K (Ω_(A), t) − G (Ω_(A), t) = − (1 / 4) ∮_(∂ Ω_(A) (t)) ∇ ρ ⋅ 𝐧_(A)   d S = 0</code> follows. These are identities under the stated regularity conditions, not a numerical report of surface tracking or closure.</p>
+</section>
+
+<section id="sec2">
+  <h2>2. Fixed-R Electronic Calculation of a Moving Interatomic Surface</h2>
+  <p>The separate RFwB research prototype <code>driven_h2p.py</code> holds the H₂⁺ nuclei at a selected fixed internuclear distance and propagates a finite-basis electronic state. It evaluates the instantaneous density-defined interatomic surface, electronic probability current, and surface velocity during the drive; it has no nuclear wavepacket or dissociation channel. Its source and generated <code>h2p_driven.json</code> record are in the RFwB research tree, outside this site&#x27;s article and data package. The earlier numerical claims are not reproduced here and remain withdrawn pending an updated independent review. This clamped-nuclei calculation is distinct from the two-channel nuclear wavepacket model in sections 3 and 4. The Reynolds population balance in section 1 is a general transport identity under its smoothness and continuity assumptions, not evidence that any particular calculation satisfies it.</p>
+</section>
+
+<section id="sec3">
+  <h2>3. Transition-Dipole Decomposition and the Fixed Basin Projector</h2>
+  <p>At each fixed R, with the field-free electronic states chosen real, partitioning the field-free electronic transition density <code>ρ_(g u) (𝐫) = ψ_(g) (𝐫) ψ_(u) (𝐫)</code> over the field-free ground-state basins gives an algebraic dipole decomposition (compare Bader, Bayles, and Heard 2000; Vargas-Rodríguez et al. 2026). For symmetric clamped-nuclei H₂⁺, the reference boundary is the plane <code>z = R / 2</code>. The resulting <code>q^(tr) (R)</code> is used as the fixed-R matrix element of the left-basin projector in a separate two-channel nuclear wavepacket model. Although that reference plane changes with R, this projector is not recomputed from the driven electronic density and does not supply the physical current or normal velocity of the instantaneous moving interatomic surface in section 2.</p>
+
+  <div>
+  <span>Fixed-R dipole split and two-channel left-basin projector</span>
+    <pre>μ_(g u) (R) = ∑_(A) [z_(A) q_(A)^(tr) (R) + μ_(A)^(tr) (R)] = − R
+q^(tr) (R) + 2 μ_(L)^(tr) (R),   N_(L) (t) = (1)/(2) ∫ d R (| χ_(g)
+|^(2) + | χ_(u) |^(2)) − 2 ∫ d R   Re [χ_(g)^(*) (R, t) χ_(u) (R, t)]
+q^(tr) (R)</pre>
+  </div>
+
+  <p>The first term in <code>N_(L)</code> retains the norm of the nuclear packet still on the grid; it reduces to <code>1 / 2</code> only when that packet is normalized. The expression separates the transition dipole into inter-basin and intra-atomic terms for the stated origin and basin partition. Neither this algebra nor a fixed-R projector shows that a dynamically moving interatomic surface controls a dissociation outcome.</p>
+</section>
+
+<section id="sec4">
+  <h2>4. Status of the Optimal-Control Claims</h2>
+  <p>The RFwB control prototype propagates nuclear wavepackets on only the σ<sub>g</sub> and σ<sub>u</sub> BO surfaces. Its dynamics stage accumulates left and right separated-channel probability at an absorber; its shaped stage instead optimizes a final-time expectation of the left-basin projector over a large-R region. These are distinct outcome definitions. The model has no electronic ionization channel or nonadiabatic derivative couplings. Its charge-transfer-only and intra-atomic-only cases change the dipole coupling in the Hamiltonian; they are coupling ablations, not interventions on the moving interatomic surface or a causal test that basin transfer drives total dissociation. The source and generated control records are in the separate RFwB research tree, not packaged with this article. The earlier numerical yields and causal conclusion remain withdrawn from this page pending independent review.</p>
+</section>
+
+<section id="refs">
+  <b>References</b>
+  <p>Provenance tags indicate whether the primary text (<code>[read]</code>), publisher abstract (<code>[abstract]</code>), or DOI bibliographic record (<code>[record]</code>) was checked directly during preparation.</p>
+  <ul>
+    <li>R. F. W. Bader, <i>Atoms in Molecules: A Quantum Theory</i> (Clarendon, Oxford, 1990), §8.3.2, §8.5, eqs. 8.202 and 8.223 <span>[read]</span>; R. F. W. Bader, D. Bayles, and G. L. Heard, <i>J. Chem. Phys.</i> <b>112</b>, 10095 (2000) <span>[abstract]</span>.</li>
+    <li>J. Jornet-Somoza and I. Lebedeva, <i>J. Chem. Theory Comput.</i> <b>15</b>, 3743 (2019) <span>[read]</span>; F. Vismarra et al., <i>Nat. Chem.</i> <b>16</b>, 2017 (2024) <span>[read]</span>; I. Vargas-Rodríguez et al., <i>J. Phys. Chem. A</i> <b>130</b>, 5367 (2026) <span>[abstract]</span>.</li>
+    <li>T. Bredtmann, D. J. Diestler, S.-D. Li, J. Manz, J. F. Pérez-Torres, W.-J. Tian, Y.-B. Wu, Y. Yang, and H.-J. Zhai, <i>Phys. Chem. Chem. Phys.</i> <b>17</b>, 29421 (2015) <span>[abstract]</span>.</li>
+    <li>I. Serban, J. Werschnik, and E. K. U. Gross, <i>Phys. Rev. A</i> <b>71</b>, 053810 (2005) <span>[read]</span>; M. F. Kling et al., <i>Science</i> <b>312</b>, 246 (2006) <span>[abstract]</span>.</li>
+  </ul>
+</section>
+
+<footer>
+  <span>AIM · Research</span>
+  <span><a href="../#section-research">All Research</a> · <a href="../research-certified-critical-points/">← Certified Critical-Point Theorems</a> · <a href="../research-ga-graphics-reconstruction/">Next: GA Graphics &amp; Reconstruction →</a></span>
+</footer>
+<footer><hr><p><a href="../../research-moving-surface-control/">Visual original</a> · <a href="../">Text directory</a></p></footer></main></body></html>

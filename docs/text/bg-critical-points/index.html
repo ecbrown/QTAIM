@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Critical points (3, σ), Poincaré–Hopf, and Bader&#x27;s molecular graph</title></head><body><main>
+<header>
+  <div>Background · Real-Space Density Topology</div>
+  <h1>Critical Points <code>(3, σ)</code>, Poincaré–Hopf, and Bader&#x27;s Molecular Graph</h1>
+  <p>How do atoms, bonds, rings, and cages emerge from a smooth scalar density in three dimensions?
+    In the analysis of atoms in molecules (AIM), the atoms are the basins of the gradient-ascent flow of a stated scalar selector field. The bond paths, together with the critical points they join, form the molecular graph.
+    Bader showed that chemical structure is encoded directly in the
+    gradient vector field <code>∇ ρ (𝐫)</code>
+    and the <code>3 × 3</code> second-derivative Hessian matrix of the observable electron density <code>ρ (𝐫)</code>,
+    the nonrelativistic case of the selector field (see <a href="../glossary/#selector">selector</a> in the glossary).</p>
+</header>
+
+<section>
+  <h2>1. The Second-Derivative Test in Three Dimensions</h2>
+  <p>Away from point nuclei, <code>ρ (𝐫)</code> is smooth, and a critical point <code>𝐫_(c)</code> is a point where all three first partial derivatives vanish,
+    <code>∇ ρ (𝐫_(c)) = (∂_(x) ρ, ∂_(y) ρ, ∂_(z) ρ) = 𝟎</code>.
+    Expanding <code>ρ (𝐫_(c) + δ 𝐫)</code> to second order by Taylor&#x27;s theorem gives the real symmetric <code>3 × 3</code> Hessian matrix <code>H_(a b) = ∂^(2) ρ / (∂ x_(a) ∂ x_(b))</code> with real eigenvalues <code>λ_(1) ≤ λ_(2) ≤ λ_(3)</code> whose sum is the Laplacian <code>∇^(2) ρ = λ_(1) + λ_(2) + λ_(3)</code>.</p>
+
+  <p>When all three eigenvalues are nonzero (rank <code>ω = 3</code>), the algebraic sum of their signs <code>σ = sgn (λ_(1)) + sgn (λ_(2)) + sgn (λ_(3))</code> yields four non-degenerate <code>(ω, σ)</code> types:</p>
+
+  <div>
+    <table><thead><tr><th scope="col">Records</th></tr></thead><tbody><tr><td><p><strong>Kind and label (ω,σ): Attractor <code>(3, −3)</code></strong></p><p><strong>Eigenvalue signs:</strong> <code>(−, −, −)</code></p><p><strong>Local 3D geometry:</strong> Local maximum in all 3 directions</p><p><strong>Chemical role in AIM:</strong> Nuclear attractor (or non-nuclear attractor); its basin of attraction is <code>Ω_(A)</code></p></td></tr><tr><td><p><strong>Kind and label (ω,σ): Bond critical point <code>(3, −1)</code></strong></p><p><strong>Eigenvalue signs:</strong> <code>(−, −, +)</code></p><p><strong>Local 3D geometry:</strong> Local maximum in the 2D negative-eigenvalue plane, local minimum along the 1D positive-eigenvalue direction</p><p><strong>Chemical role in AIM:</strong> Bond critical point (BCP); its two ascending branches are tangent at the critical point to the <code>λ_(3)</code> eigenvector direction. When they reach distinct attractors, they form the bond path. The ascent trajectories that end at the BCP form its stable surface, whose tangent plane there is spanned by the <code>λ_(1)</code> and <code>λ_(2)</code> eigenvectors. Where this surface separates basins <code>A</code> and <code>B</code>, it forms part of their interatomic surface <code>S_(A B)</code></p></td></tr><tr><td><p><strong>Kind and label (ω,σ): Ring critical point <code>(3, +1)</code></strong></p><p><strong>Eigenvalue signs:</strong> <code>(−, +, +)</code></p><p><strong>Local 3D geometry:</strong> Local minimum in the 2D positive-eigenvalue plane, local maximum along the 1D negative-eigenvalue direction</p><p><strong>Chemical role in AIM:</strong> Ring critical point (RCP), e.g., inside stretched equilateral <code>H_(3)^(+)</code> (the onset distance depends on the method; see <a href="../h3p-bo/">the H<sub>3</sub><sup>+</sup> study</a>) or cyclopropane</p></td></tr><tr><td><p><strong>Kind and label (ω,σ): Cage critical point <code>(3, +3)</code></strong></p><p><strong>Eigenvalue signs:</strong> <code>(+, +, +)</code></p><p><strong>Local 3D geometry:</strong> Local minimum in all 3 directions</p><p><strong>Chemical role in AIM:</strong> Cage critical point (CCP), e.g., inside expanded tetrahedral <code>H_(4)^(3 +)</code> (<code>a &gt; 6.64   bohr</code>, from <a href="../h4-explode/">the H<sub>4</sub><sup>3+</sup> study</a>) or cubane</p></td></tr></tbody></table>
+  </div>
+
+  <div>
+    <b>Point nuclei vs. finite nuclei:</b>
+    <span>For a nonrelativistic Coulomb eigenstate with clamped point nuclei, let <code>overline(ρ)</code> be the spherical average of the electron density about nucleus A, <code>r_(A)</code> the distance from <code>𝐑_(A)</code>, and <code>Z_(A)</code> the nuclear charge number. In atomic units, Kato&#x27;s cusp condition gives <code>(∂ overline(ρ) / ∂ r_(A))_(r_(A) = 0) = − 2 Z_(A) ρ (𝐑_(A))</code>. Where the density at the nucleus is nonzero, this excludes differentiability there; the nucleus is not a smooth critical point satisfying <code>∇ ρ = 𝟎</code>. The spherical-average condition alone does not establish a local maximum. A nuclear cusp that attracts nearby ascent trajectories is counted as an attractor, as is a smooth <code>(3, − 3)</code> sink of <code>+ ∇ ρ</code>. The proofs about gradient-flow basins assume a continuously differentiable gradient field, so a point nucleus is outside their hypotheses (see <a href="../glossary/#attractor">attractor</a> in the glossary). A smooth finite nuclear charge distribution removes the point-charge singularity from the nuclear potential. Quantum nuclear motion requires a separate treatment of the electron and nuclear densities in a stated frame. Neither change alone guarantees a differentiable <code>(3, − 3)</code> maximum at each nuclear location; the critical points of the chosen field must be determined.</span>
+  </div>
+</section>
+
+<section>
+  <h2>2. The Poincaré–Hopf Alternating Sum</h2>
+  <p>For an isolated molecule in <code>ℝ^(3)</code>, with a twice continuously differentiable density, isolated nondegenerate critical points and a density gradient that points inward on every sufficiently large sphere about the molecule, the counts of attractors <code>n</code>, bond critical points <code>b</code>, ring critical points <code>r</code>, and cage critical points <code>c</code> obey the topological relation</p>
+
+  <div>
+    <span>Poincaré–Hopf Euler relation on ℝ³</span>
+    <pre>n − b + r − c = 1</pre>
+  </div>
+
+  <p>The relation above applies to a smooth density. A point-nuclear cusp requires a separate local-index argument. If the density is smooth in a punctured neighborhood and its gradient has a strictly inward radial component on every sufficiently small sphere centered at the nucleus, the normalized gradient is homotopic to the inward radial field there. The cusp then has the same local index as a smooth <code>(3, − 3)</code> attractor and can be included in <code>n</code>. Neither the spherical-average cusp condition nor local maximality alone establishes this inward-pointing hypothesis.</p>
+
+  <p>At a generic fold transition, one Hessian eigenvalue <code>λ_(k) = 0</code>, so <code>ω &lt; 3</code>, and critical points appear or disappear in pairs of adjacent kinds in the classification above. For example, a <code>(3, − 1)</code> bond saddle and a <code>(3, + 1)</code> ring saddle can merge and disappear when a three-membered ring opens (<code>Δ b = Δ r = − 1</code>). The relation <code>n − b + r − c = 1</code> holds on the nondegenerate sides of the transition while the outer-boundary condition remains satisfied. Higher-order or symmetry-constrained degeneracies require separate analysis. A mismatch in a computed inventory flags critical points that are missing, duplicated or misclassified, or a failure of the hypotheses; agreement does not prove that the inventory is complete.</p>
+</section>
+
+<section>
+  <b>References</b>
+  <ul>
+    <li>R. F. W. Bader, <i>Atoms in Molecules: A Quantum Theory</i> (Oxford University Press, 1990), chs. 2 &amp; 3 <span>[read]</span>.</li>
+    <li>T. Kato, <i>Commun. Pure Appl. Math.</i> <b>10</b>, 151 (1957) <span>[record]</span>.</li>
+  </ul>
+</section>
+
+<footer>
+  <span>AIM · Background</span>
+  <span><a href="../#section-background">All Background</a> · <a href="../#section-ladder">The Ladder</a></span>
+</footer>
+<footer><hr><p><a href="../../bg-critical-points/">Visual original</a> · <a href="../">Text directory</a></p></footer></main></body></html>

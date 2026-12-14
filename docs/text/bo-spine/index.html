@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>What did Bader take from Schwinger&#x27;s action principle, and what does it give an atom?</title></head><body><main>
+<header>
+  <div>Introduction · The Four Steps</div>
+  <h1>Bader&#x27;s Atoms and Schwinger&#x27;s Action Principle</h1>
+  <p>What divides a molecule into atoms, and what holds for each atom? Across chemistry—in functional-group additivity, heats of atomization, reaction mechanisms, and experimental X-ray charge densities—Bader saw that there really are atoms in molecules, visible directly in the form and topology of the observable three-dimensional electron density <code>ρ (𝐫)</code>. His central insight, developed with Srebrenik, Nguyen-Dang, and Tal, was that an atom in a molecule is a <b>quantum open system</b>—a region <code>Ω_(A)</code> of real space free to exchange electrons and momentum with its neighbors. This page follows the argument for a fixed molecule in four steps. A calculation supplies the fields. Schwinger&#x27;s principle of stationary action gives balance laws that hold for every region, and it does not choose the regions. A selector field chooses them: for the electron density the atoms are the basins of its gradient flow, and zero flux of <code>∇ ρ</code> through every patch of a basin boundary, <code>∇ ρ (𝐫) ⋅ 𝐧_(A) = 0</code>, is a property of those basins. On such an atom the kinetic integrals agree, <code>T^(A) = G (Ω_(A)) = K (Ω_(A))</code>, and the regional theorems follow. The atomic properties are integrals over the atoms, reported as computed.</p>
+</header>
+
+<div>
+  <b>Why we call them Bader&#x27;s atoms:</b>
+  <span>Bader himself disliked the phrases <i>Bader atoms</i> and <i>Bader charges</i>. As he insisted, these are not one researcher&#x27;s arbitrary recipe—they are <i>the</i> atoms in molecules. They are open quantum subsystems whose boundaries are zero-flux surfaces. Schwinger&#x27;s principle of stationary action applies to them, as it does to any region, with explicit surface-term accounting. We call them <b>Bader&#x27;s atoms</b> anyway, out of respect, because this project follows his exact working philosophy: do the derivations honestly, track every boundary integral without hand-waving, compute the numbers, and publish the results openly.</span>
+</div>
+
+<nav>
+  <b>The four steps</b>
+  <ol>
+    <li><a href="#ch1">The calculation supplies the fields, and the action is built for them</a></li>
+    <li><a href="#ch2">The action gives balance laws for every region and does not choose the regions</a></li>
+    <li><a href="#ch3">The selector fixes the atoms: the gradient flow of the electron density</a></li>
+    <li><a href="#ch4">The atomic properties are integrals over the atoms, reported as computed</a></li>
+  </ol>
+</nav>
+
+<section id="ch1">
+  <h2>1. The Calculation and the Action: Schwinger&#x27;s Symmetric Action <code>S [Ψ, Ψ^(*)]</code>, <code>V_(BO)</code>, and <code>hat(H)_(BO)</code></h2>
+  <p>The first step is the calculation. A quantum-chemistry program computes the state of the <code>N</code> electrons and, from it, the electron density <code>ρ (𝐫)</code> and the other fields. It knows nothing about atoms in molecules, and the analysis takes its fields as given. The second step starts from the same model: the action is written for it, and it gives balance laws that hold for any region of space.</p>
+  <p>To determine the mechanics of an open spatial region <code>Ω_(A) ⊂ ℝ^(3)</code> that exchanges probability and momentum across its boundary with neighboring atoms, Bader turned to Schwinger&#x27;s differential action principle (Schwinger 1951), where observables and equations of motion emerge together from local variations of a real-space action functional. Working first in Hartree atomic units (<code>ℏ = m_(e) = e = 4 π ε_(0) = 1</code>, with reduced Planck constant <code>ℏ</code>, electron mass <code>m_(e)</code>, elementary charge <code>e</code>, and vacuum permittivity <code>ε_(0)</code>) for <code>N</code> nonrelativistic electrons around clamped point nuclei at fixed positions
+    <code>𝐑_(A)</code> with charges <code>Z_(A)</code> (zero external fields and zero relativity),
+    every piece of the Coulomb potential energy <code>V_(BO)</code> and Hamiltonian <code>hat(H)_(BO)</code> has a direct physical name:</p>
+
+  <div>
+    <span>Born–Oppenheimer potential energy V<sub>BO</sub> and Hamiltonian Ĥ<sub>BO</sub> = T̂ + V̂<sub>BO</sub></span>
+    <pre>V_(BO) = − ∑_(i = 1)^(N) ∑_(A) (Z_(A))/(| 𝐫_(i) − 𝐑_(A)
+|)_(⏟)_(electron–nucleus attraction V_(ne)) + ∑_(i &lt; j) (1)/(r_(i
+j))_(⏟)_(electron–electron repulsion V_(ee)) + ∑_(A &lt; B) (Z_(A)
+Z_(B))/(R_(A B))_(⏟)_(nuclear repulsion V_(nn))</pre>
+    <pre>hat(H)_(BO) = − (1)/(2) ∑_(i = 1)^(N) ∇_(i)^(2)_(⏟)_(kinetic operator
+T̂) + V_(BO)_(⏟)_(potential energy V̂_(BO))</pre>
+  </div>
+
+  <p>The Lagrangian and the action <code>S = ∫_(t_(1))^(t_(2)) L_(BO)   d t = ∫_(t_(1))^(t_(2)) d t ∫_(ℝ^(3)) ℒ_(BO) (𝐫, t)   d V</code> are written although <code>hat(H)_(BO)</code> is already known.
+    (Notice our convention throughout the site: calligraphic <code>ℒ_(BO)</code> denotes the <b>3D Lagrangian density</b> per unit volume in <code>Ha ⋅ bohr^(− 3)</code>, while upright <code>L_(BO) = ∫ ℒ_(BO)   d V</code> denotes its <b>space-integrated Lagrangian</b> in <code>Ha</code>.)
+    The reason is that inside a <i>finite</i> atomic region <code>Ω_(A)</code>, the Laplacian <code>− (1 / 2) ∇_(1)^(2)</code> differs from the gradient-squared form <code>(1 / 2) | ∇_(1) Ψ |^(2)</code> by a surface term across <code>∂ Ω_(A)</code>, and Lagrangians keep every boundary surface integral in plain sight.
+    Writing <code>∫ d τ ≡ ∑_(σ_(1), …, σ_(N)) ∫ d V_(1) ⋯ d V_(N)</code> over all <code>3 N</code> spatial and spin coordinates:</p>
+
+  <div>
+    <span>Symmetric real Born–Oppenheimer action S[Ψ, Ψ*] — each term named</span>
+    <pre>S [Ψ, Ψ^(*)] = ∫_(t_(1))^(t_(2)) d t ∫ d τ { (i)/(2) (Ψ^(*) (∂ Ψ)/(∂ t)
+− (∂ Ψ^(*))/(∂ t) Ψ)_(⏟)_(symmetrized time-phase rate) − (1)/(2) ∑_(k =
+1)^(N) (∇_(k) Ψ^(*)) ⋅ (∇_(k) Ψ)_(⏟)_(gradient kinetic density G) −
+V_(BO) Ψ^(*) Ψ_(⏟)_(potential energy density V) }</pre>
+  </div>
+
+  <p>Three quick bookkeeping checks before we vary <code>S</code>, numbered out step by step:</p>
+  <ol>
+    <li><b>Why both <code>− T</code> and <code>− V</code> carry minus signs in <code>L_(BO)</code>:</b> for classical point particles moving at velocity <code>dot(𝐫)_(i)</code>, <code>L_(mech) = T − V_(BO)</code> is quadratic in <code>dot(𝐫)_(i)</code>. In Schrödinger&#x27;s wave Lagrangian <code>L_(BO)</code>, the time derivative is <i>first order</i>, so canonical momenta <code>Π_(Ψ) = (i / 2) Ψ^(*)</code> and <code>Π_(Ψ^(*)) = − (i / 2) Ψ</code> cancel the time-derivative piece in Legendre&#x27;s rule <code>H = ∫ d τ   (Π_(Ψ) ∂_(t) Ψ + Π_(Ψ^(*)) ∂_(t) Ψ^(*)) − L_(BO) = T + V</code>.</li>
+    <li><b>Split into real and imaginary parts (<code>Ψ = A + i B</code>, saving <code>u, v</code> for integration by parts below):</b> with real functions <code>A</code> and <code>B</code>, <code>Ψ^(*) = A − i B</code>, so <code>δ A = (1 / 2) (δ Ψ + δ Ψ^(*))</code> and <code>δ B = (2 i)^(− 1) (δ Ψ − δ Ψ^(*))</code>.</li>
+    <li><b>Apply Leibniz&#x27;s two-variable chain rule—varying both <code>Ψ</code> and <code>Ψ^(*)</code>:</b> <code>∂ F / ∂ A = ∂ F / ∂ Ψ + ∂ F / ∂ Ψ^(*)</code> and <code>∂ F / ∂ B = i (∂ F / ∂ Ψ − ∂ F / ∂ Ψ^(*))</code>, so the total variation always sums <b>both</b> pieces: <code>δ F = F_(A) δ A + F_(B) δ B = (∂ F / ∂ Ψ) δ Ψ + (∂ F / ∂ Ψ^(*)) δ Ψ^(*)</code>.</li>
+  </ol>
+</section>
+
+<section id="ch2">
+  <h2>2. The Action Gives Balance Laws for Every Region: Schwinger&#x27;s Regional Action <code>S (Ω_(A))</code>, Derived by Integration by Parts (<code>u, d v, d u, v</code>)</h2>
+  <p>The region is arbitrary in this step. The variation below is carried out for any finite region <code>Ω_(A)</code> whose boundary admits the divergence theorem, and every identity that results holds for that region, whatever its shape. Nothing in the action selects a region; the surface terms record what crosses its boundary.</p>
+  <p>Following Schwinger&#x27;s action principle as developed for open subsystems by Bader, Srebrenik, and Nguyen-Dang (Srebrenik and Bader 1975; Bader, Nguyen-Dang, and Tal 1981; Bader 1990, ch. 8), restrict electron 1&#x27;s coordinate <code>𝐫_(1)</code> to a finite 3D region <code>Ω_(A)</code> bounded by surface <code>∂ Ω_(A)</code> (area patch <code>d S</code>, outward unit normal <code>𝐧_(A)</code>), integrate electrons <code>2, …, N</code> over all <code>ℝ^(3)</code> (<code>d x_(j) ≡ ∑_(σ_(j)) d V_(j)</code>), and multiply by <code>N</code> for <code>N</code> indistinguishable electrons.
+    To move every derivative off <code>δ Ψ^(*)</code> and <code>δ Ψ</code>, write the general integration-by-parts model forms first—in 1D time <code>t</code> and in 3D space <code>𝐫_(1) ∈ Ω_(A)</code>—and then match <code>u, d u, d v, v</code> explicitly:</p>
+
+  <div>
+    <span>Integration by parts — the general model forms in 1D time and 3D space</span>
+    <pre>∫_(t_(1))^(t_(2)) u_(⏟)_(keep)   d v_(⏟)_(integrate) = [u
+v]_(t_(1))^(t_(2)) − ∫_(t_(1))^(t_(2)) v_(⏟)_(integrated)   d
+u_(⏟)_(differentiated)</pre>
+    <pre>∫_(Ω_(A)) 𝐮_(⏟)_(vector u) ⋅ (∇_(1) v)   d V_(1)_(⏟)_(role of dv) = ∮_(∂
+Ω_(A)) v_(⏟)_(v)   (𝐮 ⋅ 𝐧_(A))   d S_(⏟)_(boundary [u v]) − ∫_(Ω_(A))
+v_(⏟)_(v)   (∇_(1) ⋅ 𝐮)   d V_(1)_(⏟)_(role of du)</pre>
+  </div>
+
+  <ol>
+    <li><b>Time integral on <code>δ Ψ^(*)</code> — match <code>u, d v, d u, v</code>:</b> in <code>∫_(t_(1))^(t_(2)) Ψ (∂_(t) δ Ψ^(*))   d t</code>, set <code>u = Ψ ⟹ d u = (∂_(t) Ψ)   d t</code> and <code>d v = (∂_(t) δ Ψ^(*))   d t ⟹ v = δ Ψ^(*)</code>. Plugging into <code>[u v]_(t_(1))^(t_(2)) − ∫ v   d u</code> and multiplying by <code>− i / 2</code> gives <code>− (i / 2) [Ψ   δ Ψ^(*)]_(t_(1))^(t_(2)) + (i / 2) ∫_(t_(1))^(t_(2)) (δ Ψ^(*)) (∂_(t) Ψ)   d t</code>, which adds to the first <code>+ (i / 2)</code> term to make <code>+ i ∫_(t_(1))^(t_(2)) (δ Ψ^(*)) (∂_(t) Ψ)   d t</code>.</li>
+    <li><b>Time integral on <code>δ Ψ</code> — match <code>u, d v, d u, v</code>:</b> in <code>∫_(t_(1))^(t_(2)) Ψ^(*) (∂_(t) δ Ψ)   d t</code>, set <code>u = Ψ^(*) ⟹ d u = (∂_(t) Ψ^(*))   d t</code> and <code>d v = (∂_(t) δ Ψ)   d t ⟹ v = δ Ψ</code>. Multiplying by <code>+ i / 2</code> and adding the untouched <code>− (i / 2)</code> term gives <code>+ (i / 2) [Ψ^(*) δ Ψ]_(t_(1))^(t_(2)) − i ∫_(t_(1))^(t_(2)) (∂_(t) Ψ^(*)) (δ Ψ)   d t</code>.</li>
+    <li><b>3D spatial integral on electron <code>k = 1</code> — match <code>𝐮, ∇_(1) v, ∇_(1) ⋅ 𝐮, v</code>:</b> in <code>∫_(Ω_(A)) (∇_(1) Ψ) ⋅ (∇_(1) δ Ψ^(*))   d V_(1)</code>, set <code>𝐮 = ∇_(1) Ψ ⟹ ∇_(1) ⋅ 𝐮 = ∇_(1)^(2) Ψ</code> and <code>∇_(1) v = ∇_(1) (δ Ψ^(*)) ⟹ v = δ Ψ^(*)</code>. Multiplying by <code>− 1 / 2</code> gives <code>− (1 / 2) ∮_(∂ Ω_(A)) (δ Ψ^(*)) (∇_(1) Ψ ⋅ 𝐧_(A))   d S + (1 / 2) ∫_(Ω_(A)) (δ Ψ^(*)) ∇_(1)^(2) Ψ   d V_(1)</code> (and for <code>δ Ψ</code>, set <code>𝐮 = ∇_(1) Ψ^(*)</code> and <code>v = δ Ψ</code>; for <code>k ≥ 2</code> over <code>ℝ^(3)</code>, the sphere at infinity vanishes, while at the nuclear cusp <code>𝐑_(A)</code> a tiny sphere of radius <code>r_(0) → 0</code> has area shrinking to zero as <code>4 π r_(0)^(2) → 0</code>).</li>
+  </ol>
+
+  <div>
+    <span>Total variation δS(Ω<sub>A</sub>) varying both Ψ* and Ψ — bulk vs. surface bookkeeping</span>
+    <pre>δ S (Ω_(A)) = N ∫_(t_(1))^(t_(2)) d t ∫_(Ω_(A)) d V_(1) ∑_(σ_(1)) ∫ d
+x_(2) ⋯ d x_(N) { (δ Ψ^(*)) [i ∂_(t) Ψ − hat(H)_(BO) Ψ] + [− i ∂_(t)
+Ψ^(*) − hat(H)_(BO) Ψ^(*)] (δ Ψ) }_(⏟)_(bulk Schrödinger equations for Ψ
+and Ψ* (= 0 on shell)) − (N)/(2) ∫_(t_(1))^(t_(2)) d t ∮_(∂ Ω_(A)) d S
+∑_(σ_(1)) ∫ d x_(2) ⋯ d x_(N) [(δ Ψ^(*)) (∇_(1) Ψ ⋅ 𝐧_(A)) + (∇_(1)
+Ψ^(*) ⋅ 𝐧_(A)) (δ Ψ)]_(⏟)_(real boundary flux across ∂ Ω_(A) from both
+Ψ* and Ψ)</pre>
+  </div>
+
+  <p>(plus the paired time-endpoint bracket <code>[(i N / 2) ∫_(Ω_(A)) d V_(1) ∑_(σ_(1)) ∫ d x_(2) ⋯ d x_(N)   (Ψ^(*) δ Ψ − Ψ   δ Ψ^(*))]_(t_(1))^(t_(2))</code>).
+    Once <code>Ψ</code> and <code>Ψ^(*)</code> solve Schrödinger&#x27;s equation and its conjugate, both bulk terms vanish identically. Now plug in a gentle real amplitude rescaling of <code>Ψ</code> and <code>Ψ^(*)</code>:</p>
+
+  <ol>
+    <li><b>Choose a real amplitude nudge on both <code>Ψ^(*)</code> and <code>Ψ</code>:</b> set <code>δ Ψ^(*) = (ε / 2) Ψ^(*)</code> and <code>δ Ψ = (ε / 2) Ψ</code> with small real <code>ε</code>.</li>
+    <li><b>Time-endpoint brackets cancel on sight:</b> <code>Ψ^(*) (ε / 2) Ψ − Ψ (ε / 2) Ψ^(*) = 0</code> at both <code>t_(1)</code> and <code>t_(2)</code>.</li>
+    <li><b>Imaginary currents on <code>∂ Ω_(A)</code> cancel between the two variations:</b> writing <code>Ψ^(*) ∇_(1) Ψ = (1 / 2) ∇_(1) (Ψ^(*) Ψ) + i 𝐣_(1)</code> and <code>(∇_(1) Ψ^(*)) Ψ = (1 / 2) ∇_(1) (Ψ^(*) Ψ) − i 𝐣_(1)</code>, their sum eliminates <code>± i 𝐣_(1)</code> and leaves <code>∇_(1) (Ψ^(*) Ψ)</code>.</li>
+    <li><b>Identify the electron density <code>ρ (𝐫)</code>:</b> because <code>S (Ω_(A)) = ∫_(t_(1))^(t_(2)) L (Ω_(A))   d t</code> is bilinear in <code>(Ψ^(*), Ψ)</code>, <code>(1 + ε / 2)^(2) = 1 + ε + O (ε^(2))</code> gives <code>δ S (Ω_(A)) = ε ∫_(t_(1))^(t_(2)) L (Ω_(A))   d t</code>, while integrating <code>N Ψ^(*) Ψ</code> over <code>σ_(1), x_(2), …, x_(N)</code> produces <code>ρ (𝐫)</code>:</li>
+  </ol>
+
+  <div>
+    <span>On-shell regional identity (any Ω<sub>A</sub>), and its form on a zero-flux atom</span>
+    <pre>L (Ω_(A)) = ∫_(Ω_(A)) ℒ_(BO) (𝐫)   d V ≡ K (Ω_(A)) − G
+(Ω_(A))_(⏟)_(basin integral of ℒ_(BO) (𝐫) (= K − G)) = − (1)/(4)
+∫_(Ω_(A)) ∇^(2) ρ (𝐫)   d V = − (1)/(4) ∮_(∂ Ω_(A)) (∇ ρ (𝐫) ⋅ 𝐧_(A))
+d S_(⏟)_(net density-gradient flux across ∂ Ω_(A))</pre>
+    <pre>∇ ρ (𝐫) ⋅ 𝐧_(A) = 0 on every patch d S_(⏟)_(zero-flux interatomic
+surface)   ⟹   L (Ω_(A)) = 0   ⟹   T^(A) = G (Ω_(A)) = K (Ω_(A))_(⏟)_(G
+and K give one value)</pre>
+  </div>
+  <p>Other kinetic densities of a spinor need not give that value. For one electron with a two-component wave function <code>ψ</code>, <code>(1)/(2) | σ ⋅ ∇ ψ |^(2)</code> differs from <code>(1)/(2) | ∇ ψ |^(2)</code> by half the divergence of the spin vector <code>s_(i) = ∑_(j k) ε_(i j k) Re (i ψ^(†) σ_(k) ∂_(j) ψ)</code>, with <code>ε_(i j k)</code> the alternating Levi-Civita symbol (<code>+ 1</code> for even permutations of <code>1, 2, 3</code>, <code>− 1</code> for odd, <code>0</code> when indices repeat) and <code>σ</code> the vector of the Pauli matrices <code>σ_(k)</code>, and zero flux of <code>∇ ρ</code> does not set the flux of <code>𝐬</code> to zero. For spin-restricted closed shells without spin–orbit coupling, and for real collinear orbitals, <code>𝐬</code> vanishes.</p>
+
+</section>
+
+<section id="ch3">
+  <h2>3. The Selector Fixes the Atoms: Gradient Flow, Zero-Flux Surfaces and the Lightest Molecules</h2>
+  <p>A region needs a rule, and the action does not supply one. Bader&#x27;s rule follows the gradient of the electron density: from almost every point a path of steepest ascent of <code>ρ</code> leads to a maximum, and the points whose paths reach the same maximum form a <b>basin</b>. In this project the field whose gradient flow cuts space into basins is called the <b>selector</b>. The word names a role, not a particular field; on this page, where the electrons are nonrelativistic, the selector is the electron density <code>ρ</code>. An atom is a basin together with its attractor, ordinarily a nucleus. Gradient paths do not cross the boundary of a basin, so <code>∇ ρ (𝐫) ⋅ 𝐧_(A) = 0</code> holds on every patch of the boundary: the zero-flux condition is a property of the basins, not a separate rule.</p>
+  <p>For a Dirac–Maxwell system the selector postulate of this project takes the electron number density <code>J^(0) = ψ^(†) ψ</code> in the rest frame of the nuclei. It is motivated by the role of <code>J^(0)</code> in Maxwell&#x27;s equations, where its charge is the electron source, and it is a postulate, not a result derived from the action. The same rule applied to the nonrelativistic electron density <code>ρ</code> in the place of <code>J^(0)</code> gives Bader&#x27;s atoms; that the basins converge as <code>c → ∞</code> is not proved. Under stated hypotheses the basins are fixed up to a set of zero volume (the determination theorem; proved in Lean). Take a gradient field that is continuously differentiable, bounded and Lipschitz on all of space, and whose paths from almost every point end at a peak: a critical point at positive density with no direction of positive curvature, ordinarily a maximum. An open region that no gradient path enters or leaves, which contains a peak <code>a</code> and no other peak in its closure, then coincides with the basin of <code>a</code> except on a set of zero volume. For <code>J^(0)</code> of a Dirac state whose spinor is twice continuously differentiable, it is proved in Lean that <code>J^(0)</code> is twice continuously differentiable on all of space, and that paths from almost every point end at a peak when <code>J^(0)</code> is positive almost everywhere, vanishes at infinity and has countably many critical points where it is positive. A point nucleus makes a cusp in <code>ρ</code>, and a cusp is outside the hypotheses of that proof; the limit is recorded in the register of postulates as a regularity assumption. The <a href="../glossary/#selector">selector</a>, <a href="../glossary/#determination">determination</a> and <a href="../glossary/#rest-frame">rest frame</a> entries of the glossary give the statements in full.</p>
+
+  <p>In multivariable calculus, the three-dimensional shape of <code>ρ (𝐫)</code> is read from its gradient <code>∇ ρ</code> and its three principal curvatures—the eigenvalues of the <code>3 × 3</code> second-derivative matrix of <code>ρ</code>—at each critical point where <code>∇ ρ = 𝟎</code> (Bader 1990, chs. 2–3). At the sharp cusp of a nucleus the density is not differentiable, so the gradient and the second-derivative matrix are not defined at the nucleus itself, which is nevertheless an attractor of the gradient paths. Each critical point is labeled by <code>(ω, σ)</code>, where the rank <code>ω</code> counts nonzero principal curvatures and the signature <code>σ</code> sums their signs (<code>± 1</code>): a smooth, nondegenerate local maximum of <code>ρ</code> at or near a nucleus has three negative curvatures, <code>(3, − 3)</code>, and attracts every steepest-ascent trajectory inside its atomic basin <code>Ω_(A)</code>, whose electron population is <code>N (Ω_(A)) = ∫_(Ω_(A)) ρ (𝐫)   d V</code>; a <b>bond critical point</b> (BCP) between two bonded atoms is a saddle with two negative curvatures across the interatomic surface <code>S_(A B)</code> and one positive curvature along the <b>bond path</b> of steepest ascent joining the two maxima, <code>(3, − 1)</code>.</p>
+
+  <figure>
+    [Diagram: Two atomic basins separated by a zero-flux interatomic surface where steepest-ascent paths of the density gradient inside each basin end at its (3, -3) nuclear maximum without crossing the surface, while on the surface the gradient is tangent to the surface toward the (3, -1) bond critical point and perpendicular to the outward normal]
+    <figcaption><b>What zero flux means geometrically:</b> steepest-ascent trajectories of <code>∇ ρ (𝐫)</code> inside each basin terminate at its nuclear attractor without crossing the interatomic surface <code>S_(A B)</code>, while on <code>S_(A B)</code> itself <code>∇ ρ</code> lies tangent to the surface (leading to the <code>(3, − 1)</code> bond critical point) and perpendicular to the outward normal <code>𝐧_(A)</code>. Every surface patch <code>d S</code> therefore contributes zero density-gradient flux, making <code>G (Ω_(A)) = K (Ω_(A))</code> inside each basin.</figcaption>
+  </figure>
+
+  <p>Seeing the same geometry in a real molecule makes both the two-dimensional slice and the three-dimensional partition concrete. For the ground state of the hydrogen molecule <code>H_(2)</code>—two opposite-spin electrons sharing one spatial orbital, <code>ρ (𝐫) = 2 | ψ (𝐫) |^(2)</code>, expanded in a 12-function Gaussian atomic-orbital set (the spherical def2-TZVP basis of Weigend and Ahlrichs 2005) and optimized by the restricted Hartree–Fock self-consistent-field method in the PySCF quantum-chemistry program (Sun and others 2020)—the stationary equilibrium internuclear distance is <code>R = 1.3892 bohr</code>, with total energy <code>E = T + V = − 1.132559 Ha</code> and kinetic energy <code>T = 1.128414 Ha</code> (ratio <code>− V / T = 2.003673</code>, close to the exact Coulomb equilibrium value <code>2</code> in §4). With protons at <code>y = ± 0.6946 bohr</code> along the bond axis, smooth Gaussian functions (which round off the sharp nuclear cusps) place the two <code>(3, − 3)</code> maxima of <code>ρ (𝐫)</code> slightly inward at <code>y = ± 0.6653 bohr</code> (<code>ρ = 0.4034   bohr^(− 3)</code>, <code>∇^(2) ρ = − 23.26   bohr^(− 5)</code>), linked by a straight bond path through one <code>(3, − 1)</code> bond critical point at the midpoint <code>y = 0</code> (<code>ρ = 0.2675   bohr^(− 3)</code>, <code>∇^(2) ρ = − 1.1409   bohr^(− 5)</code>). The zero-flux interatomic surface <code>S_(A B)</code> where <code>∇ ρ (𝐫) ⋅ 𝐧_(A) = 0</code> is the symmetry midplane <code>y = 0</code> bisecting the bond: an edge-on dividing line in any plane containing both nuclei, and a two-dimensional dividing plane in three-dimensional space (cutting a circular disk of radius <code>2.944 bohr</code> and area <code>27.23   bohr^(2)</code> inside the <code>ρ = 0.001   bohr^(− 3)</code> outer contour). Across that midplane, each atomic basin holds <code>N (Ω_(A)) = N (Ω_(B)) = 1</code> electron with <code>L (Ω_(A)) = K (Ω_(A)) − G (Ω_(A)) = 0</code> and <code>G (Ω_(A)) = K (Ω_(A)) = 0.564207 Ha</code> (three-dimensional numerical basin integration in this project&#x27;s C library <code>libqtaim</code> 1.7.1, without imposing mirror symmetry, gives <code>N (Ω_(A)) = 0.99999997</code> and <code>L (Ω_(A)) = 3.2 × 10^(− 8) Ha</code>).</p>
+
+  <figure>
+    <div>
+      [Diagram: Two-dimensional slice through the hydrogen molecule bond axis showing density contours down to 0.001 per cubic bohr, steepest-ascent density-gradient paths inside basins A and B ending at the (3, -3) maxima without crossing the zero-flux interatomic line, the bond path through the central (3, -1) bond critical point, and the zero-flux line along which the gradient leads to the bond critical point perpendicular to the outward normal]
+      [Diagram: Three-dimensional perspective view of the hydrogen molecule showing steepest-ascent density-gradient trajectories inside basins A and B ending at the (3, -3) maxima without crossing the circular zero-flux interatomic disk of radius 2.944 bohr on the symmetry midplane, while on that disk the gradient leads to the central (3, -1) bond critical point perpendicular to the outward normal]
+    </div>
+    <figcaption><b>Computed <code>H_(2)</code> basins in two and three dimensions (<code>R = 1.3892 bohr</code>):</b> <i>left</i>, a 2D plane containing both nuclei (crosses at <code>± 0.6946 bohr</code>) with contours of <code>ρ (𝐫)</code> from <code>0.001</code> to <code>0.4   bohr^(− 3)</code>, steepest-ascent paths of <code>∇ ρ</code> inside <code>Ω_(A)</code> and <code>Ω_(B)</code> bending alongside the midplane trace <code>S_(A B)</code> without crossing it and terminating at the <code>(3, − 3)</code> maxima (while paths on <code>S_(A B)</code> itself run along the dividing line into the <code>(3, − 1)</code> bond critical point), and outward normal <code>𝐧_(A)</code>; <i>right</i>, the corresponding 3D view showing how the two-dimensional zero-flux disk <code>S_(A B)</code> (<code>ρ ≥ 0.001   bohr^(− 3)</code>) slices three-dimensional space between <code>Ω_(A)</code> and <code>Ω_(B)</code>, pierced orthogonally at its center by the bond path through the <code>(3, − 1)</code> bond critical point.</figcaption>
+  </figure>
+
+  <figure>
+    [Image: Three-dimensional molecular graph and midplane zero-flux disk of the hydrogen molecule]
+    <figcaption><b>Interactive 3D view of <code>H_(2)</code>:</b> drag or use the arrow keys to rotate in three dimensions, point at or tap a critical point (<code>H1</code> near proton A, <code>H2</code> near proton B, or <code>b1</code> at the midpoint) to read its computed values, toggle the midplane zero-flux surface, unoriented 3D gradient curves (joining each <code>(3, − 3)</code> maximum to the <code>ρ = 0.001   bohr^(− 3)</code> contour within its own basin without crossing <code>S_(A B)</code>), or 2D slices (on the zero-flux midplane slice, radial gradient lines connect the <code>ρ = 0.001</code> rim to the central <code>(3, − 1)</code> bond critical point), and click <b>Face the slice</b> to watch the 3D dividing disk turn edge-on into the 2D dividing line.</figcaption>
+  </figure>
+  <div><span><i></i>bond path</span><span><i></i>(3, −1) bond critical point</span><span><i></i>zero-flux interatomic surface S<sub>AB</sub> (ρ ≥ 0.001)</span></div>
+
+  <p>In natural orbitals <code>ϕ_(m)</code> of the spinless one-electron density matrix <code>γ_(1) (𝐫; 𝐫^(′)) = ∑_(m) η_(m) ϕ_(m) (𝐫) ϕ_(m)^(*) (𝐫^(′))</code> (<code>∑_(m) η_(m) = N</code>),
+    the positive-definite gradient kinetic integral <code>G (Ω_(A)) = (1 / 2) ∑_(m) η_(m) ∫_(Ω_(A)) | ∇ ϕ_(m) |^(2) d V</code>
+    and Schrödinger&#x27;s Laplacian kinetic integral <code>K (Ω_(A)) = − (1 / 4) ∑_(m) η_(m) ∫_(Ω_(A)) (ϕ_(m)^(*) ∇^(2) ϕ_(m) + ϕ_(m) ∇^(2) ϕ_(m)^(*))   d V</code>
+    coincide identically on every zero-flux basin (Bader 1990, ch. 5).
+    The action does not ask for zero flux on every patch <code>d S</code>. The amplitude rescaling of section 2 leaves a surface term that is, up to a constant factor, the net flux <code>∮_(∂ Ω_(A)) ∇ ρ ⋅ 𝐧_(A)   d S</code> alone, and any region with zero net flux already has <code>L (Ω_(A)) = 0</code> and <code>G (Ω_(A)) = K (Ω_(A))</code> (Shahbazian 2018). The net condition does not single out a surface, since many regions satisfy it: in a periodic model, regions with zero net flux exist both with and without a maximum, and examples are on the page on <a href="../qa-q021-boundary-laws/">other boundary laws</a>. Zero flux on every patch is the condition that Bader took to define the atom (Bader 1994), and even the pointwise rule yields atoms only when whole basins of attraction are chosen, which is the work of the selector. Testing spatial translations (Ehrenfest&#x27;s momentum balance and the quantum stress <code>overset(↔, σ)</code> with its traction across <code>∂ Ω_(A)</code>), coordinate dilations or other generators does not supply the patchwise condition either: each gives its own boundary term, and these boundary terms do not single out one atom (§3 of What defines a Dirac–Maxwell quantum subsystem across <code>ℒ_(chem)</code>? <span>(page currently in review)</span>). The regional value of the Lagrangian does not choose the region either. On a fixed region of finite positive volume, with an integrable Lagrangian density, a constant added to the density changes no field variation and sets the regional value to any number, and in positive dimension that constant is a divergence; the argument does not cover basins of infinite volume or variations that move the region. For Dirac electrons the symmetrized first-order matter Lagrangian density vanishes on solutions, so every region on which the Dirac equation holds has the regional value zero; the page <a href="../lchem/">From ℒ<sub>BO</sub> to ℒ<sub>chem</sub></a> takes up the full Dirac–Maxwell action. Related pages: <a href="../commentary-anderson-ayers-divergence/">The Anderson–Ayers ∇·Q ambiguity</a>, <a href="../bg-critical-points/">Critical points (3, σ) and Bader&#x27;s molecular graph</a>, and <a href="../qa-zero-flux/">Why zero-flux defines an open quantum atom</a>.</p>
+
+  <p>The following light molecules illustrate sensitivity to basis sets and to effects that the clamped-nucleus model omits:</p>
+
+  <ol>
+    <li><b><code>H_(2)^(+)</code> and <code>H_(2)</code> (clean homonuclear prototypes):</b> two nuclear cusps with equal logarithmic slopes <code>− 2</code> of the spherically averaged density, one central <code>(3, − 1)</code> bond saddle, and a flat midplane zero-flux interatomic surface at every bond length. Even here, replacing <code>H_(2)^(+)</code> by <code>HD^(+)</code> highlights what clamped nuclei leave out: Born–Oppenheimer assigns <code>H</code> and <code>D</code> identical atoms, whereas finite nuclear masses distinguish them.</li>
+    <li><b><code>HeH^(+)</code> (a polar case in which a low-level basis set can lose the H atom):</b> the <code>Z = 2</code> helium core draws most of the electron density toward <code>He</code>. At low levels of theory with rounded Gaussian orbitals (zero radial slope of the spherically averaged density at the proton, where Kato&#x27;s cusp condition requires a slope of <code>− 2 Z_(H)</code> times the density; Kato 1957), the proton&#x27;s <code>(3, − 3)</code> peak can merge with the <code>(3, − 1)</code> saddle and disappear into helium&#x27;s tail. The finite Exponential-Type Orbital expansions used in the cited examples approximate the proton cusp to basis-dependent accuracy; this page does not claim exact cusp satisfaction.</li>
+    <li><b><code>LiH</code> and <code>Li_(2)</code> (diffuse <code>2 s</code> shells and non-nuclear attractors):</b> shallow internuclear valence densities can sit near catastrophe boundaries where non-nuclear attractors appear or disappear with basis set, correlation, and nuclear motion. This page does not establish a connection between that basis sensitivity and Born–Oppenheimer accuracy.</li>
+    <li><b>Extensions beyond BO add distinct physical terms:</b> finite nuclear masses, moving surfaces, electromagnetic fields, and relativistic effects address different omissions of a clamped-nucleus model. Each extension requires its own derivation and validation; adding these terms does not by itself show that a particular discrepancy disappears.</li>
+  </ol>
+</section>
+
+<section id="ch4">
+  <h2>4. The Atomic Properties: Bader and Beddall&#x27;s Equilibrium Virial, Closure as Computed, and the Handoff to IQA</h2>
+  <p>The atomic properties are integrals over the basins that the selector fixes. Two quantities say how well a computed partition and its integration respect the balance laws, and they are reported as computed: the sum of the populations <code>N (Ω_(A))</code> minus the number of electrons <code>N</code>, and the Lagrangian <code>L (Ω_(A))</code> of each atom. For exact basins both are zero. In a calculation they measure the numerical error of the surface and the integration, and they are never forced to zero, smoothed or filled in; the <code>H_(2)</code> example of section 3 gives the values of <code>N (Ω_(A))</code> and <code>L (Ω_(A))</code> as computed.</p>
+  <p>Running Step 2&#x27;s regional action variation with a coordinate scaling <code>𝐫_(1) ⋅ ∇_(1)</code> instead of an amplitude nudge yields Bader and Beddall&#x27;s regional virial theorem (Bader and Beddall 1972; Bader 1990, ch. 6):</p>
+
+  <div>
+    <span>Bader and Beddall&#x27;s regional virial theorem on a zero-flux atom Ω<sub>A</sub></span>
+    <pre>2   T (Ω_(A)) + V_(vir) (Ω_(A)) = 0   ⟹   E_(vir) (Ω_(A)) = T (Ω_(A)) +
+V_(vir) (Ω_(A)) = − T (Ω_(A))_(⏟)_(sums to E at equilibrium (dE/dR = 0))</pre>
+  </div>
+
+  <p>At any stationary equilibrium geometry of an exact stationary state with Coulomb interactions (<code>d E / d R = 0</code> in Slater&#x27;s virial identity <code>2 T + V = − R   d E / d R</code>; Slater 1933), <code>2 T + V = 0</code>, so <code>∑_(A) (− T^(A)) = E</code> from 3D kinetic integrals alone. For an approximate wavefunction this is an estimate.
+    Even deeper, because <code>L^(2) (ℝ^(3)) = L^(2) (Ω_(A)) ⊕ L^(2) (Ω_(A)^(c))</code> factors the many-electron Fock space into <code>ℱ (Ω_(A)) hat(⊗) ℱ (Ω_(A)^(c))</code>, Schwinger&#x27;s flux averages are only the first rung of open-subsystem theory: ongoing work also transforms the full molecular problem directly into the chosen atom—via partial-trace reduced states <code>hat(ρ)_(Ω_(A)) = Tr_(Ω_(A)^(c)) hat(ρ)</code> (Martín Pendás and Francisco 2019), Nakajima–Zwanzig / Mori–Zwanzig and time-convolutionless (TCL) projections (Tokuyama and Mori 1976; Shibata, Takahashi, and Hashitsume 1977) that project out the rest of the molecule, Okubo–Suzuki–Lee effective-Hamiltonian decouplings, non-BO multicomponent <code>Γ</code> densities, and relativistic picture-change transformations.</p>
+
+  <div>
+    <b>Next in reading order:</b>
+    <span>First, <a href="../lchem/"><b>From ℒ<sub>BO</sub> to ℒ<sub>chem</sub>: organizing what gets added step by step →</b></a> sorts every electromagnetic, nuclear, and relativistic term that can be added to <code>ℒ_(BO)</code>, and it states the selector postulate that carries the atoms over to a Dirac–Maxwell system. Second, away from equilibrium (<code>d E / d R ≠ 0</code>), <a href="../iqa-model/"><b>The Interacting Quantum Atoms model →</b></a> partitions the potential energy locally across Bader&#x27;s basins at every bond length.</span>
+  </div>
+</section>
+
+<section>
+  <b>References</b>
+  <p>Provenance tags indicate whether the primary text (<code>[read]</code>), publisher abstract (<code>[abstract]</code>), or DOI bibliographic record (<code>[record]</code>) was checked directly during preparation.</p>
+  <ul>
+    <li>J. Schwinger, <i>Phys. Rev.</i> <b>82</b>, 914 (1951) <span>[record]</span>; S. Srebrenik and R. F. W. Bader, <i>J. Chem. Phys.</i> <b>63</b>, 3945 (1975) <span>[record]</span>; R. F. W. Bader, T. T. Nguyen-Dang, and Y. Tal, <i>Rep. Prog. Phys.</i> <b>44</b>, 893 (1981) <span>[record]</span>.</li>
+    <li>R. F. W. Bader, <i>Atoms in Molecules: A Quantum Theory</i> (Oxford University Press, 1990), chs. 2, 3, 5, 6, 8 <span>[read]</span>; <i>Phys. Rev. B</i> <b>49</b>, 13348 (1994) <span>[abstract]</span>.</li>
+    <li>R. F. W. Bader and P. M. Beddall, <i>J. Chem. Phys.</i> <b>56</b>, 3320 (1972) <span>[record]</span>; J. C. Slater, <i>J. Chem. Phys.</i> <b>1</b>, 687 (1933) <span>[record]</span>; T. Kato, <i>Commun. Pure Appl. Math.</i> <b>10</b>, 151 (1957) <span>[record]</span>.</li>
+    <li>A. Martín Pendás and E. Francisco, <i>J. Chem. Theory Comput.</i> <b>15</b>, 1079 (2019) <span>[abstract]</span>; M. Tokuyama and H. Mori, <i>Prog. Theor. Phys.</i> <b>55</b>, 411 (1976) <span>[abstract]</span>; F. Shibata, Y. Takahashi, and N. Hashitsume, <i>J. Stat. Phys.</i> <b>17</b>, 171 (1977) <span>[record]</span>; Sh. Shahbazian, <i>Int. J. Quantum Chem.</i> <b>118</b>, e25637 (2018) <span>[read]</span>.</li>
+    <li>F. Weigend and R. Ahlrichs, <i>Phys. Chem. Chem. Phys.</i> <b>7</b>, 3297 (2005) <span>[record]</span>; Q. Sun and others, <i>J. Chem. Phys.</i> <b>153</b>, 024109 (2020) <span>[record]</span>.</li>
+  </ul>
+</section>
+
+<footer>
+  <span>AIM · Introduction</span>
+  <span><span>Introduction</span> · <a href="../lchem/">Next: From ℒ<sub>BO</sub> to ℒ<sub>chem</sub> →</a> · <a href="../iqa-model/">Interacting Quantum Atoms →</a></span>
+</footer>
+<footer><hr><p><a href="../../bo-spine/">Visual original</a> · <a href="../">Text directory</a></p></footer></main></body></html>
