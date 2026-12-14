@@ -193,13 +193,13 @@ If[qtaimCHasHDF5[],
     assertTrue[qtaimCAimH5GetFileLibver[h5Tmp] === {2, 2}, "aimh5 default libver is V110"];
     With[{projRes = qtaimCAimH5RunProject[h5Tmp, 0, 1]},
       assertTrue[AssociationQ[projRes] && projRes["status"] == 0 && projRes["nCPs"] == 3 && projRes["nAtoms"] == 2,
-        "aimh5 /qtaim run project"];
+        "aimh5 /aim run project"];
       With[{top = qtaimCAimH5ReadTopology[h5Tmp], bas = qtaimCAimH5ReadBasins[h5Tmp], tp = qtaimCAimH5ReadTracedPaths[h5Tmp]},
         assertTrue[AssociationQ[top] && top["nCPs"] == 3 && top["poincareHopf"] == 1 &&
           AssociationQ[bas] && bas["nAtoms"] == 2 && Abs[Total[Lookup[bas["atoms"], "N"]] - 1.] < 1.*^-3 &&
           AssociationQ[tp] && tp["nPaths"] >= 2 &&
           AllTrue[Select[tp["paths"], #["pathKind"] == 1 &], #["converged"] == 1 && Length[#["pointsXYZ"]] >= 2 &],
-          "aimh5 /qtaim topology, debug traced paths, & basins persistence"]
+          "aimh5 /aim topology, debug traced paths, & basins persistence"]
       ]
     ];
     Module[{projTmp = newTempFile[], projDotH5, evalDirect, evalH5, evalH5Root},

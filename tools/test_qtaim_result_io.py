@@ -268,12 +268,12 @@ class ResultIOTest(unittest.TestCase):
             aimh5_path = root / "project.aimh5"
             with h5py.File(aimh5_path, "w") as h5:
                 h5.create_group("geometry")
-                h5.create_group("qtaim")
+                h5.create_group("aim")
             packed = rio.pack_into_aimh5(original, aimh5_path)
             self.assertEqual(packed["arrays"]["rho"]["storage"], {
                 "format": "hdf5",
                 "file": "project.aimh5",
-                "dataset": "/qtaim/arrays/rho",
+                "dataset": "/aim/arrays/rho",
             })
             restored = rio.load_from_aimh5(aimh5_path)
             self.assertEqual(restored, original)
@@ -307,12 +307,12 @@ class ResultIOTest(unittest.TestCase):
                 for mid in ("mol_a", "mol_b"):
                     gm = mols.create_group(mid)
                     gm.create_group("geometry")
-                    gm.create_group("qtaim")
+                    gm.create_group("aim")
 
             packed_a = rio.pack_into_aimh5(doc_a, multi, molecule="mol_a")
             packed_b = rio.pack_into_aimh5(doc_b, f"{multi}#mol_b")
-            self.assertEqual(packed_a["arrays"]["rho"]["storage"]["dataset"], "/molecules/mol_a/qtaim/arrays/rho")
-            self.assertEqual(packed_b["arrays"]["rho"]["storage"]["dataset"], "/molecules/mol_b/qtaim/arrays/rho")
+            self.assertEqual(packed_a["arrays"]["rho"]["storage"]["dataset"], "/molecules/mol_a/aim/arrays/rho")
+            self.assertEqual(packed_b["arrays"]["rho"]["storage"]["dataset"], "/molecules/mol_b/aim/arrays/rho")
             self.assertEqual(rio.load_from_aimh5(f"{multi}#mol_a"), doc_a)
             self.assertEqual(rio.load_from_aimh5(multi, molecule="mol_b"), doc_b)
             # Active molecule resolution without explicit suffix resolves mol_a
@@ -328,12 +328,12 @@ class ResultIOTest(unittest.TestCase):
                 mols = h5.create_group("molecules")
                 gm = mols.create_group("h2p_asym")
                 gm.create_group("geometry")
-                gm.create_group("qtaim")
+                gm.create_group("aim")
             packed_dirac = rio.pack_into_aimh5(doc_a, dirac_h5, molecule="h2p_asym")
             self.assertEqual(packed_dirac["arrays"]["rho"]["storage"], {
                 "format": "hdf5",
                 "file": "dirac-tests.h5",
-                "dataset": "/molecules/h2p_asym/qtaim/arrays/rho",
+                "dataset": "/molecules/h2p_asym/aim/arrays/rho",
             })
             manifest_h5 = root / "dirac_manifest.json"
             rio.write_json(packed_dirac, manifest_h5)

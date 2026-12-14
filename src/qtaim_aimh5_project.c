@@ -1,5 +1,5 @@
 /*
- * qtaim_aimh5_project.c — aimh5 v1.0 /integrals, /approx_density, /qtaim & Project Drivers
+ * qtaim_aimh5_project.c — aimh5 v1.0 /integrals, /approx_density, /aim & Project Drivers
  *
  * SPDX-License-Identifier: MIT
  */
@@ -623,7 +623,7 @@ int32_t qtaim_aimh5_write_topology(
     aimh5_silence_h5_errors_begin(&old_func, &old_client);
     hid_t fid = -1, mol = -1, gqt = -1; int close_mol = 0;
     int32_t rc = QTAIM_OK;
-    gqt = aimh5_open_mol_subgroup_rw_locked(aimh5_path, "qtaim", &fid, &mol, &close_mol, &rc);
+    gqt = aimh5_open_mol_subgroup_rw_locked(aimh5_path, "aim", &fid, &mol, &close_mol, &rc);
     if (gqt < 0) {
         aimh5_silence_h5_errors_end(old_func, old_client);
         qtaim_aimh5_io_unlock();
@@ -731,7 +731,7 @@ int32_t qtaim_aimh5_read_topology(
     H5E_auto2_t old_func = NULL; void *old_client = NULL;
     aimh5_silence_h5_errors_begin(&old_func, &old_client);
     hid_t fid = -1, mol = -1; int close_mol = 0; int32_t open_rc = QTAIM_ERR_IO;
-    hid_t gqt = aimh5_open_mol_subgroup_ro_locked(aimh5_path, "qtaim", &fid, &mol, &close_mol, &open_rc);
+    hid_t gqt = aimh5_open_mol_subgroup_ro_locked(aimh5_path, "aim", &fid, &mol, &close_mol, &open_rc);
     if (gqt < 0 && fid < 0) {
         aimh5_silence_h5_errors_end(old_func, old_client);
         qtaim_aimh5_io_unlock();
@@ -837,7 +837,7 @@ int32_t qtaim_aimh5_write_basins(
     aimh5_silence_h5_errors_begin(&old_func, &old_client);
     hid_t fid = -1, mol = -1, gqt = -1; int close_mol = 0;
     int32_t rc = QTAIM_OK;
-    gqt = aimh5_open_mol_subgroup_rw_locked(aimh5_path, "qtaim", &fid, &mol, &close_mol, &rc);
+    gqt = aimh5_open_mol_subgroup_rw_locked(aimh5_path, "aim", &fid, &mol, &close_mol, &rc);
     if (gqt < 0) {
         aimh5_silence_h5_errors_end(old_func, old_client);
         qtaim_aimh5_io_unlock();
@@ -957,7 +957,7 @@ int32_t qtaim_aimh5_read_basins(
     H5E_auto2_t old_func = NULL; void *old_client = NULL;
     aimh5_silence_h5_errors_begin(&old_func, &old_client);
     hid_t fid = -1, mol = -1; int close_mol = 0; int32_t open_rc = QTAIM_ERR_IO;
-    hid_t gqt = aimh5_open_mol_subgroup_ro_locked(aimh5_path, "qtaim", &fid, &mol, &close_mol, &open_rc);
+    hid_t gqt = aimh5_open_mol_subgroup_ro_locked(aimh5_path, "aim", &fid, &mol, &close_mol, &open_rc);
     if (gqt < 0 && fid < 0) {
         aimh5_silence_h5_errors_end(old_func, old_client);
         qtaim_aimh5_io_unlock();
@@ -1065,7 +1065,7 @@ int32_t qtaim_aimh5_write_iqa(const char *aimh5_path, const qtaim_aimh5_iqa_data
     aimh5_silence_h5_errors_begin(&old_func, &old_client);
     hid_t fid = -1, mol = -1, gqt = -1; int close_mol = 0;
     int32_t rc = QTAIM_OK;
-    gqt = aimh5_open_mol_subgroup_rw_locked(aimh5_path, "qtaim", &fid, &mol, &close_mol, &rc);
+    gqt = aimh5_open_mol_subgroup_rw_locked(aimh5_path, "aim", &fid, &mol, &close_mol, &rc);
     if (gqt < 0) {
         aimh5_silence_h5_errors_end(old_func, old_client);
         qtaim_aimh5_io_unlock();
@@ -1202,7 +1202,7 @@ int32_t qtaim_aimh5_read_iqa_matrix(
     H5E_auto2_t old_func = NULL; void *old_client = NULL;
     aimh5_silence_h5_errors_begin(&old_func, &old_client);
     hid_t fid = -1, mol = -1; int close_mol = 0; int32_t open_rc = QTAIM_ERR_IO;
-    hid_t gqt = aimh5_open_mol_subgroup_ro_locked(aimh5_path, "qtaim", &fid, &mol, &close_mol, &open_rc);
+    hid_t gqt = aimh5_open_mol_subgroup_ro_locked(aimh5_path, "aim", &fid, &mol, &close_mol, &open_rc);
     if (gqt < 0 && fid < 0) {
         aimh5_silence_h5_errors_end(old_func, old_client);
         qtaim_aimh5_io_unlock();
@@ -1748,7 +1748,7 @@ int32_t qtaim_aimh5_write_traced_paths(
     H5E_auto2_t old_func = NULL; void *old_client = NULL;
     aimh5_silence_h5_errors_begin(&old_func, &old_client);
     hid_t fid = -1, mol = -1, gqt = -1; int close_mol = 0; int32_t rc = QTAIM_OK;
-    gqt = aimh5_open_mol_subgroup_rw_locked(aimh5_path, "qtaim", &fid, &mol, &close_mol, &rc);
+    gqt = aimh5_open_mol_subgroup_rw_locked(aimh5_path, "aim", &fid, &mol, &close_mol, &rc);
     if (gqt < 0) {
         aimh5_silence_h5_errors_end(old_func, old_client);
         qtaim_aimh5_io_unlock();
@@ -1853,7 +1853,7 @@ int32_t qtaim_aimh5_read_traced_paths(
     H5E_auto2_t old_func = NULL; void *old_client = NULL;
     aimh5_silence_h5_errors_begin(&old_func, &old_client);
     hid_t fid = -1, mol = -1; int close_mol = 0; int32_t open_rc = QTAIM_ERR_IO;
-    hid_t gqt = aimh5_open_mol_subgroup_ro_locked(aimh5_path, "qtaim", &fid, &mol, &close_mol, &open_rc);
+    hid_t gqt = aimh5_open_mol_subgroup_ro_locked(aimh5_path, "aim", &fid, &mol, &close_mol, &open_rc);
     if (gqt < 0 && fid < 0) {
         aimh5_silence_h5_errors_end(old_func, old_client);
         qtaim_aimh5_io_unlock();
@@ -2226,7 +2226,7 @@ static int32_t aimh5_write_debug_telemetry(
     H5E_auto2_t old_func = NULL; void *old_client = NULL;
     aimh5_silence_h5_errors_begin(&old_func, &old_client);
     hid_t fid = -1, mol = -1, gqt = -1; int close_mol = 0; int32_t rc = QTAIM_OK;
-    gqt = aimh5_open_mol_subgroup_rw_locked(aimh5_path, "qtaim", &fid, &mol, &close_mol, &rc);
+    gqt = aimh5_open_mol_subgroup_rw_locked(aimh5_path, "aim", &fid, &mol, &close_mol, &rc);
     if (gqt < 0) {
         aimh5_silence_h5_errors_end(old_func, old_client);
         qtaim_aimh5_io_unlock();
@@ -2311,7 +2311,7 @@ static void aimh5_write_4c_extra_iqa(
     H5E_auto2_t old_func = NULL; void *old_client = NULL;
     aimh5_silence_h5_errors_begin(&old_func, &old_client);
     hid_t fid = -1, mol = -1, gqt = -1; int close_mol = 0; int32_t rc = QTAIM_OK;
-    gqt = aimh5_open_mol_subgroup_rw_locked(aimh5_path, "qtaim", &fid, &mol, &close_mol, &rc);
+    gqt = aimh5_open_mol_subgroup_rw_locked(aimh5_path, "aim", &fid, &mol, &close_mol, &rc);
     if (gqt >= 0) {
         hid_t giqa = aimh5_h5_group_open_opt(gqt, "iqa");
         if (giqa >= 0) {
@@ -2502,13 +2502,15 @@ static int32_t aimh5_run_project_4c(
     timespec_get(&tp1, TIME_UTC);
 
     timespec_get(&tb0, TIME_UTC);
+    double n_elec_4c = 0.0;
+    (void)qtaim_wfx_4c_density_get_state(d4, NULL, NULL, 0, NULL, NULL, &n_elec_4c, NULL);
     qtaim_basin_flow_options fo;
     memset(&fo, 0, sizeof(fo));
     fo.density_cutoff = 1e-10;
     fo.flow_step_tolerance = 2e-5;
-    fo.population_tolerance = 1e-4;
+    fo.population_tolerance = (n_elec_4c >= 50.0) ? 5e-3 : 1e-4;
     fo.max_angular_patches = 64;
-    fo.max_radial_panels = 16;
+    fo.max_radial_panels = (n_elec_4c >= 50.0) ? 7 : 16;
     uint32_t iqa_flags = compute_iqa
         ? (QTAIM_4C_IQA_COULOMB | QTAIM_4C_IQA_GAUNT | QTAIM_4C_IQA_BREIT | QTAIM_4C_IQA_AOM)
         : QTAIM_4C_IQA_COULOMB;
@@ -2572,7 +2574,7 @@ static int32_t aimh5_run_project_4c(
         H5E_auto2_t old_func = NULL; void *old_client = NULL;
         aimh5_silence_h5_errors_begin(&old_func, &old_client);
         hid_t fid = -1, mol = -1, gqt = -1; int close_mol = 0; int32_t wrc = QTAIM_OK;
-        gqt = aimh5_open_mol_subgroup_rw_locked(aimh5_path, "qtaim", &fid, &mol, &close_mol, &wrc);
+        gqt = aimh5_open_mol_subgroup_rw_locked(aimh5_path, "aim", &fid, &mol, &close_mol, &wrc);
         if (gqt >= 0) {
             char ver_buf[32];
             snprintf(ver_buf, sizeof(ver_buf), "%d.%d.%d",
@@ -2758,7 +2760,7 @@ int32_t qtaim_aimh5_run_project(
         H5E_auto2_t old_func = NULL; void *old_client = NULL;
         aimh5_silence_h5_errors_begin(&old_func, &old_client);
         hid_t fid = -1, mol = -1, gqt = -1; int close_mol = 0;
-        gqt = aimh5_open_mol_subgroup_rw_locked(aimh5_path, "qtaim", &fid, &mol, &close_mol, &rc);
+        gqt = aimh5_open_mol_subgroup_rw_locked(aimh5_path, "aim", &fid, &mol, &close_mol, &rc);
         if (gqt >= 0) {
             char ver_buf[32];
             snprintf(ver_buf, sizeof(ver_buf), "%d.%d.%d",

@@ -14,7 +14,7 @@ Keep the official Git history so later upstream changes can be merged and checke
 
 ## Two ways to run AIM
 
-- **Standalone and archival (`aimh5`-first).** Write [`aimh5 v1.0`](CONVENTIONS.md#48-aimh5-v10-hdf5-storage-standard-aimh5) (`.aimh5`) as the primary single-file binary project container alongside [QTAIM-WFX-3.0](CONVENTIONS.md) (`.wfx`) as its lossless text companion / non-HDF5 fallback. Store the solver input, native checkpoint, state identity, unfurled basis, `/integrals`, exported field, and `/qtaim` topology/basins/IQA results together.
+- **Standalone and archival (`aimh5`-first).** Write [`aimh5 v1.0`](CONVENTIONS.md#48-aimh5-v10-hdf5-storage-standard-aimh5) (`.aimh5`) as the primary single-file binary project container alongside [QTAIM-WFX-3.0](CONVENTIONS.md) (`.wfx`) as its lossless text companion / non-HDF5 fallback. Store the solver input, native checkpoint, state identity, unfurled basis, `/integrals`, exported field, and `/aim` topology/basins/IQA results together.
   For real-space and plane-wave solvers, preserve the native numerical field with its mesh, units and boundary
   conditions. Report any Gaussian WFX conversion separately with measured representation errors.
 - **In process.** Link the solver to the [C17 ABI](include/QTAIM.h) through shared or static libqtaim, or build the
@@ -36,7 +36,7 @@ Keep the official Git history so later upstream changes can be merged and checke
    observable requires them. Where both integrations exist, use the same solver state to check the WFX and direct
    C routes against each other and against the native probes.
 4. Bind the checkpoint, field, state identity, AIM library, and checks by digest. Store the raw topology, basin
-   convergence, population residual and other computed observables inside `/qtaim` of the `.aimh5` container (or as an external `qtaim.result.v1` JSON + HDF5 pair).
+   convergence, population residual and other computed observables inside `/aim` of the `.aimh5` container (or as an external `qtaim.result.v1` JSON + HDF5 pair).
 
 These are qualification targets. Each solver and state class earns coverage when its native-state and AIM evidence
 passes these checks.

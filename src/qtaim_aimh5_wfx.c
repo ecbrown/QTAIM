@@ -1238,7 +1238,7 @@ static int32_t aimh5_write_raw_wfx_into_mol_root(
     hid_t g_mc     = ok ? aimh5_h5_group_create(mol_root, "multicomponent") : -1;
     hid_t g_int    = ok ? aimh5_h5_group_create(mol_root, "integrals") : -1;
     hid_t g_approx = ok ? aimh5_h5_group_create(mol_root, "approx_density") : -1;
-    hid_t g_qt     = ok ? aimh5_h5_group_create(mol_root, "qtaim") : -1;
+    hid_t g_qt     = ok ? aimh5_h5_group_create(mol_root, "aim") : -1;
     hid_t g_meta   = ok ? aimh5_h5_group_create(mol_root, "metadata") : -1;
     hid_t g_traj   = ok ? aimh5_h5_group_create(mol_root, "trajectory") : -1;
     hid_t g_resp   = ok ? aimh5_h5_group_create(mol_root, "response") : -1;

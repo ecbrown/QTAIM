@@ -1,6 +1,6 @@
 /*
  * qtaim/aimh5.h — AIM HDF5 Format (aimh5 v1.0, default .h5 / .aimh5) HDF5 container, libver, locking,
- * multi-molecule, /integrals, /approx_density, /qtaim & /qtaim/debug traced paths
+ * multi-molecule, /integrals, /approx_density, /aim & /aim/debug traced paths
  *
  * Part of the libqtaim public API (umbrella header: qtaim.h).
  * SPDX-License-Identifier: MIT
@@ -154,7 +154,7 @@ QTAIM_API int32_t qtaim_aimh5_populate_md_integrals(
     double tau);
 
 /* -------------------------------------------------------------------------
- * 8b. aimh5 v1.0 /qtaim Calculation Project Persistence & End-to-End Driver
+ * 8b. aimh5 v1.0 /aim Calculation Project Persistence & End-to-End Driver
  * ------------------------------------------------------------------------- */
 typedef struct qtaim_aimh5_iqa_data {
     int32_t n_atoms;
@@ -204,7 +204,7 @@ QTAIM_API int32_t qtaim_aimh5_write_iqa(
     const char *aimh5_path,
     const qtaim_aimh5_iqa_data *iqa);
 
-/* Read "e_intra" ([n_atoms, 1]) or any [n_atoms, n_atoms] IQA dataset from /qtaim/iqa.
+/* Read "e_intra" ([n_atoms, 1]) or any [n_atoms, n_atoms] IQA dataset from /aim/iqa.
  * Pass out == NULL to query *n_row_out and *n_col_out. */
 QTAIM_API int32_t qtaim_aimh5_read_iqa_matrix(
     const char *aimh5_path,
@@ -216,7 +216,7 @@ QTAIM_API int32_t qtaim_aimh5_read_iqa_matrix(
 
 /* Load aimh5_path, run critical-point search + adaptive basin integration (with optional IQA) + optional
  * McMurchie-Davidson integral population (populate_integrals: 0=none, 1=1e, 2=1e+2e), and store results
- * in /qtaim and /integrals of aimh5_path. */
+ * in /aim and /integrals of aimh5_path. */
 QTAIM_API int32_t qtaim_aimh5_run_project(
     qtaim_ctx *ctx,
     const char *aimh5_path,
@@ -256,7 +256,7 @@ QTAIM_API int32_t qtaim_aimh5_read_persistence_tree(
     qtaim_persistence_peak *peaks_out,
     qtaim_persistence_report *report_out_opt);
 
-/* /qtaim/debug traced gradient paths (BCP bond-path branches, RCP branches, & basin-flow debug rays) */
+/* /aim/debug traced gradient paths (BCP bond-path branches, RCP branches, & basin-flow debug rays) */
 enum qtaim_aimh5_path_kind {
     QTAIM_AIMH5_PATH_BOND_BRANCH    = 1, /* ascending grad(rho) branch from a (3,-1) BCP to a (3,-3) attractor */
     QTAIM_AIMH5_PATH_RING_BRANCH    = 2, /* branch from a (3,+1) RCP */
