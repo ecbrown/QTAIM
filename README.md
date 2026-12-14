@@ -1,5 +1,7 @@
 # Quantum Theory of Atoms in Molecules: Beyond the Born-Oppenheimer Approximation
 
+> **Open Research Workspace & Companion Computing Platform:** This repository is an open research area dedicated to new ideas, derivations, and theoretical exploration across the chemical Lagrangian ($\mathcal{L}_{\mathrm{chem}}$). Users seeking a polished, standalone C17 computing platform built on these ideas should visit **[https://github.com/ecbrown/aim](https://github.com/ecbrown/aim)** ([documentation and browser playground](https://ecbrown.github.io/aim/)).
+
 **The orthodox Bader QTAIM, as a C library anyone can link.** Bader's quantum theory of atoms in molecules as
 defined in his 1990 book:
 - the critical points of the electron density (a sampled search with a local test of each point; no completeness proof);

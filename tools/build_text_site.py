@@ -558,6 +558,11 @@ def build_text_site(out_dir, site, live, preview, diagrams=None):
     for page in included:
         grouped.setdefault(page.get("section", "other"), []).append(page)
     directory = ['<main><h1>AIM text edition</h1>',
+                 '<p><strong>Atoms in Molecules · ℒ<sub>chem</sub>.</strong> This site and repository are an open research area '
+                 'for new ideas, derivations, and exploratory studies in ℒ<sub>chem</sub>. Users who want a polished computing '
+                 'platform built on these ideas should see '
+                 '<a href="https://github.com/ecbrown/aim">https://github.com/ecbrown/aim</a> '
+                 '(<a href="https://ecbrown.github.io/aim/">ecbrown.github.io/aim</a>).</p>',
                  '<p>Plain HTML articles with equations rendered as linear text. '
                  '<a href="../">Visual site</a>.</p>']
     reading = _reading_paths(site, included)
