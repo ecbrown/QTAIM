@@ -2,7 +2,7 @@
 The second-order (squared-Dirac) representative `L_2`: its first variation, the amplitude boundary term on the closure scalar
 `ψ̄ψ` of this representative, and the residual for the selector `J⁰ = ψ†ψ` (loose end L2 of the register for `Gamma_MC^rel`,
 second-order form). `ψ̄ψ` is the closure scalar of `L_2` only; other representatives with the same field equation have other
-closure fields, and none of them is formalised here.
+closure fields: the slice representative `L_J` has `J⁰` (`GammaMCRelSliceRep`), the others are not formalised here.
 
 For a field `ψ` with a pairing matrix `γ⁰` (Hermitian, `γ⁰γ⁰ = 1` in the Dirac representation), signs `g_μ`
 (`+1` for time, `-1` for space), a real potential `A_μ`, charge `q`, mass `m` and a matrix `P x` of the multiplication

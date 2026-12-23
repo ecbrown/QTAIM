@@ -13619,9 +13619,9 @@ not: One state, which shows that W can be nonsolenoidal; it does not say that W 
 @module QtaimProofs.GammaMCRelK3
 register: B5, E1, E2, F1
 assumes: See the statements: species with orbitals, masses, potentials and a box for ClosedBox; a spinor field and a box for first_order_every_box_closed.
-not: Not a curved boundary (boxes and images of boxes only); not boxes with a_i = b_i. Pending: the approved wording of K3 (2026-12-23, after the derivation review: the gradient representative of the reduction K1 designates, every species normalised to its number density, one common eps, a boundary term identically zero, the attractors of Gamma = the sum of (m_e/m_s) rho_s, the phase channel as the allowed current; no clause on surface functionals and no allowed current in the amplitude sentence) is not in the register POSTULATES.md. No statement depends on the final wording.
+not: Not a curved boundary (boxes and images of boxes only); not boxes with a_i = b_i. Pending: the approved wording of K3 (2026-12-23, after the derivation review: the gradient representative of the reduction K1 designates, every species normalised to its number density, one common eps, a boundary term identically zero, the attractors of Gamma = the sum of (m_e/m_s) rho_s, the phase channel as the allowed current; no clause on surface functionals and no allowed current in the amplitude sentence) is not in the register POSTULATES.md. For a state held in the Dirac picture the maintainer adopted option (ii): J^0 is the closure field of the named slice representative L_J (GammaMCRelSliceRep), a statement about L_J and not a consequence of K1 to K3. No statement depends on the final wording.
 upstream: No text search of Mathlib or Physlib was made for these statements; the checker's identical-type search applies. The one-species statements FirstPrinciples.scaling_channel, phase_channel and scaling_flux_vanishes_iff are unchanged; the multispecies versions are in GammaMCRelSpecies.
-claim: On a box, closure for the gradient representative with one common real rescaling is zero normal derivative of Gamma on the faces (totalKineticVariation_closed_iff, with closedBox_of_zeroFlux the easy direction), a closed box has zero net flux of the gradient of Gamma, and every box is closed for the first-order Dirac form; the module header ties these to the Pauli-form W term and phase-channel spin curl, the boundary term of the Laplacian form, and the second-order representative L_2 with its closure scalar psibar psi and the small-component residual for the J^0 selector.
+claim: On a box, closure for the gradient representative with one common real rescaling is zero normal derivative of Gamma on the faces (totalKineticVariation_closed_iff, with closedBox_of_zeroFlux the easy direction), a closed box has zero net flux of the gradient of Gamma, and every box is closed for the first-order Dirac form; the module header ties these to the Pauli-form W term and phase-channel spin curl, the boundary term of the Laplacian form, the second-order representative L_2 with its closure scalar psibar psi and the small-component residual for the J^0 selector, and the slice representative L_J whose closure field is J^0 (GammaMCRelSliceRep).
 page: first-principles
 origin: ours (written for this repository by an AI agent from Mathlib's API; nothing copied)
 
@@ -13806,7 +13806,7 @@ not: Not the construction of a rotationally averaged density; nothing about the 
 @module QtaimProofs.GammaMCRelSecondOrder
 register: B4, C1, E6, F1
 assumes: A field with finitely many complex components on a real coordinate space, twice continuously differentiable (once for the variation); a Hermitian pairing matrix gamma0 (with gamma0 times gamma0 equal to the identity where reality is stated); real potentials A_mu, charge, mass and signs g_mu; for the Dirac statements the standard representation of the Dirac matrices; natural units. No field equation is assumed.
-not: Not the regional (box) integral of the boundary currents; not a statement that the second-order action is the action to which the closure condition is applied (that is a hypothesis of the register, H5); the multiplication term P is arbitrary and is not related to sigma^{mu nu} F_{mu nu} here; the interaction between species is not part of the statement (its absence of derivatives is the hypothesis H1). Other representatives with the same field equation have other closure fields (the derivation review: L_2' has no boundary term on shell, L_H plus a divergence is claimed to have J^0 for a stationary state, a claim under separate verification and unconfirmed) and are not formalised. Pending: the maintainer decided on 2026-12-23 that J^0 stays the selector density and psibar psi is the closure scalar of L_2 only (gamma-mc-rel-loose-ends.md, section H); POSTULATES.md is not revised on this line.
+not: Not the regional (box) integral of the boundary currents; not a statement that the second-order action is the action to which the closure condition is applied (that is a hypothesis of the register, H5); the multiplication term P is arbitrary and is not related to sigma^{mu nu} F_{mu nu} here; the interaction between species is not part of the statement (its absence of derivatives is the hypothesis H1). Other representatives with the same field equation have other closure fields (the derivation review: L_2' has no boundary term on shell and is not formalised here; the slice representative L_J = L_H plus a divergence has J^0 for stationary states and is formalised in GammaMCRelSliceRep as a statement about that named representative). Pending: the maintainer decided on 2026-12-23 that J^0 stays the selector density and psibar psi is the closure scalar of L_2 only (gamma-mc-rel-loose-ends.md, section H); POSTULATES.md is not revised on this line.
 upstream: No text search of Mathlib or Physlib was made for these statements; the checker's identical-type search applies. DiracCovariantCurrents (covD, diracBar_covD, conj_bar), DiracGordon (bil, cpartial_bil) and DiracRegionalAction (fderiv_pair, varied) of this repository are reused.
 claim: The first variation of the second-order representative L_2 of the Dirac Lagrangian is a bulk term plus the divergence of a boundary current that does not depend on the mass or the multiplication term; for a real rescaling the potential cancels and the boundary current is (eps/2m) times the derivative of the closure scalar psibar psi of L_2, which is the large-component density minus the small-component density, not the selector density J^0; J^0 = psibar psi + 2 rho_S with rho_S nonnegative, and on a surface where the mass-weighted sum of the J^0 of the species has zero normal derivative the L_2 amplitude boundary term is eps times the mass-weighted normal derivative of the small-component densities.
 page: first-principles
@@ -14432,3 +14432,108 @@ plain: For a continuous positive function rho on real coordinate space and a box
 candidate: yes
 assumes: A continuous everywhere positive density and a box with a < b in every coordinate.
 not: Boxes only; the boundary term of the Laplacian form is minus one half of this face flux (integral_laplacianVariation); no statement about densities that vanish somewhere.
+
+@module QtaimProofs.GammaMCRelSliceRep
+register: B4, B5, C1, F1
+assumes: A four-component spinor in the standard Dirac representation with its first space and time derivatives at a point (a jet), real potential values, charge, mass, hbar and c; for the field statements a once continuously differentiable field on three-space; for the closure statement stationary solutions of the Dirac equation of several species with one common potential, nonzero masses, hbar, c and reference mass, and a box with a < b.
+not: A statement about the named slice representative L_J = L_H + div Z of the first-order action, not a consequence of K1 to K3: the representatives with the same action and the same limit c to infinity have the closure fields rho_L + lambda rho_S (lambda = 1 is J^0, lambda = -1 is psibar psi of L_2), and naming L_J is a hypothesis of the rank of H5 (verification note gamma-mc-rel-rep-verify.md: confirmed with conditions; adopted by the maintainer as option (ii) of K3 on 2026-12-23, not in POSTULATES.md). Not that the Euler-Lagrange equation of L_J is the Dirac equation, not the regional first variation as a theorem, not the uniqueness of Z in its class, not a Lorentz scalar potential, a current-current term outside pi or nonlocal exchange; the closure statement uses the field equation, a local scalar potential with A inside pi, stationary states and strict closure only; no curved boundary.
+upstream: No text search of Mathlib or Physlib was made for these statements; the checker's identical-type search applies. GammaMCRelClosure (boxFlux_eps_eq_zero_iff), GammaMCRelSpecies (gammaRel, zeroFluxOnFaces_gamma_iff), GammaMCRelPauliBoundary (antiVec_const_mul) and Action.fderiv_pair of this repository are reused.
+claim: For the slice vector Z of the first-order Dirac action, Z = -(hbar^2/4m)(gradient of J^0 + c^-2 time derivative of j) + (hbar/2mc) Im(psi-dagger alpha R) with R the Dirac residual, for every spinor and potential; Z of f psi is f squared times Z of psi, so the amplitude boundary current of L_J is 2 eps Z; on a stationary solution it is -(hbar^2/2m) eps times the gradient of J^0; and on a box with a < b strict closure of the sum over species with one common eps is exactly zero normal derivative of Gamma^rel, the sum of (m_e/m_s) J^0_s, on the faces.
+page: first-principles
+origin: ours (written for this repository by an AI agent from Mathlib's API; nothing copied)
+
+## QtaimProofs.GammaMCRel.alphaM
+plain: The Dirac matrices alpha_k = [[0, sigma_k], [sigma_k, 0]] in the standard representation.
+
+## QtaimProofs.GammaMCRel.betaM
+plain: The Dirac matrix beta = diag(1, 1, -1, -1).
+
+## QtaimProofs.GammaMCRel.spinM
+plain: The spin matrices Sigma_k = diag(sigma_k, sigma_k) in the standard representation.
+
+## QtaimProofs.GammaMCRel.im_star_spinM_self
+plain: Supporting: psi-dagger Sigma_j psi is real for every four-component spinor.
+
+## QtaimProofs.GammaMCRel.im_star_alphaM_self
+plain: Supporting: psi-dagger alpha_j psi is real for every four-component spinor.
+
+## QtaimProofs.GammaMCRel.re_star_dotProduct_comm'
+plain: Supporting: for two complex vectors the real part of u-dagger v equals that of v-dagger u.
+
+## QtaimProofs.GammaMCRel.piD
+plain: The kinetic momentum pi_k psi = -i hbar (derivative of psi along k) - q A_k psi at a point, from the jet.
+
+## QtaimProofs.GammaMCRel.diracResid
+plain: The Dirac residual R = i hbar (time derivative of psi) - q phi psi - c alpha . pi psi - m c^2 beta psi at a point, from the jet and the potential values.
+
+## QtaimProofs.GammaMCRel.dJ0
+plain: The derivative of the number density J^0 = psi-dagger psi along the coordinate i at a point: 2 Re of psi-dagger times the derivative of psi along i.
+
+## QtaimProofs.GammaMCRel.dtj
+plain: The time derivative of the number current j^i = c psi-dagger alpha_i psi at a point: 2 c Re of psi-dagger alpha_i times the time derivative of psi.
+
+## QtaimProofs.GammaMCRel.zRep
+plain: The slice vector Z^i = -(hbar c/2) psibar sigma^{0i} psi + (hbar/2m) W_i of the slice representative L_J = L_H + div Z of the first-order Dirac action, at a point, with psibar sigma^{0i} psi = i psi-dagger beta alpha_i psi and W the real part of psi-dagger (Sigma cross pi) psi.
+
+## QtaimProofs.GammaMCRel.im_alpha_resid
+plain: Supporting: the imaginary part of psi-dagger alpha_i times the Dirac residual R equals hbar Re(psi-dagger alpha_i d_t psi) + c hbar Re(psi-dagger d_i psi) + c W_i - m c^2 Re(i psi-dagger beta alpha_i psi), for every spinor and potential values: the algebra of the off-shell identity without divisions.
+
+## QtaimProofs.GammaMCRel.zRep_eq
+plain: For every four-component spinor with its first derivatives, every potential values and charge, and nonzero mass and c, the slice vector is Z^i = -(hbar^2/4m) (derivative of J^0 along i + c^-2 time derivative of j^i) + (hbar/2mc) Im(psi-dagger alpha_i R), with R the Dirac residual; the potentials cancel.
+candidate: yes
+assumes: A four-component spinor in the standard Dirac representation with its space and time derivatives at a point, real potential values, charge, hbar, mass and c with m and c not zero; no field equation.
+not: At a point; a statement about the named representative L_J, not a consequence of K1 to K3; says nothing about which representative the closure condition is applied to; pending the maintainer's option (ii) for K3 (2026-12-23, not in POSTULATES.md).
+
+## QtaimProofs.GammaMCRel.two_zRep_audit
+plain: Supporting: twice the slice vector is -(hbar^2/2m) (derivative of J^0 + c^-2 time derivative of j) plus (hbar/mc) Im(psi-dagger alpha_i R): the term linear in the residual of an approximate state is the audit diagnostic.
+
+## QtaimProofs.GammaMCRel.two_zRep_on_shell
+plain: Supporting: on a solution of the Dirac equation (zero residual) twice the slice vector is -(hbar^2/2m) times (derivative of J^0 along i + c^-2 time derivative of j^i).
+
+## QtaimProofs.GammaMCRel.statT
+plain: The time derivative -(i E/hbar) psi of a stationary state of energy E, as a jet.
+
+## QtaimProofs.GammaMCRel.dtj_stationary
+plain: Supporting: for a stationary state the time derivative of the number current is zero.
+
+## QtaimProofs.GammaMCRel.two_zRep_stationary
+plain: Supporting: for a stationary solution of the Dirac equation twice the slice vector is -(hbar^2/2m) times the derivative of J^0 along i: the gradient coefficient 1/2m.
+
+## QtaimProofs.GammaMCRel.zRep_rescale
+plain: The slice vector of f psi, f real, is f squared times that of psi, whatever the derivative of f: the term in the derivative of f has the factor psi-dagger Sigma psi, which is real.
+candidate: yes
+assumes: A four-component spinor and its derivatives at a point, a real number f and real derivative values df; any potentials, charge, mass, hbar and c; no equation.
+not: At a point; a statement about the named representative L_J; the first-order density L_H has no boundary current under a real rescaling (GammaMCRelDirac), so the amplitude boundary current of L_J is 2 eps Z.
+
+## QtaimProofs.GammaMCRel.dJet4
+plain: The spatial derivatives of a four-component field on three-space at a point, as a jet.
+
+## QtaimProofs.GammaMCRel.sliceZ
+plain: The slice vector Z^i of a four-component field on three-space at a point, with the potential values there.
+
+## QtaimProofs.GammaMCRel.dJet4_real_smul
+plain: Supporting: the derivative jet of the field g psi, g a real function, is g times the jet of psi plus the gradient of g times psi.
+
+## QtaimProofs.GammaMCRel.sliceZ_rescale
+plain: Supporting: the slice vector of the field g psi, g a real function, is the square of g at the point times that of psi.
+
+## QtaimProofs.GammaMCRel.hasDerivAt_sliceZ_variation
+plain: The derivative at tau = 0 of the slice vector of (1 + tau eps) psi is 2 eps times that of psi, with no derivative of eps.
+candidate: yes
+assumes: A four-component field differentiable at the point and a real function eps differentiable there.
+not: At a point; a statement about the named representative L_J; the regional first variation of the integral of L_J over a box is not written as a theorem (its boundary term is the flux of 2 eps Z by the divergence theorem).
+
+## QtaimProofs.GammaMCRel.contDiff_j0Density
+plain: Supporting: the number density of a continuously differentiable four-component field on three-space is continuously differentiable of the same order.
+
+## QtaimProofs.GammaMCRel.pd_j0Density
+plain: Supporting: the derivative of the number density J^0 of a four-component field along i at x is the jet expression dJ0.
+
+## QtaimProofs.GammaMCRel.closure_iff_zeroFlux_J0
+plain: For stationary solutions of the Dirac equation of several species, once continuously differentiable fields with one common potential, nonzero masses, hbar, c and reference mass, and a box with a < b, the face flux of eps times the sum over species of twice the slice vector is zero for every once continuously differentiable eps exactly when the normal derivative of Gamma^rel, the sum of (m_e/m_s) J^0_s, is zero at every point of every face.
+candidate: yes
+assumes: Once continuously differentiable four-component species fields on three-space, one common potential given by its values at each point, charges, masses and energies per species, the stationary Dirac equation at every point, nonzero hbar, c, masses and reference mass, a box a < b.
+not: Boxes only; strict closure only (no closure modulo exact terms); a statement about the named representative L_J for stationary solutions with a local scalar potential and A inside pi, not a consequence of K1 to K3 and not the second-order representative L_2 (whose closure field is psibar psi); approximate states give the audit term of two_zRep_audit instead; pending the maintainer's option (ii) for K3 (2026-12-23, not in POSTULATES.md).
+
+## QtaimProofs.GammaMCRel.closure_iff_species_J0
+plain: The same condition written in the species: the sum over species of (1/m_s) times the normal derivative of J^0_s is zero at every point of every face of the box.

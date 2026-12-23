@@ -7,7 +7,10 @@ first variation of its regional action, in the gradient representative `G_s = (�
 reduction that K1 designates, with every species field normalised to its number density, under every local real rescaling of the
 amplitudes of all species by one common function `ε`, `δψ_s = ε ψ_s`, has a boundary term that is identically zero; a basin is a
 closed, open region with exactly one attractor of `Γ = Σ_s (m_e/m_s) ρ_s`; the phase channel is not asked to close, its boundary
-term is the allowed current. There is no clause on surface functionals and no allowed current in the amplitude sentence. The
+term is the allowed current. There is no clause on surface functionals and no allowed current in the amplitude sentence. For a
+state held in the Dirac picture the maintainer adopted option (ii): `ρ_s = ψ_s†ψ_s` is the closure field of the named slice
+representative `L_J = Σ_s (L_{H,s} + ∇·Z_s)` (`GammaMCRelSliceRep`; confirmed with conditions in `gamma-mc-rel-rep-verify.md`),
+a hypothesis of the rank of H5 and not a consequence of K1 to K3. The
 register `POSTULATES.md` is not revised on this line, so everything here is pending against it; no theorem below depends on the
 final wording, each states its own hypotheses. The same day it was decided that `J⁰ = ψ†ψ` stays the selector density and that
 `ψ̄ψ` is recorded as the closure scalar of the second-order representative `L_2` only. The one-species statements are
@@ -28,7 +31,7 @@ multispecies versions are set beside them.
    `⇒` is the fundamental lemma on a face), and at a boundary point the integrand vanishes for every value of `ε` exactly when
    `∂ₙΓ = 0` (`common_rescaling_closes_iff`). The algebra of the weights holds for any real fields in place of `ρ_t`, the Dirac
    densities `J⁰_t` included (`gammaRel`); but the variational statement is for the Schroedinger gradient form: for Dirac
-   species the boundary term of the representative `L_2` acts on `ψ̄ψ`, not on `J⁰` (item 5).
+   species the boundary term depends on the representative: `L_2` acts on `ψ̄ψ` (item 5), the slice representative `L_J` on `J⁰` (item 6).
 3. *The Laplacian form* (`GammaMCRelKinetic`, `GammaMCRelClosure`). Its boundary term is `-(1/2m) ρ ∂_n ε`, with no
    `ε ∂_n ρ` term (`integral_laplacianVariation`), and strict closure is impossible for `ρ > 0`
    (`laplacian_form_not_closed`): its strict condition is `ρ = 0`, which a positive density never meets.
@@ -49,12 +52,20 @@ multispecies versions are set beside them.
    (`barPsi_not_nonneg`); for `η = -i θ ψ` it is `θ` times the convection current (`boundary2_phase`). The selector is
    `J⁰ = ψ̄ψ + 2 ρ_S` with `ρ_S ≥ 0` (`j0_eq_barPsi_add`, `abs_barPsi_le_j0`), so on a surface where `Γ^rel` has zero normal
    derivative the `L_2` boundary term is `ε Σ_s m_s⁻¹ ∂_n ρ_{S,s}` (`residual_on_zero_flux`): the explicit small-component
-   residual, reported and not rescaled. It is a property of `L_2`; other representatives have other closure fields (the first-order
-   representative `L_H + ∂_i Z^i` of the derivation review has `J⁰` for a stationary state) and are not formalised here.
+   residual, reported and not rescaled. It is a property of `L_2`; other representatives have other closure fields.
+6. *The slice representative `L_J = L_H + ∂_i Z^i`* (`GammaMCRelSliceRep`), a statement about this named representative and not a
+   consequence of K1 to K3. With `R` the Dirac residual, `Z^i = -(ħ²/4m)(∂_i J⁰ + c⁻² ∂_t j^i) + (ħ/2mc) Im(ψ† α_i R)` for every spinor
+   (`zRep_eq`), and `Z[f ψ] = f² Z[ψ]` with no derivative of `f` (`zRep_rescale`, `hasDerivAt_sliceZ_variation`), so the amplitude
+   boundary current of `L_J` is `2 ε Z^i` (the first-order density `L_H` has none, item 1). On a solution it is
+   `-(ħ²/2m) ε (∂_i J⁰ + c⁻² ∂_t j^i)` (`two_zRep_on_shell`) and for a stationary state `-(ħ²/2m) ε ∂_i J⁰`
+   (`two_zRep_stationary`). Strict closure of a box with one common `ε` is `∇Γ^rel·n = 0` for `Γ^rel = Σ_s (m_e/m_s) J⁰_s`
+   (`closure_iff_zeroFlux_J0`): `J⁰` is the closure field of `L_J`, with no residual; for an approximate state the term
+   `(ħ/mc) ε Im(ψ† α_n R)` is the audit diagnostic (`two_zRep_audit`). Conditions: the field equation, a local scalar potential with
+   `A` inside `π`, stationary states for the zero-flux form, strict closure only.
 
 Not shown: that a curved boundary closes (boxes and images of boxes only; the converse of item 2 is for the faces of a box with
-`a < b`); that any actual state has the regularity assumed; the regional integral of the second-order boundary currents; that the
-second-order action is the action to which the condition is applied.
+`a < b`); that any actual state has the regularity assumed; the regional integral of the second-order boundary currents; the Euler-Lagrange equation of `L_J`; that the
+second-order action or the slice representative is the action to which the condition is applied (a hypothesis).
 -/
 import QtaimProofs.GammaMCRelDirac
 import QtaimProofs.GammaMCRelSpecies
@@ -63,6 +74,7 @@ import QtaimProofs.GammaMCRelPauliBoundary
 import QtaimProofs.GammaMCRelKinetic
 import QtaimProofs.GammaMCRelSecondOrder
 import QtaimProofs.GammaMCRelClosure
+import QtaimProofs.GammaMCRelSliceRep
 
 open Complex MeasureTheory Set
 open QtaimProofs.Core QtaimProofs.Action

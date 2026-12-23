@@ -15,12 +15,12 @@ point it vanishes for every value of `ε` exactly when `∇Γ·n = 0` (`common_r
 the weights (`gammaField`, `zeroFluxOnFaces_gamma_iff`, `common_rescaling_closes_iff`) holds for any real fields in place of
 `ρ_t`, the Dirac densities `J⁰_t = ψ_t† ψ_t` included (`gammaRel`); the variational statements (`ckineticG_rescale`,
 `totalKineticVariation_split`) are for the Pauli (Schroedinger) gradient form with `ρ_t` the density of the orbitals. For
-Dirac species the boundary term of the second-order action acts on `ψ̄ψ`, not on `J⁰` (`GammaMCRelSecondOrder`).
+Dirac species the boundary term depends on the representative: that of `L_2` acts on `ψ̄ψ` (`GammaMCRelSecondOrder`), that of the
+slice representative `L_J` on `J⁰` (`GammaMCRelSliceRep`).
 
 This is the multispecies form of `FirstPrinciples.scaling_flux_vanishes_iff`, set beside it and not replacing it. The
-wording of K3 that names the reduction K1 designates, the common rescaling of all species and the field `Γ` was approved by
-the maintainer on 2026-12-23; the register `POSTULATES.md` is not revised on this line, so these statements are pending
-against it.
+approved wording of K3 (2026-12-23, after the derivation review: the gradient representative, one common `ε`, a boundary term
+identically zero, the attractors of `Γ`) is not in the register `POSTULATES.md`, so these statements are pending against it.
 The gradient form is used here; the Laplacian form `K = G - (1/4) Δρ` has instead the boundary term `-(1/2) ρ ∂_n ε`, with
 no `ε ∂_n ρ` term (`integral_laplacianVariation` in `GammaMCRelKinetic`), which no positive density makes vanish for every `ε`
 (`laplacian_form_not_closed` in `GammaMCRelClosure`). The converse of the closure statement above, that the boundary term of a

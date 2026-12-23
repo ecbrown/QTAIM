@@ -187,6 +187,7 @@ import QtaimProofs.GammaMCRelSpinCurl
 import QtaimProofs.GammaMCRelPauli
 import QtaimProofs.GammaMCRelPauliBoundary
 import QtaimProofs.GammaMCRelSecondOrder
+import QtaimProofs.GammaMCRelSliceRep
 import QtaimProofs.GammaMCRelK3
 import QtaimProofs.McIqaClosure
 import QtaimProofs.BodyFrameCritical
