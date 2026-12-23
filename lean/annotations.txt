@@ -13162,3 +13162,1273 @@ plain: For every constant angle α0 in [0, pi/2] there is a boundary condition F
 assumes: α0 in [0, pi/2]; Euclidean space of any dimension.
 register: none
 not: That any such condition is determining (in dimension at least two, none with α0 below pi/2 is determining on a class containing the Gaussian exp(-sum_i x_i^2), by the rigidity theorems; every condition is determining on the empty class); that it is the condition of any real boundary law.
+
+# Gamma_MC^rel register: loose ends L1 to L8 (Lean track, 2026-12-23). Declarations are supporting unless marked candidate.
+
+@module QtaimProofs.GammaMCRelDirac
+register: B4, B5, C1, F1
+assumes: A spinor field with finitely many complex components on a real coordinate space, differentiable at the point (once continuously differentiable where a region is involved); a real function f of position, differentiable at the point; natural units; real potentials, charge and mass. The Dirac equation enters only through the vanishing of the first-order density on a compact set, where a statement says so.
+not: Not the second-order (Pauli) reduction, where the real rescaling does leave a boundary term (GammaMCRelPauli, GammaMCRelSpecies). No curved boundary beyond the families of regions named in the theorems, no existence of solutions, nothing that selects a region. The wording of K3 that these statements serve (the common rescaling of all species, in the reduction K1 designates) was approved by the maintainer on 2026-12-23 and is pending in the register POSTULATES.md.
+upstream: No text search of Mathlib or Physlib was made for these statements; the checker's identical-type search applies. The constant-multiple case of the pointwise boundary-current statement is Jet.dirac_amplitude_row of this repository; FirstPrinciplesGaps.dirac_first_order_amplitude_cancels is its scalar form.
+claim: Under a real local rescaling the first-order Dirac density scales exactly by the square of the rescaling and the boundary current of the variation is zero, so the closure condition of K3 asks nothing of any region for that form.
+page: first-principles
+origin: ours (written for this repository by an AI agent from Mathlib's API; nothing copied)
+
+## QtaimProofs.GammaMCRel.diracBar_real_smul
+plain: Supporting: the Dirac adjoint of a real multiple r v of a spinor is r times the Dirac adjoint of v.
+
+## QtaimProofs.GammaMCRel.diracBar_real_combo
+plain: Supporting: the Dirac adjoint of c u + e v, for real c and e, is c times the adjoint of u plus e times the adjoint of v.
+
+## QtaimProofs.GammaMCRel.diracLagrangian_scale
+plain: Supporting: at a point, if the spinor and its row are multiplied by real numbers c1 and c2 and the derivatives gain e1(mu) times the spinor and e2(mu) times the row, the first-order Dirac density becomes c1 c2 times the old density plus (i/2) times the sum over mu of (c2 e1(mu) - c1 e2(mu)) times the row dotted with gamma^mu applied to the spinor.
+
+## QtaimProofs.GammaMCRel.diracLagrangian_scale_col
+plain: Supporting: if only the spinor is multiplied by a real number c and its derivatives gain e(mu) times the spinor, the first-order Dirac density becomes c times the old one plus (i/2) times the sum over mu of e(mu) times the row dotted with gamma^mu applied to the spinor.
+
+## QtaimProofs.GammaMCRel.diracLagrangian_scale_row
+plain: Supporting: if only the row is multiplied by a real number c and its derivatives gain e(mu) times the row, the first-order Dirac density becomes c times the old one minus (i/2) times the sum over mu of e(mu) times the row dotted with gamma^mu applied to the spinor.
+
+## QtaimProofs.GammaMCRel.spinorPartial_real_smul
+plain: Supporting: for a real function f and a spinor field psi differentiable at x, the derivative of f psi along coordinate mu is f times the derivative of psi plus the derivative of f along mu times psi.
+
+## QtaimProofs.GammaMCRel.crossL_real_smul_right
+plain: Supporting: with the column spinor replaced by f psi, f real, the cross density of psi and f psi is f times the density of psi plus (i/2) times the sum over mu of the derivative of f along mu times psi-bar gamma^mu psi.
+
+## QtaimProofs.GammaMCRel.crossL_real_smul_left
+plain: Supporting: with the row spinor replaced by that of f psi, f real, the cross density of f psi and psi is f times the density of psi minus (i/2) times the sum over mu of the derivative of f along mu times psi-bar gamma^mu psi.
+
+## QtaimProofs.GammaMCRel.lag_real_smul
+plain: At every point where a real function f and a spinor field psi are differentiable, the symmetrised first-order Dirac density of f psi is f squared times that of psi: the terms in the derivatives of f cancel.
+candidate: yes
+assumes: A spinor field and a real function differentiable at the point; any matrices, potentials, charge and mass; no equation.
+not: Not the Pauli form; nothing about regions.
+
+## QtaimProofs.GammaMCRel.linearised_real_smul
+plain: Supporting: the linearised first-order density of psi along the variation eta = f psi, f real, is 2 f times the density of psi; the derivatives of f do not appear.
+
+## QtaimProofs.GammaMCRel.boundaryCurrent_local_rescaling
+plain: Supporting: for a real function f of position, the boundary current (i/2)(psi-bar gamma^mu eta - eta-bar gamma^mu psi) of the variation eta = f psi is zero at every point, whether or not psi solves any equation. The case of a constant f is Jet.dirac_amplitude_row.
+
+## QtaimProofs.GammaMCRel.boundaryCurrent_local_rescaling_fun
+plain: Supporting: the boundary current of the variation f psi, f real, is the zero function.
+
+## QtaimProofs.GammaMCRel.divergence_boundaryCurrent_local_rescaling
+plain: Supporting: the sum over mu of the derivative along mu of component mu of the boundary current of the variation f psi, f real, is zero.
+
+## QtaimProofs.GammaMCRel.linearised_rescaling_eq_equations
+plain: Supporting: off shell, the linearised first-order density along the variation f psi, f real, equals the row of eta contracted with the Dirac operator on psi plus the adjoint operator on the row of psi contracted with eta: the divergence of the boundary current, which the general identity adds, is zero.
+
+## QtaimProofs.GammaMCRel.boundaryCurrent_local_phase
+plain: Supporting: for the variation eta = -i f psi, f real, component mu of the boundary current is f times component mu of the Dirac current: the phase channel carries the current.
+
+## QtaimProofs.GammaMCRel.sum_boundaryCurrent_common_rescaling
+plain: Supporting: for finitely many spinor species and one common real function f, the sum over species of component mu of the boundary currents of the variations f psi_t is zero.
+
+## QtaimProofs.GammaMCRel.regional_rescaling_variation_zero
+plain: Supporting: let the first-order density of psi vanish on a compact set K, let Omega(eps) be measurable subsets of K continuous at zero in measure, and let f be a real once continuously differentiable function; then the derivative at zero of the integral over Omega(eps) of the density of psi + eps f psi is zero, for every such family of regions.
+
+## QtaimProofs.GammaMCRel.flux_boundaryCurrent_local_rescaling
+plain: Supporting: the flux through the faces of a spacetime box of the boundary current of the variation f psi, f real, is zero.
+
+@module QtaimProofs.GammaMCRelSpecies
+register: B5, E1, E2, E9, F1, F4
+assumes: Several species with their own orbitals, masses and charge-scaled vector potentials, and one common real function of position; orbitals twice continuously differentiable (the function once) for the box statements; boxes with a <= b; the component-summed gradient form of Core.ckineticG, whose Zeeman companion carries no derivative of the amplitude. The statements about Gamma hold for any real fields in the place of the species densities.
+not: Not a curved boundary (boxes only). Not the converse for a box: that vanishing of the boundary term for every once continuously differentiable function forces zero normal derivative of Gamma at every face point (a localisation argument, open). Not the form |sigma.pi psi|^2 (GammaMCRelPauli). Pending: the wording of K3 for several species, in the reduction K1 designates, was approved by the maintainer on 2026-12-23 (gamma-mc-rel-loose-ends.md, section F) and is not yet in the register POSTULATES.md; these statements stand beside FirstPrinciples.scaling_flux_vanishes_iff and do not replace it.
+upstream: No text search of Mathlib or Physlib was made for these statements; the checker's identical-type search applies. Core.ckineticG, Core.cdensity and BoxFlux.integral_lap_eq_flux of this repository are reused.
+claim: For several species under one common real rescaling, the boundary term of the first variation of the gradient-form kinetic action of a box is 1/(2 m_e) times the face flux of epsilon times the gradient of Gamma = the sum of (m_e/m_t) rho_t; it vanishes for every epsilon when the normal derivative of Gamma vanishes on the faces, and at a point it vanishes for every value of epsilon exactly then.
+page: first-principles
+origin: ours (written for this repository by an AI agent from Mathlib's API; nothing copied)
+
+## QtaimProofs.GammaMCRel.gammaField
+plain: The mass-weighted field Gamma(x) = the sum over species t of (m_e/m_t) times the density rho_t(x), for a reference mass m_e, masses m_t and any real fields rho_t (number densities or Dirac densities).
+
+## QtaimProofs.GammaMCRel.gammaField_nonneg
+plain: Supporting: Gamma is nonnegative at a point when the reference mass is not negative, the masses are positive and the densities are not negative there.
+
+## QtaimProofs.GammaMCRel.gammaField_weight_one
+plain: Supporting: a species whose mass equals the nonzero reference mass, such as a positron, has weight m_e/m = 1.
+
+## QtaimProofs.GammaMCRel.invMass_sum_eq_zero_iff
+plain: Supporting: for a nonzero reference mass and numbers d_t, the sum of d_t/m_t is zero exactly when the sum of (m_e/m_t) d_t is zero.
+
+## QtaimProofs.GammaMCRel.common_rescaling_integrand
+plain: Supporting: for a nonzero reference mass the sum over species of eps/(2 m_t) times d_t equals eps/(2 m_e) times the sum of (m_e/m_t) d_t.
+
+## QtaimProofs.GammaMCRel.common_rescaling_closes_iff
+plain: For a nonzero reference mass, the sum over species of eps/(2 m_t) times d_t is zero for every real value of eps exactly when the sum of (m_e/m_t) d_t, the normal derivative of Gamma, is zero. This is the multispecies form of FirstPrinciples.scaling_flux_vanishes_iff.
+candidate: yes
+assumes: A nonzero reference mass; real numbers d_t (the normal derivatives of the species densities at a boundary point); any masses (division by zero is zero in Lean).
+not: A statement at a point, not about a region; the boundary term of a box is totalKineticVariation_split. Pending the revised wording of K3 (approved 2026-12-23, not in POSTULATES.md).
+
+## QtaimProofs.GammaMCRel.scaling_channel_species
+plain: Supporting: for species with complex amplitude values z_t, derivative values w_t, weights kappa_t and a real eps, the weighted sum of conj(eps z_t) w_t + conj(w_t) eps z_t is the real number eps times the sum of kappa_t 2 Re(conj(z_t) w_t).
+
+## QtaimProofs.GammaMCRel.kinMom_real_mul
+plain: Supporting: component k of the kinetic momentum of g psi, for a real function g and a complex function psi both differentiable at x, is g times component k of the kinetic momentum of psi minus i times the derivative of g along k times psi.
+
+## QtaimProofs.GammaMCRel.normSq_kinMom_real_mul
+plain: Supporting: the squared modulus of component k of the kinetic momentum of g psi equals g^2 times that of psi plus g times the derivative of g along k times the derivative of |psi|^2 along k plus the square of the derivative of g along k times |psi|^2; the vector potential does not enter the cross term.
+
+## QtaimProofs.GammaMCRel.differentiableAt_im'
+plain: Supporting: the imaginary part of a complex function differentiable at a point is differentiable there.
+
+## QtaimProofs.GammaMCRel.differentiableAt_normSq'
+plain: Supporting: the squared modulus of a complex function differentiable at a point is differentiable there.
+
+## QtaimProofs.GammaMCRel.pd_cdensity
+plain: Supporting: the derivative along k at x of the density of complex orbitals is the occupation-weighted sum of the derivatives of their squared moduli, for orbitals differentiable at x.
+
+## QtaimProofs.GammaMCRel.ckineticG_rescale
+plain: Supporting: for complex orbitals differentiable at x and a real function g differentiable at x, the gradient form G of the orbitals g psi_a is g^2 G + (1/2) g times the sum over k of (derivative of g along k)(derivative of rho along k) + (1/2)(the sum of the squared derivatives of g) rho: the only term linear in the derivatives of g is (1/2) g times the gradient of g dotted with the gradient of rho.
+assumes: Complex orbitals with real occupations differentiable at the point, any differentiable vector potential, a real function g differentiable at the point; no equation.
+not: Not the form |sigma.pi psi|^2, whose amplitude channel has the further term S (GammaMCRelPauli); not a region.
+
+## QtaimProofs.GammaMCRel.gradVariation
+plain: The first variation of the gradient form G along the real rescaling delta psi = epsilon psi: 2 epsilon G + (1/2) times the sum over k of (derivative of epsilon along k)(derivative of the density along k).
+
+## QtaimProofs.GammaMCRel.pd_one_add_mul
+plain: Supporting: the derivative along k at x of 1 + tau eps is tau times the derivative of eps along k, for eps differentiable at x.
+
+## QtaimProofs.GammaMCRel.ckineticG_one_add_rescale
+plain: Supporting: G of the orbitals (1 + tau eps) psi_a is exactly G + tau V + tau^2 W, with V the first variation gradVariation and W a function of the point, for eps and the orbitals differentiable at x.
+
+## QtaimProofs.GammaMCRel.hasDerivAt_ckineticG_rescale
+plain: Supporting: the derivative at tau = 0 of the gradient form of (1 + tau eps) psi_a at x is gradVariation, which is 2 eps G + (1/2) the gradient of eps dotted with the gradient of rho.
+
+## QtaimProofs.GammaMCRel.integral_grad_dot_grad_box
+plain: Supporting: for a once continuously differentiable eps and a twice continuously differentiable rho on a box a <= b, the integral of the gradient of eps dotted with the gradient of rho equals the face flux of eps times the gradient of rho, minus the integral of eps times the Laplacian of rho.
+
+## QtaimProofs.GammaMCRel.contDiff_gammaField
+plain: Supporting: Gamma is k times continuously differentiable when the species densities are.
+
+## QtaimProofs.GammaMCRel.partialD_gammaField
+plain: Supporting: the partial derivative of Gamma at x is the sum over species of (m_e/m_t) times the partial derivative of rho_t, for densities differentiable at x.
+
+## QtaimProofs.GammaMCRel.pd_gammaField
+plain: Supporting: the same statement with the partial derivative of Core.
+
+## QtaimProofs.GammaMCRel.zeroFluxOnFaces_gamma_iff
+plain: Supporting: for a nonzero reference mass and once continuously differentiable species densities, Gamma has zero normal derivative at every point of every face of a box exactly when, at every such point, the sum over species of (1/m_t) times the normal derivative of rho_t is zero.
+
+## QtaimProofs.GammaMCRel.integral_gradVariation
+plain: Supporting: over a box, the integral of gradVariation of one species equals the integral of 2 eps G plus half the integral of the gradient of eps dotted with the gradient of rho, for twice continuously differentiable orbitals, a continuous vector potential and a once continuously differentiable eps.
+
+## QtaimProofs.GammaMCRel.totalKineticVariation_split
+plain: For species with twice continuously differentiable orbitals, continuous vector potentials, masses m_t, a nonzero reference mass m_e, one once continuously differentiable function eps and a box, the sum over species of (1/m_t) times the integral of gradVariation equals the sum of (1/m_t) times the integral of 2 eps G_t, minus 1/(2 m_e) times the integral of eps times the Laplacian of Gamma, plus 1/(2 m_e) times the face flux of eps times the gradient of Gamma.
+candidate: yes
+assumes: Twice continuously differentiable complex orbitals for each species, continuous vector potentials, a once continuously differentiable real function eps, a box a <= b, a nonzero reference mass; the component-summed gradient form.
+not: Boxes only, not basins; says nothing about the converse (that the boundary term vanishing for every eps forces zero flux of the gradient of Gamma pointwise). Pending the revised wording of K3 (approved 2026-12-23, not in POSTULATES.md).
+
+## QtaimProofs.GammaMCRel.boxFlux_eps_gamma_eq_zero
+plain: Supporting: if Gamma has zero normal derivative at every point of every face of a box, the face flux of eps times the gradient of Gamma is zero, for every function eps.
+
+## QtaimProofs.GammaMCRel.totalKineticVariation_closed
+plain: Supporting: under the hypotheses of totalKineticVariation_split and zero normal derivative of Gamma on every face of the box, the sum over species of (1/m_t) times the integral of gradVariation equals the bulk terms alone: the face-flux term is absent.
+
+## QtaimProofs.GammaMCRel.j0Density
+plain: The Dirac number density J0 = psi-dagger psi of a spinor field: the real part of the dot product of the conjugate of psi with psi.
+
+## QtaimProofs.GammaMCRel.j0Density_eq
+plain: Supporting: J0 of a spinor field at a point is the sum over components of the squared moduli.
+
+## QtaimProofs.GammaMCRel.j0Density_nonneg
+plain: Supporting: J0 of a spinor field is not negative.
+
+## QtaimProofs.GammaMCRel.gammaRel
+plain: The relativistic mass-weighted field: gammaField with the Dirac densities J0 of the species in place of the densities rho_t.
+
+## QtaimProofs.GammaMCRel.gammaRel_nonneg
+plain: Supporting: Gamma-rel is nonnegative for positive masses and a nonnegative reference mass.
+
+
+@module QtaimProofs.GammaMCRelKinetic
+register: B5, C1, E1, E4, F1
+assumes: For each species, real or complex natural orbitals with occupations (Core.cdensity, Core.ckineticG, Core.ckineticK), masses m_t, charge-scaled vector potentials, twice continuously differentiable orbitals and once continuously differentiable potentials; boxes with a <= b; in the example, one dimension and real polynomial orbitals. The joint-space statements use a smooth multicomponent wavefunction on a real normed space.
+not: Not a basin (boxes only) and not a curved boundary. The species density is taken from natural orbitals, not derived as a marginal of a many-body wavefunction. The statement that the sum over species of the terms is zero is for a box whose faces carry zero flux of the gradient of Gamma, not for a basin of Gamma; the explicit example is one-dimensional. Pending the revised wording of K3 (approved 2026-12-23, not in POSTULATES.md).
+upstream: No text search of Mathlib or Physlib was made for these statements; the checker's identical-type search applies. ManyBody.jointKineticK_sub_jointKineticG, Core.ckineticK_sub_ckineticG and BoxFlux.integral_lap_eq_flux of this repository are reused.
+claim: For one species the box integral of K - G is -1/(4 m) times the net face flux of the gradient of its density; summed over species with weights 1/m it is -1/(4 m_e) times that of Gamma, zero on a box with zero flux of the gradient of Gamma, while the separate species terms need not vanish (an explicit example has terms -1/2 and +1/2); the first variation of the Laplacian form under a real rescaling has the boundary term -(1/2) rho times the normal derivative of eps and no eps times normal-derivative-of-rho term.
+page: first-principles
+origin: ours (written for this repository by an AI agent from Mathlib's API; nothing copied)
+
+## QtaimProofs.GammaMCRel.speciesG
+plain: The gradient-form kinetic density of one species of mass m: (1/m) times Core's G.
+
+## QtaimProofs.GammaMCRel.speciesK
+plain: The Laplacian-form kinetic density of one species of mass m: (1/m) times Core's K.
+
+## QtaimProofs.GammaMCRel.speciesK_sub_speciesG
+plain: Supporting: for orbitals twice continuously differentiable at x and a vector potential differentiable at x, K - G of a species of mass m equals -1/(4 m) times the Laplacian of its density.
+
+## QtaimProofs.GammaMCRel.integral_speciesK_sub_speciesG
+plain: Supporting: over a box, the integral of K - G of one species of mass m equals -1/(4 m) times the net face flux of the gradient of its density.
+
+## QtaimProofs.GammaMCRel.continuous_speciesG
+plain: Supporting: the gradient-form kinetic density of a species is continuous for twice continuously differentiable orbitals and a continuous vector potential.
+
+## QtaimProofs.GammaMCRel.continuous_speciesK
+plain: Supporting: the Laplacian-form kinetic density of a species is continuous for twice continuously differentiable orbitals and a once continuously differentiable vector potential.
+
+## QtaimProofs.GammaMCRel.integral_speciesG_sub_speciesK
+plain: Supporting: over a box, the integral of the gradient form minus the integral of the Laplacian form of one species of mass m is 1/(4 m) times the net face flux of the gradient of its density. The sign is that of G - K; K - G has the opposite sign.
+
+## QtaimProofs.GammaMCRel.lap_gammaField
+plain: Supporting: the Laplacian of Gamma is the sum over species of (m_e/m_t) times the Laplacian of rho_t, for twice continuously differentiable densities.
+
+## QtaimProofs.GammaMCRel.sum_integral_speciesK_sub_speciesG
+plain: Supporting: over a box, the sum over species of the integrals of K - G equals -1/(4 m_e) times the integral of the Laplacian of Gamma, for a nonzero reference mass.
+
+## QtaimProofs.GammaMCRel.sum_integral_speciesK_sub_speciesG_eq_zero
+plain: Supporting: if Gamma has zero normal derivative at every point of every face of a box, the sum over species of the box integrals of K - G is zero.
+
+## QtaimProofs.GammaMCRel.boxFlux_fin_one
+plain: Supporting: in one dimension the net face flux of a component through the box from a to b is its value at b minus its value at a.
+
+## QtaimProofs.GammaMCRel.exOrb0
+plain: The first species of the example: the real orbital psi(x) = x, one orbital.
+
+## QtaimProofs.GammaMCRel.exOrb1
+plain: The second species of the example: the real orbital psi(x) = 2 - x^2, one orbital.
+
+## QtaimProofs.GammaMCRel.exOrb
+plain: The orbitals of the two species of the example.
+
+## QtaimProofs.GammaMCRel.exOcc
+plain: Occupation one for the single orbital of each species of the example.
+
+## QtaimProofs.GammaMCRel.exMass
+plain: The masses of the example: the reference mass 1 and the mass 2.
+
+## QtaimProofs.GammaMCRel.exA
+plain: No vector potential in the example.
+
+## QtaimProofs.GammaMCRel.partialD_zero_comp
+plain: Supporting: the partial derivative along the only coordinate of g(x_0) is g' when g has derivative g' at x_0.
+
+## QtaimProofs.GammaMCRel.exRho0
+plain: Supporting: the density of the first species of the example is x times x.
+
+## QtaimProofs.GammaMCRel.exRho1
+plain: Supporting: the density of the second species of the example is (2 - x^2) times (2 - x^2).
+
+## QtaimProofs.GammaMCRel.partialD_exRho0
+plain: Supporting: the derivative of the density of the first species of the example is 2 x.
+
+## QtaimProofs.GammaMCRel.partialD_exRho1
+plain: Supporting: the derivative of the density of the second species of the example is -4 x (2 - x^2).
+
+## QtaimProofs.GammaMCRel.contDiff_exOrb
+plain: Supporting: the orbitals of the example are twice continuously differentiable.
+
+## QtaimProofs.GammaMCRel.exGamma_zeroFlux
+plain: Supporting: in the example, with masses 1 and 2 and the reference mass 1, the field Gamma = rho_0 + rho_1/2 has zero derivative at both end points of the box [0, 1] (Gamma' = 2x(x^2 - 1)).
+
+## QtaimProofs.GammaMCRel.species_kinetic_counterexample
+plain: In the one-dimensional example of two species with masses 1 and 2, orbitals x and 2 - x^2 and no vector potential, the field Gamma has zero derivative at both ends of the box [0, 1], the box integral of K - G is -1/2 for the first species and +1/2 for the second, and the sum over the two species is zero: species-resolved Laplacian-form and gradient-form kinetic energies differ, and only the sum is the same.
+candidate: yes
+assumes: Real polynomial orbitals x and 2 - x^2 of one occupation each, masses 1 and 2, reference mass 1, no vector potential, the box [0, 1] in one dimension; the general statements integral_speciesK_sub_speciesG and sum_integral_speciesK_sub_speciesG_eq_zero.
+not: An example, not a theorem about every state; one dimension; the orbitals are not eigenfunctions of any Hamiltonian; a box, not a basin of Gamma. Pending the revised wording of K3 (approved 2026-12-23, not in POSTULATES.md).
+
+## QtaimProofs.GammaMCRel.speciesWeight
+plain: The inverse-mass weights restricted to one species: kappa_a for the particles a of species t and zero for the others.
+
+## QtaimProofs.GammaMCRel.jointKineticK_sub_jointKineticG_species
+plain: Supporting: on configuration space, K - G for the particles of species t alone equals -hbar^2/4 times the weighted Laplacian of the joint density over those particles only (ManyBody.jointKineticK_sub_jointKineticG with the weights of one species), for a smooth multicomponent wavefunction.
+
+## QtaimProofs.GammaMCRel.sum_speciesWeight
+plain: Supporting: the species weights of a particle, summed over species, equal its weight.
+
+## QtaimProofs.GammaMCRel.sum_jointKinetic_species
+plain: Supporting: summed over species, the Laplacian-form kinetic densities of the particles of each species add to the Laplacian-form density of all particles, and likewise for the gradient form.
+
+@module QtaimProofs.GammaMCRelSpinCurl
+register: E6, F1, F4
+assumes: A field M of three-space whose three components are twice continuously differentiable; a box a <= b; for the image statement a map of the box twice continuously differentiable.
+not: No curved boundary that is not the image of a box (the general Gauss-Green theorem on a curved basin boundary is not available here). Nothing about the spin density of any actual state beyond twice continuous differentiability. The statement that the spin-magnetization current is an allowed current was a decision of the maintainer (2026-12-23); this module proves only that its flux through boxes and images of boxes is zero.
+upstream: No text search of Mathlib or Physlib was made for these statements; the checker's identical-type search applies. AimRelativisticSurface.div3_curl3_eq_zero (the pointwise divergence-free statement, from the 2.0 line) and OpenAtom.box_gauss, OpenAtom.image_gauss_pulled of this repository are reused; the flux statement of AimRelativisticSurface rests on an assumed Gauss-Green structure, these do not.
+claim: The curl of a twice continuously differentiable field has zero divergence at every point, hence zero flux through the faces of every box and (pulled back) of every twice continuously differentiable image of a box.
+page: first-principles
+origin: ours (written for this repository by an AI agent from Mathlib's API; nothing copied)
+
+## QtaimProofs.GammaMCRel.curlField
+plain: The curl of a field M of three-space as a vector-valued function of the point, with the components of Aim.curl3.
+
+## QtaimProofs.GammaMCRel.contDiff_curl3_component
+plain: Supporting: each component of the curl of a twice continuously differentiable field is once continuously differentiable.
+
+## QtaimProofs.GammaMCRel.divg_eq_div3
+plain: Supporting: for components differentiable at x, the divergence of OpenAtom (the sum of the components of the derivative of a vector-valued function) equals that of Aim (the sum of the partial derivatives of the components).
+
+## QtaimProofs.GammaMCRel.divg_curlField_eq_zero
+plain: Supporting: the divergence of the curl of a field with twice continuously differentiable components is zero at every point.
+
+## QtaimProofs.GammaMCRel.boxFlux_curl_eq_zero
+plain: For a field M of three-space with twice continuously differentiable components and a box a <= b, the outward flux of the curl of M through the faces of the box is zero.
+candidate: yes
+assumes: Three twice continuously differentiable components on three-space; a rectangular box a <= b; Mathlib's divergence theorem on boxes.
+not: Boxes (and, in image_flux_curl_eq_zero, smooth images of boxes) only; not an atomic basin; says nothing about which currents are allowed in the register.
+
+## QtaimProofs.GammaMCRel.image_flux_curl_eq_zero
+plain: Supporting: for a field M with twice continuously differentiable components, a twice continuously differentiable map of three-space and a box a <= b, the sum over the faces of the box of the integrals of the pulled-back flux of the curl of M composed with the map is zero.
+
+@module QtaimProofs.GammaMCRelPauli
+register: C1, E6, F1
+assumes: A two-component spinor with its derivatives at a point (a jet), real vector-potential components in the sign of Core.kinMom, the Pauli matrices; for the field statements a spinor field differentiable at the point (twice continuously differentiable for the flux statements); no equation.
+not: Not a statement for the component-summed gradient form beyond re_zScalar and im_zScalar; no curved boundary; not the field-level identity that |sigma.pi psi|^2 equals |pi psi|^2 plus a derivative-free Zeeman term plus the divergence of W (not proved here; GAPS.md). Which reduction K1 designates is the maintainer's decision. The statement of the loose-end register that the real-rescaling boundary term of the Pauli form is (1/2m) times the gradient of the density plus the curl of the spin density is not what this algebra gives: the curl is in the phase channel, and the amplitude channel carries the spin-current vector W instead (GammaMCRelPauliBoundary).
+upstream: No text search of Mathlib or Physlib was made for these statements; the checker's identical-type search applies. Aim.curl3 and Aim.div3_curl3_eq_zero and Action.fderiv_pair of this repository are reused.
+claim: For the Pauli form |sigma.pi psi|^2 the complex boundary vector Z has real part the orbital current plus half the curl of the spin density (the phase channel) and imaginary part half the gradient of the density plus the spin-current vector W, minus the axial vector of the spin-current tensor (the amplitude channel); W is not a curl and not divergence free.
+page: first-principles
+origin: ours (written for this repository by an AI agent from Mathlib's API; nothing copied)
+
+## QtaimProofs.GammaMCRel.sigma
+plain: The Pauli matrices sigma_x, sigma_y, sigma_z as 2 by 2 complex matrices.
+
+## QtaimProofs.GammaMCRel.antiVec
+plain: The axial vector of a tensor J of three indices: the components J(1,2) - J(2,1), J(2,0) - J(0,2), J(0,1) - J(1,0). The curl of a field is the axial vector of the tensor of its first derivatives.
+
+## QtaimProofs.GammaMCRel.piJet
+plain: The kinetic momentum component k at a point from the jet: -i times the derivative of the spinor along k plus a_k times the spinor, with a_k real.
+
+## QtaimProofs.GammaMCRel.chiJet
+plain: The spinor sigma.pi psi at a point: the sum over k of sigma_k times the kinetic momentum component k of the jet.
+
+## QtaimProofs.GammaMCRel.zJet
+plain: The complex boundary vector Z_j = chi-dagger sigma_j psi of the Pauli form |sigma.pi psi|^2 at a point.
+
+## QtaimProofs.GammaMCRel.zScalar
+plain: The corresponding vector for the component-summed gradient form: (pi_j psi)-dagger psi at a point.
+
+## QtaimProofs.GammaMCRel.dRho
+plain: The derivative along k of the density rho = psi-dagger psi from the jet: 2 Re of (the derivative of psi along k)-dagger psi.
+
+## QtaimProofs.GammaMCRel.dSpin
+plain: The derivative along k of the spin density s_l = psi-dagger sigma_l psi from the jet: 2 Re of (the derivative of psi along k)-dagger sigma_l psi.
+
+## QtaimProofs.GammaMCRel.orbCurrent
+plain: The orbital current component k at a point: Re of psi-dagger times the kinetic momentum component k of psi.
+
+## QtaimProofs.GammaMCRel.spinCur
+plain: The spin-current tensor J(k, l) = Re of (the kinetic momentum component k of psi)-dagger sigma_l psi at a point.
+
+## QtaimProofs.GammaMCRel.re_zJet
+plain: Supporting: the real part of Z_j for the Pauli form is the orbital current plus one half of the curl of the spin density (the axial vector of the tensor of its derivatives): the phase channel of the Pauli form contains the spin-magnetization current, with coefficient one half.
+assumes: A two-component spinor and its three derivatives at a point, three real vector-potential values; no equation, no differentiability beyond the jet.
+not: At a point; the field-level form is phase_channel_field. Not the amplitude channel.
+
+## QtaimProofs.GammaMCRel.im_zJet
+plain: For a two-component spinor with its derivatives at a point and real vector-potential values, the imaginary part of Z_j = chi-dagger sigma_j psi for the Pauli form |sigma.pi psi|^2 is one half of the derivative of the density along j plus the spin-current vector W_j, which is minus the axial vector of the spin-current tensor J(k, l) = Re (pi_k psi)-dagger sigma_l psi. The amplitude channel contains no curl of the spin density; W depends on the vector potential.
+candidate: yes
+assumes: A two-component spinor and its three derivatives at a point, three real vector-potential values; no equation, no differentiability beyond the jet.
+not: At a point; not the phase channel; not a statement for the component-summed form, whose amplitude channel is exactly half the gradient of the density (im_zScalar). Corrects the loose-end register's wording of the Pauli real-rescaling boundary term.
+
+## QtaimProofs.GammaMCRel.re_zScalar
+plain: Supporting: the real part of (pi_j psi)-dagger psi is the orbital current.
+
+## QtaimProofs.GammaMCRel.im_zScalar
+plain: Supporting: the imaginary part of (pi_j psi)-dagger psi is one half of the derivative of the density along j: for the component-summed gradient form the amplitude channel has no spin term and no vector potential.
+
+## QtaimProofs.GammaMCRel.phiW
+plain: The two-component spinor (x + i y, 0) for real x and y.
+
+## QtaimProofs.GammaMCRel.dphiW
+plain: The constant derivative jet of the spinor field (p_0 + i p_1, 0): 1 along the first coordinate, i along the second, 0 along the third.
+
+## QtaimProofs.GammaMCRel.witness_amplitude_zero
+plain: Supporting: for the state (x + i y, 0) with no vector potential, the imaginary part of Z_j of the Pauli form is zero for every j and at every point.
+
+## QtaimProofs.GammaMCRel.witness_dRho
+plain: Supporting: for the state (x + i y, 0), the derivative of the density along the three coordinates is (2x, 2y, 0).
+
+## QtaimProofs.GammaMCRel.witness_spinCurrent
+plain: Supporting: for the state (x + i y, 0) with no vector potential, the axial vector of the spin-current tensor is (x, y, 0), so W is minus (x, y, 0).
+
+## QtaimProofs.GammaMCRel.witness_curlSpin
+plain: Supporting: for the state (x + i y, 0), the curl of the spin density, as the axial vector of the tensor of its derivatives, is (2y, -2x, 0).
+
+## QtaimProofs.GammaMCRel.dJet
+plain: The derivatives of a spinor field at a point as a jet: the derivative along each coordinate.
+
+## QtaimProofs.GammaMCRel.densityF
+plain: The number density psi-dagger psi of a two-component spinor field.
+
+## QtaimProofs.GammaMCRel.spinF
+plain: The spin density s_l = psi-dagger sigma_l psi of a two-component spinor field, a real function of the point.
+
+## QtaimProofs.GammaMCRel.re_star_dotProduct_comm
+plain: Supporting: for two complex 2-vectors the real part of u-dagger v equals that of v-dagger u.
+
+## QtaimProofs.GammaMCRel.re_star_sigma_comm
+plain: Supporting: for two complex 2-vectors the real part of u-dagger sigma_l v equals that of v-dagger sigma_l u: the Pauli matrices are Hermitian.
+
+## QtaimProofs.GammaMCRel.pd_re_bilinear
+plain: Supporting: for a Pauli matrix or the identity M, the derivative along k at x of the real part of psi-dagger M psi is 2 Re of (the derivative of psi along k)-dagger M psi, for a spinor field differentiable at x.
+
+## QtaimProofs.GammaMCRel.pd_densityF
+plain: Supporting: the derivative of the density field along k at x is the jet expression dRho.
+
+## QtaimProofs.GammaMCRel.pd_spinF
+plain: Supporting: the derivative of the spin density field s_l along k at x is the jet expression dSpin.
+
+## QtaimProofs.GammaMCRel.zField
+plain: The vector Z_j of the Pauli form at a point of a spinor field, computed from the field's derivatives there.
+
+## QtaimProofs.GammaMCRel.curl3_eq_antiVec
+plain: Supporting: the curl of a field M at x is the axial vector of the tensor of its first partial derivatives at x.
+
+## QtaimProofs.GammaMCRel.phase_channel_field
+plain: Supporting: for a spinor field differentiable at x, the real part of Z_j equals the orbital current plus one half of the curl of the spin density field, component j.
+
+## QtaimProofs.GammaMCRel.amplitude_channel_field
+plain: Supporting: for a spinor field differentiable at x, the imaginary part of Z_j equals one half of the partial derivative of the density field along j minus the axial vector of the spin-current tensor (plus the spin-current vector W).
+
+## QtaimProofs.GammaMCRel.contDiff_spinF
+plain: Supporting: the spin density of a twice continuously differentiable spinor field is twice continuously differentiable.
+
+## QtaimProofs.GammaMCRel.spinMagnetization_boxFlux_eq_zero
+plain: Supporting: for a twice continuously differentiable two-component spinor field and a box a <= b, the outward flux of the curl of its spin density through the faces of the box is zero: the spin-magnetization current has no net flux through a box.
+assumes: A twice continuously differentiable two-component spinor field on three-space; a rectangular box a <= b.
+not: Boxes only (and images of boxes in spinMagnetization_imageFlux_eq_zero); not an atomic basin; the decision that this current is allowed is the maintainer's (2026-12-23).
+
+## QtaimProofs.GammaMCRel.spinMagnetization_imageFlux_eq_zero
+plain: Supporting: the same for a twice continuously differentiable image of a box: the sum over the faces of the integrals of the pulled-back flux of the curl of the spin density, composed with the map, is zero.
+
+## QtaimProofs.GammaMCRel.phiWField
+plain: The spinor field p -> (p_0 + i p_1, 0) on three-space.
+
+## QtaimProofs.GammaMCRel.hasFDerivAt_phiWField
+plain: Supporting: the field (p_0 + i p_1, 0) is Frechet differentiable at every point, with the constant derivative sending a vector v to (v_0 + i v_1, 0).
+
+## QtaimProofs.GammaMCRel.dJet_phiWField
+plain: Supporting: the derivative jet of the field (p_0 + i p_1, 0) at every point is dphiW.
+
+## QtaimProofs.GammaMCRel.sWitness
+plain: The spin-current vector W = minus the axial vector of the spin-current tensor of the field (p_0 + i p_1, 0) with no vector potential, as a vector field of three-space.
+
+## QtaimProofs.GammaMCRel.sWitness_eq
+plain: Supporting: W of the field (p_0 + i p_1, 0) is minus (p_0, p_1, 0).
+
+## QtaimProofs.GammaMCRel.witness_div
+plain: Supporting: the divergence of W of the field (p_0 + i p_1, 0) is -2 at every point.
+
+## QtaimProofs.GammaMCRel.witness_not_curl
+plain: The spin-current vector W of the Pauli form's amplitude channel, for the field (p_0 + i p_1, 0) with no vector potential, is not the curl of any field with twice continuously differentiable components: its divergence is -2, that of a curl is zero. So W is not a spin-magnetization current of the kind that has no net flux.
+candidate: yes
+assumes: The field (p_0 + i p_1, 0) with no vector potential, and Mathlib's second derivatives commuting (through Aim.div3_curl3_eq_zero).
+not: One state, which shows that W can be nonsolenoidal; it does not say that W is nonzero for every state (it is zero for real current-free collinear states). Does not decide which reduction K1 designates.
+
+@module QtaimProofs.GammaMCRelK3
+register: B5, E1, E2, F1
+assumes: See the statements: species with orbitals, masses, potentials and a box for ClosedBox; a spinor field and a box for first_order_every_box_closed.
+not: Not a curved boundary (boxes and images of boxes only); not boxes with a_i = b_i. Pending: the approved wording of K3 (2026-12-23, after the derivation review: the gradient representative of the reduction K1 designates, every species normalised to its number density, one common eps, a boundary term identically zero, the attractors of Gamma = the sum of (m_e/m_s) rho_s, the phase channel as the allowed current; no clause on surface functionals and no allowed current in the amplitude sentence) is not in the register POSTULATES.md. No statement depends on the final wording.
+upstream: No text search of Mathlib or Physlib was made for these statements; the checker's identical-type search applies. The one-species statements FirstPrinciples.scaling_channel, phase_channel and scaling_flux_vanishes_iff are unchanged; the multispecies versions are in GammaMCRelSpecies.
+claim: On a box, closure for the gradient representative with one common real rescaling is zero normal derivative of Gamma on the faces (totalKineticVariation_closed_iff, with closedBox_of_zeroFlux the easy direction), a closed box has zero net flux of the gradient of Gamma, and every box is closed for the first-order Dirac form; the module header ties these to the Pauli-form W term and phase-channel spin curl, the boundary term of the Laplacian form, and the second-order representative L_2 with its closure scalar psibar psi and the small-component residual for the J^0 selector.
+page: first-principles
+origin: ours (written for this repository by an AI agent from Mathlib's API; nothing copied)
+
+## QtaimProofs.GammaMCRel.ClosedBox
+plain: A box is closed under common real rescalings, for species with orbitals, masses and the field Gamma, in the component-summed Pauli reduction: for every once continuously differentiable function eps the face flux of eps times the gradient of Gamma, the boundary term of the total first variation, is zero.
+
+## QtaimProofs.GammaMCRel.closedBox_of_zeroFlux
+plain: Supporting: if Gamma has zero normal derivative at every point of every face of a box, the box is closed under common real rescalings.
+assumes: Species with orbitals, masses, a nonzero-mass reference; zero normal derivative of Gamma at every point of every face of a rectangular box.
+not: Boxes only; not the converse (a localisation argument); pending the revised wording of K3 (approved 2026-12-23, not in POSTULATES.md).
+
+## QtaimProofs.GammaMCRel.netFlux_zero_of_closedBox
+plain: Supporting: a closed box has zero net face flux of the gradient of Gamma (take eps = 1).
+
+## QtaimProofs.GammaMCRel.first_order_every_box_closed
+plain: Supporting: for the first-order Dirac form, spinor field and any box, the flux through the faces of the boundary current of the variation f psi is zero for every real function f: every box is closed.
+
+
+@module QtaimProofs.McIqaClosure
+register: C3, E7, F1, S3
+assumes: A measure space with an SFinite measure; a finite family of regions that are measurable, overlap in null sets and cover space up to a null set (Indices.RegionPartition, assumed, not constructed); finitely many species; integrable one-body densities and integrable kernel-weighted pair densities for the product measure (register C3, F1: Coulomb integrability is assumed, not shown). For the Hartree-product statements, one particle of each of three distinguishable species with finite bases, or three measure spaces and factors with unit norm.
+not: No energy of any state and no integrability of an actual pair density; the partition is assumed, not constructed (S3); no statement about which partition agrees with another (the closure is a statement about each partition separately, and total energies agree only in total). Not the statistics of the components: the pair densities are given. For a Hartree product, nothing about same-species exchange of identical particles.
+upstream: No text search of Mathlib or Physlib was made for these statements; the checker's identical-type search applies. IndicesAdditivity (pairInt, pairInt_partition, eSelf, eInt, group_energy) and IndicesMixedRdm (State, jointDensity, jointMass, rdmEP) of this repository are reused.
+claim: Over a finite partition of space into regions the one-particle terms of every species add up, the two-particle terms of every pair of species are the sums over all ordered pairs of regions, which split into intra-region and inter-region terms, the classical and exchange-correlation parts close separately, and the pair density of a normalised Hartree product of distinguishable species has no correlation part.
+page: first-principles
+origin: ours (written for this repository by an AI agent from Mathlib's API; nothing copied)
+
+## QtaimProofs.McIqa.sum_setIntegral_partition
+plain: Supporting: for a finite family of regions that are measurable, overlap in null sets and cover space up to a null set, and an integrable function, the sum over the regions of its integral over each region equals its integral over space.
+
+## QtaimProofs.McIqa.oneBody
+plain: The one-particle term of a region: the sum over species of the integrals over the region of the one-body densities of the species.
+
+## QtaimProofs.McIqa.pairTerm
+plain: The pair term of an ordered pair of regions: the sum over ordered pairs of species of the two-point integrals of the kernel-weighted pair densities over the product of the two regions.
+
+## QtaimProofs.McIqa.pairTermSame
+plain: The same-species part of the pair term: the sum over species of the two-point integrals of the pair density of the species with itself.
+
+## QtaimProofs.McIqa.pairTermMixed
+plain: The mixed-species part of the pair term: the sum over species k and over species l different from k of the two-point integrals of the pair density of k and l.
+
+## QtaimProofs.McIqa.totalEnergy
+plain: The total of the one-particle terms and the two-particle terms over all space: the sum over species of the integrals of the one-body densities plus the sum over ordered pairs of species of the integrals of the kernel-weighted pair densities for the product measure.
+
+## QtaimProofs.McIqa.sum_four_comm
+plain: Supporting: a sum over four finite index types can be reordered from species, species, region, region to region, region, species, species.
+
+## QtaimProofs.McIqa.totalEnergy_eq_sum
+plain: Supporting: over a partition, the total energy is the sum over regions of the one-particle terms plus the sum over all ordered pairs of regions of the pair terms, for integrable one-body densities and pair densities.
+
+## QtaimProofs.McIqa.mcIqa_closure
+plain: Over a partition into measurable, almost disjoint regions covering space almost everywhere, the total of the one-particle and two-particle terms of all species is the sum over regions of the one-particle term plus the pair term of the region with itself, plus the sum over ordered pairs of distinct regions of the pair terms, for integrable one-body densities and integrable pair densities.
+candidate: yes
+assumes: A finite family of measurable regions that overlap in null sets and cover space up to a null set; an SFinite measure; finitely many species; integrable one-body densities and pair densities for the product measure (Coulomb integrability assumed, not shown).
+not: Closure only: no energy of a state, no integrability of an actual pair density, no construction of the partition. The terms of two different partitions agree only in total.
+
+## QtaimProofs.McIqa.mcIqa_closure_half
+plain: Supporting: the same total is the sum over regions of the self energy (the one-particle term plus the pair term of the region with itself) plus one half of the sum over ordered pairs of distinct regions of the interaction energies (the pair terms in both orders added).
+
+## QtaimProofs.McIqa.pairTerm_eq_same_add_mixed
+plain: Supporting: the pair term of two regions is its same-species part plus its mixed-species part.
+
+## QtaimProofs.McIqa.sum_ab_sum_comm
+plain: Supporting: a sum over two region indices of a sum over a finite set of species equals the sum over that set of the sum over the two region indices.
+
+## QtaimProofs.McIqa.sum_pairTermSame
+plain: Supporting: over a partition, the sum over ordered pairs of regions of the same-species pair terms equals the sum over species of the integrals of the same-species pair densities over all pairs of points.
+
+## QtaimProofs.McIqa.sum_pairTermMixed
+plain: Supporting: over a partition, the sum over ordered pairs of regions of the mixed-species pair terms equals the sum over ordered pairs of distinct species of the integrals of the mixed pair densities over all pairs of points.
+
+## QtaimProofs.McIqa.xcPart
+plain: The exchange-correlation part of a same-species pair density rho2 relative to the one-body density rho: 2 rho2 minus the product of rho at the two points.
+
+## QtaimProofs.McIqa.corrPart
+plain: The correlation part of a mixed-species pair density rho2 relative to the one-body densities rho_k and rho_l: rho2 minus the product of rho_k at the first point and rho_l at the second.
+
+## QtaimProofs.McIqa.pair_density_split_same
+plain: Supporting: a same-species pair density is one half of the product of the one-body densities plus its exchange-correlation part.
+
+## QtaimProofs.McIqa.pair_density_split_mixed
+plain: Supporting: a mixed-species pair density is the product of the one-body densities plus its correlation part.
+
+## QtaimProofs.McIqa.pairInt_split_same
+plain: Supporting: for a kernel w, a one-body density rho and a pair density rho2, with the kernel times the product of the one-body densities and the kernel times the pair density integrable over the product of two regions, the regional pair integral of the kernel times the pair density is one half of the classical term plus one half of the exchange-correlation term.
+
+## QtaimProofs.McIqa.pairInt_split_mixed
+plain: Supporting: for a mixed-species pair density, under the same integrability, the regional pair integral of the kernel times the pair density is the Hartree term plus the correlation term.
+
+## QtaimProofs.McIqa.closure_classical_xc
+plain: Supporting: over a partition, for integrable kernel-weighted products, the classical term and the exchange-correlation term each equal the sum over ordered pairs of regions of their regional pair integrals, and the integral of the kernel times the same-species pair density equals half the sum of the classical regional terms plus half the sum of the exchange-correlation regional terms.
+
+## QtaimProofs.McIqa.prodState
+plain: A Hartree product of three distinguishable species: the amplitude phi(e) chi(p) omega(d) of one particle of each species, on finite bases.
+
+## QtaimProofs.McIqa.pairDensityEP
+plain: The mixed-species pair density of the first two species of a state of one particle of each of three species: the squared amplitude summed over the third species.
+
+## QtaimProofs.McIqa.oneBodyE
+plain: The one-body density of the first species of a state of one particle of each of three species.
+
+## QtaimProofs.McIqa.oneBodyP
+plain: The one-body density of the second species of a state of one particle of each of three species.
+
+## QtaimProofs.McIqa.jointDensity_prodState
+plain: Supporting: the joint density of a Hartree product is the product of the squared moduli of the three factors.
+
+## QtaimProofs.McIqa.pairDensityEP_prodState
+plain: Supporting: the mixed pair density of a Hartree product is the squared moduli of the first two factors times the norm of the third.
+
+## QtaimProofs.McIqa.oneBodyE_prodState
+plain: Supporting: the one-body density of the first species of a Hartree product is its squared modulus times the norms of the other two factors.
+
+## QtaimProofs.McIqa.oneBodyP_prodState
+plain: Supporting: the one-body density of the second species of a Hartree product is its squared modulus times the norms of the other two factors.
+
+## QtaimProofs.McIqa.jointMass_prodState
+plain: Supporting: the total mass of a Hartree product is the product of the norms of the three factors.
+
+## QtaimProofs.McIqa.pairDensityEP_mul_jointMass
+plain: Supporting: for a Hartree product, the mixed pair density times the total mass equals the product of the two one-body densities, with no normalisation assumed.
+
+## QtaimProofs.McIqa.rho_c_eq_zero
+plain: For a Hartree product of one particle of each of three distinguishable species with total mass one, the mixed pair density of two of the species equals the product of their one-body densities: the correlation part is zero.
+candidate: yes
+assumes: Finite bases for three distinguishable species; a product state; total mass one.
+not: Distinguishable species only: it says nothing about identical particles, whose pair density has an exchange term; finite bases, not the continuum (hartree_pairDensity_eq_prod is the continuum statement).
+
+## QtaimProofs.McIqa.rdmEP_prodState
+plain: Supporting: the two-species reduced density matrix of a Hartree product is the product of the one-species matrices phi(e) conj(phi(e')) and chi(p) conj(chi(p')) times the norm of the traced species.
+
+## QtaimProofs.McIqa.pairInt_corr_eq_zero
+plain: Supporting: if a mixed-species pair density factorises into the product of the one-body densities, the correlation term of the regional pair integral of any kernel times it is zero for every pair of regions.
+
+## QtaimProofs.McIqa.hartree_pairDensity
+plain: Supporting: on three measure spaces, the pair density of two species of a Hartree product, with the third integrated out, is the squared moduli of the first two factors times the integral of the squared modulus of the third.
+
+## QtaimProofs.McIqa.hartree_pairDensity_eq_prod
+plain: Supporting: for a Hartree product whose three factors have unit norm, the pair density of the first two species at a pair of points equals the product of the one-body densities obtained by integrating it over the other species.
+
+@module QtaimProofs.BodyFrameCritical
+register: C6, F1, F6
+assumes: A finite-dimensional real inner product space of dimension at least two (three-space is the case of interest); a differentiable real function invariant under every linear isometry of determinant one.
+not: Not the construction of a rotationally averaged density from a state, and nothing about the origin. The Hessian at a critical point is not computed (non-isolation is shown, which excludes nondegeneracy only through the inverse function theorem, not proved here). The statement that the body frame is required is the physical conclusion, not the theorem.
+upstream: No text search of Mathlib or Physlib was made for these statements; the checker's identical-type search applies. Mathlib supplies reflection_sub, det_reflection, isPreconnected_sphere and preperfect_of_nontrivial, and Function.isRadial_iff_comp_linearIsometryEquiv for invariance under all isometries; the file shows invariance under rotations of determinant one is enough.
+claim: A differentiable rotation-invariant function on a space of dimension at least two depends on the norm only, its critical set off the origin is a union of spheres, and no critical point off the origin is isolated.
+page: first-principles
+origin: ours (written for this repository by an AI agent from Mathlib's API; nothing copied)
+
+## QtaimProofs.BodyFrame.RotationInvariant
+plain: A real function on a finite-dimensional real inner product space is rotation invariant when it is unchanged by every linear isometry of determinant one.
+
+## QtaimProofs.BodyFrame.exists_rotation_of_norm_eq
+plain: Supporting: in a real inner product space of dimension at least two, two vectors of the same norm are joined by a linear isometry of determinant one.
+
+## QtaimProofs.BodyFrame.rotationInvariant_radial
+plain: Supporting: a rotation-invariant function takes the same value at two vectors of the same norm, in dimension at least two.
+
+## QtaimProofs.BodyFrame.fderiv_eq_zero_rotation
+plain: Supporting: if a differentiable function is unchanged by a linear isometry R and its derivative vanishes at x, its derivative vanishes at R x.
+
+## QtaimProofs.BodyFrame.sphere_subset_critical
+plain: Supporting: for a differentiable rotation-invariant function in dimension at least two, if its derivative vanishes at x, it vanishes on the whole sphere of radius the norm of x about the origin.
+
+## QtaimProofs.BodyFrame.critical_eq_iUnion_sphere
+plain: For a differentiable rotation-invariant function in dimension at least two, the set of critical points other than the origin is the union of the spheres about the origin whose radius is the norm of some critical point.
+candidate: yes
+assumes: A finite-dimensional real inner product space of dimension at least two; a differentiable real function invariant under linear isometries of determinant one.
+not: Not the construction of a rotationally averaged density; nothing about the origin; not a statement about any molecule. The physical conclusion (the body frame is required) is not itself a theorem.
+
+## QtaimProofs.BodyFrame.accPt_critical
+plain: For a differentiable rotation-invariant function in dimension at least two, every critical point x other than the origin is an accumulation point of the critical set: every neighbourhood of x contains another critical point.
+candidate: yes
+assumes: A finite-dimensional real inner product space of dimension at least two; a differentiable real function invariant under linear isometries of determinant one; a critical point x not equal to zero.
+not: Not the construction of a rotationally averaged density; nothing about the origin; says that no critical point off the origin is isolated, hence none is a nondegenerate maximum, bond point or ring point in the usual sense.
+
+
+
+# Second-order action, Pauli boundary currents, Laplacian form, spacetime Schur form, worldlines and events (2026-12-23)
+
+@module QtaimProofs.GammaMCRelSecondOrder
+register: B4, C1, E6, F1
+assumes: A field with finitely many complex components on a real coordinate space, twice continuously differentiable (once for the variation); a Hermitian pairing matrix gamma0 (with gamma0 times gamma0 equal to the identity where reality is stated); real potentials A_mu, charge, mass and signs g_mu; for the Dirac statements the standard representation of the Dirac matrices; natural units. No field equation is assumed.
+not: Not the regional (box) integral of the boundary currents; not a statement that the second-order action is the action to which the closure condition is applied (that is a hypothesis of the register, H5); the multiplication term P is arbitrary and is not related to sigma^{mu nu} F_{mu nu} here; the interaction between species is not part of the statement (its absence of derivatives is the hypothesis H1). Other representatives with the same field equation have other closure fields (the derivation review: L_2' has no boundary term on shell, L_H plus a divergence has J^0 for a stationary state) and are not formalised. Pending: the maintainer decided on 2026-12-23 that J^0 stays the selector density and psibar psi is the closure scalar of L_2 only (gamma-mc-rel-loose-ends.md, section H); POSTULATES.md is not revised on this line.
+upstream: No text search of Mathlib or Physlib was made for these statements; the checker's identical-type search applies. DiracCovariantCurrents (covD, diracBar_covD, conj_bar), DiracGordon (bil, cpartial_bil) and DiracRegionalAction (fderiv_pair, varied) of this repository are reused.
+claim: The first variation of the second-order representative L_2 of the Dirac Lagrangian is a bulk term plus the divergence of a boundary current that does not depend on the mass or the multiplication term; for a real rescaling the potential cancels and the boundary current is (eps/2m) times the derivative of the closure scalar psibar psi of L_2, which is the large-component density minus the small-component density, not the selector density J^0; J^0 = psibar psi + 2 rho_S with rho_S nonnegative, and on a surface where the mass-weighted sum of the J^0 of the species has zero normal derivative the L_2 amplitude boundary term is eps times the mass-weighted normal derivative of the small-component densities.
+page: first-principles
+origin: ours (written for this repository by an AI agent from Mathlib's API; nothing copied)
+
+## QtaimProofs.GammaMCRel.covD2
+plain: The covariant derivative D_mu applied twice along the same coordinate: D_mu of the field D_mu psi, with D_mu = d_mu + i q A_mu.
+
+## QtaimProofs.GammaMCRel.cross2
+plain: The pairing of the second-order Lagrangian, (1/2m) times [ the sum over mu of g_mu (D_mu a)-bar D_mu b, minus m squared a-bar b, minus a-bar P b ], with the row spinor from a and the column spinor from b; a-bar is a-dagger gamma0.
+
+## QtaimProofs.GammaMCRel.lag2
+plain: The second-order Lagrangian density of a field: the pairing cross2 of the field with itself.
+
+## QtaimProofs.GammaMCRel.linearised2
+plain: The linearised second-order Lagrangian of the variation eta: cross2 of psi with eta plus cross2 of eta with psi.
+
+## QtaimProofs.GammaMCRel.boundary2
+plain: The boundary current B^mu = (1/2m) g_mu [ eta-bar D_mu psi + (D_mu psi)-bar eta ] of the variation eta of the second-order Lagrangian.
+
+## QtaimProofs.GammaMCRel.el2
+plain: The bulk term of the first variation of the second-order Lagrangian: minus (1/2m) times [ the sum over mu of g_mu (eta-bar D_mu D_mu psi + its adjoint), plus m squared (eta-bar psi + psi-bar eta), plus (eta-bar P psi + psi-bar P eta) ]; it contains eta and no derivative of eta.
+
+## QtaimProofs.GammaMCRel.differentiable_covD
+plain: Supporting: for a twice continuously differentiable field and once continuously differentiable potentials, the field D_mu psi is differentiable.
+
+## QtaimProofs.GammaMCRel.pair_identity
+plain: Supporting: at a point, the cross terms (D_mu eta)-bar D_mu psi + (D_mu psi)-bar D_mu eta equal the derivative along mu of eta-bar D_mu psi + (D_mu psi)-bar eta minus eta-bar D_mu D_mu psi + (D_mu D_mu psi)-bar eta; the gauge terms cancel because the conjugate of i q A is -i q A.
+
+## QtaimProofs.GammaMCRel.covD_varied
+plain: Supporting: the covariant derivative of the varied field psi + eps eta is that of psi plus eps times that of eta.
+
+## QtaimProofs.GammaMCRel.lag2_varied
+plain: Supporting: the second-order Lagrangian of the varied field psi + eps eta is exactly the Lagrangian of psi plus eps times the linearised Lagrangian plus eps squared times the Lagrangian of eta.
+
+## QtaimProofs.GammaMCRel.linearised2_eq
+plain: For a twice continuously differentiable field, a once continuously differentiable variation and real potentials, the linearised second-order Dirac-type Lagrangian is the bulk term el2 plus the divergence of the boundary current B^mu = (1/2m) g_mu [eta-bar D_mu psi + (D_mu psi)-bar eta], which does not depend on the mass or on the multiplication term P.
+candidate: yes
+assumes: A twice continuously differentiable field psi, a once continuously differentiable variation eta, once continuously differentiable real potentials, real charge, mass and signs g_mu, any matrices gamma0 and P(x); no field equation.
+not: At a point; not the regional integral; the bulk term is written out and is not shown to be the Euler-Lagrange expression (O psi)-bar eta without a hypothesis on P. The weights and the closure condition that follow from it are in the other statements of this module.
+
+## QtaimProofs.GammaMCRel.diracBar_smul_c
+plain: Supporting: the Dirac adjoint of a complex multiple u times v is the conjugate of u times the adjoint of v.
+
+## QtaimProofs.GammaMCRel.fderiv_re_apply
+plain: Supporting: the derivative of the real part of a differentiable complex function along a direction is the real part of its derivative.
+
+## QtaimProofs.GammaMCRel.fderiv_im_apply
+plain: Supporting: the derivative of the imaginary part of a differentiable complex function along a direction is the imaginary part of its derivative.
+
+## QtaimProofs.GammaMCRel.fderiv_apply_eq_sum
+plain: Supporting: the derivative of a real function along a direction v is the sum over the coordinates of v_mu times the partial derivative along mu.
+
+## QtaimProofs.GammaMCRel.boundary2_amplitude
+plain: The boundary current of the amplitude variation eta = eps psi of the second-order action, eps a real function, is (eps g_mu / 2m) times the derivative along mu of the bilinear psi-bar psi: the vector potential cancels, and, for this representative L_2, the current acts on the closure scalar psi-bar psi, not on psi-dagger psi.
+candidate: yes
+assumes: A field differentiable at the point, any matrix gamma0, real potential, charge and mass, real signs; eps real.
+not: At a point; not the regional integral; reality of the current needs gamma0 Hermitian with gamma0 squared one (boundary2_amplitude_im). For the representative L_2 only. Pending against POSTULATES.md: the maintainer decided on 2026-12-23 that psibar psi is recorded as the closure scalar of L_2 and J^0 stays the selector.
+
+## QtaimProofs.GammaMCRel.bil_one_im
+plain: Supporting: for gamma0 Hermitian with gamma0 squared equal to one, the bilinear psi-bar psi of a field is real at every point.
+
+## QtaimProofs.GammaMCRel.boundary2_amplitude_re
+plain: Supporting: the real part of the amplitude boundary current of the second-order action is (eps g_mu / 2m) times the derivative along mu of the real part of psi-bar psi.
+
+## QtaimProofs.GammaMCRel.boundary2_amplitude_im
+plain: Supporting: the amplitude boundary current of the second-order action is real when gamma0 is Hermitian with gamma0 squared equal to one.
+
+## QtaimProofs.GammaMCRel.jConv
+plain: The convection current (1/2m) g_mu i [ psi-bar D_mu psi - (D_mu psi)-bar psi ] of a field, the Noether current of the second-order action.
+
+## QtaimProofs.GammaMCRel.boundary2_phase
+plain: Supporting: the boundary current of the phase variation eta = -i theta psi of the second-order action is theta times the convection current.
+
+## QtaimProofs.GammaMCRel.barPsi
+plain: The closure scalar psi-bar psi = psi-dagger gamma0 psi of a four-component field in the standard Dirac representation, as a real function.
+
+## QtaimProofs.GammaMCRel.rhoLarge
+plain: The large-component density: the sum of the squared moduli of the first two components of a four-component field.
+
+## QtaimProofs.GammaMCRel.rhoSmall
+plain: The small-component density rho_S: the sum of the squared moduli of the last two components of a four-component field.
+
+## QtaimProofs.GammaMCRel.barPsi_eq
+plain: Supporting: psi-bar psi is the large-component density minus the small-component density.
+
+## QtaimProofs.GammaMCRel.j0Density_eq_large_add_small
+plain: Supporting: J^0 = psi-dagger psi is the large-component density plus the small-component density.
+
+## QtaimProofs.GammaMCRel.j0_eq_barPsi_add
+plain: For a four-component field in the standard Dirac representation, J^0 = psi-bar psi + 2 rho_S at every point, with rho_S the small-component density, from the split of the spinor into large and small components.
+candidate: yes
+assumes: A four-component field in the standard Dirac representation; no equation.
+not: A pointwise identity of the representation; it does not say that rho_S is small (that is a statement about states, of order (alpha Z) squared) and it is not a statement about boundary terms by itself (residual_on_zero_flux).
+
+## QtaimProofs.GammaMCRel.rhoSmall_nonneg
+plain: Supporting: the small-component density is nonnegative.
+
+## QtaimProofs.GammaMCRel.rhoLarge_nonneg
+plain: Supporting: the large-component density is nonnegative.
+
+## QtaimProofs.GammaMCRel.j0_sub_barPsi_nonneg
+plain: Supporting: J^0 - psi-bar psi = 2 rho_S is nonnegative at every point.
+
+## QtaimProofs.GammaMCRel.abs_barPsi_le_j0
+plain: Supporting: the absolute value of psi-bar psi is at most J^0 at every point.
+
+## QtaimProofs.GammaMCRel.j0_eq_barPsi_iff
+plain: Supporting: J^0 equals psi-bar psi at a point exactly when the small-component density is zero there.
+
+## QtaimProofs.GammaMCRel.barPsi_not_nonneg
+plain: Supporting: the closure scalar is not a density: the spinor (0, 0, 1, 0) has psi-bar psi equal to -1.
+
+## QtaimProofs.GammaMCRel.contDiff_normSq_comp
+plain: Supporting: the squared modulus of a continuously differentiable complex function is continuously differentiable of the same order.
+
+## QtaimProofs.GammaMCRel.contDiff_rhoSmall
+plain: Supporting: the small-component density of a continuously differentiable four-component field is continuously differentiable of the same order.
+
+## QtaimProofs.GammaMCRel.contDiff_rhoLarge
+plain: Supporting: the large-component density of a continuously differentiable four-component field is continuously differentiable of the same order.
+
+## QtaimProofs.GammaMCRel.contDiff_barPsi
+plain: Supporting: the closure scalar of a continuously differentiable four-component field is continuously differentiable of the same order.
+
+## QtaimProofs.GammaMCRel.gam0_herm
+plain: Supporting: the Dirac matrix gamma0 of the standard representation is Hermitian.
+
+## QtaimProofs.GammaMCRel.gam0_sq
+plain: Supporting: the Dirac matrix gamma0 of the standard representation squares to the identity.
+
+## QtaimProofs.GammaMCRel.re_bil_gam0
+plain: Supporting: the real part of the bilinear of gamma0 and the identity is the closure scalar barPsi.
+
+## QtaimProofs.GammaMCRel.gammaClosure
+plain: The closure field Gamma^(2) = sum over species of (m_e/m_s) psi-bar_s psi_s, built from the closure scalars; it is not a selector, since it can be negative.
+
+## QtaimProofs.GammaMCRel.gammaRel_eq_gammaClosure_add
+plain: Supporting: Gamma^rel = Gamma^(2) + 2 times the sum over species of (m_e/m_s) rho_{S,s} at every point.
+
+## QtaimProofs.GammaMCRel.gammaClosure_le_gammaRel
+plain: Supporting: Gamma^(2) is at most Gamma^rel for a nonnegative reference mass and positive masses.
+
+## QtaimProofs.GammaMCRel.fderiv_gammaRel_apply
+plain: Supporting: the derivative of Gamma^rel along a direction is the sum over species of (m_e/m_s) times the derivative of psi-bar psi plus twice that of the small-component density.
+
+## QtaimProofs.GammaMCRel.closure_residual
+plain: Supporting: the mass-weighted sum over species of the derivatives of psi-bar psi along a direction, with weights 1/(2 m_s), equals (1/2 m_e) times the derivative of Gamma^rel minus the weighted sum of the derivatives of the small-component densities with weights 1/m_s.
+assumes: Four-component species fields once continuously differentiable, nonzero masses and reference mass.
+
+## QtaimProofs.GammaMCRel.normal_component_amplitude
+plain: Supporting: for a direction v with no time component, the normal component of the amplitude boundary current of the second-order action is minus (eps/2m) times the derivative of psi-bar psi along v.
+
+## QtaimProofs.GammaMCRel.residual_on_zero_flux
+plain: Where the mass-weighted sum Gamma^rel of the J^0 of the species has zero derivative along a direction v with no time component, the total normal component of the amplitude boundary current of the second-order action under one common real rescaling eps is exactly eps times the sum over species of (1/m_s) times the derivative of the small-component density along v: the explicit small-component residual of closure for the J^0 selector.
+candidate: yes
+assumes: Four-component species fields once continuously differentiable in the standard Dirac representation, nonzero masses and reference mass, one common real function eps, signs g = -1 on the components of v.
+not: At a point; for the representative L_2 only; not the regional integral and not a size estimate (the residual is of relative order (alpha Z) squared for states in the no-pair regime, the derivation's estimate, which is not proved here); it is reported and never rescaled away. Pending: maintainer decision of 2026-12-23 (gamma-mc-rel-loose-ends.md, section H); POSTULATES.md is not revised on this line.
+
+@module QtaimProofs.GammaMCRelPauliBoundary
+register: C1, E6, F1
+assumes: A two-component spinor with its derivatives at a point (a jet) or a twice continuously differentiable spinor field, once continuously differentiable real vector-potential components in the sign of Core.kinMom, the Pauli matrices; a nonzero mass for the kinetic density; no field equation.
+not: Not the regional (box) integral of the boundary currents; not a statement that the form |sigma.pi psi|^2 is the representative to which the closure condition is applied (the componentwise form has neither W nor the curl in its amplitude channel: im_zScalar of GammaMCRelPauli); not the field-level identity relating the two forms. The register wording of loose end A2 (gradient plus curl of the spin density in the real rescaling) is not what the algebra gives.
+upstream: No text search of Mathlib or Physlib was made for these statements; the checker's identical-type search applies. GammaMCRelPauli (the channel decomposition and the witness) and Action.fderiv_pair of this repository are reused.
+claim: For the Pauli kinetic form |sigma.pi psi|^2/2m the first variation is a bulk term plus the divergence of the boundary current B_j = (1/m) Im(chi-dagger sigma_j delta psi); under a real rescaling it is (eps/2m) times the gradient of the density plus (eps/m) times the spin-current vector W, which is not the curl of the spin density, is not divergence free and scales as f squared with no derivative of f (so the strict closure condition of this form is n.(grad rho + 2W) = 0); under a phase variation it is minus (theta/m) times the orbital current plus half the curl of the spin density, so the curl of the spin density is the phase-channel boundary current.
+page: first-principles
+origin: ours (written for this repository by an AI agent from Mathlib's API; nothing copied)
+
+## QtaimProofs.GammaMCRel.pauliW
+plain: The spin-current vector W_k = -epsilon_{kjl} Re(psi-dagger sigma_l pi_j psi) at a point, minus the axial vector of the spin-current tensor; it is not the curl of the spin density.
+
+## QtaimProofs.GammaMCRel.im_zJet_W
+plain: Supporting: the imaginary part of Z_j for the Pauli form is one half of the derivative of the density along j plus the spin-current vector W_j.
+
+## QtaimProofs.GammaMCRel.sWitness_eq_pauliW
+plain: Supporting: the field called sWitness is the spin-current vector W of the state (p_0 + i p_1, 0) with no vector potential.
+
+## QtaimProofs.GammaMCRel.sigma_herm
+plain: Supporting: each Pauli matrix is Hermitian.
+
+## QtaimProofs.GammaMCRel.im_star_sigma_self
+plain: Supporting: psi-dagger sigma_l psi is real for every two-component spinor.
+
+## QtaimProofs.GammaMCRel.piJet_rescale
+plain: Supporting: rescaling a spinor by a real number f and adding df_k times the spinor to its derivatives changes the kinetic momentum pi_k psi to f pi_k psi plus (-i df_k) psi.
+
+## QtaimProofs.GammaMCRel.spinCur_rescale
+plain: Supporting: the spin-current tensor of f psi is f squared times that of psi, whatever the gradient of f: the extra term is a real multiple of the real number psi-dagger sigma_l psi times i, with zero real part.
+
+## QtaimProofs.GammaMCRel.antiVec_const_mul
+plain: Supporting: the axial vector of a tensor multiplied by a constant is the constant times the axial vector.
+
+## QtaimProofs.GammaMCRel.pauliW_rescale
+plain: The spin-current vector of f psi is f squared times that of psi, with no derivative of f: under a real rescaling W varies as 2 g W.
+candidate: yes
+assumes: A two-component spinor and its three derivatives at a point, three real vector-potential values, a real number f and the gradient values df; no equation.
+not: At a point; an identity, not a reason to discard W: the strict closure condition of the sigma.pi form is n.(grad rho + 2W) = 0; not a statement that W vanishes.
+
+## QtaimProofs.GammaMCRel.hasDerivAt_pauliW_variation
+plain: Supporting: the derivative at t = 0 of W of (1 + t g) psi is 2 g W of psi, with no derivative of g.
+
+## QtaimProofs.GammaMCRel.pauliKinetic
+plain: The Pauli kinetic density (1/2m) |sigma.pi psi|^2 at a point, from the jet of the spinor.
+
+## QtaimProofs.GammaMCRel.chiJet_add_smul
+plain: Supporting: sigma.pi of psi + t delta psi is sigma.pi psi plus t times sigma.pi delta psi, for real t.
+
+## QtaimProofs.GammaMCRel.pauliKinetic_varied
+plain: Supporting: the Pauli kinetic density of the varied field psi + t delta psi is exactly quadratic in t, with linear coefficient (1/m) Re(chi-dagger sigma.pi delta psi).
+
+## QtaimProofs.GammaMCRel.chiF
+plain: The spinor sigma.pi psi of a spinor field as a function of position.
+
+## QtaimProofs.GammaMCRel.pauliB
+plain: The boundary current B_j = (1/m) Im(chi-dagger sigma_j delta psi) of the Pauli kinetic density under the variation delta psi, as a function of position.
+
+## QtaimProofs.GammaMCRel.differentiable_mulVec_field
+plain: Supporting: a constant matrix applied to a differentiable spinor field gives a differentiable field.
+
+## QtaimProofs.GammaMCRel.differentiable_dJet
+plain: Supporting: the derivative jet component of a twice continuously differentiable spinor field is differentiable.
+
+## QtaimProofs.GammaMCRel.differentiable_chiF
+plain: Supporting: sigma.pi psi is differentiable for a twice continuously differentiable spinor field and once continuously differentiable potentials.
+
+## QtaimProofs.GammaMCRel.re_pi_identity
+plain: Supporting: for a Hermitian 2 by 2 matrix M and the jets U, dU, V, dV, Re(U-dagger M (-i dV + a V)) - Re((M(-i dU + a U))-dagger V) = Im(dU-dagger M V) + Im(U-dagger M dV).
+
+## QtaimProofs.GammaMCRel.pauli_first_variation
+plain: The first variation formula for the Pauli kinetic density: the coefficient (1/m) Re(chi-dagger sigma.pi delta psi) of t in the density of psi + t delta psi is the bulk term (1/m) Re((sigma.pi chi)-dagger delta psi) plus the divergence of the boundary current B_j = (1/m) Im(chi-dagger sigma_j delta psi).
+candidate: yes
+assumes: A twice continuously differentiable spinor field, a once continuously differentiable variation and once continuously differentiable real potentials; a nonzero mass; no field equation.
+not: At a point; not the regional integral; for a Lagrangian minus T all signs are reversed (the derivation note's convention).
+
+## QtaimProofs.GammaMCRel.pauli_amplitude_boundary
+plain: The boundary current of the Pauli kinetic density under the real rescaling delta psi = eps psi is (eps/2m) times the derivative of the density plus (eps/m) times the spin-current vector W: half the gradient plus W, with no curl of the spin density.
+candidate: yes
+assumes: A spinor field differentiable at the point, real eps, a nonzero mass.
+not: At a point; W is not the curl of the spin density, is not divergence free (pauliW_div_witness) and scales as f squared (pauliW_rescale), which does not remove it from the closure condition; the amplitude channel of the componentwise form has neither W nor the curl (im_zScalar). Corrects the loose-end register's wording of A2. Pending: maintainer decisions of 2026-12-23; POSTULATES.md is not revised on this line.
+
+## QtaimProofs.GammaMCRel.pauli_phase_boundary
+plain: Supporting: the boundary current of the Pauli kinetic density under the phase variation delta psi = -i theta psi is minus (theta/m) times the orbital current plus half the axial vector of the tensor of derivatives of the spin density.
+
+## QtaimProofs.GammaMCRel.pauli_phase_boundary_field
+plain: The phase-channel boundary current of the Pauli kinetic density is minus (theta/m) times the orbital current plus half the curl of the spin density field: the curl of the spin density, which has zero divergence and zero flux through every box and every smooth image of a box, is the phase-channel boundary current.
+candidate: yes
+assumes: A spinor field differentiable at the point, real theta, a nonzero mass.
+not: At a point; the zero-flux statements are spinMagnetization_boxFlux_eq_zero and spinMagnetization_imageFlux_eq_zero (twice continuously differentiable fields, boxes and images of boxes only); the classification as an allowed current is the maintainer's decision of 2026-12-23.
+
+## QtaimProofs.GammaMCRel.pauliW_div_witness
+plain: Supporting: for the state (p_0 + i p_1, 0) with no vector potential the spin-current vector W has divergence -2 at every point, so W is not a conserved current.
+
+## QtaimProofs.GammaMCRel.lap_add_mul_local
+plain: Supporting: the Laplacian of f + r g is the Laplacian of f plus r times that of g, for twice continuously differentiable f and g.
+
+## QtaimProofs.GammaMCRel.cdensity_rescale
+plain: Supporting: the density of the orbitals rescaled by a real function g is g squared times the density.
+
+## QtaimProofs.GammaMCRel.hasDerivAt_ckineticK_rescale
+plain: Supporting: the first variation of the Laplacian-form kinetic density along the real rescaling (1 + tau eps) psi at a point is the first variation of the gradient form minus one half of the Laplacian of eps rho: it involves second derivatives of eps.
+
+## QtaimProofs.GammaMCRel.integral_laplacianVariation
+plain: On a box, the first variation of the Laplacian-form kinetic energy under a common real rescaling eps (twice continuously differentiable) integrates to twice the integral of eps K minus one half of the face flux of rho times the gradient of eps: there is no eps times normal-derivative-of-rho term.
+candidate: yes
+assumes: Twice continuously differentiable orbitals and a twice continuously differentiable eps, once continuously differentiable potentials, a box a <= b.
+not: Boxes only; strict closure of the Laplacian form for a positive density is impossible, laplacian_form_not_closed.
+
+@module QtaimProofs.SpacetimeSchur
+register: none
+assumes: Real symmetric matrices on finite index types, the block form [[A, B], [B-transpose, D]] with A symmetric and invertible; for the 4 by 4 statement a Hermitian matrix with invertible spatial 3 by 3 block, time last; exact arithmetic.
+not: Nothing about any function or density: whether the Hessian of a particular action density has the block form is not part of the statement; no claim about the existence of the Hessian; no numerical threshold for zero.
+upstream: Mathlib v4.36.0 supplies the Schur complement determinant formulas and Sylvester's law of inertia in the form of QuadraticForm.equivalent_weightedSumSquares and the signatures of weighted sums of squares; the link to eigenvalue counts is this repository's Inertia. The checker's identical-type search applies. No further text search of Mathlib or Physlib was made for these statements.
+claim: A symmetric block matrix with an invertible symmetric corner block is congruent, by a unit upper-triangular matrix, to the block diagonal matrix of the corner block and the Schur complement, so its numbers of positive and negative eigenvalues and its rank are the sums of those of the two blocks; for a column and a corner scalar (the 3+1 form) the rank is that of the spatial block plus one exactly when the Schur complement is nonzero, and the signature is that of the spatial block plus the sign of the Schur complement.
+page: none
+origin: ours (written for this repository by an AI agent from Mathlib's API; nothing copied)
+
+## QtaimProofs.SpacetimeSchur.schurP
+plain: The unit upper-triangular matrix [[1, A^-1 B], [0, 1]] of the Schur congruence.
+
+## QtaimProofs.SpacetimeSchur.schurComplement
+plain: The Schur complement D - B-transpose A^-1 B of the block A in the symmetric block matrix [[A, B], [B-transpose, D]].
+
+## QtaimProofs.SpacetimeSchur.det_schurP
+plain: Supporting: the determinant of the Schur congruence matrix is one.
+
+## QtaimProofs.SpacetimeSchur.fromBlocks_congr_schur
+plain: The Schur congruence: for a symmetric invertible block A, the matrix [[A, B], [B-transpose, D]] equals P-transpose times the block diagonal matrix of A and the Schur complement times P, with P the unit upper-triangular matrix.
+
+## QtaimProofs.SpacetimeSchur.exists_orthogonal_diag
+plain: Supporting: a real symmetric matrix is diagonalised by an orthogonal matrix.
+
+## QtaimProofs.SpacetimeSchur.equivalent_fromBlocks_diag
+plain: Supporting: the quadratic form of a block diagonal matrix of two symmetric blocks is equivalent to a weighted sum of squares whose weights are the eigenvalues of the two blocks.
+
+## QtaimProofs.SpacetimeSchur.ncard_pos_sum
+plain: Supporting: the number of positive weights of a weighted sum of squares indexed by a disjoint union is the sum of the numbers for the two parts.
+
+## QtaimProofs.SpacetimeSchur.ncard_neg_sum
+plain: Supporting: the number of negative weights of a weighted sum of squares indexed by a disjoint union is the sum of the numbers for the two parts.
+
+## QtaimProofs.SpacetimeSchur.numPos_fromBlocks_diag
+plain: Supporting: the number of positive eigenvalues of a block diagonal symmetric matrix is the sum of those of its blocks.
+
+## QtaimProofs.SpacetimeSchur.numNeg_fromBlocks_diag
+plain: Supporting: the number of negative eigenvalues of a block diagonal symmetric matrix is the sum of those of its blocks.
+
+## QtaimProofs.SpacetimeSchur.rank_fromBlocks_diag
+plain: Supporting: the rank of a block diagonal symmetric matrix is the sum of the ranks of its blocks.
+
+## QtaimProofs.SpacetimeSchur.numPos_congr
+plain: Supporting: congruent symmetric matrices have the same number of positive eigenvalues (the matrices being equal, the proofs of symmetry may differ).
+
+## QtaimProofs.SpacetimeSchur.numNeg_congr
+plain: Supporting: congruent symmetric matrices have the same number of negative eigenvalues (the matrices being equal, the proofs of symmetry may differ).
+
+## QtaimProofs.SpacetimeSchur.inertia_schur
+plain: Sylvester's law for the Schur form: for a symmetric invertible block A, the numbers of positive and of negative eigenvalues, and the rank, of [[A, B], [B-transpose, D]] are the sums of those of A and of the Schur complement.
+assumes: A real symmetric invertible block A, any block B and symmetric D.
+not: Matrices only; nothing about the origin of the blocks; the invertibility of the corner block is a hypothesis (the degenerate case is not covered).
+
+## QtaimProofs.SpacetimeSchur.scalarMatrix
+plain: The 1 by 1 real matrix with the given entry.
+
+## QtaimProofs.SpacetimeSchur.colMatrix
+plain: The column matrix of a vector with one column.
+
+## QtaimProofs.SpacetimeSchur.scalarMatrix_eq_diagonal
+plain: Supporting: the 1 by 1 matrix of s is the diagonal matrix with entry s.
+
+## QtaimProofs.SpacetimeSchur.scalarMatrix_isHermitian
+plain: Supporting: a 1 by 1 real matrix is Hermitian.
+
+## QtaimProofs.SpacetimeSchur.numPos_scalar
+plain: Supporting: the 1 by 1 matrix of s has one positive eigenvalue exactly when s is positive.
+
+## QtaimProofs.SpacetimeSchur.numNeg_scalar
+plain: Supporting: the 1 by 1 matrix of s has one negative eigenvalue exactly when s is negative.
+
+## QtaimProofs.SpacetimeSchur.rank_scalar
+plain: Supporting: the 1 by 1 matrix of s has rank zero when s is zero and rank one otherwise.
+
+## QtaimProofs.SpacetimeSchur.schurComplement_scalar
+plain: Supporting: for a column h and a corner a, the Schur complement of A in [[A, h], [h-transpose, a]] is the 1 by 1 matrix of a - h-transpose A^-1 h.
+
+## QtaimProofs.SpacetimeSchur.inertia_schur_scalar
+plain: The 3+1 form: for a symmetric invertible spatial block A, a column h and a corner a, the numbers of positive and of negative eigenvalues of [[A, h], [h-transpose, a]] are those of A plus one when the Schur complement s = a - h-transpose A^-1 h is positive, respectively negative, and the rank is that of A plus one when s is not zero.
+candidate: yes
+assumes: A real symmetric invertible block A, a column h and a real corner a.
+not: Matrices only; with a spatial block of rank three this is rank4 = 3 + [s nonzero] for a four-dimensional Hessian, but nothing here says that any density has such a Hessian or that its spatial block is invertible.
+
+## QtaimProofs.SpacetimeSchur.equivalent_submatrix
+plain: Supporting: a symmetric matrix is equivalent as a quadratic form to its reindexing by an equivalence of the index types.
+
+## QtaimProofs.SpacetimeSchur.numPos_submatrix_equiv
+plain: Supporting: reindexing a symmetric matrix by an equivalence of the index types keeps the number of positive eigenvalues.
+
+## QtaimProofs.SpacetimeSchur.numNeg_submatrix_equiv
+plain: Supporting: reindexing a symmetric matrix by an equivalence of the index types keeps the number of negative eigenvalues.
+
+## QtaimProofs.SpacetimeSchur.spatialBlock
+plain: The upper-left 3 by 3 block of a 4 by 4 matrix (time last).
+
+## QtaimProofs.SpacetimeSchur.spatialBlock_isHermitian
+plain: Supporting: the spatial block of a Hermitian 4 by 4 matrix is Hermitian.
+
+## QtaimProofs.SpacetimeSchur.timeColumn
+plain: The last column of a 4 by 4 matrix without its last entry: the three mixed entries with the time index last.
+
+## QtaimProofs.SpacetimeSchur.timeTime
+plain: The last diagonal entry of a 4 by 4 matrix.
+
+## QtaimProofs.SpacetimeSchur.schurScalar
+plain: The Schur complement of the spatial 3 by 3 block in a 4 by 4 matrix with time last: the corner entry minus the quadratic form of the mixed column.
+
+## QtaimProofs.SpacetimeSchur.submatrix_eq_fromBlocks
+plain: Supporting: a 4 by 4 matrix with time last, reindexed by the sum of three and one coordinates, is the block matrix of its spatial block, its mixed column and its corner.
+
+## QtaimProofs.SpacetimeSchur.matrixInertia_schur
+plain: For a Hermitian 4 by 4 matrix with invertible spatial 3 by 3 block, the rank is three plus one when the Schur complement is not zero, and the rank and signed signature in the sense of the inertia pair of SpacetimeSignatureCount are those of the spatial block plus the sign of the Schur complement.
+candidate: yes
+assumes: A Hermitian real 4 by 4 matrix with the time index last and an invertible spatial 3 by 3 block.
+not: Matrices only; the time index is last in this statement; nothing about any density.
+
+@module QtaimProofs.SpacetimeWorldline
+register: F1
+assumes: A twice continuously differentiable real function on time times a finite-dimensional space (time first), a worldline differentiable near the time of interest, an invertible spatial Hessian where stated; exact arithmetic. The existence of the worldline (the implicit function theorem) is assumed, not proved.
+not: Not the existence or uniqueness of the worldline of critical points; no statement about any particular density or about the Schroedinger equation (SpacetimeEvents); the converse of the ridge statement (that a spacetime critical point of rank three has zero time derivative) is not claimed.
+upstream: No text search of Mathlib or Physlib was made for these statements; the checker's identical-type search applies. SpacetimeSchur of this repository is reused; the stationary-ridge statements repeat, in the product-space setting and with the inertia, what Spacetime.stationaryLift_critical_iff and stationaryLift_hessian_time_kernel of SpacetimeCriticalConstraints say for a lift.
+claim: Along a worldline of spatial critical points the derivative of the worldline is minus the inverse spatial Hessian times the mixed column, the total derivative of the density along it is the partial time derivative, and the second total derivative is the Schur complement of the spatial Hessian in the four-dimensional Hessian; if the density has zero time derivative everywhere, every spatial critical point is a spacetime critical point and the four-dimensional Hessian is block diagonal with the spatial Hessian and zero, so its rank and signature are those of the spatial Hessian.
+page: none
+origin: ours (written for this repository by an AI agent from Mathlib's API; nothing copied)
+
+## QtaimProofs.SpacetimeWorldline.hessSpace
+plain: The spatial Hessian of a density on time times space at a spacetime point, in the Cartesian basis.
+
+## QtaimProofs.SpacetimeWorldline.hessMixed
+plain: The mixed second derivatives of a density on time times space at a point: the derivative along each space coordinate of the time derivative.
+
+## QtaimProofs.SpacetimeWorldline.hessTime
+plain: The second time derivative of a density on time times space at a point.
+
+## QtaimProofs.SpacetimeWorldline.schurTime
+plain: The Schur complement of the spatial Hessian in the four-dimensional Hessian: the second time derivative minus the quadratic form of the mixed column with the inverse spatial Hessian.
+
+## QtaimProofs.SpacetimeWorldline.hess4
+plain: The four-dimensional Hessian of a density at a point as a block matrix: the spatial Hessian, the mixed column and the second time derivative.
+
+## QtaimProofs.SpacetimeWorldline.apply_zero_prod_eq_sum
+plain: Supporting: a continuous linear map out of time times space, at a purely spatial vector, is the combination of its values on the space basis vectors.
+
+## QtaimProofs.SpacetimeWorldline.hasDerivAt_curve
+plain: Supporting: the curve s -> (s, gamma(s)) in spacetime has derivative (1, gamma') where gamma has derivative gamma'.
+
+## QtaimProofs.SpacetimeWorldline.fderiv_fderiv_symm
+plain: Supporting: the second derivative of a twice continuously differentiable density on spacetime is symmetric.
+
+## QtaimProofs.SpacetimeWorldline.hasFDerivAt_fderiv_apply
+plain: Supporting: the derivative of the map q -> (derivative of rho at q along w) is the second derivative of rho with its arguments flipped.
+
+## QtaimProofs.SpacetimeWorldline.hasDerivAt_fderiv_along
+plain: Supporting: along a differentiable curve, the derivative of the derivative of rho in a fixed direction is the second derivative applied to the velocity of the curve.
+
+## QtaimProofs.SpacetimeWorldline.worldline_derivative_eq
+plain: Supporting: along a differentiable worldline of spatial critical points the spatial Hessian times the velocity plus the mixed column is zero.
+
+## QtaimProofs.SpacetimeWorldline.hasDerivAt_density_worldline
+plain: Supporting: along a worldline of spatial critical points the total time derivative of the density is the partial time derivative.
+
+## QtaimProofs.SpacetimeWorldline.schur_is_second_total_derivative
+plain: Along a differentiable worldline of spatial critical points near a time t0, with invertible spatial Hessian there, the velocity of the worldline is minus the inverse spatial Hessian times the mixed column, and the derivative at t0 of the total time derivative of the density along the worldline, that is the second total derivative, is the Schur complement of the spatial Hessian in the four-dimensional Hessian.
+candidate: yes
+assumes: A twice continuously differentiable density on time times space, a worldline differentiable at t0 and near it with zero spatial gradient along it, an invertible spatial Hessian at (t0, gamma t0).
+not: The worldline is assumed, not constructed (the implicit function theorem is not proved here); at one time; no claim that the Schur complement is nonzero or of a given sign; not the converse.
+
+## QtaimProofs.SpacetimeWorldline.Stationary
+plain: The proposition that the time derivative of a density on time times space is zero at every point.
+
+## QtaimProofs.SpacetimeWorldline.fderiv_eq_zero_iff_of_stationary
+plain: Supporting: for a density with zero time derivative everywhere, the derivative is zero at a point exactly when all spatial partial derivatives are.
+
+## QtaimProofs.SpacetimeWorldline.hessMixed_eq_zero_of_stationary
+plain: Supporting: for a twice continuously differentiable density with zero time derivative everywhere, the mixed column of the Hessian is zero.
+
+## QtaimProofs.SpacetimeWorldline.hessTime_eq_zero_of_stationary
+plain: Supporting: for a twice continuously differentiable density with zero time derivative everywhere, the second time derivative is zero.
+
+## QtaimProofs.SpacetimeWorldline.hessSpace_isHermitian
+plain: Supporting: the spatial Hessian of a twice continuously differentiable density is symmetric.
+
+## QtaimProofs.SpacetimeWorldline.hess4_isHermitian
+plain: Supporting: the four-dimensional Hessian of a twice continuously differentiable density is symmetric.
+
+## QtaimProofs.SpacetimeWorldline.hess4_stationary
+plain: Supporting: for a twice continuously differentiable density with zero time derivative everywhere, the four-dimensional Hessian is the block diagonal matrix of the spatial Hessian and zero.
+
+## QtaimProofs.SpacetimeWorldline.hess4_stationary_inertia
+plain: The stationary ridge: for a twice continuously differentiable density with zero time derivative everywhere, the number of positive eigenvalues, the number of negative eigenvalues and the rank of the four-dimensional Hessian equal those of the spatial Hessian: every spatial critical point is a spacetime critical point of the same type, and with a nondegenerate spatial Hessian in three dimensions the rank is three.
+candidate: yes
+assumes: A twice continuously differentiable density on time times space with zero time derivative at every point.
+not: Matrices at one point; not a statement that a density built from a quantum state is stationary except where the state is stationary; the converse is not claimed.
+
+@module QtaimProofs.SpacetimeEvents
+register: F1
+assumes: For the real-instant statements, a Schroedinger solution psi = u + i v with u and v twice continuously differentiable and the equation holding on the whole slice; for the affine statements, a twice continuously differentiable function on four coordinates and an invertible matrix; for the fold, the explicit polynomial; exact arithmetic.
+not: Nothing about a particular system; the fold and the boosted-slice example are explicit functions chosen to show what can happen, not states of a physical model; no statement about density critical points of the Dirac field; the covariance of the selector field (it is the time component of a four-vector, so the events depend on the slicing) is shown by one explicit example only; no equation for the fold density.
+upstream: No text search of Mathlib or Physlib was made for these statements; the checker's identical-type search applies. Jet.phase_row_conserved (JetRows), SchrAt and rho (OpenAtomAction), Core.criticalType_comp and critical_comp_iff (CoreHessianChange) and SpacetimeWorldline, SpacetimeSchur of this repository are reused.
+claim: At an instant where a Schroedinger state is real the density has zero time derivative on the whole slice and zero mixed second derivatives, so the four-dimensional Hessian is block diagonal and its rank is that of the spatial Hessian plus one exactly when the second time derivative is not zero; the rank and signature of a critical point are unchanged under an invertible affine change of the four coordinates, a boost included, while the critical point of a time component of a conserved current depends on the slicing; the explicit density x^3/3 + t x + t has a turning point (the birth of a pair of spatial critical points, where the spatial second derivative is zero) at which the time derivative is not zero, so the turning point is not a spacetime critical point, and a genuine spacetime critical point, a saddle, elsewhere.
+page: none
+origin: ours (written for this repository by an AI agent from Mathlib's API; nothing copied)
+
+## QtaimProofs.SpacetimeEvents.dx_eq_zero_of_slice_zero
+plain: Supporting: a differentiable function of time and space that vanishes on a time slice has zero derivative along every space direction at the points of that slice.
+
+## QtaimProofs.SpacetimeEvents.real_state_density_stationary
+plain: If psi = u + i v solves the Schroedinger equation at a point and is real on the time slice through it (v zero on the whole slice), the time derivative of the density u squared plus v squared is zero at the point: a real state has no probability current, so the continuity equation gives zero.
+candidate: yes
+assumes: u and v twice continuously differentiable on time times space, the Schroedinger equation at the point, v zero at every point of the slice.
+not: At one point; real at the instant is a hypothesis on the whole slice; says nothing before or after the instant.
+
+## QtaimProofs.SpacetimeEvents.real_state_stationary_slice
+plain: Supporting: if the Schroedinger equation holds on a whole slice on which psi is real, the time derivative of the density is zero at every point of the slice.
+
+## QtaimProofs.SpacetimeEvents.real_state_spacetime_critical
+plain: At an instant where a Schroedinger state is real, a point of the slice where all spatial derivatives of the density vanish is a critical point of the four-dimensional density: the time derivative is zero there too.
+
+## QtaimProofs.SpacetimeEvents.real_state_hessMixed_eq_zero
+plain: At an instant where a Schroedinger state is real, the mixed derivatives of the density with one time and one space derivative are zero at every point of the slice.
+
+## QtaimProofs.SpacetimeEvents.real_state_hess4
+plain: At an instant where a Schroedinger state is real, the four-dimensional Hessian of the density is the block diagonal matrix of the spatial Hessian and the second time derivative.
+
+## QtaimProofs.SpacetimeEvents.real_state_inertia
+plain: At an instant where a Schroedinger state is real, the numbers of positive and of negative eigenvalues and the rank of the four-dimensional Hessian are those of the spatial Hessian plus one for the sign of the second time derivative, so that a spatial critical point of the slice (a spacetime critical point, real_state_spacetime_critical) has rank equal to that of the spatial Hessian plus one wherever the second time derivative is not zero.
+candidate: yes
+assumes: u and v twice continuously differentiable, the Schroedinger equation on the whole slice, v zero on the slice.
+not: At one point of one slice; a spatial critical point of that slice is a spacetime critical point of the stated type; nothing about instants where the state is not real.
+
+## QtaimProofs.SpacetimeEvents.affineMap
+plain: The affine map z -> Lambda z + c of four-dimensional coordinates, with Lambda a real 4 by 4 matrix and c a vector.
+
+## QtaimProofs.SpacetimeEvents.hasFDerivAt_affineMap
+plain: Supporting: the derivative of the affine map is the linear map of the matrix Lambda at every point.
+
+## QtaimProofs.SpacetimeEvents.contDiff_affineMap
+plain: Supporting: an affine map of four coordinates is twice continuously differentiable.
+
+## QtaimProofs.SpacetimeEvents.jacobianMatrix_affineMap
+plain: Supporting: the Jacobian matrix of the affine map z -> Lambda z + c at every point is Lambda.
+
+## QtaimProofs.SpacetimeEvents.affine_criticalType
+plain: A critical point of a four-dimensional density keeps its type under an invertible affine change of the coordinates: if the image point is critical for f and the matrix is invertible, the point is critical for the composition and the two Hessian matrices have the same rank and the same numbers of positive and negative eigenvalues.
+candidate: yes
+assumes: f twice continuously differentiable at the image point, an invertible 4 by 4 matrix, the critical point hypothesis, the Hessians Hermitian.
+not: Not the dependence of the density on the slicing: a Lorentz boost changes which scalar field is meant (boosted_slice_not_critical); the case of four coordinates, one of them time, of Core.criticalType_comp.
+
+## QtaimProofs.SpacetimeEvents.affine_critical_iff
+plain: Supporting: for an invertible matrix, a point is critical for the composition of f with the affine map exactly when the image point is critical for f.
+
+## QtaimProofs.SpacetimeEvents.boostMatrix
+plain: The Lorentz boost of velocity v and Lorentz factor gamma in the (t, x) plane as a 4 by 4 matrix, with c = 1 and the other two coordinates unchanged.
+
+## QtaimProofs.SpacetimeEvents.det_boostMatrix
+plain: Supporting: the determinant of the boost matrix is gamma squared times (1 - v squared).
+
+## QtaimProofs.SpacetimeEvents.boost_criticalType
+plain: A Lorentz boost with gamma squared times (1 - v squared) equal to one keeps the rank and the numbers of positive and negative eigenvalues of the Hessian at a critical point of a four-dimensional density.
+
+## QtaimProofs.SpacetimeEvents.exJ0
+plain: The time component 1 - x squared - t of a conserved current in one space dimension.
+
+## QtaimProofs.SpacetimeEvents.exJ1
+plain: The space component x of the same current, whose divergence cancels the time derivative of the time component.
+
+## QtaimProofs.SpacetimeEvents.exJ_continuity
+plain: Supporting: the time derivative of the time component is -1 and the space derivative of the space component is 1: the current is conserved.
+
+## QtaimProofs.SpacetimeEvents.exJ0_critical
+plain: Supporting: on the slice t = 0 the time component 1 - x squared - t has a critical point at x = 0.
+
+## QtaimProofs.SpacetimeEvents.boostedSlice
+plain: The time component in the frame boosted by v, gamma (J^0 - v J^1), along the boosted slice t' = 0 through the origin, whose spacetime points are (t, x) = (gamma v x', gamma x'), for the explicit current.
+
+## QtaimProofs.SpacetimeEvents.boosted_slice_not_critical
+plain: The critical point of a density depends on the slicing: for the conserved current J^0 = 1 - x^2 - t, J^1 = x, the time component has a critical point at x = 0 on the slice t = 0, but along the boosted slice through the same spacetime point it has the slope -2 gamma squared v, which is not zero for a boost v not zero.
+candidate: yes
+assumes: The explicit current of exJ0 and exJ1, a nonzero boost velocity and a nonzero Lorentz factor.
+not: One explicit current; does not say that every current has this dependence (a rigidly translating profile does not); the boost is given by the transformation of a four-vector with c = 1.
+
+## QtaimProofs.SpacetimeEvents.foldDensity
+plain: The explicit density rho(t, x) = x^3/3 + t x + t on time times one space dimension, with spatial gradient x^2 + t and time derivative x + 1.
+
+## QtaimProofs.SpacetimeEvents.hasFDerivAt_fold_x
+plain: Supporting: the derivative of the space coordinate function on time times one space dimension.
+
+## QtaimProofs.SpacetimeEvents.hasFDerivAt_fold_t
+plain: Supporting: the derivative of the time coordinate function on time times one space dimension.
+
+## QtaimProofs.SpacetimeEvents.hasFDerivAt_fold
+plain: Supporting: the derivative of the fold density at a point is (x + 1) dt + (x^2 + t) dx.
+
+## QtaimProofs.SpacetimeEvents.fold_fderiv
+plain: Supporting: the derivative of the fold density at a point in the direction (s, v) is (x + 1) s + (x^2 + t) v.
+
+## QtaimProofs.SpacetimeEvents.contDiff_fold
+plain: Supporting: the fold density is twice continuously differentiable.
+
+## QtaimProofs.SpacetimeEvents.fold_fderiv_fderiv
+plain: Supporting: the second derivative of the fold density at a point on the vectors u and w is u_x w_t + (2 x u_x + u_t) w_x.
+
+## QtaimProofs.SpacetimeEvents.fold_spatial_critical_iff
+plain: Supporting: the spatial critical points of the fold density at time t are the solutions of x squared plus t equal to zero.
+
+## QtaimProofs.SpacetimeEvents.fold_no_spatial_critical
+plain: Supporting: for t positive the fold density has no spatial critical point.
+
+## QtaimProofs.SpacetimeEvents.fold_pair
+plain: Supporting: for t negative the fold density has the two spatial critical points plus and minus the square root of minus t, where the spatial second derivative is plus and minus twice that root: two critical points of opposite type, the pair born at the turning point t = 0.
+
+## QtaimProofs.SpacetimeEvents.fold_turning_point_not_spacetime_critical
+plain: A fold (turning point) is not a spacetime critical point: at the turning point (t, x) = (0, 0) of the fold density the spatial gradient and the spatial second derivative are both zero (the determinant of the spatial Hessian is zero, the point where a pair of spatial critical points is born), the mixed second derivative along the null direction is 1 and the third spatial derivative is 2 (a simple fold), but the time derivative is 1, so the four-dimensional gradient is not zero.
+candidate: yes
+assumes: The explicit density x^3/3 + t x + t.
+not: One explicit smooth density; that a fold is generically not a spacetime critical point is a count of conditions that is not proved here; not a statement about any state.
+
+## QtaimProofs.SpacetimeEvents.fold_spacetime_critical_point
+plain: The fold density has a spacetime critical point (the gradient and the time derivative both zero) at (t, x) = (-1, -1), where the spatial second derivative is -2, the mixed derivative is 1, the second time derivative is 0 and the Schur complement is 1/2.
+
+## QtaimProofs.SpacetimeEvents.fold_spacetime_critical_inertia
+plain: At the spacetime critical point (-1, -1) of the fold density the four-dimensional Hessian has one positive and one negative eigenvalue and rank two: a nondegenerate saddle of spacetime.
+
+@module QtaimProofs.GammaMCRelClosure
+register: B5, E1, E2, F1
+assumes: A continuous vector field, or a once continuously differentiable function, on real coordinate space of dimension n + 1 and a box with a < b in every coordinate; for the multispecies statement, species with twice continuously differentiable orbitals, continuous vector potentials, masses and a nonzero reference mass, one common once continuously differentiable real function eps, each species normalised to its number density; for the Laplacian-form statement a continuous positive density.
+not: Not a curved boundary (the faces of a box are the regular patches here); not boxes with a_i = b_i for some i; not images of boxes; not an atomic basin. Pending: the approved wording of K3 (2026-12-23, after the derivation review) is not in the register POSTULATES.md; no statement depends on its final wording.
+upstream: Mathlib's fundamental lemma of the calculus of variations (IsOpen.ae_eq_zero_of_integral_contDiff_smul_eq_zero) is used; the box flux machinery of this repository (Open.boxFlux, OpenAtom.boxFlux_eq_zero_of_faces, totalKineticVariation_split, zeroFluxOnFaces_gamma_iff) is reused. No text search of Mathlib or Physlib was made for these statements; the checker's identical-type search applies.
+claim: On a box with a < b, the boundary term of the first variation of the total gradient-form kinetic action under one common real rescaling eps vanishes for every once continuously differentiable eps exactly when the normal derivative of Gamma, the sum of (m_e/m_s) rho_s, is zero at every point of every face; the boundary term of the Laplacian form, minus one half of the face flux of rho times the gradient of eps, is not zero for every eps when the density is positive.
+page: first-principles
+origin: ours (written for this repository by an AI agent from Mathlib's API; nothing copied)
+
+## QtaimProofs.GammaMCRel.face_eq_zero_of_integral_smooth
+plain: Supporting: a continuous function on a closed box of real coordinate space with a < b in every coordinate, whose product integrates to zero against every smooth function compactly supported in the open box, vanishes on the closed box (the fundamental lemma of the calculus of variations on a face).
+
+## QtaimProofs.GammaMCRel.boxFlux_profile
+plain: Supporting: for a smooth function phi supported inside the open box of the face i, the face flux of chi(z_i) times phi of the other coordinates times a field V is chi(b_i) times the integral over the box of phi V_i on the face z_i = b_i minus chi(a_i) times that on the face z_i = a_i.
+
+## QtaimProofs.GammaMCRel.boxFlux_eps_eq_zero_iff
+plain: For a continuous vector field V and a box with a < b in every coordinate, the face flux of eps V is zero for every once continuously differentiable real function eps exactly when the normal component of V is zero at every point of every face.
+
+## QtaimProofs.GammaMCRel.totalKineticVariation_closed_iff
+plain: For species with twice continuously differentiable orbitals, continuous vector potentials, masses m_t, a nonzero reference mass and a box with a < b in every coordinate, the first variation of the total gradient-form kinetic action under one common real rescaling eps equals its bulk term for every once continuously differentiable eps exactly when the normal derivative of Gamma, the sum of (m_e/m_t) rho_t, vanishes at every point of every face of the box.
+candidate: yes
+assumes: Twice continuously differentiable complex orbitals for each species, normalised to the number density rho_t = the sum of occupations times squared moduli; continuous vector potentials; masses m_t and a nonzero reference mass m_e; a box a < b; the component-summed gradient representative.
+not: Boxes only (the faces are the regular patches), not curved boundaries or basins; the boundary term is the one of totalKineticVariation_split, the bulk term is written out there; the wording of K3 that this serves is the maintainer's (2026-12-23, not in POSTULATES.md).
+
+## QtaimProofs.GammaMCRel.totalKineticVariation_closed_iff_species
+plain: The same condition written in the species: the sum over species of (1/m_t) times the normal derivative of rho_t is zero at every point of every face of the box.
+
+## QtaimProofs.GammaMCRel.setIntegral_Icc_pos
+plain: Supporting: a continuous positive function has a positive integral over a box with a < b in every coordinate.
+
+## QtaimProofs.GammaMCRel.laplacian_form_not_closed
+plain: For a continuous positive function rho on real coordinate space and a box with a < b in every coordinate, the face flux of rho times the gradient of eps is not zero for every twice continuously differentiable eps: eps(z) = (z_0 - a_0)^2 gives 2 (b_0 - a_0) times the integral of rho over the face z_0 = b_0, which is positive. So the boundary term of the Laplacian form never closes for a positive density.
+candidate: yes
+assumes: A continuous everywhere positive density and a box with a < b in every coordinate.
+not: Boxes only; the boundary term of the Laplacian form is minus one half of this face flux (integral_laplacianVariation); no statement about densities that vanish somewhere.

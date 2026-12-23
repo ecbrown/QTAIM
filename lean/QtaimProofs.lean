@@ -179,3 +179,17 @@ import QtaimProofs.FirstPrinciples
 import QtaimProofs.FirstPrinciplesND
 import QtaimProofs.FirstPrinciplesGaps
 import QtaimProofs.NonAbelianGauge
+import QtaimProofs.GammaMCRelDirac
+import QtaimProofs.GammaMCRelSpecies
+import QtaimProofs.GammaMCRelKinetic
+import QtaimProofs.GammaMCRelClosure
+import QtaimProofs.GammaMCRelSpinCurl
+import QtaimProofs.GammaMCRelPauli
+import QtaimProofs.GammaMCRelPauliBoundary
+import QtaimProofs.GammaMCRelSecondOrder
+import QtaimProofs.GammaMCRelK3
+import QtaimProofs.McIqaClosure
+import QtaimProofs.BodyFrameCritical
+import QtaimProofs.SpacetimeSchur
+import QtaimProofs.SpacetimeWorldline
+import QtaimProofs.SpacetimeEvents
