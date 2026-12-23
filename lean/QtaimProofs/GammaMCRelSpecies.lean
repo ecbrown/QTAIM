@@ -16,7 +16,7 @@ the weights (`gammaField`, `zeroFluxOnFaces_gamma_iff`, `common_rescaling_closes
 `ρ_t`, the Dirac densities `J⁰_t = ψ_t† ψ_t` included (`gammaRel`); the variational statements (`ckineticG_rescale`,
 `totalKineticVariation_split`) are for the Pauli (Schroedinger) gradient form with `ρ_t` the density of the orbitals. For
 Dirac species the boundary term depends on the representative: that of `L_2` acts on `ψ̄ψ` (`GammaMCRelSecondOrder`), that of the
-slice representative `L_J` on `J⁰` (`GammaMCRelSliceRep`).
+named slice representative `L_J` on `J⁰` for stationary solutions of the Dirac equation (`GammaMCRelSliceRep`, with conditions).
 
 This is the multispecies form of `FirstPrinciples.scaling_flux_vanishes_iff`, set beside it and not replacing it. The
 approved wording of K3 (2026-12-23, after the derivation review: the gradient representative, one common `ε`, a boundary term

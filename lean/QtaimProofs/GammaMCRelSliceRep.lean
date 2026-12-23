@@ -36,6 +36,11 @@ Not shown: that the Euler-Lagrange equation of `L_J` is the Dirac equation (the 
 identically; checked symbolically in the verification note); the regional first variation of `∫ L_J` over a box as a theorem
 (the boundary term is `2 ε Z` by the divergence theorem); uniqueness of `Z` in its class; a Lorentz scalar potential, a
 current-current term outside `π` or an approximate state beyond the audit identity; curved boundaries.
+
+The conditions C5 to C8 of the verification note are not hypotheses here and are not proved: the positivity of the kinetic term
+`K2` is not established (C5); `Z` is a vector of the slice, and the covariance is that of the slice (C6); the fields are `C¹` on
+all of three-space with the Dirac equation at every point, so a point nucleus is excluded (C7); `L_J` is of degree two in the
+first derivatives, a slice representative of the first-order action and not a first-order Lagrangian (C8).
 -/
 import QtaimProofs.GammaMCRelClosure
 import QtaimProofs.GammaMCRelSecondOrder

@@ -31,7 +31,7 @@ multispecies versions are set beside them.
    `⇒` is the fundamental lemma on a face), and at a boundary point the integrand vanishes for every value of `ε` exactly when
    `∂ₙΓ = 0` (`common_rescaling_closes_iff`). The algebra of the weights holds for any real fields in place of `ρ_t`, the Dirac
    densities `J⁰_t` included (`gammaRel`); but the variational statement is for the Schroedinger gradient form: for Dirac
-   species the boundary term depends on the representative: `L_2` acts on `ψ̄ψ` (item 5), the slice representative `L_J` on `J⁰` (item 6).
+   species the boundary term depends on the representative: `L_2` acts on `ψ̄ψ` (item 5), the slice representative `L_J` on `J⁰` for stationary solutions (item 6).
 3. *The Laplacian form* (`GammaMCRelKinetic`, `GammaMCRelClosure`). Its boundary term is `-(1/2m) ρ ∂_n ε`, with no
    `ε ∂_n ρ` term (`integral_laplacianVariation`), and strict closure is impossible for `ρ > 0`
    (`laplacian_form_not_closed`): its strict condition is `ρ = 0`, which a positive density never meets.
