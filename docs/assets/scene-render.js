@@ -2,12 +2,12 @@
  *
  * resolve(scene, viewId, param) turns a scene's objects into drawable primitives in the view's coordinates:
  * polylines, polygons, points and arrows. The derived constructions are computed here, independently of the
- * Python back end (tools/research/scene.py):
+ * Python back end (unreleased research code):
  *   - a quadric (4x4 matrix) cut by the meridian half-plane, solved for s at each t, never via eigenvectors;
  *   - the region between two meridian curves (the crescent);
  *   - a magnified shift (a line from a base point toward its target, scaled by `magnify`);
  *   - a weighted point (x, y, z, w) placed at (x, y, z)/w, or drawn as a direction when w = 0.
- * Both back ends resolve the same file; tools/research/scene.py compares the results (the agreement test).
+ * Both back ends resolve the same file; the Python back end compares the results (the agreement test).
  * Runs in a browser (window.RfwbScene) and under node (module.exports).
  */
 (function (root) {

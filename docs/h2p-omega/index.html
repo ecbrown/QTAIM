@@ -376,7 +376,7 @@ function useBasis(b) {
   drawChecks(); drawPrior();
   document.getElementById("caveats").innerHTML = S.caveats.map(c => `<li>${c}</li>`).join("") +
     (b === "gauss" ? "<li>Gaussian basis: no nuclear cusp, and spurious far-tail maxima at long range (R page). Shown beside the exponential results for comparison; every claim rests on the exponential basis.</li>" : "");
-  document.getElementById("footer").innerHTML = `<div>Scene: <code>scene-omega-${b}.json</code> from <code>${S.provenance.computation}</code> (rfwb ${S.provenance.rfwb}), the molecular graph from <code>${S.provenance.static_scene}</code>; drawn by <code>rfwb-views.js</code>. Level: ${S.provenance.level}. Theory: R. F. W. Bader, <i>Atoms in Molecules: A Quantum Theory</i> (Oxford, 1990).</div>`;
+  document.getElementById("footer").innerHTML = `<div>Scene: <code>scene-omega-${b}.json</code> from unreleased research code, including the molecular graph; drawn by the shared drawing script. Level: ${S.provenance.level}. Theory: R. F. W. Bader, <i>Atoms in Molecules: A Quantum Theory</i> (Oxford, 1990).</div>`;
   render();
 }
 Promise.all([["sto", "scene-omega-sto.json"], ["gauss", "scene-omega-gauss.json"]].map(([b, f]) =>

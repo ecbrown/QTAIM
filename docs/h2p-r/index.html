@@ -310,7 +310,7 @@ function render() {
   drawResult(); drawPlots(); drawLesson();
   try { drawPictures(); } catch (e) { document.getElementById("classic").textContent = `The picture failed: ${e.message}`; }
   try { drawGraph(); } catch (e) { document.getElementById("graph2d").textContent = `The molecular graph failed: ${e.message}`; }
-  document.getElementById("footer").innerHTML = `<div>Scene: <code>scene-r-${state.basis}.json</code>, computed by <code>${S.provenance.computation}</code> (rfwb ${S.provenance.rfwb}), drawn by <code>rfwb-views.js</code> from the primitives of <code>scene-render.js</code>. Level: ${S.provenance.level}.</div>`;
+  document.getElementById("footer").innerHTML = `<div>Scene: <code>scene-r-${state.basis}.json</code>, computed by unreleased research code, drawn by the shared drawing script from the primitives of <code>scene-render.js</code>. Level: ${S.provenance.level}.</div>`;
 }
 
 function useScene(basis) {

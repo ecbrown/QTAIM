@@ -172,14 +172,14 @@ h3.sub { font: 600 15.5px var(--display); margin: 6px 0 0; }
 <section class="panel"><h2>Checks</h2><div class="tablewrap"><table id="checks"><tbody><tr><th>check</th><th>this page</th><th>against</th><th>difference</th></tr><tr><td>E₀ at F = 0: spectral elements against the matching condition</td><td class="num">0.753499019361</td><td class="num">0.753499019550</td><td class="num">−1.9e−10</td></tr><tr><td>dN<sub>L</sub>/dF: first-order solve against exact finite fields (Richardson)</td><td class="num">1.8448784644</td><td class="num">1.8448784642</td><td class="num">2.2e−10</td></tr><tr><td>dx<sub>b</sub>/dF, the same way</td><td class="num">1.2313797374</td><td class="num">1.2313797373</td><td class="num">9.0e−11</td></tr><tr><td>α: −∫xρ₁ against −2(E(F) − E₀)/F² (Richardson)</td><td class="num">2.864796340</td><td class="num">2.864796511</td><td class="num">−1.7e−7</td></tr><tr><td>ρ″ = 4(V − E)ρ at every critical point, ρ″ by central differences with h = 1e-5 (largest gap; the differences' own error)</td><td class="num" colspan="3">8.9e−6</td></tr></tbody></table></div></section>
 <section class="panel"><h2>Where Specialists Have Worked on This</h2><div class="callout" id="prior"><div><b>Structural change in AIM.</b> Bader (1990, §3.2.3 and §4.3.1 [read]) treats the birth and annihilation of critical points as catastrophes. Here both events are solved in closed form: the birth at V₀* is non-generic because the barrier is rectangular, while the annihilation at F* is a fold occurring at the barrier edge where V jumps.</div><div><b>One dimension.</b> It answers the question of the simplest system with subsystems.</div></div></section>
 <section class="panel"><h2>Caveats</h2><ul class="note" id="caveats" style="margin:0;padding-left:18px;display:grid;gap:5px"><li>One dimension: the potential is imposed (box, barrier, field); there is no Coulomb law from Maxwell, no magnetic field and no spin.</li><li>The square barrier makes the birth at V0* non-generic: rho is flat across the whole barrier there. A smooth double well gives the generic pitchfork.</li></ul></section>
-<footer id="footer"><div>Scene: <code>scene-barrier-box.json</code> from <code>tools/research/toys/toys1d.py</code> (rfwb 02ed6df). Exact matching solutions and Airy functions; the first-order response by Chebyshev spectral elements (70 nodes per element, converged to 1e-11).</div></footer>
+<footer id="footer"><div>Scene: <code>scene-barrier-box.json</code> from an unreleased research script. Exact matching solutions and Airy functions; the first-order response by Chebyshev spectral elements (70 nodes per element, converged to 1e-11).</div></footer>
 </main>
 <p class="contribute" style="max-width:1060px;margin:28px auto 0;padding:14px 0;border-top:1px solid var(--rule);font-size:13.5px;color:var(--muted)">Comments, questions or contributions? Please open an <a href="https://github.com/ecbrown/QTAIM/issues">issue</a> or a <a href="https://github.com/ecbrown/QTAIM/pulls">pull request</a> on GitHub.</p>
 
 <script src="../assets/vendor/katex-0.16.9/katex.min.js"></script>
 <script src="../assets/rfwb-views.js?v=56829e3d"></script>
 <script src="../assets/toy-views.js?v=fd059654"></script>
-<script src="scene-barrier-box.js?v=8b14583c"></script>
+<script src="scene-barrier-box.js?v=d33de270"></script>
 <script>
 const V = window.RfwbViews, T = window.ToyViews, M = T.M;
 let D = null, iF = 0;
@@ -246,7 +246,7 @@ function minis() {
   document.getElementById("minis-note").innerHTML = "Left: the subsystems are born at V₀*, where one maximum becomes two and a boundary. With a square barrier the birth is degenerate: at V₀* exactly, ρ is flat across the whole barrier. Second: the field pushes the boundary uphill until it meets the uphill maximum at F*. Third: the left population against F, with the first-order law's line.";
 }
 
-(window.__QTAIM_SCENE ? Promise.resolve(window.__QTAIM_SCENE) : fetch("scene-barrier-box.json?v=8b14583c").then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })).then(sc => {
+(window.__QTAIM_SCENE ? Promise.resolve(window.__QTAIM_SCENE) : fetch("scene-barrier-box.json?v=d33de270").then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })).then(sc => {
   D = sc.data;
   const sl = document.getElementById("f-slider"); sl.max = String(D.states.length - 1);
   sl.addEventListener("input", () => { iF = +sl.value; document.getElementById("f-out").value = String(D.states[iF].F); graph(); minis(); });
@@ -265,7 +265,7 @@ function minis() {
   document.getElementById("prior").innerHTML = `<div><b>Structural change in AIM.</b> Bader (1990, §3.2.3 and §4.3.1 [read]) treats the birth and annihilation of critical points as catastrophes. Here both events are solved in closed form: the birth at V₀* is non-generic because the barrier is rectangular, while the annihilation at F* is a fold occurring at the barrier edge where V jumps.</div>` +
     `<div><b>One dimension.</b> It answers the question of the simplest system with subsystems.</div>`;
   document.getElementById("caveats").innerHTML = sc.caveats.map(c => `<li>${c}</li>`).join("");
-  document.getElementById("footer").innerHTML = `<div>Scene: <code>scene-barrier-box.json</code> from <code>${sc.provenance.computation}</code> (rfwb ${sc.provenance.rfwb}). Exact matching solutions and Airy functions; the first-order response by Chebyshev spectral elements (70 nodes per element, converged to 1e-11).</div>`;
+  document.getElementById("footer").innerHTML = `<div>Scene: <code>scene-barrier-box.json</code> from an unreleased research script. Exact matching solutions and Airy functions; the first-order response by Chebyshev spectral elements (70 nodes per element, converged to 1e-11).</div>`;
 }).catch(e => { document.getElementById("result").innerHTML = `<p>The scene could not be loaded (${e.message}).</p>`; });
 </script>
 

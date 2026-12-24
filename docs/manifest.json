@@ -1,6 +1,6 @@
 {
  "site": "https://ericcbrown.com/QTAIM/",
- "rfwb": "5b9c3c4",
+ "rfwb": "unreleased research code",
  "qtaim": "v1.12.0-dirty",
  "conventions_sha256": "c2c534e073f92524ac1b9ca0d5fcde4e5480bc6f4f9f35263dcaf545e3e28ad0",
  "preview": false,
@@ -19,7 +19,7 @@
   "new"
  ],
  "assets": {
-  "scene-render.js": "9b55de0b4643badc92fc28f660401c96dda7d40c3aa9a5554a655a4a1d925bb8",
+  "scene-render.js": "a30384c814228034b549bac14d5d1d31a7270e2fd2674f4fbb03c70f46124434",
   "rfwb-views.js": "56829e3db0726540af9f5bf8a84e74f1e27e96af836137a273d6c4980d43b723",
   "toy-views.js": "fd059654ca8b28b551c37855b03aa3b3816e5946da5c5d298f3531b4edd6fe3c"
  },
@@ -133,12 +133,12 @@
    "section": "climb",
    "origin": "rfwb",
    "title": "H₂ and HD within Born–Oppenheimer, in Full-CI Exponential-Type Orbitals",
-   "source": "tools/research/web/h2-bo.html",
+   "source": "unreleased research code",
    "files": {
     "scene-h2-bo.json": {
-     "from": "build/papers/h2-bo-eto-2026-12-02/scene-h2-bo.json",
-     "sha256": "d36e24026280e1a7031788450231fcc227b02cd5883e193679ffa31eeed879fc",
-     "bytes": 4547279,
+     "from": "unreleased research code",
+     "sha256": "fffdbe4f2e1e52b352d00ba502b085c459e5657bb735e7b88f160c6218119439",
+     "bytes": 4547359,
      "agreement": "passed (agreement-h2-bo.json)",
      "hosted": "beside the page"
     }
@@ -160,12 +160,12 @@
    "section": "climb",
    "origin": "rfwb",
    "title": "H₃⁺ within Born–Oppenheimer, in Explicitly Correlated Gaussians",
-   "source": "tools/research/web/h3p-ecg.html",
+   "source": "unreleased research code",
    "files": {
     "scene-h3p.json": {
-     "from": "build/papers/h3p-ecg-2026-12-01/scene-h3p.json",
-     "sha256": "a849b18b838b8ecb5b9c59a1d432ed6b0da4d05b9a01225a5e2a89c100300859",
-     "bytes": 1828836,
+     "from": "unreleased research code",
+     "sha256": "c1b32dfbd34fe72b82a1a9a19571b36cc4dc88fb18d15a7806908fd94967db37",
+     "bytes": 1828823,
      "agreement": "passed (agreement-h3p.json)",
      "hosted": "beside the page"
     }
@@ -863,19 +863,19 @@
    "section": "climb",
    "origin": "rfwb",
    "title": "H₂⁺ across R: Exponential-Type vs Gaussian Orbitals",
-   "source": "tools/research/web/h2p-rscan.html",
+   "source": "unreleased research code",
    "files": {
     "scene-r-sto.json": {
-     "from": "build/papers/rscan-h2p-sto-2026-11-30/scene-r.json",
-     "sha256": "67b9cf6632e9bf50914325fc7344a1373a6943f930e06126a0e8b7ef96b8488a",
-     "bytes": 10368506,
+     "from": "unreleased research code",
+     "sha256": "71463fcdd98970d29d21b20a17d7b1a3e4363614106508145b12c4386df96f87",
+     "bytes": 10368567,
      "agreement": "passed (agreement-r.json)",
      "hosted": "beside the page"
     },
     "scene-r-gauss.json": {
-     "from": "build/papers/rscan-h2p-2026-11-30/scene-r.json",
-     "sha256": "f06b3d9688c5d77e1aeb83aed7de2f4fdd760a61796c4f714e6939a3e123b388",
-     "bytes": 7226248,
+     "from": "unreleased research code",
+     "sha256": "13c434a5888a324f4dfd87449281ae4eea0fbca026ac559aa93fb9cea8d15cf1",
+     "bytes": 7226309,
      "agreement": "passed (agreement-r.json)",
      "hosted": "beside the page"
     }
@@ -897,19 +897,19 @@
    "section": "climb",
    "origin": "rfwb",
    "title": "H₂⁺ and HD⁺ at frequency ω",
-   "source": "tools/research/web/h2p-omega.html",
+   "source": "unreleased research code",
    "files": {
     "scene-omega-sto.json": {
-     "from": "build/papers/omega-h2p-sto-2026-11-30/scene-omega.json",
-     "sha256": "7a8c354f6b677cab9ab6529f9ed8718c398d8375738a60496ec90f572902c544",
-     "bytes": 90806,
+     "from": "unreleased research code",
+     "sha256": "9228ce6048d215070ad37999be191867eee00784fd8b056eb64742c76f99db6d",
+     "bytes": 90813,
      "agreement": "passed (agreement-omega.json)",
      "hosted": "beside the page"
     },
     "scene-omega-gauss.json": {
-     "from": "build/papers/omega-h2p-2026-11-30/scene-omega.json",
-     "sha256": "8f8f5502f00c95b27ed9751d27a07d241ae16bce879e81ec7818ecc71005e69f",
-     "bytes": 88052,
+     "from": "unreleased research code",
+     "sha256": "c7c15b1d919203cdd8cc9d9aa6054e2de05a5214b00aafd2344be51ce88c0236",
+     "bytes": 88067,
      "agreement": "passed (agreement-omega.json)",
      "hosted": "beside the page"
     }
@@ -931,12 +931,12 @@
    "section": "climb",
    "origin": "rfwb",
    "title": "H₂⁺ and HD⁺ in a magnetic field and an Aharonov–Bohm flux",
-   "source": "tools/research/web/h2p-ab.html",
+   "source": "unreleased research code",
    "files": {
     "scene-ab.json": {
-     "from": "build/papers/ab-h2p-2026-12-01/scene-ab.json",
-     "sha256": "8a8d9db91cfa5b44ee468cdc5bdaba69712329f4a512065d172f85bb6eed9539",
-     "bytes": 6607477,
+     "from": "unreleased research code",
+     "sha256": "1a9057873a2e355e236b3cc5d233734b5a2730ca1efdb7e871234cfad8a93949",
+     "bytes": 6607517,
      "agreement": "passed (agreement-ab.json)",
      "hosted": "beside the page"
     }
@@ -957,12 +957,12 @@
    "section": "climb",
    "origin": "rfwb",
    "title": "The excitation, atom by atom",
-   "source": "tools/research/web/h2p-transition.html",
+   "source": "unreleased research code",
    "files": {
     "scene-transition.json": {
-     "from": "build/papers/transition-h2p-sto-2026-11-30/scene-transition.json",
-     "sha256": "1e6c3b875d7e7523302fe29def4a8888a913b0bca7036783ffc45b5babab308e",
-     "bytes": 1805222,
+     "from": "unreleased research code",
+     "sha256": "dd15baa1e41ae4029a11349e6d13d2fcd672b9cd657b48fbf438b5ef81ab34fd",
+     "bytes": 1805231,
      "agreement": "passed (agreement-transition.json)",
      "hosted": "beside the page"
     }
@@ -984,12 +984,12 @@
    "section": "climb",
    "origin": "rfwb",
    "title": "H₂⁺, HD⁺ and D₂⁺ vibrating",
-   "source": "tools/research/web/h2p-vib.html",
+   "source": "unreleased research code",
    "files": {
     "scene-vib.json": {
-     "from": "build/papers/vib-h2p-sto-2026-11-30/scene-vib.json",
-     "sha256": "da70f63501b3dcdd6f1bdb26a6f30800810b49de8805625d65d4e0bdf88ca78f",
-     "bytes": 146269,
+     "from": "unreleased research code",
+     "sha256": "a158d76d5fbb1369ccc0e4246747e43425687ae50fed554d094949056e3446fd",
+     "bytes": 146313,
      "agreement": "passed (agreement-vib.json)",
      "hosted": "beside the page"
     }
@@ -1011,12 +1011,12 @@
    "section": "climb",
    "origin": "rfwb",
    "title": "Quantum nuclei, without Born–Oppenheimer",
-   "source": "tools/research/web/h2p-nonbo.html",
+   "source": "unreleased research code",
    "files": {
     "scene-nonbo.json": {
-     "from": "build/papers/nonbo-h2p-2026-12-01/scene-nonbo.json",
-     "sha256": "4df01d97eaca0bc122f9fb6c24f7cc9c868758f10d99afd5fbe561f48e7f6f31",
-     "bytes": 3418900,
+     "from": "unreleased research code",
+     "sha256": "2921049b1d4d7caec5d483d54c74bf8a0cb6d35db82b54d265f8846f969c17c5",
+     "bytes": 3418979,
      "agreement": "passed (agreement-nonbo.json)",
      "hosted": "beside the page"
     }
@@ -1064,12 +1064,12 @@
    "section": "climb",
    "origin": "rfwb",
    "title": "Driving the excitation in time, and flux through a moving surface",
-   "source": "tools/research/web/h2p-driven.html",
+   "source": "unreleased research code",
    "files": {
     "scene-driven.json": {
-     "from": "build/papers/driven-h2p-sto-2026-12-01/scene-driven.json",
-     "sha256": "3ef398a406114bf115567f2cef07e46372b774b1b6a111b46ac088655025c82c",
-     "bytes": 6074397,
+     "from": "unreleased research code",
+     "sha256": "b461f11cbe32e9d59ec1a39e4617596cca2187eb6cbcad5c389fc7dbed0bcf01",
+     "bytes": 6074396,
      "agreement": "passed (agreement-driven.json)",
      "hosted": "beside the page"
     }
@@ -1090,12 +1090,12 @@
    "section": "climb",
    "origin": "rfwb",
    "title": "A laser that chooses the atom",
-   "source": "tools/research/web/h2p-localize.html",
+   "source": "unreleased research code",
    "files": {
     "scene-localize.json": {
-     "from": "build/papers/localize-h2p-sto-2026-11-30/scene-localize.json",
-     "sha256": "e47778748e964db654fcffffcc447760afac39bbcf1f0e245cd01ffd2b22d485",
-     "bytes": 740718,
+     "from": "unreleased research code",
+     "sha256": "b7947e79d1a7e62f0126fa3a530375ae14f115f388b779044078143f77da32bf",
+     "bytes": 740791,
      "agreement": "passed (agreement-localize.json)",
      "hosted": "beside the page"
     }
@@ -1117,12 +1117,12 @@
    "section": "climb",
    "origin": "rfwb",
    "title": "Real H₄³⁺ exploding",
-   "source": "tools/research/web/h4-explode.html",
+   "source": "unreleased research code",
    "files": {
     "scene-tetra.json": {
-     "from": "build/papers/h4-3plus-2026-11-30/scene-tetra.json",
-     "sha256": "92f85b4f009ac84e227b66c7faa625bf38e3440e87e438de6db02fdc4474fa20",
-     "bytes": 2897826,
+     "from": "unreleased research code",
+     "sha256": "910fc588fc83772ef6affc39485c0c4224dcf7b75b2eef36a52a8dd336f3ae9f",
+     "bytes": 2897642,
      "agreement": "passed (agreement-tetra.json)",
      "hosted": "beside the page"
     }
@@ -1144,12 +1144,12 @@
    "section": "climb",
    "origin": "rfwb",
    "title": "The barrier box",
-   "source": "tools/research/web/toy-barrier-box.html",
+   "source": "unreleased research code",
    "files": {
     "scene-barrier-box.json": {
-     "from": "build/papers/toys-2026-11-30/scene-barrier-box.json",
-     "sha256": "8b14583c47741097bd5f486ece310b14095bd258388807e7e64b42c052abda49",
-     "bytes": 277930,
+     "from": "unreleased research code",
+     "sha256": "d33de270198bf7b7b57eb9c6b35347335fe09f43c99c06433873e3bcdee7d1c5",
+     "bytes": 277953,
      "agreement": "passed (agreement-barrier-box.json)",
      "hosted": "beside the page"
     }
@@ -1171,12 +1171,12 @@
    "section": "climb",
    "origin": "rfwb",
    "title": "Harmonic and double well",
-   "source": "tools/research/web/toy-harmonic.html",
+   "source": "unreleased research code",
    "files": {
     "scene-harmonic.json": {
-     "from": "build/papers/toys-2026-11-30/scene-harmonic.json",
-     "sha256": "1318c979fe57cf2af46cdf9aaecddcd8b37a79317275adbfed2e072bfceda715",
-     "bytes": 26630,
+     "from": "unreleased research code",
+     "sha256": "bc2d3695c3afa6ca5df068bc4d4aed517d236f1afb58470a5ac628e6e7f9fb22",
+     "bytes": 26664,
      "agreement": "passed (agreement-harmonic.json)",
      "hosted": "beside the page"
     }
@@ -1198,12 +1198,12 @@
    "section": "climb",
    "origin": "rfwb",
    "title": "The double delta",
-   "source": "tools/research/web/toy-double-delta.html",
+   "source": "unreleased research code",
    "files": {
     "scene-double-delta.json": {
-     "from": "build/papers/toys-2026-11-30/scene-double-delta.json",
-     "sha256": "fb15c335a5dbaa09c5a20fdf0d71423aef956121d4e9c8c50296b5f24b8dbcde",
-     "bytes": 32390,
+     "from": "unreleased research code",
+     "sha256": "b067b068f0936a471c2e3736f93afda3f51d295d618d0af1404065456c404bf6",
+     "bytes": 32401,
      "agreement": "passed (agreement-double-delta.json)",
      "hosted": "beside the page"
     }
@@ -1225,12 +1225,12 @@
    "section": "climb",
    "origin": "rfwb",
    "title": "The Morse oscillator",
-   "source": "tools/research/web/toy-morse.html",
+   "source": "unreleased research code",
    "files": {
     "scene-morse.json": {
-     "from": "build/papers/toys-2026-11-30/scene-morse.json",
-     "sha256": "c580ca5864dccea472311c26458661ca1d4eb88e10218e51d81fb4d671482366",
-     "bytes": 94804,
+     "from": "unreleased research code",
+     "sha256": "8960647572e5bf0b6b862f9260379b69de6fe4721628efd6420e80ef0b685830",
+     "bytes": 94831,
      "agreement": "passed (agreement-morse.json)",
      "hosted": "beside the page"
     }
@@ -1252,12 +1252,12 @@
    "section": "climb",
    "origin": "rfwb",
    "title": "The free electron",
-   "source": "tools/research/web/toy-free-electron.html",
+   "source": "unreleased research code",
    "files": {
     "scene-free-electron.json": {
-     "from": "build/papers/toys-2026-11-30/scene-free-electron.json",
-     "sha256": "a201af9528040cb0df6da7f1e95235a296cadcdcca10385bd56a26e6c45a0250",
-     "bytes": 65663,
+     "from": "unreleased research code",
+     "sha256": "acde0965eca74a645ff4651648ed3448d4fd75b0d25844c38ede3b324ffea0df",
+     "bytes": 65697,
      "agreement": "passed (agreement-free-electron.json)",
      "hosted": "beside the page"
     }
@@ -1279,12 +1279,12 @@
    "section": "climb",
    "origin": "rfwb",
    "title": "The Aharonov–Bohm flux ring & two-slit toy",
-   "source": "tools/research/web/toy-ab-ring.html",
+   "source": "unreleased research code",
    "files": {
     "scene-ab-ring.json": {
-     "from": "build/papers/ab-h2p-2026-12-01/scene-ab-ring.json",
-     "sha256": "65ad5ecfc822d9e2d3a3d2083ec60bcd23d3e9131fcd467867acdb6e7a4db049",
-     "bytes": 3620765,
+     "from": "unreleased research code",
+     "sha256": "9893dcdc28bcb47837292c1401b1080dda97e5fd391f4688720a1810002d4826",
+     "bytes": 3620798,
      "agreement": "passed (agreement-ab-ring.json)",
      "hosted": "beside the page"
     }

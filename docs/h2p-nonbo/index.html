@@ -219,7 +219,7 @@ footer { border-top: 1px solid var(--rule); padding-top: 14px; font-size: 13px; 
   <ul class="note" id="caveats" style="margin:0;padding-left:18px;display:grid;gap:5px"><li>Literature validation uses each primary [read] paper's exact particle mass set in nonbo_gates.json (Karr &amp; Hilico 2006 CODATA 2002; Frolov 2018/2020 and Frolov &amp; Wardlaw 2011 standard masses), while the interactive states in nonbo_states.json use one consistent CODATA 2018 mass set across rfwb (m_p = 1836.15267343, m_d = 3670.48296788, m_t = 5496.92153573, m_mu = 206.7682830 m_e).</li><li>Muonic molecular ions (ppmu .. ttmu) are solved in natural muon-atomic units (hbar = e = m_mu = 1; 1 m.a.u. = 206.7682830 hartree, 1 muon-bohr = a_0 / 206.7682830), with both scaled and Hartree/eV values recorded in each state row.</li><li>In a molecule-fixed frame with +z_b = R_hat, sweeping the 3D electron-nucleus Kato cusp along the 1D internuclear vibrational distribution produces a logarithmic -2 Z P_int(R_cusp) s^2 ln(1/s) transverse term on s = 0 wherever P_int(R_cusp) &gt; 0: d_s rho(0, z_b) = 0 (genuine smooth axial attractors shifted slightly inward from +/- <r>/2) and 2 pi s lap rho ~ s ln s -&gt; 0 (strictly integrable), while at the bond critical point z_b* near 0, P_int(2|z_b*|) = 0 to machine precision on hydrogenic ions so both transverse and axial curvatures are finite.</r></li><li>In the (R_CM, R_hat) frame of a diatomic three-body state, fixing R_hat absorbs both rotational angles into the two nuclei, so nuclear transverse spread comes solely from lepton recoil kappa_rec = m_3 / M_tot. Integrating 3D volume panels of nabla^2 rho_a^CM across that narrow s ~ kappa_rec filament cancels +/- O((M/m_3)^2) interior radial-divergence lobes and Kato-cusp R-quadrature jumps; both the unforced 3D volume integral L(Omega_A) and the independent surface zero-flux residual -1/4 oint_{IAS} grad Gamma . n dS (which avoids differentiating across the filament and stays &lt; 2e-5) are reported verbatim.</li></ul>
 </section>
 
-<footer id="footer"><div>Scene: <code>scene-nonbo.json</code> from <code>tools/research/nonbo3.py</code> (data rfwb <code>9e0d923</code>, gates <code>53de9b0</code>, scene <code>4571c1c</code>). Level: exact three-body nonrelativistic Coulomb eigenstates in perimetric Laguerre-Sturmian coordinates (J = 0, 1, 2 Schwartz Cartesian-tensor channels) cross-checked against 296-point prolate-spheroidal clamped BO + analytic DBOC + two-state (1s sigma_g + 2p sigma_u) coupled-channel Born-Huang.</div></footer>
+<footer id="footer"><div>Scene: <code>scene-nonbo.json</code> from unreleased research code. Level: exact three-body nonrelativistic Coulomb eigenstates in perimetric Laguerre-Sturmian coordinates (J = 0, 1, 2 Schwartz Cartesian-tensor channels) cross-checked against 296-point prolate-spheroidal clamped BO + analytic DBOC + two-state (1s sigma_g + 2p sigma_u) coupled-channel Born-Huang.</div></footer>
 </main>
 <p class="contribute" style="max-width:1060px;margin:28px auto 0;padding:14px 0;border-top:1px solid var(--rule);font-size:13.5px;color:var(--muted)">Comments, questions or contributions? Please open an <a href="https://github.com/ecbrown/QTAIM/issues">issue</a> or a <a href="https://github.com/ecbrown/QTAIM/pulls">pull request</a> on GitHub.</p>
 
@@ -227,7 +227,7 @@ footer { border-top: 1px solid var(--rule); padding-top: 14px; font-size: 13px; 
 <script src="../assets/vendor/three-0.128.0/three.min.js"></script>
 <script src="../assets/scene-render.js?v=9b55de0b"></script>
 <script src="../assets/rfwb-views.js?v=56829e3d"></script>
-<script src="scene-nonbo.js?v=4df01d97"></script>
+<script src="scene-nonbo.js?v=2921049b"></script>
 <script>
 const V = window.RfwbViews;
 const NS = "http://www.w3.org/2000/svg";
@@ -591,7 +591,7 @@ function drawStatic() {
   document.getElementById("links").innerHTML = L.map(([u, t, w]) => `<div><a href="${u}">${t}</a>: ${w}.</div>`).join("");
   document.getElementById("caveats").innerHTML = (S.caveats || []).map(c => `<li>${c}</li>`).join("");
   document.getElementById("footer").innerHTML =
-    `<div>Scene: <code>scene-nonbo.json</code> from <code>${S.provenance.computation}</code> (data rfwb <code>${S.provenance.rfwb}</code>, gates <code>${S.provenance.gates_rfwb}</code>, scene <code>${S.provenance.scene_rfwb}</code>). Level: ${S.provenance.level}.</div>`;
+    `<div>Scene: <code>scene-nonbo.json</code> from unreleased research code. Level: ${S.provenance.level}.</div>`;
 }
 
 function render() {
@@ -599,7 +599,7 @@ function render() {
   drawResult(st); drawTheory(st); drawMeridianAnd3D(st); drawProfiles1D(st); drawMinisAndTables(st);
 }
 
-(window.__QTAIM_SCENE ? Promise.resolve(window.__QTAIM_SCENE) : fetch("scene-nonbo.json?v=4df01d97").then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })).then(scene => {
+(window.__QTAIM_SCENE ? Promise.resolve(window.__QTAIM_SCENE) : fetch("scene-nonbo.json?v=2921049b").then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })).then(scene => {
   S = scene;
   document.getElementById("mol-sel").addEventListener("change", e => {
     ui.baseMol = e.target.value;

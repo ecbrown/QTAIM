@@ -294,13 +294,13 @@ footer { border-top: 1px solid var(--rule); padding-top: 14px; font-size: 13px; 
   </section>
 </section>
 
-<footer id="footer"><div>Scene: <code>scene-h2-bo.json</code> from <code>tools/research/h2_bo_eto.py</code> and <code>tools/research/_bo_eto_iqa_fast.c</code> (rfwb <code>f13da47</code>, gates <code>f13da47</code>, scene <code>f13da47</code>). Basis: Singlet Full CI in inversion-adapted prolate-spheroidal Exponential-Type Orbitals (sigma, pi, delta, phi, gamma manifolds; zero Gaussians).</div></footer>
+<footer id="footer"><div>Scene: <code>scene-h2-bo.json</code> from unreleased research code. Basis: Singlet Full CI in inversion-adapted prolate-spheroidal Exponential-Type Orbitals (sigma, pi, delta, phi, gamma manifolds; zero Gaussians).</div></footer>
 </main>
 <p class="contribute" style="max-width:1060px;margin:28px auto 0;padding:14px 0;border-top:1px solid var(--rule);font-size:13.5px;color:var(--muted)">Comments, questions or contributions? Please open an <a href="https://github.com/ecbrown/QTAIM/issues">issue</a> or a <a href="https://github.com/ecbrown/QTAIM/pulls">pull request</a> on GitHub.</p>
 
 <script src="../assets/scene-render.js?v=9b55de0b"></script>
 <script src="../assets/rfwb-views.js?v=56829e3d"></script>
-<script src="scene-h2-bo.js?v=d36e2402"></script>
+<script src="scene-h2-bo.js?v=fffdbe4f"></script>
 <script>
 (function () {
   "use strict";
@@ -769,11 +769,11 @@ footer { border-top: 1px solid var(--rule); padding-top: 14px; font-size: 13px; 
     document.getElementById("caveats").innerHTML = (S.caveats || []).map(c => `<li>${c}</li>`).join("");
     const pr = S.provenance;
     document.getElementById("footer").innerHTML =
-      `<div>Scene: <code>scene-h2-bo.json</code> from <code>${pr.computation}</code> and <code>${pr.c_kernel}</code> ` +
-      `(rfwb <code>${pr.rfwb}</code>, gates <code>${pr.gates_rfwb}</code>, scene <code>${pr.scene_rfwb}</code>). Basis: ${pr.level}.</div>`;
+      `<div>Scene: <code>scene-h2-bo.json</code> from unreleased research code. ` +
+      `Basis: ${pr.level}.</div>`;
   }
 
-  (window.__QTAIM_SCENE ? Promise.resolve(window.__QTAIM_SCENE) : fetch("scene-h2-bo.json?v=d36e2402").then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })).then(scene => {
+  (window.__QTAIM_SCENE ? Promise.resolve(window.__QTAIM_SCENE) : fetch("scene-h2-bo.json?v=fffdbe4f").then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })).then(scene => {
     S = scene;
     const rDef = (S.parameters || []).find(p => p.name === "r_index");
     if (rDef && Number.isInteger(rDef.default)) rIdx = rDef.default;

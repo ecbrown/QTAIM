@@ -165,19 +165,19 @@ h3.sub { font: 600 15.5px var(--display); margin: 6px 0 0; }
 <section class="panel"><h2>Checks</h2><div class="tablewrap"><table id="checks"><tbody><tr><th>check</th><th>value</th></tr><tr><td>ρ″ (central differences, h = 1e-4) against 4(V − E)ρ at the six maxima, largest gap</td><td class="num">1.2e−8</td></tr><tr><td>every maximum lies where V − E &lt; 0</td><td class="num">yes</td></tr><tr><td>the plane wave: G − K</td><td class="num">0.0</td></tr></tbody></table></div></section>
 <section class="panel"><h2>Where Specialists Have Worked on This</h2><div class="callout" id="prior"><div><b>Uniform-gas and field-dressed references.</b> The homogeneous electron gas provides the kinetic-energy reference of Thomas–Fermi theory and of Becke &amp; Edgecombe's electron localization function (<i>J. Chem. Phys.</i> 92, 5397, 1990 [record]), while Airy Stark eigenstates, Landau levels, Volkov plane-wave states, and free-particle Foldy–Wouthuysen spinors provide closed-form one-body reference limits across the terms of ℒ<sub>chem</sub>.</div></div></section>
 <section class="panel"><h2>Caveats</h2><ul class="note" id="caveats" style="margin:0;padding-left:18px;display:grid;gap:5px"><li>The free electron in a field has no normalizable state; densities are shown relative to the first maximum.</li></ul></section>
-<footer id="footer"><div>Scene: <code>scene-free-electron.json</code> from <code>tools/research/toys/toys1d.py</code> (rfwb 02ed6df). Airy functions and their zeros (SciPy).</div></footer>
+<footer id="footer"><div>Scene: <code>scene-free-electron.json</code> from an unreleased research script. Airy functions and their zeros (SciPy).</div></footer>
 </main>
 <p class="contribute" style="max-width:1060px;margin:28px auto 0;padding:14px 0;border-top:1px solid var(--rule);font-size:13.5px;color:var(--muted)">Comments, questions or contributions? Please open an <a href="https://github.com/ecbrown/QTAIM/issues">issue</a> or a <a href="https://github.com/ecbrown/QTAIM/pulls">pull request</a> on GitHub.</p>
 
 <script src="../assets/vendor/katex-0.16.9/katex.min.js"></script>
 <script src="../assets/rfwb-views.js?v=56829e3d"></script>
 <script src="../assets/toy-views.js?v=fd059654"></script>
-<script src="scene-free-electron.js?v=a201af95"></script>
+<script src="scene-free-electron.js?v=acde0965"></script>
 <script>
 const V = window.RfwbViews, T = window.ToyViews, M = T.M;
 const sci = (x, d = 1) => { if (x === 0) return "0"; const e = Math.floor(Math.log10(Math.abs(x))); return (x < 0 ? "−" : "") + (Math.abs(x) / 10 ** e).toFixed(d) + "e" + (e < 0 ? "−" + (-e) : e); };
 
-(window.__QTAIM_SCENE ? Promise.resolve(window.__QTAIM_SCENE) : fetch("scene-free-electron.json?v=a201af95").then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })).then(sc => {
+(window.__QTAIM_SCENE ? Promise.resolve(window.__QTAIM_SCENE) : fetch("scene-free-electron.json?v=acde0965").then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })).then(sc => {
   const D = sc.data, pw = D.plane_wave, m = D.maxima;
   T.fill("t-a", "Uniform density", [
     "With no potential the Lagrangian density is kinetic only, and a plane wave of wavenumber k solves it:",
@@ -212,7 +212,7 @@ const sci = (x, d = 1) => { if (x === 0) return "0"; const e = Math.floor(Math.l
     `<tr><td>the plane wave: G − K</td><td class="num">${(pw.G_over_rho - pw.K_over_rho).toFixed(1)}</td></tr>`;
   document.getElementById("prior").innerHTML = `<div><b>Uniform-gas and field-dressed references.</b> The homogeneous electron gas provides the kinetic-energy reference of Thomas–Fermi theory and of Becke &amp; Edgecombe's electron localization function (<i>J. Chem. Phys.</i> 92, 5397, 1990 [record]), while Airy Stark eigenstates, Landau levels, Volkov plane-wave states, and free-particle Foldy–Wouthuysen spinors provide closed-form one-body reference limits across the terms of ℒ<sub>chem</sub>.</div>`;
   document.getElementById("caveats").innerHTML = sc.caveats.map(c => `<li>${c}</li>`).join("");
-  document.getElementById("footer").innerHTML = `<div>Scene: <code>scene-free-electron.json</code> from <code>${sc.provenance.computation}</code> (rfwb ${sc.provenance.rfwb}). Airy functions and their zeros (SciPy).</div>`;
+  document.getElementById("footer").innerHTML = `<div>Scene: <code>scene-free-electron.json</code> from an unreleased research script. Airy functions and their zeros (SciPy).</div>`;
 }).catch(e => { document.getElementById("result").innerHTML = `<p>The scene could not be loaded (${e.message}).</p>`; });
 </script>
 

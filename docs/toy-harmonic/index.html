@@ -170,14 +170,14 @@ h3.sub { font: 600 15.5px var(--display); margin: 6px 0 0; }
 <section class="panel"><h2>Checks</h2><div class="tablewrap"><table id="checks"><tbody><tr><th>check</th><th>value</th></tr><tr><td>double well: the spectral levels against the exact parabolic-cylinder levels (largest of 6)</td><td class="num">8.1e−13</td></tr><tr><td>α(ω): −∫xρ₁ against the sum over the lowest 40 spectral states (largest over ω; α is up to 4699.1)</td><td class="num">3.5e−7</td></tr><tr><td>one well: α spectral against 1/(ω₀² − ω²) (largest)</td><td class="num">8.0e−11</td></tr><tr><td>one well: ρ₁ against the rigid shift (largest)</td><td class="num">3.7e−11</td></tr><tr><td>boundary: ρ″(0) against 4(V(0) − E₀)ρ(0)</td><td class="num">0.172382 vs 0.172382</td></tr></tbody></table></div></section>
 <section class="panel"><h2>Where Specialists Have Worked on This</h2><div class="callout" id="prior"><div><b>The split into charge transfer and atomic polarization</b> follows Laidig &amp; Bader (<i>J. Chem. Phys.</i> 93, 7213, 1990 [abstract]; Keith in Matta &amp; Boyd 2007, ch. 3 [read]). The <a href="../h2p-omega/">frequency-dependent response page</a> evaluates it for H₂⁺, where the σ<sub>g</sub> → σ<sub>u</sub> charge-resonance pole plays Δ's part.</div><div><b>Rigid translation of a driven harmonic oscillator.</b> Under a spatially uniform dipole field, a harmonic potential translates rigidly without distorting its internal ground state (Kohn, <i>Phys. Rev.</i> 123, 1242, 1961 [record]), explaining why a single harmonic well has purely intra-basin polarization and zero inter-basin charge transfer.</div></div></section>
 <section class="panel"><h2>Caveats</h2><ul class="note" id="caveats" style="margin:0;padding-left:18px;display:grid;gap:5px"><li>One dimension, imposed potential; the dipole approximation.</li><li>No damping: at each pole the first-order response diverges and changes sign; the plots skip a narrow band around each pole.</li></ul></section>
-<footer id="footer"><div>Scene: <code>scene-harmonic.json</code> from <code>tools/research/toys/toys1d.py</code> (rfwb 02ed6df). Exact levels by parabolic-cylinder functions; first-order responses by Chebyshev spectral elements (120 nodes per element).</div></footer>
+<footer id="footer"><div>Scene: <code>scene-harmonic.json</code> from an unreleased research script. Exact levels by parabolic-cylinder functions; first-order responses by Chebyshev spectral elements (120 nodes per element).</div></footer>
 </main>
 <p class="contribute" style="max-width:1060px;margin:28px auto 0;padding:14px 0;border-top:1px solid var(--rule);font-size:13.5px;color:var(--muted)">Comments, questions or contributions? Please open an <a href="https://github.com/ecbrown/QTAIM/issues">issue</a> or a <a href="https://github.com/ecbrown/QTAIM/pulls">pull request</a> on GitHub.</p>
 
 <script src="../assets/vendor/katex-0.16.9/katex.min.js"></script>
 <script src="../assets/rfwb-views.js?v=56829e3d"></script>
 <script src="../assets/toy-views.js?v=fd059654"></script>
-<script src="scene-harmonic.js?v=1318c979"></script>
+<script src="scene-harmonic.js?v=bc2d3695"></script>
 <script>
 const V = window.RfwbViews, T = window.ToyViews, M = T.M;
 let D = null, iW = 4;
@@ -234,7 +234,7 @@ function minis() {
   document.getElementById("minis-note").innerHTML = "Signed logarithmic scales, so both poles fit on one plot: the sign changes as ω crosses each. Below Δ the charge transfer dominates. Between the poles the response is negative, and its own-polarization part grows toward the wells' frequency.";
 }
 
-(window.__QTAIM_SCENE ? Promise.resolve(window.__QTAIM_SCENE) : fetch("scene-harmonic.json?v=1318c979").then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })).then(sc => {
+(window.__QTAIM_SCENE ? Promise.resolve(window.__QTAIM_SCENE) : fetch("scene-harmonic.json?v=bc2d3695").then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })).then(sc => {
   D = sc.data;
   const sl = document.getElementById("w-slider"); sl.max = String(D.response.length - 1); sl.value = String(iW);
   const out = () => { document.getElementById("w-out").value = D.response[iW].omega.toFixed(5); };
@@ -253,7 +253,7 @@ function minis() {
     `<tr><td>boundary: ρ″(0) against 4(V(0) − E₀)ρ(0)</td><td class="num">${f6(D.rho_pp_b)} vs ${f6(4 * (D.V_at_boundary - D.E0) * D.rho_b)}</td></tr>`;
   document.getElementById("prior").innerHTML = `<div><b>The split into charge transfer and atomic polarization</b> follows Laidig &amp; Bader (<i>J. Chem. Phys.</i> 93, 7213, 1990 [abstract]; Keith in Matta &amp; Boyd 2007, ch. 3 [read]). The <a href="../h2p-omega/">frequency-dependent response page</a> evaluates it for H₂⁺, where the σ<sub>g</sub> → σ<sub>u</sub> charge-resonance pole plays Δ's part.</div><div><b>Rigid translation of a driven harmonic oscillator.</b> Under a spatially uniform dipole field, a harmonic potential translates rigidly without distorting its internal ground state (Kohn, <i>Phys. Rev.</i> 123, 1242, 1961 [record]), explaining why a single harmonic well has purely intra-basin polarization and zero inter-basin charge transfer.</div>`;
   document.getElementById("caveats").innerHTML = sc.caveats.map(c => `<li>${c}</li>`).concat(["<li>No damping: at each pole the first-order response diverges and changes sign; the plots skip a narrow band around each pole.</li>"]).join("");
-  document.getElementById("footer").innerHTML = `<div>Scene: <code>scene-harmonic.json</code> from <code>${sc.provenance.computation}</code> (rfwb ${sc.provenance.rfwb}). Exact levels by parabolic-cylinder functions; first-order responses by Chebyshev spectral elements (120 nodes per element).</div>`;
+  document.getElementById("footer").innerHTML = `<div>Scene: <code>scene-harmonic.json</code> from an unreleased research script. Exact levels by parabolic-cylinder functions; first-order responses by Chebyshev spectral elements (120 nodes per element).</div>`;
 }).catch(e => { document.getElementById("result").innerHTML = `<p>The scene could not be loaded (${e.message}).</p>`; });
 </script>
 
