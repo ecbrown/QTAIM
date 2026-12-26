@@ -117,6 +117,18 @@ footer { border-top: 1px solid var(--rule); padding-top: 14px; font-size: 13px; 
   <div class="result" id="result"><p>Clamped at edge <b>a = 2 bohr</b>: E<sub>A₁</sub> = <b>−2.3398699</b>, U(a) = E + 6/a = <b>0.660130</b> hartree, and the topology is the <b>5-attractor star (5, 4, 0, 0)</b> (Poincaré–Hopf n − b + r − c = <b>1</b>; Kato cusp d ln ρ̄/dr = <b>−2.0189</b>). Static bifurcations: protons turn into attractors at <b>a₁ = 1.0621 bohr</b>; the center flips from (3,−3) to (3,+3) at <b>a₂ = 6.6394 bohr</b>.</p><p class="note">In the quantum Coulomb explosion from a₀ = 0.7 bohr (KER = <b>4.6623 hartree</b>), at frame <b>t = 0.0 au (0.00 fs)</b> the wavepacket sits at ⟨a⟩ = <b>0.700 ± 0.041 bohr</b> with Born–Huang counts <b>(1, 0, 0, 0)</b> (χ = 1).</p></div>
 </header>
 
+<section class="panel" id="video" aria-labelledby="video-h">
+  <h2 id="video-h">Watch It Fly Apart</h2>
+  <div class="pair">
+    <figure style="margin:0;display:grid;gap:8px;align-content:start"><video src="https://ftp.ericcbrown.com/pub/QTAIM/h4-explode/h4-explosion.mp4" controls muted loop playsinline preload="metadata" style="width:100%;height:auto;border-radius:8px" aria-label="Animation of the molecule flying apart, with its peaks, bond, ring and cage points and its spacetime critical points marked"></video>
+      <figcaption class="note">The explosion in space. Peaks, bond points, ring points and the cage point appear and vanish as the electron cloud changes. Magenta marks the spacetime critical points.</figcaption></figure>
+    <figure style="margin:0;display:grid;gap:8px;align-content:start"><video src="https://ftp.ericcbrown.com/pub/QTAIM/h4-explode/h4-spacetime.mp4" controls muted loop playsinline preload="metadata" style="width:100%;height:auto;border-radius:8px" aria-label="Animation of one flat slice through the molecule drawn with time as a direction, where every line is the life of one critical point"></video>
+      <figcaption class="note">One flat slice through the molecule, with time as a direction. Each line is the life of one point. The blue sheet is “now”.</figcaption></figure>
+  </div>
+  <p class="note">The positions, times and critical points come from the calculation on this page, saved every five frames and smoothly filled in between. The cloud was recalculated at each frame's average size and leaves out the proton blur, and its brightness is adjusted to show faint parts. The bond paths are approximate between their computed points.</p>
+  <div class="links"><div><a href="https://ftp.ericcbrown.com/pub/QTAIM/h4-explode/h4-explosion-for-blender.zip">Render it yourself in Blender</a>: both scenes, with the cloud data (zip, CC BY 4.0).</div></div>
+</section>
+
 <section class="panel theory" aria-labelledby="theory-h">
   <h2 id="theory-h">From the Tetrahedral Lagrangian to Spacetime Critical Points</h2>
   <p class="note">The calculation uses ℒ<sub>chem</sub> as stated, with real charges, cusp-correct multi-start T<sub>d</sub> Slater wavefunctions, FFT split-operator
