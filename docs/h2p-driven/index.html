@@ -126,7 +126,7 @@ math { font-family: "Noto Sans Math", math; }
     <div class="pair"><div class="col" id="t-a"><div class="ch">Time-dependent action &amp; full-basis TDSE</div><p>Clamped protons at z = 0 and z = R in a dipole-coupled laser field F(t) along the bond:</p><div class="eq raw">L=\int\Big[\tfrac{i}{2}\big(\psi^*\partial_t\psi-\psi\,\partial_t\psi^*\big)-\tfrac12|\nabla\psi|^2-\big(V+F(t)(z-\tfrac12 R)\big)|\psi|^2\Big]d^3r</div><div class="eq raw">F(t)=F_0\sin^2\!\Big(\frac{\pi t}{T_p}\Big)\cos(\omega_{gu}t),\qquad \omega_{gu}=E_u-E_g=0.435100\ \text{Ha}</div></div><div class="col" id="t-b"><div class="ch">2π RWA pulse area in the union Slater basis</div><p>Setting F₀ T_p |μ_gu| = 2π targets complete σ_g → σ_u inversion in the resonant two-state rotating-wave approximation, yielding near-inversion in 384 optical cycles under full-basis 4th-order Magnus propagation:</p><div class="eq raw">\mu_{gu}=-1.04994\ \text{au},\quad F_0=0.00108\ \text{au},\quad p_u(T_p)=0.99696</div><p>At strobe k = 0/12 (cycle 0): p<sub>g</sub> = 1.0000, p<sub>u</sub> = 0.0000, higher-state leakage = 0.</p></div></div>
   </div>
   <div class="tier">
-    <h3>2. Continuity across a Moving Zero-Flux Surface S(t)<small>Bader 1990 eq. 8.202; Spec/zero-flux-response.md (B1, T2)</small></h3>
+    <h3>2. Continuity across a Moving Zero-Flux Surface S(t)<small>Bader 1990 eq. 8.202; the unreleased research notes (B1, T2)</small></h3>
     <div class="pair"><div class="col" id="t-c"><div class="ch">Reynolds transport + continuity on Ω_A(t)</div><p>When S(t) moves with normal velocity u_n = u_S · n_A, differentiating N_A(t) = ∫_{Ω_A(t)} ρ d³r for real V gives:</p><div class="eq raw">\frac{dN_A}{dt}=-\oint_{S(t)}\!\big(\mathbf{j}\cdot\mathbf{n}_A-\rho\,u_n\big)\,dS+R_{\mathrm{cont},A},\quad R_{\mathrm{cont},A}=-2\!\int_{\Omega_A(t)}\!\mathrm{Im}\big[\psi^*\big(\hat H\psi-i\partial_t\psi\big)\big]d^3r</div><p>Mid-pulse window: ΔN<sub>L</sub> = +0.3647 e, ∫F<sub>curr</sub> = +0.283 e, ∫F<sub>surf</sub> = +0.0818 e, ∫F<sub>net</sub> = +0.365 e, ∫R<sub>cont,L</sub> = −9.6e−6 e.</p></div><div class="col" id="t-d"><div class="ch">Exact normal velocity u_n(l, t) without dividing by ‖∇ρ‖</div><p>Along each descending gradient path l ≥ 0 on S(t) from the moving bond point z_b(t), u_n obeys the linear transport ODE:</p><div class="eq raw">u_n(0,t)=-\frac{\partial_z\dot\rho(\mathbf{r}_b,t)}{\lambda_z(t)},\qquad \|\nabla\rho\|\frac{\partial u_n}{\partial l}+H_{nn}\,u_n=-\mathbf{n}_A\cdot\nabla\dot\rho</div><p>Nothing divides by ‖∇ρ‖ at the bond point; Galilean covariance (u_n = v₀ n_z for rigid boost) holds to 4.7e−10.</p></div></div>
   </div>
   <div class="tier">
@@ -221,10 +221,10 @@ math { font-family: "Noto Sans Math", math; }
 
 <script src="../assets/vendor/katex-0.16.9/katex.min.js"></script>
 <script src="../assets/vendor/three-0.128.0/three.min.js"></script>
-<script src="../assets/scene-render.js?v=9b55de0b"></script>
-<script src="../assets/rfwb-views.js?v=56829e3d"></script>
+<script src="../assets/scene-render.js?v=d6b3c196"></script>
+<script src="../assets/study-views.js?v=4f729306"></script>
 <script>
-const V = window.RfwbViews;
+const V = window.StudyViews;
 const AU_FS = 0.024188843265857;
 let S = null, curR = "2.0", curC = 0, curMode = "driven", curS = 4, timer = null, space = null;
 
@@ -623,7 +623,7 @@ function renderAll() {
   renderSub();
 }
 
-fetch("scene-driven.json?v=b461f11c").then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }).then(scene => {
+fetch("scene-driven.json?v=0d8d126c").then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }).then(scene => {
   S = scene;
   document.querySelectorAll("#r-seg button").forEach(b => b.addEventListener("click", () => {
     curR = b.dataset.r;

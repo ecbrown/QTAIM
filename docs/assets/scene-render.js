@@ -1,4 +1,4 @@
-/* scene-render.js: the web back end of rfwb's neutral scene (spec/scene-format.md).
+/* scene-render.js: the web back end of the neutral scene (spec/scene-format.md).
  *
  * resolve(scene, viewId, param) turns a scene's objects into drawable primitives in the view's coordinates:
  * polylines, polygons, points and arrows. The derived constructions are computed here, independently of the
@@ -8,7 +8,7 @@
  *   - a magnified shift (a line from a base point toward its target, scaled by `magnify`);
  *   - a weighted point (x, y, z, w) placed at (x, y, z)/w, or drawn as a direction when w = 0.
  * Both back ends resolve the same file; the Python back end compares the results (the agreement test).
- * Runs in a browser (window.RfwbScene) and under node (module.exports).
+ * Runs in a browser (window.StudyScene) and under node (module.exports).
  */
 (function (root) {
   "use strict";
@@ -88,5 +88,5 @@
 
   const api = { resolve, quadricMeridian, toMeridian, linspace };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
-  else root.RfwbScene = api;
+  else root.StudyScene = api;
 })(typeof window !== "undefined" ? window : this);

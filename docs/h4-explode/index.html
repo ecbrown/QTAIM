@@ -107,7 +107,7 @@ footer { border-top: 1px solid var(--rule); padding-top: 14px; font-size: 13px; 
 <div class="site-crumb"><a href="../ladder/">← Worked examples and benchmarks</a></div>
 <main>
 <header>
-  <div class="eyebrow">rfwb · ℒ<sub>chem</sub> §2.4 + §2.5 + §2.3 · real H₄³⁺ Coulomb explosion · approach.md §2.1</div>
+  <div class="eyebrow">unreleased research code · ℒ<sub>chem</sub> §2.4 + §2.5 + §2.3 · real H₄³⁺ Coulomb explosion</div>
   <h1>Real H₄³⁺ Exploding: Four-Center Topology in Space and Spacetime</h1>
   <p class="lede">One electron on four real protons (Z = 1) at the vertices of a regular tetrahedron of edge a, with real c = 137.036.
     Because U(a) = E<sub>A₁</sub>(a) + 6/a is repulsive at every size, the protons' quantum mechanics is a T<sub>d</sub>-symmetric Coulomb
@@ -134,15 +134,15 @@ footer { border-top: 1px solid var(--rule); padding-top: 14px; font-size: 13px; 
   <p class="note">The calculation uses ℒ<sub>chem</sub> as stated, with real charges, cusp-correct multi-start T<sub>d</sub> Slater wavefunctions, FFT split-operator
     nuclear dynamics, Gregory kink-rule Born–Huang densities, and Breit–Pauli relativity checked against four-component DIRAC.</p>
   <div class="tier">
-    <h3>Clamped-Nuclei Topology, and Why T_d Fixes the Center's Critical-Point Type<small>chemical-lagrangian.md §2.1</small></h3>
+    <h3>Clamped-Nuclei Topology, and Why T_d Fixes the Center's Critical-Point Type<small>Unreleased Research Code</small></h3>
     <div class="pair"><div class="col" id="t-a"><div class="ch">Lagrangian and repulsive BO surface</div><p>One electron on four protons at R<sub>A</sub> = (a / 2√2) s<sub>A</sub> (r<sub>v</sub> = a√6 / 4 from the center) has clamped-nuclei energy U(a) = E<sub>A₁</sub>(a) + 6/a, solved in a T<sub>d</sub>-projected Slater basis (1s..5f on every proton):</p><div class="eq raw">L_{\mathrm{BO}}=\int\Big[\tfrac{i}{2}(\psi^*\partial_t\psi-\psi\partial_t\psi^*)-\tfrac12|\nabla\psi|^2-V|\psi|^2\Big]d^3r-\frac{6}{a}</div><div class="eq raw">E_{A_1}(2)=-2.33986995,\qquad U(2)=0.6601301\ \text{hartree}</div><p>At this size PySCF aug-cc-pV5Z lies 2.54e−5 hartree above our Slater energy, and the spherical nuclear cusp is d ln ρ̄/dr = −2.0189 (exact Kato: −2).</p></div><div class="col" id="t-b"><div class="ch">Why T_d fixes the center's critical-point type</div><p>At the tetrahedron's center <b>r</b> = <b>0</b>, T<sub>d</sub> symmetry forces ∇ρ = <b>0</b> and makes the 3×3 Hessian isotropic, H<sub>c</sub> = ⅓(∇²ρ<sub>c</sub>) I₃. For an exact one-electron eigenstate ∇²ρ<sub>c</sub> = 4(V<sub>c</sub> − E)ρ<sub>c</sub> with V<sub>c</sub> = −16/(a√6):</p><div class="eq raw">V_c-E=-0.926116\ \text{hartree},\qquad \nabla^2\rho_c=-0.421262</div><p>Where V<sub>c</sub> &lt; E, all three eigenvalues are negative and the center is a <b>(3,−3) non-nuclear attractor</b>; where V<sub>c</sub> &gt; E, all three are positive and it becomes a <b>(3,+3) cage point</b>. Protons become attractors at a₁ = 1.06209 bohr (1.05682 with exact Kato slope); E = V<sub>c</sub> at a₂ = 6.63935 bohr (basis ∇²ρ<sub>c</sub> = 0 at 6.44273 bohr).</p></div></div>
   </div>
   <div class="tier">
-    <h3>Quantum Coulomb Explosion, and the Swept-Cusp Born–Huang Density<small>chemical-lagrangian.md §2.4, §2.5</small></h3>
+    <h3>Quantum Coulomb Explosion, and the Swept-Cusp Born–Huang Density<small>Unreleased Research Code</small></h3>
     <div class="pair"><div class="col" id="t-c"><div class="ch">1D T_d quantum Coulomb explosion</div><p>When all four protons move radially in step (bending modes frozen, labeled), 4 · ½ m<sub>p</sub> ṙ² = ½(3m<sub>p</sub>/2) ȧ², giving effective mass M = 3m<sub>p</sub>/2 = 2754.23 m<sub>e</sub>:</p><div class="eq raw">i\partial_t\chi(a,t)=\Big[-\frac{1}{2M}\frac{\partial^2}{\partial a^2}+U(a)\Big]\chi(a,t),\qquad M=\tfrac32 m_p</div><div class="eq raw">\mathrm{KER}=\langle\chi_0|\hat{H}|\chi_0\rangle-\big(-\tfrac12\big)=4.662322\ \text{hartree}\quad(\text{classical from rest: }4.609596)</div><p>Symmetry forbids A₁ breathing motion from coupling to the asymptotically degenerate T₂ manifold; against the first excited A₁′ state the peak Massey parameter is ξ<sub>max</sub> = 0.0493 ≪ 1.</p></div><div class="col" id="t-d"><div class="ch">Born–Huang density and the swept Kato cusp</div><p>At leading Born–Huang order the electron density and its time derivatives are averages over |χ(a, t)|²:</p><div class="eq raw">\rho(\mathbf{r},t)=\int |\chi(a,t)|^2\,\rho_{\mathrm{BO}}(\mathbf{r};a)\,da,\qquad \partial_t|\chi|^2=2\operatorname{Im}(\chi^*\hat{H}\chi)</div><p>Along each C<sub>3v</sub> vertex half-axis, a proton crosses distance z at edge a*(z) = 4z/√6: ρ<sub>BO</sub> has a cusp kink in a, producing a transverse line cusp (−∞) and an axial curvature jump 4ψ<sub>A</sub>s<sub>iso</sub>(da*/dz), integrated to O(h⁴) by Gregory's split kink rule.</p></div></div>
   </div>
   <div class="tier">
-    <h3>4×4 Spacetime Critical Points, and Relativity at Real c<small>chemical-lagrangian.md §2.3</small></h3>
+    <h3>4×4 Spacetime Critical Points, and Relativity at Real c<small>Unreleased Research Code</small></h3>
     <div class="pair"><div class="col" id="t-e"><div class="ch">4×4 Spacetime critical points</div><p>In 4D spacetime (x, y, z, t), critical points satisfy ∇ρ = <b>0</b> and ∂<sub>t</sub>ρ = 0 simultaneously, classified as (4, n₊ − n₋) by the inertia of the 4×4 Hessian (strictly coordinate- and unit-invariant by Sylvester's law of inertia). On each symmetry axis the transverse spatial block decouples from the 2×2 (z, t) block:</p><div class="eq raw">\mathcal{H}_{4\times4}=\mathcal{H}_{\perp}\oplus\begin{pmatrix}\partial_z^2\rho &amp; \partial_t\partial_z\rho \\ \partial_t\partial_z\rho &amp; \partial_t^2\rho\end{pmatrix}</div><p>Found <b>3 T<sub>d</sub> orbits (9 spacetime critical points)</b>: the t = 0 rest-state center <b>(4,-4)</b> maximum, plus the t &gt; 0 vertex worldline's temporal minimum <b>(4,−2)</b> (×4) and temporal maximum <b>(4,−4)</b> (×4) as inter-proton overlap vanishes before packet spreading dominates.</p></div><div class="col" id="t-f"><div class="ch">Relativity at real c: Breit–Pauli vs DIRAC</div><p>In the nondegenerate real A₁ ground state, first-order spin–orbit coupling vanishes identically; relativity enters via mass–velocity and four-proton Darwin terms, interpolating between united-atom Be³⁺ (−Z⁴/8c², Z = 4) and separated H (−1/8c²):</p><div class="eq raw">E_{\mathrm{rel}}=E_{\mathrm{MV}}+E_{\mathrm{D}}=-\frac{1}{8c^2}\langle p^4\rangle+\frac{\pi}{2c^2}\sum_{A=1}^4\rho(\mathbf{R}_A)=-0.00000694</div><p>At a = 2 bohr, four-component DIRAC (.ONESYS) gives E<sub>DC</sub> − E<sub>NR</sub> = −6.858e−6 hartree against Slater Breit–Pauli −6.938e−6; relativity shifts the explosion KER by −6.624e−5 hartree.</p></div></div>
   </div>
 </section>
@@ -168,7 +168,7 @@ footer { border-top: 1px solid var(--rule); padding-top: 14px; font-size: 13px; 
       <span style="color:var(--cage)">◆ (3,+3) cage</span>
       <span>○ proton (not yet a max)</span>
     </div>
-    <p class="note" id="static-note">Lengyel σ<sub>d</sub> plane resolved by <code>RfwbScene.resolve</code> at a = 2 bohr (slide to a ∈ {0.8, 1.5, 4.0, 8.0, 15.0} for full raster density maps, or inspect any of the 51 exact states).</p>
+    <p class="note" id="static-note">Lengyel σ<sub>d</sub> plane resolved by <code>StudyScene.resolve</code> at a = 2 bohr (slide to a ∈ {0.8, 1.5, 4.0, 8.0, 15.0} for full raster density maps, or inspect any of the 51 exact states).</p>
   </div>
   <div class="panel">
     <h2><span class="dim">3D T<sub>d</sub></span>The Tetrahedron and All Symmetry Critical Points</h2>
@@ -222,11 +222,11 @@ footer { border-top: 1px solid var(--rule); padding-top: 14px; font-size: 13px; 
 
 <script src="../assets/vendor/katex-0.16.9/katex.min.js"></script>
 <script src="../assets/vendor/three-0.128.0/three.min.js"></script>
-<script src="../assets/scene-render.js?v=9b55de0b"></script>
-<script src="../assets/rfwb-views.js?v=56829e3d"></script>
-<script src="scene-tetra.js?v=910fc588"></script>
+<script src="../assets/scene-render.js?v=d6b3c196"></script>
+<script src="../assets/study-views.js?v=4f729306"></script>
+<script src="scene-tetra.js?v=6919a304"></script>
 <script>
-const V = window.RfwbViews;
+const V = window.StudyViews;
 let S = null, iA = 18, iT = 0, plane = "sigma_d", timer = null, box3d = null;
 const SQ2 = Math.sqrt(2), SQ3 = Math.sqrt(3), SQ6 = Math.sqrt(6);
 const VDIRS = [[1, 1, 1], [1, -1, -1], [-1, 1, -1], [-1, -1, 1]];
@@ -357,7 +357,7 @@ function drawPlaneMap(cvId, mapEntry, fallbackRow, protonsAreMaxima) {
   const X = u => ox + u * K, Y = v => oy - v * K;
   ctx.strokeStyle = css("--rule"); ctx.lineWidth = 1;
   ctx.beginPath(); ctx.moveTo(0, oy); ctx.lineTo(W, oy); ctx.moveTo(ox, 0); ctx.lineTo(ox, H); ctx.stroke();
-  const prims = RfwbScene.resolve(S, "sigma_d", { a: r.a });
+  const prims = StudyScene.resolve(S, "sigma_d", { a: r.a });
   for (const p of prims.filter(q => q.kind === "polyline" && q.layer === "collars")) {
     ctx.strokeStyle = css("--target"); ctx.lineWidth = 1.8; ctx.setLineDash([4, 3]);
     for (const sg of [1, -1]) {
@@ -397,8 +397,8 @@ function drawStaticPanel() {
     : `<span class="dim">2D Lengyel</span>Clamped topology in the σ_d mirror plane (a dial)`;
   drawPlaneMap("cv-static", nearMap, r, r.proton_is_maximum);
   if (nearMap && plane === "sigma_d") {
-    // Also overlay the Lengyel centre collar quadric from RfwbScene.resolve
-    const prims = RfwbScene.resolve(S, "sigma_d", { a: r.a });
+    // Also overlay the Lengyel centre collar quadric from StudyScene.resolve
+    const prims = StudyScene.resolve(S, "sigma_d", { a: r.a });
     const col = prims.find(q => q.layer === "collars");
     if (col && col.points.length > 1) {
       const cv = document.getElementById("cv-static"), ctx = cv.getContext("2d"), pm = nearMap.planes.sigma_d;
@@ -410,7 +410,7 @@ function drawStaticPanel() {
   }
   document.getElementById("static-note").innerHTML = nearMap
     ? `Full 2D log-density map at a = ${r.a} bohr on the ${plane === "sigma_d" ? "σ<sub>d</sub> mirror plane (with the Lengyel center Hessian collar quadric dashed)" : "three-proton face (2,3,4) plane"}, with projected critical points.`
-    : `Lengyel σ<sub>d</sub> plane resolved by <code>RfwbScene.resolve</code> at a = ${r.a} bohr${plane === "face_234" ? " (face (2,3,4) raster maps are stored at a ∈ {0.8, 1.5, 4.0, 8.0, 15.0} and in the explosion panel below)" : " (slide to a ∈ {0.8, 1.5, 4.0, 8.0, 15.0} for full raster density maps, or inspect any of the 51 exact states)"}.`;
+    : `Lengyel σ<sub>d</sub> plane resolved by <code>StudyScene.resolve</code> at a = ${r.a} bohr${plane === "face_234" ? " (face (2,3,4) raster maps are stored at a ∈ {0.8, 1.5, 4.0, 8.0, 15.0} and in the explosion panel below)" : " (slide to a ∈ {0.8, 1.5, 4.0, 8.0, 15.0} for full raster density maps, or inspect any of the 51 exact states)"}.`;
 }
 
 function init3D() {
@@ -615,7 +615,7 @@ function renderTime() {
   drawResult(); drawDynamicPanels();
 }
 
-(window.__QTAIM_SCENE ? Promise.resolve(window.__QTAIM_SCENE) : fetch("scene-tetra.json?v=910fc588").then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })).then(scene => {
+(window.__QTAIM_SCENE ? Promise.resolve(window.__QTAIM_SCENE) : fetch("scene-tetra.json?v=d12718d1").then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })).then(scene => {
   S = scene;
   const P = S.tables.scan, F = S.timeline.frames;
   const asl = document.getElementById("a-slider"), tsl = document.getElementById("t-slider");

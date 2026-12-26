@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>A laser that chooses the atom</title></head><body><main>
 <header>
-  <div>rfwb · ℒ<sub>chem</sub> with moving nuclei and a light field · approach.md §2.1, the capstone</div>
+  <div>unreleased research code · ℒ<sub>chem</sub> with moving nuclei and a light field</div>
   <h1>A Laser That Chooses the Atom</h1>
   <p>Can an optimal laser pulse act through a Bader quantity, so that subsystems matter beyond transferability? H₂⁺ is broken by light. A short ultraviolet pulse lifts it onto its repulsive state σ<sub>u</sub>, and an infrared pulse steers
     the electron as the protons separate. Which proton leaves with the electron is measured in experiments. Here it is
@@ -13,7 +13,7 @@
   <h2 id="theory-h">From the Lagrangian to the Atom the Laser Chooses</h2>
   <p>Lagrangian first. Atomic units (ħ = mₑ = e = 1; time in units of 24.19 as, field in units of 5.14 × 10¹¹ V/m).</p>
   <div>
-    <h3>The Nuclei on Two States, in the Field<small>chemical-lagrangian.md §2.4, §2.5</small></h3>
+    <h3>The Nuclei on Two States, in the Field<small>Unreleased Research Code</small></h3>
     <div><div id="t-a"><div>Two states, moving nuclei</div><p>The nuclei move on the two lowest electronic states, σ<sub>g</sub> (bound) and σ<sub>u</sub> (repulsive). The field along the bond couples the two through the transition moment. The Lagrangian of the nuclear amplitudes is:</p><div>\mathcal{L}=\sum_{s=g,u}\Bigl[\tfrac{i}{2}(\chi_s^*\dot\chi_s-\chi_s\dot\chi_s^*)-\tfrac{1}{2\mu}\Bigl|\frac{\partial\chi_s}{\partial R}\Bigr|^2-E_s(R)|\chi_s|^2\Bigr]+F(t)\,\mu_{gu}(R)\,(\chi_g^*\chi_u+\chi_u^*\chi_g)</div><p>Its equations of motion are the coupled Schrödinger equations solved here, with μ the protons&#x27; reduced mass. E<sub>s</sub>(R), μ<sub>gu</sub>(R) and everything below are exact in the Slater basis, at 111 distances out to 30 bohr.</p></div><div id="t-b"><div>The pulse</div><p>A 40 au (0.97 fs) ultraviolet pump at ω = 0.43 hartree lifts the ground state onto σ<sub>u</sub>. An infrared pulse (ω = 0.057 hartree, 800 nm, 220 au long) follows after a delay τ, with amplitude F<sub>IR</sub> and carrier phase φ:</p><div>F(t)=F_p\,e^{-4\ln2\,(t-t_p)^2/w_p^2}\cos\omega_p(t-t_p)+F_{IR}\,e^{-4\ln2\,(t-t_p-\tau)^2/w_{IR}^2}\cos\bigl(\omega_{IR}(t-t_p-\tau)+\varphi\bigr)</div><p>The infrared pulse is strongest where the two states meet at large R, because μ<sub>gu</sub> grows like R/2 there.</p></div></div>
   </div>
   <div>

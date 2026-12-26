@@ -137,7 +137,7 @@ h3.sub { font: 600 15.5px var(--display); margin: 6px 0 0; }
 <div class="site-crumb"><a href="../ladder/">← Worked examples and benchmarks</a></div>
 <main>
 <header>
-  <div class="eyebrow">rfwb · exact toy · beside “H₂⁺'s first excitation, atom by atom” · one dimension</div>
+  <div class="eyebrow">unreleased research code · exact toy · beside “H₂⁺'s first excitation, atom by atom” · one dimension</div>
   <h1>The Double Delta: H₂⁺ in One Dimension, and Its Transition</h1>
   <p class="lede">Two attractive delta functions are one-dimensional nuclei. Their bound states have Kato's cusp
     exactly, their separated atoms have hydrogen's energy, and everything is in closed form. The excited state σ<sub>u</sub>
@@ -176,11 +176,11 @@ h3.sub { font: 600 15.5px var(--display); margin: 6px 0 0; }
 <p class="contribute" style="max-width:1060px;margin:28px auto 0;padding:14px 0;border-top:1px solid var(--rule);font-size:13.5px;color:var(--muted)">Comments, questions or contributions? Please open an <a href="https://github.com/ecbrown/QTAIM/issues">issue</a> or a <a href="https://github.com/ecbrown/QTAIM/pulls">pull request</a> on GitHub.</p>
 
 <script src="../assets/vendor/katex-0.16.9/katex.min.js"></script>
-<script src="../assets/rfwb-views.js?v=56829e3d"></script>
-<script src="../assets/toy-views.js?v=fd059654"></script>
-<script src="scene-double-delta.js?v=b067b068"></script>
+<script src="../assets/study-views.js?v=4f729306"></script>
+<script src="../assets/toy-views.js?v=1c0500d0"></script>
+<script src="scene-double-delta.js?v=d53440c3"></script>
 <script>
-const V = window.RfwbViews, T = window.ToyViews, M = T.M;
+const V = window.StudyViews, T = window.ToyViews, M = T.M;
 let D = null, iR = 9;
 /* where H2+'s own part changes sign: the first pair of 3D rows that bracket a zero, interpolated linearly */
 function crossing3d() {
@@ -270,7 +270,7 @@ function minis() {
     (c ? ` In H₂⁺ (the transition run's Slater-basis data) it is ${c.share1.toFixed(3)} at R = ${c.R1}, changes sign between R = ${c.lo} and ${c.hi}, and is negative beyond. The one-dimensional model does not show that reversal.` : "");
 }
 
-(window.__QTAIM_SCENE ? Promise.resolve(window.__QTAIM_SCENE) : fetch("scene-double-delta.json?v=b067b068").then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })).then(sc => {
+(window.__QTAIM_SCENE ? Promise.resolve(window.__QTAIM_SCENE) : fetch("scene-double-delta.json?v=0301125b").then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })).then(sc => {
   D = sc.data;
   const sl = document.getElementById("r-slider"); sl.max = String(D.rows.length - 1); sl.value = String(iR);
   const out = () => { document.getElementById("r-out").value = String(D.rows[iR].R); };

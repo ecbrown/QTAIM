@@ -135,7 +135,7 @@ h3.sub { font: 600 15.5px var(--display); margin: 6px 0 0; }
 <div class="site-crumb"><a href="../ladder/">← Worked examples and benchmarks</a></div>
 <main>
 <header>
-  <div class="eyebrow">rfwb · ℒ<sub>chem</sub> with moving nuclei and a light field · approach.md §2.1, the capstone</div>
+  <div class="eyebrow">unreleased research code · ℒ<sub>chem</sub> with moving nuclei and a light field</div>
   <h1>A Laser That Chooses the Atom</h1>
   <p class="lede">Can an optimal laser pulse act through a Bader quantity, so that subsystems matter beyond transferability? H₂⁺ is broken by light. A short ultraviolet pulse lifts it onto its repulsive state σ<sub>u</sub>, and an infrared pulse steers
     the electron as the protons separate. Which proton leaves with the electron is measured in experiments. Here it is
@@ -147,7 +147,7 @@ h3.sub { font: 600 15.5px var(--display); margin: 6px 0 0; }
   <h2 id="theory-h">From the Lagrangian to the Atom the Laser Chooses</h2>
   <p class="note">Lagrangian first. Atomic units (ħ = mₑ = e = 1; time in units of 24.19 as, field in units of 5.14 × 10¹¹ V/m).</p>
   <div class="tier">
-    <h3>The Nuclei on Two States, in the Field<small>chemical-lagrangian.md §2.4, §2.5</small></h3>
+    <h3>The Nuclei on Two States, in the Field<small>Unreleased Research Code</small></h3>
     <div class="pair"><div class="col" id="t-a"><div class="ch">Two states, moving nuclei</div><p>The nuclei move on the two lowest electronic states, σ<sub>g</sub> (bound) and σ<sub>u</sub> (repulsive). The field along the bond couples the two through the transition moment. The Lagrangian of the nuclear amplitudes is:</p><div class="eq raw">\mathcal{L}=\sum_{s=g,u}\Bigl[\tfrac{i}{2}(\chi_s^*\dot\chi_s-\chi_s\dot\chi_s^*)-\tfrac{1}{2\mu}\Bigl|\frac{\partial\chi_s}{\partial R}\Bigr|^2-E_s(R)|\chi_s|^2\Bigr]+F(t)\,\mu_{gu}(R)\,(\chi_g^*\chi_u+\chi_u^*\chi_g)</div><p>Its equations of motion are the coupled Schrödinger equations solved here, with μ the protons' reduced mass. E<sub>s</sub>(R), μ<sub>gu</sub>(R) and everything below are exact in the Slater basis, at 111 distances out to 30 bohr.</p></div><div class="col" id="t-b"><div class="ch">The pulse</div><p>A 40 au (0.97 fs) ultraviolet pump at ω = 0.43 hartree lifts the ground state onto σ<sub>u</sub>. An infrared pulse (ω = 0.057 hartree, 800 nm, 220 au long) follows after a delay τ, with amplitude F<sub>IR</sub> and carrier phase φ:</p><div class="eq raw">F(t)=F_p\,e^{-4\ln2\,(t-t_p)^2/w_p^2}\cos\omega_p(t-t_p)+F_{IR}\,e^{-4\ln2\,(t-t_p-\tau)^2/w_{IR}^2}\cos\bigl(\omega_{IR}(t-t_p-\tau)+\varphi\bigr)</div><p>The infrared pulse is strongest where the two states meet at large R, because μ<sub>gu</sub> grows like R/2 there.</p></div></div>
   </div>
   <div class="tier">
@@ -193,11 +193,11 @@ h3.sub { font: 600 15.5px var(--display); margin: 6px 0 0; }
 <p class="contribute" style="max-width:1060px;margin:28px auto 0;padding:14px 0;border-top:1px solid var(--rule);font-size:13.5px;color:var(--muted)">Comments, questions or contributions? Please open an <a href="https://github.com/ecbrown/QTAIM/issues">issue</a> or a <a href="https://github.com/ecbrown/QTAIM/pulls">pull request</a> on GitHub.</p>
 
 <script src="../assets/vendor/katex-0.16.9/katex.min.js"></script>
-<script src="../assets/scene-render.js?v=9b55de0b"></script>
-<script src="../assets/rfwb-views.js?v=56829e3d"></script>
-<script src="scene-localize.js?v=b7947e79"></script>
+<script src="../assets/scene-render.js?v=d6b3c196"></script>
+<script src="../assets/study-views.js?v=4f729306"></script>
+<script src="scene-localize.js?v=4a6722c3"></script>
 <script>
-const V = window.RfwbViews;
+const V = window.StudyViews;
 let S = null, coupling = "full", sCoupling = "full";
 const NAME = { full: "full μ_gu", "charge-transfer": "charge transfer only", intra: "atoms' own dipoles only" };
 const COL = { full: "var(--fg)", "charge-transfer": "var(--target)", intra: "var(--cm)" };
@@ -349,7 +349,7 @@ function drawTrace() {
   document.getElementById("trace-note").innerHTML = `Optimum with ${NAME[coupling]}: φ = ${p.phi.toFixed(3)}, τ = ${p.tau.toFixed(1)} au, F<sub>IR</sub> = ${p.f_ir.toFixed(4)} au, after ${o.evaluations} propagations. P<sub>L</sub> = ${o.P_left.toFixed(5)}, P<sub>R</sub> = ${o.P_right.toFixed(5)}, asymmetry ${o.asymmetry.toFixed(4)}. N<sub>L</sub> is counted on the part still on the grid; the absorber counts each channel as it leaves.`;
 }
 
-(window.__QTAIM_SCENE ? Promise.resolve(window.__QTAIM_SCENE) : fetch("scene-localize.json?v=b7947e79").then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })).then(scene => {
+(window.__QTAIM_SCENE ? Promise.resolve(window.__QTAIM_SCENE) : fetch("scene-localize.json?v=c3259f48").then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })).then(scene => {
   S = scene;
   const cs = document.getElementById("c-seg"); cs.innerHTML = Object.keys(S.dynamics.optimum).map(c => `<button type="button" data-c="${c}" aria-pressed="false">${NAME[c]}</button>`).join("");
   cs.querySelectorAll("button").forEach(b => b.addEventListener("click", () => { coupling = b.dataset.c; drawTrace(); }));

@@ -158,7 +158,7 @@ footer { border-top: 1px solid var(--rule); padding-top: 14px; font-size: 13px; 
       <span style="color:var(--diff)">⊕ Lengyel weighted P<sub>A</sub></span>
       <span style="color:var(--target)">― zero-flux IAS trace</span>
     </div>
-    <p class="note" id="plane-note">Resolved via <code>RfwbScene.resolve(S, "plane", {state: "d3h_R1.65"})</code>: counts (n, b, r, c) = (4, 3, 0, 0), χ = 1. Crossed circles ⊕ show Lengyel weighted atomic points <b>R</b><sub>A</sub> + <b>μ</b><sub>A</sub>/q<sub>A</sub>.</p>
+    <p class="note" id="plane-note">Resolved via <code>StudyScene.resolve(S, "plane", {state: "d3h_R1.65"})</code>: counts (n, b, r, c) = (4, 3, 0, 0), χ = 1. Crossed circles ⊕ show Lengyel weighted atomic points <b>R</b><sub>A</sub> + <b>μ</b><sub>A</sub>/q<sub>A</sub>.</p>
   </div>
   <div class="panel">
     <h2><span class="dim">3D Space</span>Three-Dimensional Polyatomic Graph &amp; Zero-Flux Surfaces</h2>
@@ -212,11 +212,11 @@ footer { border-top: 1px solid var(--rule); padding-top: 14px; font-size: 13px; 
 
 <script src="../assets/vendor/katex-0.16.9/katex.min.js"></script>
 <script src="../assets/vendor/three-0.128.0/three.min.js"></script>
-<script src="../assets/scene-render.js?v=9b55de0b"></script>
-<script src="../assets/rfwb-views.js?v=56829e3d"></script>
-<script src="scene-h3p.js?v=c1b32dfb"></script>
+<script src="../assets/scene-render.js?v=d6b3c196"></script>
+<script src="../assets/study-views.js?v=4f729306"></script>
+<script src="scene-h3p.js?v=1c45a108"></script>
 <script>
-const V = window.RfwbViews;
+const V = window.StudyViews;
 const NS = "http://www.w3.org/2000/svg";
 let S = null, scanKey = "d3h", idx = 2, timer = null, box3d = null;
 const ATOM_COLS = ["var(--atom)", "var(--cm)", "var(--diff)"];
@@ -360,7 +360,7 @@ function drawTheory() {
 
 function drawPlaneSVG() {
   const r = curRow(), host = document.getElementById("plane-svg");
-  const prims = RfwbScene.resolve(S, "plane", { state: r.id });
+  const prims = StudyScene.resolve(S, "plane", { state: r.id });
   const byId = Object.fromEntries(S.objects.map(o => [o.id, o]));
   const showContours = document.getElementById("ly-contours").checked;
   const showPaths = document.getElementById("ly-paths").checked;
@@ -436,13 +436,13 @@ function drawPlaneSVG() {
   const c = r.topology.counts;
   document.getElementById("plane-h").innerHTML = `<span class="dim">2D plane</span>Molecular-plane AIM map (R = ${fmtDec(r.R_leg, 2)}, θ = ${fmtDec(r.theta_deg, 2)}°)`;
   document.getElementById("plane-note").innerHTML =
-    `Resolved via <code>RfwbScene.resolve(S, "plane", {state: "${r.id}"})</code>: counts (n, b, r, c) = (${c.n}, ${c.b}, ${c.r}, ${c.c}), χ = ${r.topology.poincare_hopf}. ` +
+    `Resolved via <code>StudyScene.resolve(S, "plane", {state: "${r.id}"})</code>: counts (n, b, r, c) = (${c.n}, ${c.b}, ${c.r}, ${c.c}), χ = ${r.topology.poincare_hopf}. ` +
     `Crossed circles ⊕ show Lengyel weighted atomic points <b>R</b><sub>A</sub> + <b>μ</b><sub>A</sub>/q<sub>A</sub>.`;
 }
 
 function drawGraphSVGAndCPTable() {
   const r = curRow(), host = document.getElementById("graph-svg");
-  const prims = RfwbScene.resolve(S, "graph", { state: r.id });
+  const prims = StudyScene.resolve(S, "graph", { state: r.id });
   const byId = Object.fromEntries(S.objects.map(o => [o.id, o]));
   const span = Math.max(2.3, Math.max(r.R_leg, 0.5 * r.R_23_bohr) + 1.05);
   const W = 520, H = 320, K = Math.min(W, H) / (2 * span), ox = W / 2, oy = H / 2;
@@ -547,7 +547,7 @@ function draw3D() {
     if (o.material) o.material.dispose();
   }
   const byId = Object.fromEntries(S.objects.map(o => [o.id, o]));
-  const prims = RfwbScene.resolve(S, "graph", { state: r.id });
+  const prims = StudyScene.resolve(S, "graph", { state: r.id });
   const span = Math.max(1.8, Math.max(r.R_leg, 0.5 * r.R_23_bohr));
   camera.position.z = 3.2 * span + 2.8;
   camera.updateProjectionMatrix();
@@ -800,7 +800,7 @@ function setMode(m) {
   renderAll();
 }
 
-(window.__QTAIM_SCENE ? Promise.resolve(window.__QTAIM_SCENE) : fetch("scene-h3p.json?v=c1b32dfb").then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })).then(scene => {
+(window.__QTAIM_SCENE ? Promise.resolve(window.__QTAIM_SCENE) : fetch("scene-h3p.json?v=10635199").then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })).then(scene => {
   S = scene;
   const sl = document.getElementById("st-slider");
   sl.addEventListener("input", () => { idx = +sl.value; renderAll(); });

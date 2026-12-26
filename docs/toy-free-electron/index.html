@@ -137,7 +137,7 @@ h3.sub { font: 600 15.5px var(--display); margin: 6px 0 0; }
 <div class="site-crumb"><a href="../ladder/">← Worked examples and benchmarks</a></div>
 <main>
 <header>
-  <div class="eyebrow">rfwb · exact toy · the reference · one dimension</div>
+  <div class="eyebrow">unreleased research code · exact toy · the reference · one dimension</div>
   <h1>The Free Electron: No Structure, Until a Field Gives It Some</h1>
   <p class="lede">Every comparison needs a reference. A free electron's density is uniform:
     its gradient vanishes everywhere, so every surface has zero flux and no subsystem is singled out. That is the
@@ -170,14 +170,14 @@ h3.sub { font: 600 15.5px var(--display); margin: 6px 0 0; }
 <p class="contribute" style="max-width:1060px;margin:28px auto 0;padding:14px 0;border-top:1px solid var(--rule);font-size:13.5px;color:var(--muted)">Comments, questions or contributions? Please open an <a href="https://github.com/ecbrown/QTAIM/issues">issue</a> or a <a href="https://github.com/ecbrown/QTAIM/pulls">pull request</a> on GitHub.</p>
 
 <script src="../assets/vendor/katex-0.16.9/katex.min.js"></script>
-<script src="../assets/rfwb-views.js?v=56829e3d"></script>
-<script src="../assets/toy-views.js?v=fd059654"></script>
-<script src="scene-free-electron.js?v=acde0965"></script>
+<script src="../assets/study-views.js?v=4f729306"></script>
+<script src="../assets/toy-views.js?v=1c0500d0"></script>
+<script src="scene-free-electron.js?v=2597f61d"></script>
 <script>
-const V = window.RfwbViews, T = window.ToyViews, M = T.M;
+const V = window.StudyViews, T = window.ToyViews, M = T.M;
 const sci = (x, d = 1) => { if (x === 0) return "0"; const e = Math.floor(Math.log10(Math.abs(x))); return (x < 0 ? "−" : "") + (Math.abs(x) / 10 ** e).toFixed(d) + "e" + (e < 0 ? "−" + (-e) : e); };
 
-(window.__QTAIM_SCENE ? Promise.resolve(window.__QTAIM_SCENE) : fetch("scene-free-electron.json?v=acde0965").then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })).then(sc => {
+(window.__QTAIM_SCENE ? Promise.resolve(window.__QTAIM_SCENE) : fetch("scene-free-electron.json?v=4944455d").then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })).then(sc => {
   const D = sc.data, pw = D.plane_wave, m = D.maxima;
   T.fill("t-a", "Uniform density", [
     "With no potential the Lagrangian density is kinetic only, and a plane wave of wavenumber k solves it:",

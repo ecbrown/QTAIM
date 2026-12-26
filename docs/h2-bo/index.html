@@ -298,13 +298,13 @@ footer { border-top: 1px solid var(--rule); padding-top: 14px; font-size: 13px; 
 </main>
 <p class="contribute" style="max-width:1060px;margin:28px auto 0;padding:14px 0;border-top:1px solid var(--rule);font-size:13.5px;color:var(--muted)">Comments, questions or contributions? Please open an <a href="https://github.com/ecbrown/QTAIM/issues">issue</a> or a <a href="https://github.com/ecbrown/QTAIM/pulls">pull request</a> on GitHub.</p>
 
-<script src="../assets/scene-render.js?v=9b55de0b"></script>
-<script src="../assets/rfwb-views.js?v=56829e3d"></script>
-<script src="scene-h2-bo.js?v=fffdbe4f"></script>
+<script src="../assets/scene-render.js?v=d6b3c196"></script>
+<script src="../assets/study-views.js?v=4f729306"></script>
+<script src="scene-h2-bo.js?v=7b4bf05f"></script>
 <script>
 (function () {
   "use strict";
-  const V = window.RfwbViews, RS = window.RfwbScene;
+  const V = window.StudyViews, RS = window.StudyScene;
   let S = null, rIdx = 17, isoKey = "H2";
 
   const ISO_META = {
@@ -773,7 +773,7 @@ footer { border-top: 1px solid var(--rule); padding-top: 14px; font-size: 13px; 
       `Basis: ${pr.level}.</div>`;
   }
 
-  (window.__QTAIM_SCENE ? Promise.resolve(window.__QTAIM_SCENE) : fetch("scene-h2-bo.json?v=fffdbe4f").then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })).then(scene => {
+  (window.__QTAIM_SCENE ? Promise.resolve(window.__QTAIM_SCENE) : fetch("scene-h2-bo.json?v=cbf6d64c").then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })).then(scene => {
     S = scene;
     const rDef = (S.parameters || []).find(p => p.name === "r_index");
     if (rDef && Number.isInteger(rDef.default)) rIdx = rDef.default;

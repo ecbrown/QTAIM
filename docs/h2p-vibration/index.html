@@ -131,7 +131,7 @@ h3.sub { font: 600 15.5px var(--display); margin: 6px 0 0; }
 <div class="site-crumb"><a href="../ladder/">← Worked examples and benchmarks</a></div>
 <main>
 <header>
-  <div class="eyebrow">rfwb · ℒ<sub>chem</sub> with moving nuclei, adiabatic first cut · approach.md §2.1, milestone 1</div>
+  <div class="eyebrow">unreleased research code · ℒ<sub>chem</sub> with moving nuclei, adiabatic first cut</div>
   <h1>H₂⁺, HD⁺ and D₂⁺ Vibrating and Rotating</h1>
   <p class="lede">What do vibration and rotation do to the atoms? The nuclei are not clamped: even in the lowest state they spread over a
     range of distances (zero-point motion), and rotation stretches the bond. This page lets the nuclei move on H₂⁺'s
@@ -145,7 +145,7 @@ h3.sub { font: 600 15.5px var(--display); margin: 6px 0 0; }
   <p class="note">Lagrangian first. The numbers are for the molecule, v and J selected below. Atomic units (ħ = mₑ = e = 1;
     masses in electron masses).</p>
   <div class="tier">
-    <h3>The Nuclei Join the Lagrangian<small>chemical-lagrangian.md §1, Toward §2.4</small></h3>
+    <h3>The Nuclei Join the Lagrangian<small>Unreleased Research Code</small></h3>
     <div class="pair"><div class="col" id="t-a"><div class="ch">Moving nuclei</div><p>ℒ<sub>chem</sub> gives each nucleus a kinetic term, the clamped page had none. Born and Oppenheimer's separation keeps the electron in its clamped ground state at each R and lets the nuclei move on that state's energy E(R):</p><div class="eq raw">\mathcal{L}_{\rm nuc}=\tfrac{i}{2}(\chi^*\dot\chi-\chi\dot\chi^*)-\tfrac{1}{2\mu}\Bigl|\frac{d\chi}{dR}\Bigr|^2-\Bigl[E(R)+\frac{J(J+1)}{2\mu R^2}\Bigr]|\chi|^2</div><p>With the reduced mass μ = M<sub>a</sub>M<sub>b</sub>/(M<sub>a</sub> + M<sub>b</sub>) = 918.076 mₑ for H₂⁺, the stationary states solve the radial equation, here on a grid of 1294 points from 0.5 to 6 bohr:</p><div class="eq raw">\Bigl[-\frac{1}{2\mu}\frac{d^2}{dR^2}+E(R)+\frac{J(J+1)}{2\mu R^2}\Bigr]\chi_{vJ}=E_{vJ}\,\chi_{vJ},\qquad E_{00}=-0.597396\ \text{hartree}</div></div><div class="col" id="t-b"><div class="ch">The vibrational ladder</div><p>The first gap is the fundamental, E₁ − E₀ = 2192.02 cm⁻¹ at J = 0. The state's spread in R is the width ΔR = 0.23137 bohr. For a harmonic well it scales as μ<sup>−1/4</sup>, which the checks below test across the isotopes.</p><div class="eq raw">\langle R\rangle_{00}=\int|\chi|^2R\,dR=2.06338\ \text{bohr}</div><p>Rotation adds the centrifugal term, which pushes the nuclei apart: compare J = 0 and J = 10.</p></div></div>
   </div>
   <div class="tier">
@@ -180,17 +180,17 @@ h3.sub { font: 600 15.5px var(--display); margin: 6px 0 0; }
 
 <section class="panel"><h2>Checks</h2><div class="tablewrap"><table id="checks"><tbody><tr><th>check</th><th>value</th></tr><tr><td>largest exponent gradient over the 111 distances (each optimized afresh)</td><td class="num">7.7e-8</td></tr><tr><td>distances where the optimizer's own success flag was false (small gradient, flat optimum)</td><td class="num">26</td></tr><tr><td>exponents from three starts at each R, lowest energy kept (the multi-start policy); wins by start</td><td class="num">default 42, scan 2, static 67</td></tr><tr><td>largest energy spread between the starts' optima (hartree)</td><td class="num">1.4e-7</td></tr><tr><td>zero-point width ratio ΔR(H₂⁺)/ΔR(D₂⁺), against the harmonic (μ<sub>D₂⁺</sub>/μ<sub>H₂⁺</sub>)<sup>1/4</sup></td><td class="num">1.19614 vs 1.18906</td></tr></tbody></table></div><p class="note" id="checks-note">The width ratio departs from the harmonic value by the well's anharmonicity. The DVR grid (1294 points, 0.5 to 6 bohr) is checked against exact levels on the <a href="../toy-morse/">Morse oscillator page</a>, which found the first grid's edge at 0.9 bohr cutting into the inner wall. The spline through the 111 distances is not yet convergence-tested; that is open.</p></section>
 <section class="panel"><h2>Where AIM Specialists Have Worked on This</h2><div class="callout" id="prior"><div><b>Rovibrational averaging and multicomponent AIM.</b> Gharabaghi &amp; Shahbazian (<i>J. Chem. Phys.</i> 146, 154106, 2017 [abstract]) studied rovibrational averaging of AIM properties across nuclear wavefunctions. Including the nuclei directly inside the variational action without Born–Oppenheimer leads to Goli &amp; Shahbazian's multicomponent density Γ (2011–2013 [secondhand]; Shahbazian 2024 [read], 2026 [read]), solved in the molecule-fixed frame on the <a href="../h2p-nonbo/">non-Born–Oppenheimer page</a>.</div></div></section>
-<section class="panel"><h2>Caveats</h2><ul class="note" id="caveats" style="margin:0;padding-left:18px;display:grid;gap:5px"><li>Adiabatic first cut: the electron is the clamped-nuclei ground state at each R, with no diagonal Born–Oppenheimer correction and no nonadiabatic coupling. So HD+'s two atoms stay equal here. Their asymmetry, and D's 29.84 cm⁻¹ stronger hold at dissociation, need the exact three-body states (approach.md §2.1).</li><li>The graph drawn for a state sits at ⟨R⟩ and carries the averages ⟨ρ_b⟩ and ⟨∇²ρ_b⟩. No single density has these as a critical point. They are what the vibrating molecule's bond point shows on average.</li><li>Rotation enters only as the centrifugal term J(J+1)/(2μR²), at J = 0 and 10.</li></ul></section>
+<section class="panel"><h2>Caveats</h2><ul class="note" id="caveats" style="margin:0;padding-left:18px;display:grid;gap:5px"><li>Adiabatic first cut: the electron is the clamped-nuclei ground state at each R, with no diagonal Born–Oppenheimer correction and no nonadiabatic coupling. So HD+'s two atoms stay equal here. Their asymmetry, and D's 29.84 cm⁻¹ stronger hold at dissociation, need the exact three-body states.</li><li>The graph drawn for a state sits at ⟨R⟩ and carries the averages ⟨ρ_b⟩ and ⟨∇²ρ_b⟩. No single density has these as a critical point. They are what the vibrating molecule's bond point shows on average.</li><li>Rotation enters only as the centrifugal term J(J+1)/(2μR²), at J = 0 and 10.</li></ul></section>
 <footer id="footer"><div>Scene: <code>scene-vib.json</code> from unreleased research code; sto, n_max = 6, exponents optimized at each R (start interpolated from the R scan). Level: clamped-nuclei potential and atoms along R; nuclear motion by sinc DVR; adiabatic averages.</div></footer>
 </main>
 <p class="contribute" style="max-width:1060px;margin:28px auto 0;padding:14px 0;border-top:1px solid var(--rule);font-size:13.5px;color:var(--muted)">Comments, questions or contributions? Please open an <a href="https://github.com/ecbrown/QTAIM/issues">issue</a> or a <a href="https://github.com/ecbrown/QTAIM/pulls">pull request</a> on GitHub.</p>
 
 <script src="../assets/vendor/katex-0.16.9/katex.min.js"></script>
-<script src="../assets/scene-render.js?v=9b55de0b"></script>
-<script src="../assets/rfwb-views.js?v=56829e3d"></script>
-<script src="scene-vib.js?v=a158d76d"></script>
+<script src="../assets/scene-render.js?v=d6b3c196"></script>
+<script src="../assets/study-views.js?v=4f729306"></script>
+<script src="scene-vib.js?v=1052c7c5"></script>
 <script>
-const V = window.RfwbViews;
+const V = window.StudyViews;
 const state = { molecule: "H2+", J: 0, v: 0 };
 const ISO = { "H2+": "H₂⁺", "HD+": "HD⁺", "D2+": "D₂⁺" }, COL = { "H2+": "var(--atom)", "HD+": "var(--target)", "D2+": "var(--cm)" };
 let S = null;
@@ -289,7 +289,7 @@ function render() {
   drawTheory(); drawPot(); drawGraph(); drawAlong(); drawByV();
 }
 
-(window.__QTAIM_SCENE ? Promise.resolve(window.__QTAIM_SCENE) : fetch("scene-vib.json?v=a158d76d").then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })).then(scene => {
+(window.__QTAIM_SCENE ? Promise.resolve(window.__QTAIM_SCENE) : fetch("scene-vib.json?v=8ec5212f").then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })).then(scene => {
   S = scene;
   const ms = document.getElementById("mol-seg"); ms.innerHTML = ["H2+", "HD+", "D2+"].map(m => `<button type="button" data-m="${m}" aria-pressed="false">${ISO[m]}</button>`).join("");
   ms.querySelectorAll("button").forEach(b => b.addEventListener("click", () => { state.molecule = b.dataset.m; render(); }));

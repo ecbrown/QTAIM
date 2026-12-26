@@ -1,6 +1,6 @@
 {
  "site": "https://ericcbrown.com/QTAIM/",
- "rfwb": "unreleased research code",
+ "research_source": "unreleased research code",
  "qtaim": "v1.12.0-dirty",
  "conventions_sha256": "c2c534e073f92524ac1b9ca0d5fcde4e5480bc6f4f9f35263dcaf545e3e28ad0",
  "preview": false,
@@ -20,7 +20,7 @@
  ],
  "assets": {
   "scene-render.js": "a30384c814228034b549bac14d5d1d31a7270e2fd2674f4fbb03c70f46124434",
-  "rfwb-views.js": "56829e3db0726540af9f5bf8a84e74f1e27e96af836137a273d6c4980d43b723",
+  "study-views.js": "56829e3db0726540af9f5bf8a84e74f1e27e96af836137a273d6c4980d43b723",
   "toy-views.js": "fd059654ca8b28b551c37855b03aa3b3816e5946da5c5d298f3531b4edd6fe3c"
  },
  "pages": [
@@ -131,7 +131,7 @@
   {
    "slug": "h2-bo",
    "section": "climb",
-   "origin": "rfwb",
+   "origin": "research",
    "title": "H₂ and HD within Born–Oppenheimer, in Full-CI Exponential-Type Orbitals",
    "source": "unreleased research code",
    "files": {
@@ -158,7 +158,7 @@
   {
    "slug": "h3p-bo",
    "section": "climb",
-   "origin": "rfwb",
+   "origin": "research",
    "title": "H₃⁺ within Born–Oppenheimer, in Explicitly Correlated Gaussians",
    "source": "unreleased research code",
    "files": {
@@ -861,7 +861,7 @@
   {
    "slug": "h2p-r",
    "section": "climb",
-   "origin": "rfwb",
+   "origin": "research",
    "title": "H₂⁺ across R: Exponential-Type vs Gaussian Orbitals",
    "source": "unreleased research code",
    "files": {
@@ -895,7 +895,7 @@
   {
    "slug": "h2p-omega",
    "section": "climb",
-   "origin": "rfwb",
+   "origin": "research",
    "title": "H₂⁺ and HD⁺ at frequency ω",
    "source": "unreleased research code",
    "files": {
@@ -929,7 +929,7 @@
   {
    "slug": "h2p-ab",
    "section": "climb",
-   "origin": "rfwb",
+   "origin": "research",
    "title": "H₂⁺ and HD⁺ in a magnetic field and an Aharonov–Bohm flux",
    "source": "unreleased research code",
    "files": {
@@ -955,7 +955,7 @@
   {
    "slug": "h2p-transition",
    "section": "climb",
-   "origin": "rfwb",
+   "origin": "research",
    "title": "The excitation, atom by atom",
    "source": "unreleased research code",
    "files": {
@@ -982,7 +982,7 @@
   {
    "slug": "h2p-vibration",
    "section": "climb",
-   "origin": "rfwb",
+   "origin": "research",
    "title": "H₂⁺, HD⁺ and D₂⁺ vibrating",
    "source": "unreleased research code",
    "files": {
@@ -1009,7 +1009,7 @@
   {
    "slug": "h2p-nonbo",
    "section": "climb",
-   "origin": "rfwb",
+   "origin": "research",
    "title": "Quantum nuclei, without Born–Oppenheimer",
    "source": "unreleased research code",
    "files": {
@@ -1062,7 +1062,7 @@
   {
    "slug": "h2p-driven",
    "section": "climb",
-   "origin": "rfwb",
+   "origin": "research",
    "title": "Driving the excitation in time, and flux through a moving surface",
    "source": "unreleased research code",
    "files": {
@@ -1088,7 +1088,7 @@
   {
    "slug": "h2p-laser",
    "section": "climb",
-   "origin": "rfwb",
+   "origin": "research",
    "title": "A laser that chooses the atom",
    "source": "unreleased research code",
    "files": {
@@ -1115,7 +1115,7 @@
   {
    "slug": "h4-explode",
    "section": "climb",
-   "origin": "rfwb",
+   "origin": "research",
    "title": "Real H₄³⁺ exploding",
    "source": "unreleased research code",
    "files": {
@@ -1142,7 +1142,7 @@
   {
    "slug": "toy-barrier-box",
    "section": "climb",
-   "origin": "rfwb",
+   "origin": "research",
    "title": "The barrier box",
    "source": "unreleased research code",
    "files": {
@@ -1169,7 +1169,7 @@
   {
    "slug": "toy-harmonic",
    "section": "climb",
-   "origin": "rfwb",
+   "origin": "research",
    "title": "Harmonic and double well",
    "source": "unreleased research code",
    "files": {
@@ -1196,7 +1196,7 @@
   {
    "slug": "toy-double-delta",
    "section": "climb",
-   "origin": "rfwb",
+   "origin": "research",
    "title": "The double delta",
    "source": "unreleased research code",
    "files": {
@@ -1223,7 +1223,7 @@
   {
    "slug": "toy-morse",
    "section": "climb",
-   "origin": "rfwb",
+   "origin": "research",
    "title": "The Morse oscillator",
    "source": "unreleased research code",
    "files": {
@@ -1250,7 +1250,7 @@
   {
    "slug": "toy-free-electron",
    "section": "climb",
-   "origin": "rfwb",
+   "origin": "research",
    "title": "The free electron",
    "source": "unreleased research code",
    "files": {
@@ -1277,7 +1277,7 @@
   {
    "slug": "toy-ab-ring",
    "section": "climb",
-   "origin": "rfwb",
+   "origin": "research",
    "title": "The Aharonov–Bohm flux ring & two-slit toy",
    "source": "unreleased research code",
    "files": {

@@ -1,4 +1,4 @@
-/* toy-views.js: drawing helpers for the exact toy pages (spec/approach.md §2.1, toys beside the terms).
+/* toy-views.js: drawing helpers for the exact toy pages (the unreleased research notes, toys beside the terms).
  *
  *   ToyViews.graph1d(host, d, opts)   the one-dimensional molecular graph: V(x) with the classically forbidden
  *                                     regions, rho(x), its attractors (maxima), its boundary points (minima with
@@ -7,11 +7,11 @@
  *   ToyViews.lchem(host, avail)       the terms of L_chem, with the ones this toy's dimension cannot carry greyed out
  *   ToyViews.eq(tex), ToyViews.fill(id, head, parts)   KaTeX (MathML) equations, as on the H2+/HD+ pages
  *
- * Plots use RfwbViews.mini (rfwb-views.js). Colours are the page's CSS tokens.
+ * Plots use StudyViews.mini (study-views.js). Colours are the page's CSS tokens.
  */
 (function (root) {
   "use strict";
-  const V = root.RfwbViews;
+  const V = root.StudyViews;
   const el = V.el, text = V.text, rich = V.rich;
   const SUB = ["var(--atom)", "var(--cm)", "var(--target)", "var(--diff)", "var(--charge)", "var(--iso2)"];
 
@@ -94,7 +94,7 @@
     return svg;
   }
 
-  /* the terms of L_chem (approach.md §2.1); avail[id] = {state: "here" | "possible" | "absent", why} */
+  /* the terms of L_chem; avail[id] = {state: "here" | "possible" | "absent", why} */
   const TERMS = [
     ["reference", "Coulomb with clamped nuclei: Bader 1990"], ["e_par", "static E along the bond"], ["e_perp", "static E across the bond"],
     ["b", "static B"], ["e_omega", "E(ω), the dipole approximation"], ["mass", "finite nuclear masses"], ["nuclei", "quantum nuclei"],

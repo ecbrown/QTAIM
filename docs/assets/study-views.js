@@ -1,14 +1,14 @@
-/* rfwb-views.js: drawing helpers shared by rfwb's pages (a web back end of the neutral scene, spec/scene-format.md).
+/* study-views.js: drawing helpers shared by the study pages (a web back end of the neutral scene, spec/scene-format.md).
  *
- *   RfwbViews.classic(S, viewId, param, host, opts)   Bader's picture: the meridian half-plane and its mirror (SVG)
- *   new RfwbViews.Space(host, S, viewId)              the same, revolved about the axis (three.js r128; WebGL)
+ *   StudyViews.classic(S, viewId, param, host, opts)   Bader's picture: the meridian half-plane and its mirror (SVG)
+ *   new StudyViews.Space(host, S, viewId)              the same, revolved about the axis (three.js r128; WebGL)
  *     .build(param, show)                             show = {iso: Set of contour values, surface, paths}
- *   RfwbViews.mini(title, unit, series, opts)         a small line plot against a parameter (SVG), returns a <div>
- *   RfwbViews.graph(S, viewId, param, host, opts)     Bader's molecular graph, annotated (SVG)
- *   new RfwbViews.Space(host, S, "graph").build(param, {graph: true, context: "space", surface, iso})
+ *   StudyViews.mini(title, unit, series, opts)         a small line plot against a parameter (SVG), returns a <div>
+ *   StudyViews.graph(S, viewId, param, host, opts)     Bader's molecular graph, annotated (SVG)
+ *   new StudyViews.Space(host, S, "graph").build(param, {graph: true, context: "space", surface, iso})
  *                                                     the molecular graph in 3D, with the surface and envelope
  *
- * Geometry comes from RfwbScene.resolve (scene-render.js), so these draw exactly the primitives the agreement test
+ * Geometry comes from StudyScene.resolve (scene-render.js), so these draw exactly the primitives the agreement test
  * checks; mirroring (2D) and revolving (3D) happen after resolve. Colours are the page's CSS tokens.
  */
 (function (root) {
@@ -102,7 +102,7 @@
     const b = opts.bounds || view.bounds, W = opts.width || 560, K = W / (b.t[1] - b.t[0]), H = (b.s[1] - b.s[0]) * K;
     const X = t => (t - b.t[0]) * K, Y = s => (b.s[1] - s) * K;
     const svg = el("svg", { viewBox: `0 0 ${W} ${H.toFixed(1)}`, role: "img", "aria-label": "Contours of the density, gradient paths, bond path, interatomic surface and critical points in a plane through the bond" });
-    const prims = RfwbScene.resolve(S, viewId, param);
+    const prims = StudyScene.resolve(S, viewId, param);
     const line = (pts, sgn) => "M" + pts.map(p => `${X(p[0]).toFixed(1)} ${Y(sgn * p[1]).toFixed(1)}`).join(" L");
     const style = { "gradient-path": ["var(--path)", 0.75, 0.8], contour: ["var(--base)", 1.05, 0.9], surface: ["var(--fg)", 2.6, 1], "bond-path": ["var(--fg)", 2.6, 1] };
     for (const role of ["gradient-path", "contour", "surface", "bond-path"])
@@ -139,7 +139,7 @@
     const H = 250, yA = 118;
     const X = t => (t - b.t[0]) * K, Y = s => yA - s * K;
     const svg = el("svg", { viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": "Molecular graph: the nuclei, the bond path coloured by basin, and the bond critical point, with their properties" });
-    const prims = RfwbScene.resolve(S, viewId, param);
+    const prims = StudyScene.resolve(S, viewId, param);
     const byId = Object.fromEntries(S.objects.map(o => [o.id, o]));
     const cols = opts.atomColours || ["var(--atom)", "var(--cm)"];
     const nuc = prims.filter(p => p.role === "nucleus").sort((a, c) => a.at[0] - c.at[0]);
@@ -278,8 +278,8 @@
       if (!this.ok) return;
       const c = this.content, byId = this.byId;
       while (c.children.length) { const o = c.children.pop(); if (o.geometry) o.geometry.dispose(); if (o.material) o.material.dispose(); }
-      let prims = RfwbScene.resolve(this.S, this.viewId, param);
-      if (show.context) prims = prims.concat(RfwbScene.resolve(this.S, show.context, param).filter(q => q.role === "contour" || q.role === "surface"));
+      let prims = StudyScene.resolve(this.S, this.viewId, param);
+      if (show.context) prims = prims.concat(StudyScene.resolve(this.S, show.context, param).filter(q => q.role === "contour" || q.role === "surface"));
       const col = name => new THREE.Color(cssColour(name) || "#888888");
       const isoColour = { 0.001: "--iso1", 0.02: "--iso2", 0.08: "--iso3", 0.2: "--iso4" }, isoOpacity = { 0.001: 0.16, 0.02: 0.22, 0.08: 0.32, 0.2: 0.55 };
       const lathe = (pts, colour, opacity, order) => {
@@ -363,5 +363,5 @@
     }
   }
 
-  root.RfwbViews = { classic, graph, Space, mini, niceTicks, fmtTick, el, text, rich, cssColour };
+  root.StudyViews = { classic, graph, Space, mini, niceTicks, fmtTick, el, text, rich, cssColour };
 })(typeof window !== "undefined" ? window : this);
