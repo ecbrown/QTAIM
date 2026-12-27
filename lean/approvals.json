@@ -1,0 +1,1337 @@
+{
+  "format": "approvals maps a statement hash (see STATEMENTS.md) to {\"theorem\": name, \"state\": \"reviewed\" | \"approved\" | \"disputed\", \"by\": who, \"date\": day, \"toolchain\": lean-toolchain, \"mathlib\": revision, \"note\": text}. Only the maintainer's decisions are recorded here; no tool writes this file.",
+  "approvals": {
+    "3d3fc49ec2e499ddbeb8653cadac5eb386806eace6b5eeee719547efd5d2924f": {
+      "theorem": "QtaimProofs.Open.dirac_charge_balance_box",
+      "state": "approved",
+      "by": "maintainer (Eric Brown)",
+      "date": "2026-12-04",
+      "toolchain": "leanprover/lean4:v4.36.0",
+      "mathlib": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+      "note": "Maintainer chose \"C\": approve statement 8 now. Approved words: for a once continuously differentiable Dirac field obeying the equation in a box at time t, the integral of psi^dagger psi over the box changes at minus the outward flux of c psi^dagger alpha psi. Recorded on the maintainer's instruction by the AI agent session."
+    },
+    "2ea85d295693c0f4ac38d9f5f34fa6fd61b2b5c229471cd3431d24e701e3b55b": {
+      "theorem": "QtaimProofs.Action.regional_action_derivative_of_vanishing",
+      "state": "approved",
+      "by": "maintainer (Eric Brown)",
+      "date": "2026-12-05",
+      "toolchain": "leanprover/lean4:v4.36.0",
+      "mathlib": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+      "note": "Maintainer in chat, 2026-12-05: \"all default\" to the recommendation \"I'd approve 2-12, fix one line in 13 and hold 14\", and then \"commit them, approve any outstanding.\" Recorded on those words for the wording in force, which matches reviews/lean-headline-proposal-2026-12-04.md (reviewed replacements applied) and passed Check.lean --verify on 2026-12-05. Whether each statement and definition was read is not recorded."
+    },
+    "3e613f6e2e387e6cd67e04e2834641b6b25c4ace9377097ef96c44ecaffabe8a": {
+      "theorem": "QtaimProofs.Action.regional_action_identity_box_on_box",
+      "state": "approved",
+      "by": "maintainer (Eric Brown)",
+      "date": "2026-12-05",
+      "toolchain": "leanprover/lean4:v4.36.0",
+      "mathlib": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+      "note": "Maintainer in chat, 2026-12-05: \"all default\" to the recommendation \"I'd approve 2-12, fix one line in 13 and hold 14\", and then \"commit them, approve any outstanding.\" Recorded on those words for the wording in force, which matches reviews/lean-headline-proposal-2026-12-04.md (reviewed replacements applied) and passed Check.lean --verify on 2026-12-05. Whether each statement and definition was read is not recorded."
+    },
+    "162797a4f10e80a3fabb45b51eb6f7724d32e4d784ae651ee75ccbe870a8cf52": {
+      "theorem": "QtaimProofs.Lorentz.covariant_divergence_and_free_component",
+      "state": "approved",
+      "by": "maintainer (Eric Brown)",
+      "date": "2026-12-05",
+      "toolchain": "leanprover/lean4:v4.36.0",
+      "mathlib": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+      "note": "Maintainer in chat, 2026-12-05: \"all default\" to the recommendation \"I'd approve 2-12, fix one line in 13 and hold 14\", and then \"commit them, approve any outstanding.\" Recorded on those words for the wording in force, which matches reviews/lean-headline-proposal-2026-12-04.md (reviewed replacements applied) and passed Check.lean --verify on 2026-12-05. Whether each statement and definition was read is not recorded."
+    },
+    "06a05a844bf493b8c172174cf085ca3d6a5ba1712880fc4e8ce091b2903233ff": {
+      "theorem": "QtaimProofs.OpenAtom.variation_eq_current_add_net_flux",
+      "state": "approved",
+      "by": "maintainer (Eric Brown)",
+      "date": "2026-12-05",
+      "toolchain": "leanprover/lean4:v4.36.0",
+      "mathlib": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+      "note": "Maintainer in chat, 2026-12-05: \"all default\" to the recommendation \"I'd approve 2-12, fix one line in 13 and hold 14\", and then \"commit them, approve any outstanding.\" Recorded on those words for the wording in force, which matches reviews/lean-headline-proposal-2026-12-04.md (reviewed replacements applied) and passed Check.lean --verify on 2026-12-05. Whether each statement and definition was read is not recorded."
+    },
+    "87a247004ac22d9d953863faefb1b700cbc25df2b02befa85434cb49b923d8a5": {
+      "theorem": "QtaimProofs.OpenAtom.schroedinger_virial_net_flux",
+      "state": "approved",
+      "by": "maintainer (Eric Brown)",
+      "date": "2026-12-05",
+      "toolchain": "leanprover/lean4:v4.36.0",
+      "mathlib": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+      "note": "Maintainer in chat, 2026-12-05: \"all default\" to the recommendation \"I'd approve 2-12, fix one line in 13 and hold 14\", and then \"commit them, approve any outstanding.\" Recorded on those words for the wording in force, which matches reviews/lean-headline-proposal-2026-12-04.md (reviewed replacements applied) and passed Check.lean --verify on 2026-12-05. Whether each statement and definition was read is not recorded."
+    },
+    "6c116210fb68066262289dcc4330d2c25fbadc6fa79c4c908be30aeb7791d878": {
+      "theorem": "QtaimProofs.OpenAtom.Line.net_flux_does_not_select",
+      "state": "approved",
+      "by": "maintainer (Eric Brown)",
+      "date": "2026-12-05",
+      "toolchain": "leanprover/lean4:v4.36.0",
+      "mathlib": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+      "note": "Maintainer in chat, 2026-12-05: \"all default\" to the recommendation \"I'd approve 2-12, fix one line in 13 and hold 14\", and then \"commit them, approve any outstanding.\" Recorded on those words for the wording in force, which matches reviews/lean-headline-proposal-2026-12-04.md (reviewed replacements applied) and passed Check.lean --verify on 2026-12-05. Whether each statement and definition was read is not recorded."
+    },
+    "3930b109e453d4064074c648e45edd15966281c551d0929f4b1370f44a38ff5b": {
+      "theorem": "QtaimProofs.Core.ckineticK_sub_ckineticG",
+      "state": "approved",
+      "by": "maintainer (Eric Brown)",
+      "date": "2026-12-05",
+      "toolchain": "leanprover/lean4:v4.36.0",
+      "mathlib": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+      "note": "Maintainer in chat, 2026-12-05: \"all default\" to the recommendation \"I'd approve 2-12, fix one line in 13 and hold 14\", and then \"commit them, approve any outstanding.\" Recorded on those words for the wording in force, which matches reviews/lean-headline-proposal-2026-12-04.md (reviewed replacements applied) and passed Check.lean --verify on 2026-12-05. Whether each statement and definition was read is not recorded."
+    },
+    "f632b8b3a86cb4c31da061cf53a19717d72c2f9c5fba4386a9e426a96ab2713e": {
+      "theorem": "QtaimProofs.Basins.ae_basin_max_of_morse",
+      "state": "approved",
+      "by": "maintainer (Eric Brown)",
+      "date": "2026-12-05",
+      "toolchain": "leanprover/lean4:v4.36.0",
+      "mathlib": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+      "note": "Maintainer in chat, 2026-12-05: \"all default\" to the recommendation \"I'd approve 2-12, fix one line in 13 and hold 14\", and then \"commit them, approve any outstanding.\" Recorded on those words for the wording in force, which matches reviews/lean-headline-proposal-2026-12-04.md (reviewed replacements applied) and passed Check.lean --verify on 2026-12-05. Whether each statement and definition was read is not recorded."
+    },
+    "d2bc0b09e0a85d84c9ca69f2ad26fe475d35be9ce1cb918690706b4a78263002": {
+      "theorem": "QtaimProofs.Basins.shell_not_covered",
+      "state": "approved",
+      "by": "maintainer (Eric Brown)",
+      "date": "2026-12-05",
+      "toolchain": "leanprover/lean4:v4.36.0",
+      "mathlib": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+      "note": "Maintainer in chat, 2026-12-05: \"all default\" to the recommendation \"I'd approve 2-12, fix one line in 13 and hold 14\", and then \"commit them, approve any outstanding.\" Recorded on those words for the wording in force, which matches reviews/lean-headline-proposal-2026-12-04.md (reviewed replacements applied) and passed Check.lean --verify on 2026-12-05. Whether each statement and definition was read is not recorded."
+    },
+    "91e90e61db73d41489e732a9052132c5d6f16f16d91569004f52ee0e2f2e8c93": {
+      "theorem": "QtaimProofs.Topo.poincare_hopf_molecule",
+      "state": "approved",
+      "by": "maintainer (Eric Brown)",
+      "date": "2026-12-05",
+      "toolchain": "leanprover/lean4:v4.36.0",
+      "mathlib": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+      "note": "Maintainer in chat, 2026-12-05: \"all default\" to the recommendation \"I'd approve 2-12, fix one line in 13 and hold 14\", and then \"commit them, approve any outstanding.\" Recorded on those words for the wording in force, which matches reviews/lean-headline-proposal-2026-12-04.md (reviewed replacements applied) and passed Check.lean --verify on 2026-12-05. Whether each statement and definition was read is not recorded."
+    },
+    "6a1f8028d8490605c5c375c3ed674d8bbb21c8bb4a056e63564c2abd1c96a84e": {
+      "theorem": "QtaimProofs.Determination.exists_const_regional_value",
+      "state": "approved",
+      "by": "maintainer (Eric Brown)",
+      "date": "2026-12-11",
+      "toolchain": "leanprover/lean4:v4.36.0",
+      "mathlib": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+      "note": "Maintainer, 2026-12-11: \"approve the four, surface law waits\", after reading the four statements, their plain words, the definitions they rest on (tame field, solution and invariant region, trajectory and basin, peaks, Dirac state, J0, the J0 selector) and what they do not show, as presented in the session. Recorded on the maintainer's instruction by the AI agent session."
+    },
+    "eb72b6e92af1252c21737611231ace292aac572c6b21b34671c35d7efe0fac50": {
+      "theorem": "QtaimProofs.Certify.Certificate.sound",
+      "state": "approved",
+      "by": "maintainer (Eric Brown)",
+      "date": "2026-12-06",
+      "toolchain": "leanprover/lean4:v4.36.0",
+      "mathlib": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+      "note": "Maintainer in chat, 2026-12-05: \"all default\" to the recommendation \"I'd approve 2-12, fix one line in 13 and hold 14\", and then \"commit them, approve any outstanding.\" Recorded on those words for the wording in force, which matches reviews/lean-headline-proposal-2026-12-04.md (reviewed replacements applied) and passed Check.lean --verify on 2026-12-05. Whether each statement and definition was read is not recorded. Re-approved by the maintainer in chat on 2026-12-06 (\"approve\") when shown the new hash after commit 10b5abb included structure field names in the statement hash and 970ca18 reran optional-tetra/build.sh and Check.lean (statements, definitions and proofs unchanged). Imported 2026-12-12 from dev-1.8.0-lean, where it was recorded; its hash equals the hash under the rule adopted on this line on 2026-12-12 (maintainer: adopt the checker hardening)."
+    },
+    "282a8e6bb27670e1f8ed843db788665df74bbf32440dc40885aeb2883cffff09": {
+      "theorem": "QtaimProofs.Densities.H2.positive_inward_census_partition",
+      "state": "approved",
+      "by": "maintainer (Eric Brown)",
+      "date": "2026-12-06",
+      "toolchain": "leanprover/lean4:v4.36.0",
+      "mathlib": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+      "note": "Maintainer in chat, 2026-12-05: \"all default\" to the recommendation \"I'd approve 2-12, fix one line in 13 and hold 14\", and then \"commit them, approve any outstanding.\" Recorded on those words for the wording in force, which matches reviews/lean-headline-proposal-2026-12-04.md (reviewed replacements applied) and passed Check.lean --verify on 2026-12-05. Whether each statement and definition was read is not recorded. Re-approved by the maintainer in chat on 2026-12-06 (\"approve\") when shown the new hash after commit 10b5abb included structure field names in the statement hash and 970ca18 reran optional-tetra/build.sh and Check.lean (statements, definitions and proofs unchanged). Imported 2026-12-12 from dev-1.8.0-lean, where it was recorded; its hash equals the hash under the rule adopted on this line on 2026-12-12 (maintainer: adopt the checker hardening)."
+    },
+    "e9355b208dc93515909d3b4fd5ed43b8ade8d614eb7ed4684e89e426dec8232b": {
+      "theorem": "QtaimProofs.Basins.j0_partition",
+      "state": "approved",
+      "by": "maintainer (Eric Brown)",
+      "date": "2026-12-06",
+      "toolchain": "leanprover/lean4:v4.36.0",
+      "mathlib": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+      "note": "Maintainer in chat, 2026-12-05: \"all default\" to the recommendation \"I'd approve 2-12, fix one line in 13 and hold 14\", and then \"commit them, approve any outstanding.\" Recorded on those words for the wording in force, which matches reviews/lean-headline-proposal-2026-12-04.md (reviewed replacements applied) and passed Check.lean --verify on 2026-12-05. Whether each statement and definition was read is not recorded. Re-approved by the maintainer in chat on 2026-12-06 (\"approve\") when shown the new hash after commit 10b5abb included structure field names in the statement hash and 970ca18 reran optional-tetra/build.sh and Check.lean (statements, definitions and proofs unchanged). Imported 2026-12-12 from dev-1.8.0-lean, where it was recorded; its hash equals the hash under the rule adopted on this line on 2026-12-12 (maintainer: adopt the checker hardening)."
+    },
+    "0878c839398b3b229626ee87553ccfbb42c837d5c516d9fe20f82e6ccf1b49fd": {
+      "theorem": "QtaimProofs.Determination.ae_unique",
+      "state": "approved",
+      "by": "maintainer (Eric Brown)",
+      "date": "2026-12-11",
+      "toolchain": "leanprover/lean4:v4.36.0",
+      "mathlib": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+      "note": "Maintainer, 2026-12-11: \"approve the four, surface law waits\", after reading the four statements, their plain words, the definitions they rest on (tame field, solution and invariant region, trajectory and basin, peaks, Dirac state, J0, the J0 selector) and what they do not show, as presented in the session. Recorded on the maintainer's instruction by the AI agent session. Re-keyed 2026-12-12: the statement hash now covers the field order of every structure a statement uses (maintainer, 2026-12-12: adopt the checker hardening); the statement and its plain, assumes and not lines are unchanged since this approval."
+    },
+    "30771ab52e22307514da3532b17539b3d0c1d3342fc7b37926d04b12e9733073": {
+      "theorem": "QtaimProofs.Determination.j0_selector_atom_determined",
+      "state": "approved",
+      "by": "maintainer (Eric Brown)",
+      "date": "2026-12-11",
+      "toolchain": "leanprover/lean4:v4.36.0",
+      "mathlib": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+      "note": "Maintainer, 2026-12-11: \"approve the four, surface law waits\", after reading the four statements, their plain words, the definitions they rest on (tame field, solution and invariant region, trajectory and basin, peaks, Dirac state, J0, the J0 selector) and what they do not show, as presented in the session. Recorded on the maintainer's instruction by the AI agent session. Re-keyed 2026-12-12: the statement hash now covers the field order of every structure a statement uses (maintainer, 2026-12-12: adopt the checker hardening); the statement and its plain, assumes and not lines are unchanged since this approval."
+    },
+    "6a4d2312969b6e09945532a59f29c33719e24e556f95267cf30ff11063cee35d": {
+      "theorem": "QtaimProofs.Determination.basin_meets_hypotheses",
+      "state": "approved",
+      "by": "maintainer (Eric Brown)",
+      "date": "2026-12-12",
+      "toolchain": "leanprover/lean4:v4.36.0",
+      "mathlib": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+      "note": "Maintainer, 2026-12-11: \"approve the four, surface law waits\" (this statement among the four), after reading the statement, its plain words and the definitions it rests on as presented in the session; its plain words then changed only in spelling (neighbourhood to neighborhood). Maintainer, 2026-12-12: \"approve the lean\". Recorded on the maintainer's instruction by the AI agent session."
+    },
+    "a9d70479aecbdbf774a35205b570b3b9322337a5368b88c1bd82d34a5df9698b": {
+      "theorem": "QtaimProofs.Bridge.lagrangian_zero_of_diracAt",
+      "state": "approved",
+      "by": "maintainer (Eric Brown)",
+      "date": "2026-12-12",
+      "toolchain": "leanprover/lean4:v4.36.0",
+      "mathlib": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+      "note": "Maintainer, 2026-12-11: \"approve all\" (the theorems the site cites, listed in the session, marked as headlines 19 to 64 under standard 1.5), and 2026-12-12: \"approve the lean\". Its own assumes and not lines were added on 2026-12-11 and 2026-12-12 and reviewed by Codex (two rounds) and the Wolfram AI (gpt-5.4); the maintainer approved them with \"approve the lean\" without reading each line. Recorded on the maintainer's instruction by the AI agent session."
+    },
+    "90de95d0d63bbec16dcc74cf3ea953a41dcd744016ddbd9651b88a4db60e0c6b": {
+      "theorem": "QtaimProofs.Determination.netFlux_zero_not_unique",
+      "state": "approved",
+      "by": "maintainer (Eric Brown)",
+      "date": "2026-12-12",
+      "toolchain": "leanprover/lean4:v4.36.0",
+      "mathlib": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+      "note": "Maintainer, 2026-12-11: \"approve all\" (the theorems the site cites, listed in the session, marked as headlines 19 to 64 under standard 1.5), and 2026-12-12: \"approve the lean\". Since the list was shown, its words changed at most in spelling and in dropping the prefix \"Supporting:\". Recorded on the maintainer's instruction by the AI agent session."
+    },
+    "5eec0689d39a8db4b845f63cf05f19e3e2fde7aa23565f52c31515aa232f168b": {
+      "theorem": "QtaimProofs.Determination.pointwise_flux_zero_boundary_peak",
+      "state": "approved",
+      "by": "maintainer (Eric Brown)",
+      "date": "2026-12-12",
+      "toolchain": "leanprover/lean4:v4.36.0",
+      "mathlib": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+      "note": "Maintainer, 2026-12-11: \"approve all\" (the theorems the site cites, listed in the session, marked as headlines 19 to 64 under standard 1.5), and 2026-12-12: \"approve the lean\". Since the list was shown, its words changed at most in spelling and in dropping the prefix \"Supporting:\". Recorded on the maintainer's instruction by the AI agent session."
+    },
+    "8ceca8403efb77238b77150a8fdff744617ba7bb7fb069d53769654167d7c242": {
+      "theorem": "QtaimProofs.Determination.j0_atom_determined",
+      "state": "approved",
+      "by": "maintainer (Eric Brown)",
+      "date": "2026-12-12",
+      "toolchain": "leanprover/lean4:v4.36.0",
+      "mathlib": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+      "note": "Maintainer, 2026-12-11: \"approve all\" (the theorems the site cites, listed in the session, marked as headlines 19 to 64 under standard 1.5), and 2026-12-12: \"approve the lean\". Since the list was shown, its words changed at most in spelling and in dropping the prefix \"Supporting:\". Recorded on the maintainer's instruction by the AI agent session."
+    },
+    "bbd4cf23ce7698249f9a87a67f77d98669a25f8609bfd4afab31c1e4d6b2730e": {
+      "theorem": "QtaimProofs.Determination.regional_value_zero_of_vanishing",
+      "state": "approved",
+      "by": "maintainer (Eric Brown)",
+      "date": "2026-12-12",
+      "toolchain": "leanprover/lean4:v4.36.0",
+      "mathlib": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+      "note": "Maintainer, 2026-12-11: \"approve all\" (the theorems the site cites, listed in the session, marked as headlines 19 to 64 under standard 1.5), and 2026-12-12: \"approve the lean\". Since the list was shown, its words changed at most in spelling and in dropping the prefix \"Supporting:\". Recorded on the maintainer's instruction by the AI agent session."
+    },
+    "aa716faf7be3531e910a1504f957333f4af2a6d1de002f5b06589b6c35668c1c": {
+      "theorem": "QtaimProofs.Open.dirac_continuity",
+      "state": "approved",
+      "by": "maintainer (Eric Brown)",
+      "date": "2026-12-12",
+      "toolchain": "leanprover/lean4:v4.36.0",
+      "mathlib": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+      "note": "Maintainer, 2026-12-11: \"approve all\" (the theorems the site cites, listed in the session, marked as headlines 19 to 64 under standard 1.5), and 2026-12-12: \"approve the lean\". Its own assumes and not lines were added on 2026-12-11 and 2026-12-12 and reviewed by Codex (two rounds) and the Wolfram AI (gpt-5.4); the maintainer approved them with \"approve the lean\" without reading each line. Recorded on the maintainer's instruction by the AI agent session."
+    },
+    "0bb553c2633863490f3d1440c838f81a5d400b679d8d1dcf8b3bd785f787aef2": {
+      "theorem": "QtaimProofs.BasinInt.basin_integral_laplacian",
+      "state": "approved",
+      "by": "maintainer (Eric Brown)",
+      "date": "2026-12-12",
+      "toolchain": "leanprover/lean4:v4.36.0",
+      "mathlib": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+      "note": "Maintainer, 2026-12-11: \"approve all\" (the theorems the site cites, listed in the session, marked as headlines 19 to 64 under standard 1.5), and 2026-12-12: \"approve the lean\". Its own assumes and not lines were added on 2026-12-11 and 2026-12-12 and reviewed by Codex (two rounds) and the Wolfram AI (gpt-5.4); the maintainer approved them with \"approve the lean\" without reading each line. Its plain words were corrected after review: their referent had been lost; the maintainer approved the corrected words with \"approve the lean\". Recorded on the maintainer's instruction by the AI agent session."
+    },
+    "7cee6db7ba977b7b34aa73e1b92e5a38751b78477111549255437c50b20f96c7": {
+      "theorem": "QtaimProofs.BasinInt.hasDerivAt_integral_image_flow",
+      "state": "approved",
+      "by": "maintainer (Eric Brown)",
+      "date": "2026-12-12",
+      "toolchain": "leanprover/lean4:v4.36.0",
+      "mathlib": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+      "note": "Maintainer, 2026-12-11: \"approve all\" (the theorems the site cites, listed in the session, marked as headlines 19 to 64 under standard 1.5), and 2026-12-12: \"approve the lean\". Its own assumes and not lines were added on 2026-12-11 and 2026-12-12 and reviewed by Codex (two rounds) and the Wolfram AI (gpt-5.4); the maintainer approved them with \"approve the lean\" without reading each line. Recorded on the maintainer's instruction by the AI agent session."
+    },
+    "063f39ee9846d622d4b2b588be3c587f08e302db9070c4b686befc870e38bbdb": {
+      "theorem": "QtaimProofs.BasinInt.hasDerivAt_translating_basin",
+      "state": "approved",
+      "by": "maintainer (Eric Brown)",
+      "date": "2026-12-12",
+      "toolchain": "leanprover/lean4:v4.36.0",
+      "mathlib": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+      "note": "Maintainer, 2026-12-11: \"approve all\" (the theorems the site cites, listed in the session, marked as headlines 19 to 64 under standard 1.5), and 2026-12-12: \"approve the lean\". Its own assumes and not lines were added on 2026-12-11 and 2026-12-12 and reviewed by Codex (two rounds) and the Wolfram AI (gpt-5.4); the maintainer approved them with \"approve the lean\" without reading each line. Recorded on the maintainer's instruction by the AI agent session."
+    },
+    "aadf226adfa298fb53666f1efd64b6506cac640ec44a34b1e3775b9ffd7373d0": {
+      "theorem": "QtaimProofs.BasinInt.j0_allPeak_partition",
+      "state": "approved",
+      "by": "maintainer (Eric Brown)",
+      "date": "2026-12-12",
+      "toolchain": "leanprover/lean4:v4.36.0",
+      "mathlib": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+      "note": "Maintainer, 2026-12-11: \"approve all\" (the theorems the site cites, listed in the session, marked as headlines 19 to 64 under standard 1.5), and 2026-12-12: \"approve the lean\". Since the list was shown, its words changed at most in spelling and in dropping the prefix \"Supporting:\". Recorded on the maintainer's instruction by the AI agent session."
+    },
+    "849fde3616520aff208da989c96c873d2712cbb662fcd0c0eb7748c0382d83f7": {
+      "theorem": "QtaimProofs.BasinInt.schwartz_basin_integral_laplacian",
+      "state": "approved",
+      "by": "maintainer (Eric Brown)",
+      "date": "2026-12-12",
+      "toolchain": "leanprover/lean4:v4.36.0",
+      "mathlib": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+      "note": "Maintainer, 2026-12-11: \"approve all\" (the theorems the site cites, listed in the session, marked as headlines 19 to 64 under standard 1.5), and 2026-12-12: \"approve the lean\". Its own assumes and not lines were added on 2026-12-11 and 2026-12-12 and reviewed by Codex (two rounds) and the Wolfram AI (gpt-5.4); the maintainer approved them with \"approve the lean\" without reading each line. Recorded on the maintainer's instruction by the AI agent session."
+    },
+    "210e9737355a2bf5fbc54d8a5221b50a359bd6ec1a8be2bd763154a599a617fd": {
+      "theorem": "QtaimProofs.Basins.ae_basin_peak",
+      "state": "approved",
+      "by": "maintainer (Eric Brown)",
+      "date": "2026-12-12",
+      "toolchain": "leanprover/lean4:v4.36.0",
+      "mathlib": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+      "note": "Maintainer, 2026-12-11: \"approve all\" (the theorems the site cites, listed in the session, marked as headlines 19 to 64 under standard 1.5), and 2026-12-12: \"approve the lean\". Its own assumes and not lines were added on 2026-12-11 and 2026-12-12 and reviewed by Codex (two rounds) and the Wolfram AI (gpt-5.4); the maintainer approved them with \"approve the lean\" without reading each line. Its plain words were corrected after review: they had implied disjointness where only covering is shown; the maintainer approved the corrected words with \"approve the lean\". Recorded on the maintainer's instruction by the AI agent session."
+    },
+    "71284e72abbc7f80ff2e08a97c8b13c8a7f4682bf09e1d12e0eb2bdd594a16c8": {
+      "theorem": "QtaimProofs.Bridge.j0_eq_density",
+      "state": "approved",
+      "by": "maintainer (Eric Brown)",
+      "date": "2026-12-12",
+      "toolchain": "leanprover/lean4:v4.36.0",
+      "mathlib": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+      "note": "Maintainer, 2026-12-11: \"approve all\" (the theorems the site cites, listed in the session, marked as headlines 19 to 64 under standard 1.5), and 2026-12-12: \"approve the lean\". Its own assumes and not lines were added on 2026-12-11 and 2026-12-12 and reviewed by Codex (two rounds) and the Wolfram AI (gpt-5.4); the maintainer approved them with \"approve the lean\" without reading each line. Recorded on the maintainer's instruction by the AI agent session."
+    },
+    "5bd1ce03ffd0a24442940dd21ff302965441413f4e3f4450078727d747496c6c": {
+      "theorem": "QtaimProofs.Core.hessianMatrix_comp_of_critical",
+      "state": "approved",
+      "by": "maintainer (Eric Brown)",
+      "date": "2026-12-12",
+      "toolchain": "leanprover/lean4:v4.36.0",
+      "mathlib": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+      "note": "Maintainer, 2026-12-11: \"approve all\" (the theorems the site cites, listed in the session, marked as headlines 19 to 64 under standard 1.5), and 2026-12-12: \"approve the lean\". Its own assumes and not lines were added on 2026-12-11 and 2026-12-12 and reviewed by Codex (two rounds) and the Wolfram AI (gpt-5.4); the maintainer approved them with \"approve the lean\" without reading each line. Recorded on the maintainer's instruction by the AI agent session."
+    },
+    "3d83d6891993efb20e7562b86661e8a0c5088afdb3623c44622c55ffff7678b3": {
+      "theorem": "QtaimProofs.Determination.ae_mem_iff_mem_basin",
+      "state": "approved",
+      "by": "maintainer (Eric Brown)",
+      "date": "2026-12-12",
+      "toolchain": "leanprover/lean4:v4.36.0",
+      "mathlib": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+      "note": "Maintainer, 2026-12-11: \"approve all\" (the theorems the site cites, listed in the session, marked as headlines 19 to 64 under standard 1.5), and 2026-12-12: \"approve the lean\". Since the list was shown, its words changed at most in spelling and in dropping the prefix \"Supporting:\". Recorded on the maintainer's instruction by the AI agent session."
+    },
+    "e4134060fb06ca4a565602ffe1c568fdf4f17a14506b99de71bd7e0711094c3d": {
+      "theorem": "QtaimProofs.Determination.divg_linearField",
+      "state": "approved",
+      "by": "maintainer (Eric Brown)",
+      "date": "2026-12-12",
+      "toolchain": "leanprover/lean4:v4.36.0",
+      "mathlib": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+      "note": "Maintainer, 2026-12-11: \"approve all\" (the theorems the site cites, listed in the session, marked as headlines 19 to 64 under standard 1.5), and 2026-12-12: \"approve the lean\". Its own assumes and not lines were added on 2026-12-11 and 2026-12-12 and reviewed by Codex (two rounds) and the Wolfram AI (gpt-5.4); the maintainer approved them with \"approve the lean\" without reading each line. Recorded on the maintainer's instruction by the AI agent session."
+    },
+    "edf316024a5d7e62670cb417244271ded09348ea2e5f782ebdb69acfe3f8317c": {
+      "theorem": "QtaimProofs.Determination.hasDerivAt_add_const_iff",
+      "state": "approved",
+      "by": "maintainer (Eric Brown)",
+      "date": "2026-12-12",
+      "toolchain": "leanprover/lean4:v4.36.0",
+      "mathlib": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+      "note": "Maintainer, 2026-12-11: \"approve all\" (the theorems the site cites, listed in the session, marked as headlines 19 to 64 under standard 1.5), and 2026-12-12: \"approve the lean\". Its own assumes and not lines were added on 2026-12-11 and 2026-12-12 and reviewed by Codex (two rounds) and the Wolfram AI (gpt-5.4); the maintainer approved them with \"approve the lean\" without reading each line. Its plain words were corrected after review: an application clause had claimed more than the statement; the maintainer approved the corrected words with \"approve the lean\". Recorded on the maintainer's instruction by the AI agent session."
+    },
+    "22a372c9c9ad1f341dc72ab1b865aa82962289811ad5d17059a7e859ab00606f": {
+      "theorem": "QtaimProofs.Determination.mem_iff_mem_basin",
+      "state": "approved",
+      "by": "maintainer (Eric Brown)",
+      "date": "2026-12-12",
+      "toolchain": "leanprover/lean4:v4.36.0",
+      "mathlib": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+      "note": "Maintainer, 2026-12-11: \"approve all\" (the theorems the site cites, listed in the session, marked as headlines 19 to 64 under standard 1.5), and 2026-12-12: \"approve the lean\". Since the list was shown, its words changed at most in spelling and in dropping the prefix \"Supporting:\". Recorded on the maintainer's instruction by the AI agent session."
+    },
+    "4a2c90fbd4dc4bbad1335983d6373ddd461b527772ebfe9310ec657acfbefb89": {
+      "theorem": "QtaimProofs.DiracStress.angular_balance_canonical",
+      "state": "approved",
+      "by": "maintainer (Eric Brown)",
+      "date": "2026-12-12",
+      "toolchain": "leanprover/lean4:v4.36.0",
+      "mathlib": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+      "note": "Maintainer, 2026-12-11: \"approve all\" (the theorems the site cites, listed in the session, marked as headlines 19 to 64 under standard 1.5), and 2026-12-12: \"approve the lean\". Its own assumes and not lines were added on 2026-12-11 and 2026-12-12 and reviewed by Codex (two rounds) and the Wolfram AI (gpt-5.4); the maintainer approved them with \"approve the lean\" without reading each line. Recorded on the maintainer's instruction by the AI agent session."
+    },
+    "854f95da9a38c6239160c4b9de1ffc5f291832560e18de7acdc8b742df46f1ab": {
+      "theorem": "QtaimProofs.DiracStress.closed_conservation",
+      "state": "approved",
+      "by": "maintainer (Eric Brown)",
+      "date": "2026-12-12",
+      "toolchain": "leanprover/lean4:v4.36.0",
+      "mathlib": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+      "note": "Maintainer, 2026-12-11: \"approve all\" (the theorems the site cites, listed in the session, marked as headlines 19 to 64 under standard 1.5), and 2026-12-12: \"approve the lean\". Its own assumes and not lines were added on 2026-12-11 and 2026-12-12 and reviewed by Codex (two rounds) and the Wolfram AI (gpt-5.4); the maintainer approved them with \"approve the lean\" without reading each line. Recorded on the maintainer's instruction by the AI agent session."
+    },
+    "212a08012915e6292298fb0bb60d0925db39f74bc2a0ae0388edcefd7cd6fb9e": {
+      "theorem": "QtaimProofs.DiracStress.energy_balance",
+      "state": "approved",
+      "by": "maintainer (Eric Brown)",
+      "date": "2026-12-12",
+      "toolchain": "leanprover/lean4:v4.36.0",
+      "mathlib": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+      "note": "Maintainer, 2026-12-11: \"approve all\" (the theorems the site cites, listed in the session, marked as headlines 19 to 64 under standard 1.5), and 2026-12-12: \"approve the lean\". Its own assumes and not lines were added on 2026-12-11 and 2026-12-12 and reviewed by Codex (two rounds) and the Wolfram AI (gpt-5.4); the maintainer approved them with \"approve the lean\" without reading each line. Recorded on the maintainer's instruction by the AI agent session."
+    },
+    "9fed621a6f5b9bbc15f799b845e438f5ce283d968c9921ed8a7899c0f6d9c952": {
+      "theorem": "QtaimProofs.DiracStress.momentum_balance_canonical",
+      "state": "approved",
+      "by": "maintainer (Eric Brown)",
+      "date": "2026-12-12",
+      "toolchain": "leanprover/lean4:v4.36.0",
+      "mathlib": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+      "note": "Maintainer, 2026-12-11: \"approve all\" (the theorems the site cites, listed in the session, marked as headlines 19 to 64 under standard 1.5), and 2026-12-12: \"approve the lean\". Its own assumes and not lines were added on 2026-12-11 and 2026-12-12 and reviewed by Codex (two rounds) and the Wolfram AI (gpt-5.4); the maintainer approved them with \"approve the lean\" without reading each line. Recorded on the maintainer's instruction by the AI agent session."
+    },
+    "8feb1ced2a2697b374c3723a55fb2c5b5b012a853b1fcd023d28e0aaa14d0d99": {
+      "theorem": "QtaimProofs.DiracStress.spin_balance",
+      "state": "approved",
+      "by": "maintainer (Eric Brown)",
+      "date": "2026-12-12",
+      "toolchain": "leanprover/lean4:v4.36.0",
+      "mathlib": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+      "note": "Maintainer, 2026-12-11: \"approve all\" (the theorems the site cites, listed in the session, marked as headlines 19 to 64 under standard 1.5), and 2026-12-12: \"approve the lean\". Its own assumes and not lines were added on 2026-12-11 and 2026-12-12 and reviewed by Codex (two rounds) and the Wolfram AI (gpt-5.4); the maintainer approved them with \"approve the lean\" without reading each line. Recorded on the maintainer's instruction by the AI agent session."
+    },
+    "09bd177c94fe823090011ee26fa498af897cc78e490d390c697a4b28d7191e41": {
+      "theorem": "QtaimProofs.DiracStress.total_force_box",
+      "state": "approved",
+      "by": "maintainer (Eric Brown)",
+      "date": "2026-12-12",
+      "toolchain": "leanprover/lean4:v4.36.0",
+      "mathlib": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+      "note": "Maintainer, 2026-12-11: \"approve all\" (the theorems the site cites, listed in the session, marked as headlines 19 to 64 under standard 1.5), and 2026-12-12: \"approve the lean\". Since the list was shown, its words changed at most in spelling and in dropping the prefix \"Supporting:\". Recorded on the maintainer's instruction by the AI agent session."
+    },
+    "55b3e986c800fc206cf364a8da9162b2519a2e7dc3bdf77a0dad9f6c3832788e": {
+      "theorem": "QtaimProofs.Open.dirac_charge_balance_region",
+      "state": "approved",
+      "by": "maintainer (Eric Brown)",
+      "date": "2026-12-12",
+      "toolchain": "leanprover/lean4:v4.36.0",
+      "mathlib": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+      "note": "Maintainer, 2026-12-11: \"approve all\" (the theorems the site cites, listed in the session, marked as headlines 19 to 64 under standard 1.5), and 2026-12-12: \"approve the lean\". Its own assumes and not lines were added on 2026-12-11 and 2026-12-12 and reviewed by Codex (two rounds) and the Wolfram AI (gpt-5.4); the maintainer approved them with \"approve the lean\" without reading each line. Recorded on the maintainer's instruction by the AI agent session."
+    },
+    "a5628afff38e611cff9e999a20d2061fce4701911d1a15a13e91b18eb450cad9": {
+      "theorem": "QtaimProofs.Open.dirac_charge_balance_translating_box",
+      "state": "approved",
+      "by": "maintainer (Eric Brown)",
+      "date": "2026-12-12",
+      "toolchain": "leanprover/lean4:v4.36.0",
+      "mathlib": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+      "note": "Maintainer, 2026-12-11: \"approve all\" (the theorems the site cites, listed in the session, marked as headlines 19 to 64 under standard 1.5), and 2026-12-12: \"approve the lean\". Its own assumes and not lines were added on 2026-12-11 and 2026-12-12 and reviewed by Codex (two rounds) and the Wolfram AI (gpt-5.4); the maintainer approved them with \"approve the lean\" without reading each line. Recorded on the maintainer's instruction by the AI agent session."
+    },
+    "36f145a2438c311637172497aadc6510382f0b61e4a40d082c4a9bf0a229080b": {
+      "theorem": "QtaimProofs.Open.dirac_regional_lagrangian_zero",
+      "state": "approved",
+      "by": "maintainer (Eric Brown)",
+      "date": "2026-12-12",
+      "toolchain": "leanprover/lean4:v4.36.0",
+      "mathlib": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+      "note": "Maintainer, 2026-12-11: \"approve all\" (the theorems the site cites, listed in the session, marked as headlines 19 to 64 under standard 1.5), and 2026-12-12: \"approve the lean\". Since the list was shown, its words changed at most in spelling and in dropping the prefix \"Supporting:\". Recorded on the maintainer's instruction by the AI agent session."
+    },
+    "27196b1f49d31c9d96d9c222f134d309e9747a8833c671cc3947e3f5851ec9ac": {
+      "theorem": "QtaimProofs.Select.Selector.additivity",
+      "state": "approved",
+      "by": "maintainer (Eric Brown)",
+      "date": "2026-12-12",
+      "toolchain": "leanprover/lean4:v4.36.0",
+      "mathlib": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+      "note": "Maintainer, 2026-12-11: \"approve all\" (the theorems the site cites, listed in the session, marked as headlines 19 to 64 under standard 1.5), and 2026-12-12: \"approve the lean\". Since the list was shown, its words changed at most in spelling and in dropping the prefix \"Supporting:\". Recorded on the maintainer's instruction by the AI agent session."
+    },
+    "82aecd2947ea029a204b6635c32280efe08e4b600ce3561a84196d4b48897859": {
+      "theorem": "QtaimProofs.Select.contDiff_j0",
+      "state": "approved",
+      "by": "maintainer (Eric Brown)",
+      "date": "2026-12-12",
+      "toolchain": "leanprover/lean4:v4.36.0",
+      "mathlib": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+      "note": "Maintainer, 2026-12-11: \"approve all\" (the theorems the site cites, listed in the session, marked as headlines 19 to 64 under standard 1.5), and 2026-12-12: \"approve the lean\". Its own assumes and not lines were added on 2026-12-11 and 2026-12-12 and reviewed by Codex (two rounds) and the Wolfram AI (gpt-5.4); the maintainer approved them with \"approve the lean\" without reading each line. Recorded on the maintainer's instruction by the AI agent session."
+    },
+    "31dd4666905c3cf5af5defdeb4628faac943bb9bfd70eb4fff911993724a6da3": {
+      "theorem": "QtaimProofs.Select.zero_flux_limit",
+      "state": "approved",
+      "by": "maintainer (Eric Brown)",
+      "date": "2026-12-12",
+      "toolchain": "leanprover/lean4:v4.36.0",
+      "mathlib": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+      "note": "Maintainer, 2026-12-11: \"approve all\" (the theorems the site cites, listed in the session, marked as headlines 19 to 64 under standard 1.5), and 2026-12-12: \"approve the lean\". Since the list was shown, its words changed at most in spelling and in dropping the prefix \"Supporting:\". Recorded on the maintainer's instruction by the AI agent session."
+    },
+    "72a1c4be1baa3d38668c24d7c54ff54489be924422644a8575b394e251b7b06d": {
+      "theorem": "QtaimProofs.Select.zero_flux_limit_moving",
+      "state": "approved",
+      "by": "maintainer (Eric Brown)",
+      "date": "2026-12-12",
+      "toolchain": "leanprover/lean4:v4.36.0",
+      "mathlib": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+      "note": "Maintainer, 2026-12-11: \"approve all\" (the theorems the site cites, listed in the session, marked as headlines 19 to 64 under standard 1.5), and 2026-12-12: \"approve the lean\". Since the list was shown, its words changed at most in spelling and in dropping the prefix \"Supporting:\". Recorded on the maintainer's instruction by the AI agent session."
+    },
+    "d258f682f06b2195fb13c84509c7d747a571bf39821289ffec801a87face358f": {
+      "theorem": "QtaimProofs.adjointOp_diracBar",
+      "state": "approved",
+      "by": "maintainer (Eric Brown)",
+      "date": "2026-12-12",
+      "toolchain": "leanprover/lean4:v4.36.0",
+      "mathlib": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+      "note": "Maintainer, 2026-12-11: \"approve all\" (the theorems the site cites, listed in the session, marked as headlines 19 to 64 under standard 1.5), and 2026-12-12: \"approve the lean\". Its own assumes and not lines were added on 2026-12-11 and 2026-12-12 and reviewed by Codex (two rounds) and the Wolfram AI (gpt-5.4); the maintainer approved them with \"approve the lean\" without reading each line. Recorded on the maintainer's instruction by the AI agent session."
+    },
+    "89840489313fbf890c7a0578ebc4498e301cc9b5a76e863577c34aced21aaa4e": {
+      "theorem": "QtaimProofs.diracLagrangian_eq_half",
+      "state": "approved",
+      "by": "maintainer (Eric Brown)",
+      "date": "2026-12-12",
+      "toolchain": "leanprover/lean4:v4.36.0",
+      "mathlib": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+      "note": "Maintainer, 2026-12-11: \"approve all\" (the theorems the site cites, listed in the session, marked as headlines 19 to 64 under standard 1.5), and 2026-12-12: \"approve the lean\". Its own assumes and not lines were added on 2026-12-11 and 2026-12-12 and reviewed by Codex (two rounds) and the Wolfram AI (gpt-5.4); the maintainer approved them with \"approve the lean\" without reading each line. Recorded on the maintainer's instruction by the AI agent session."
+    },
+    "04c5599953ca9dbf296337eaec8148a1b74021382181ebd0463cc1afe575899f": {
+      "theorem": "QtaimProofs.diracLagrangian_eq_zero",
+      "state": "approved",
+      "by": "maintainer (Eric Brown)",
+      "date": "2026-12-12",
+      "toolchain": "leanprover/lean4:v4.36.0",
+      "mathlib": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+      "note": "Maintainer, 2026-12-11: \"approve all\" (the theorems the site cites, listed in the session, marked as headlines 19 to 64 under standard 1.5), and 2026-12-12: \"approve the lean\". Its own assumes and not lines were added on 2026-12-11 and 2026-12-12 and reviewed by Codex (two rounds) and the Wolfram AI (gpt-5.4); the maintainer approved them with \"approve the lean\" without reading each line. Recorded on the maintainer's instruction by the AI agent session."
+    },
+    "e3040ecbf3bddc73fc9f2fa6d5ee6a7926b4db23ec752c95c4758afc850434d1": {
+      "theorem": "QtaimProofs.diracLagrangian_eq_zero_of_dirac",
+      "state": "approved",
+      "by": "maintainer (Eric Brown)",
+      "date": "2026-12-12",
+      "toolchain": "leanprover/lean4:v4.36.0",
+      "mathlib": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+      "note": "Maintainer, 2026-12-11: \"approve all\" (the theorems the site cites, listed in the session, marked as headlines 19 to 64 under standard 1.5), and 2026-12-12: \"approve the lean\". Since the list was shown, its words changed at most in spelling and in dropping the prefix \"Supporting:\". Recorded on the maintainer's instruction by the AI agent session."
+    },
+    "8e4dd4505c4ef232314c7b0c599669bd27b5af6629190d87b29234dc8d7d96d1": {
+      "theorem": "QtaimProofs.integral_kineticK_eq_integral_kineticG",
+      "state": "approved",
+      "by": "maintainer (Eric Brown)",
+      "date": "2026-12-12",
+      "toolchain": "leanprover/lean4:v4.36.0",
+      "mathlib": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+      "note": "Maintainer, 2026-12-11: \"approve all\" (the theorems the site cites, listed in the session, marked as headlines 19 to 64 under standard 1.5), and 2026-12-12: \"approve the lean\". Its own assumes and not lines were added on 2026-12-11 and 2026-12-12 and reviewed by Codex (two rounds) and the Wolfram AI (gpt-5.4); the maintainer approved them with \"approve the lean\" without reading each line. Recorded on the maintainer's instruction by the AI agent session."
+    },
+    "0286c611f953dc99ec8e968dee99326a73ef4a57a7f9911c0a4e2e461f46ee7f": {
+      "theorem": "QtaimProofs.integral_lap_eq_flux",
+      "state": "approved",
+      "by": "maintainer (Eric Brown)",
+      "date": "2026-12-12",
+      "toolchain": "leanprover/lean4:v4.36.0",
+      "mathlib": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+      "note": "Maintainer, 2026-12-11: \"approve all\" (the theorems the site cites, listed in the session, marked as headlines 19 to 64 under standard 1.5), and 2026-12-12: \"approve the lean\". Its own assumes and not lines were added on 2026-12-11 and 2026-12-12 and reviewed by Codex (two rounds) and the Wolfram AI (gpt-5.4); the maintainer approved them with \"approve the lean\" without reading each line. Recorded on the maintainer's instruction by the AI agent session."
+    },
+    "4df9c6186b224cee629009baf4ac53b725f1d90c9526682551063a1e137d98eb": {
+      "theorem": "QtaimProofs.integral_lap_eq_zero",
+      "state": "approved",
+      "by": "maintainer (Eric Brown)",
+      "date": "2026-12-12",
+      "toolchain": "leanprover/lean4:v4.36.0",
+      "mathlib": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+      "note": "Maintainer, 2026-12-11: \"approve all\" (the theorems the site cites, listed in the session, marked as headlines 19 to 64 under standard 1.5), and 2026-12-12: \"approve the lean\". Since the list was shown, its words changed at most in spelling and in dropping the prefix \"Supporting:\". Recorded on the maintainer's instruction by the AI agent session."
+    },
+    "df909aeb529d9416711157224b8949d4d62f29fa0b786489db3a381784410d9f": {
+      "theorem": "QtaimProofs.kineticK_sub_kineticG",
+      "state": "approved",
+      "by": "maintainer (Eric Brown)",
+      "date": "2026-12-12",
+      "toolchain": "leanprover/lean4:v4.36.0",
+      "mathlib": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+      "note": "Maintainer, 2026-12-11: \"approve all\" (the theorems the site cites, listed in the session, marked as headlines 19 to 64 under standard 1.5), and 2026-12-12: \"approve the lean\". Since the list was shown, its words changed at most in spelling and in dropping the prefix \"Supporting:\". Recorded on the maintainer's instruction by the AI agent session."
+    },
+    "bd7f5c8ca2e1a258c340f8cf3cf694e7700a5bff423f5d91bde784f94836436e": {
+      "theorem": "QtaimProofs.kinetic_identity_one_orbital",
+      "state": "approved",
+      "by": "maintainer (Eric Brown)",
+      "date": "2026-12-12",
+      "toolchain": "leanprover/lean4:v4.36.0",
+      "mathlib": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+      "note": "Maintainer, 2026-12-11: \"approve all\" (the theorems the site cites, listed in the session, marked as headlines 19 to 64 under standard 1.5), and 2026-12-12: \"approve the lean\". Its own assumes and not lines were added on 2026-12-11 and 2026-12-12 and reviewed by Codex (two rounds) and the Wolfram AI (gpt-5.4); the maintainer approved them with \"approve the lean\" without reading each line. Recorded on the maintainer's instruction by the AI agent session."
+    },
+    "8d4aac2a689c64ba0705741388721ac666befa11f1e4398b70b28e22a6560c19": {
+      "theorem": "QtaimProofs.lap_eq_laplacian",
+      "state": "approved",
+      "by": "maintainer (Eric Brown)",
+      "date": "2026-12-12",
+      "toolchain": "leanprover/lean4:v4.36.0",
+      "mathlib": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+      "note": "Maintainer, 2026-12-11: \"approve all\" (the theorems the site cites, listed in the session, marked as headlines 19 to 64 under standard 1.5), and 2026-12-12: \"approve the lean\". Its own assumes and not lines were added on 2026-12-11 and 2026-12-12 and reviewed by Codex (two rounds) and the Wolfram AI (gpt-5.4); the maintainer approved them with \"approve the lean\" without reading each line. Recorded on the maintainer's instruction by the AI agent session."
+    },
+    "05829e72c7690f645fcbde414a6440467e958884f16ddf5871e71503f4a910bc": {
+      "theorem": "QtaimProofs.laplacian_sq",
+      "state": "approved",
+      "by": "maintainer (Eric Brown)",
+      "date": "2026-12-12",
+      "toolchain": "leanprover/lean4:v4.36.0",
+      "mathlib": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+      "note": "Maintainer, 2026-12-11: \"approve all\" (the theorems the site cites, listed in the session, marked as headlines 19 to 64 under standard 1.5), and 2026-12-12: \"approve the lean\". Its own assumes and not lines were added on 2026-12-11 and 2026-12-12 and reviewed by Codex (two rounds) and the Wolfram AI (gpt-5.4); the maintainer approved them with \"approve the lean\" without reading each line. Recorded on the maintainer's instruction by the AI agent session."
+    },
+    "6f01b637631cc2507e3ab75b3b2bc4bb71c0e6a9fc8ab00e39a9b62a08ca1f45": {
+      "theorem": "QtaimProofs.rank_eq_numPos_add_numNeg",
+      "state": "approved",
+      "by": "maintainer (Eric Brown)",
+      "date": "2026-12-12",
+      "toolchain": "leanprover/lean4:v4.36.0",
+      "mathlib": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+      "note": "Maintainer, 2026-12-11: \"approve all\" (the theorems the site cites, listed in the session, marked as headlines 19 to 64 under standard 1.5), and 2026-12-12: \"approve the lean\". Since the list was shown, its words changed at most in spelling and in dropping the prefix \"Supporting:\". Recorded on the maintainer's instruction by the AI agent session."
+    },
+    "3aa82d812c2cf4b50ffb38dc09786a2e8c4913ea7211e732ea0d47bfd2c5a922": {
+      "theorem": "QtaimProofs.sigNeg_eq_numNeg",
+      "state": "approved",
+      "by": "maintainer (Eric Brown)",
+      "date": "2026-12-12",
+      "toolchain": "leanprover/lean4:v4.36.0",
+      "mathlib": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+      "note": "Maintainer, 2026-12-11: \"approve all\" (the theorems the site cites, listed in the session, marked as headlines 19 to 64 under standard 1.5), and 2026-12-12: \"approve the lean\". Its own assumes and not lines were added on 2026-12-11 and 2026-12-12 and reviewed by Codex (two rounds) and the Wolfram AI (gpt-5.4); the maintainer approved them with \"approve the lean\" without reading each line. Recorded on the maintainer's instruction by the AI agent session."
+    },
+    "b488959bad7901706a80c5d0967c325d218b81efb071ef4e61b10b2d52815f04": {
+      "theorem": "QtaimProofs.sigPos_eq_numPos",
+      "state": "approved",
+      "by": "maintainer (Eric Brown)",
+      "date": "2026-12-12",
+      "toolchain": "leanprover/lean4:v4.36.0",
+      "mathlib": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+      "note": "Maintainer, 2026-12-11: \"approve all\" (the theorems the site cites, listed in the session, marked as headlines 19 to 64 under standard 1.5), and 2026-12-12: \"approve the lean\". Its own assumes and not lines were added on 2026-12-11 and 2026-12-12 and reviewed by Codex (two rounds) and the Wolfram AI (gpt-5.4); the maintainer approved them with \"approve the lean\" without reading each line. Recorded on the maintainer's instruction by the AI agent session."
+    },
+    "8e8e39b60e52d597533df7b5f04816c7e97ce09b6e43f814131ea2e9ade67c29": {
+      "theorem": "QtaimProofs.type_invariant_under_congruence",
+      "state": "approved",
+      "by": "maintainer (Eric Brown)",
+      "date": "2026-12-12",
+      "toolchain": "leanprover/lean4:v4.36.0",
+      "mathlib": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+      "note": "Maintainer, 2026-12-11: \"approve all\" (the theorems the site cites, listed in the session, marked as headlines 19 to 64 under standard 1.5), and 2026-12-12: \"approve the lean\". Since the list was shown, its words changed at most in spelling and in dropping the prefix \"Supporting:\". Recorded on the maintainer's instruction by the AI agent session."
+    },
+    "5dc3a39ae832c192bc58ca0b40260812174adf10f83cc9f92da8ada2a4d131e0": {
+      "theorem": "QtaimProofs.SurfaceLaw.covariant_parallel",
+      "state": "approved",
+      "by": "maintainer (Eric Brown)",
+      "date": "2026-12-12",
+      "toolchain": "leanprover/lean4:v4.36.0",
+      "mathlib": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+      "note": "Maintainer, 2026-12-12: \"approve the lean\", after the session presented the surface law's first part: the approval sheet (build/research/surface-law-part1-approval-2026-12-11.md) with the words corrected after review by the Wolfram AI and Codex, and the definition Covariant on which it rests; the weaker-hypothesis options were reported and not adopted. Recorded on the maintainer's instruction by the AI agent session."
+    },
+    "f18755b053370cc9945d9762870e9fc3ccd748acc7830303b52f07d42589405b": {
+      "theorem": "QtaimProofs.SurfaceLaw.covariant_factor_radial",
+      "state": "approved",
+      "by": "maintainer (Eric Brown)",
+      "date": "2026-12-12",
+      "toolchain": "leanprover/lean4:v4.36.0",
+      "mathlib": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+      "note": "Maintainer, 2026-12-12: \"approve the lean\", after the session presented the surface law's first part: the approval sheet (build/research/surface-law-part1-approval-2026-12-11.md) with the words corrected after review by the Wolfram AI and Codex, and the definition Covariant on which it rests; the weaker-hypothesis options were reported and not adopted. Recorded on the maintainer's instruction by the AI agent session."
+    },
+    "19194f44bb527b91801b67a36eda367986463a8d986de1b60bfc079b4ac9bd4b": {
+      "theorem": "QtaimProofs.SurfaceLaw.surface_law",
+      "state": "approved",
+      "by": "maintainer (Eric Brown)",
+      "date": "2026-12-12",
+      "toolchain": "leanprover/lean4:v4.36.0",
+      "mathlib": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+      "note": "Maintainer, 2026-12-12: \"approve the lean\", after the session presented surface_law with the definitions it rests on (SurfaceCondition, Determining, IsAtom, IsAdmissible, TameDensity, peaks, basin) and its differences from the consultation's answer (peaks rather than strict maxima, width-one Gaussians, one-directional existence). Reviewed by the Wolfram AI (gpt-5.4) and by Codex in two rounds; Codex's exhaustive pass did not finish (quota). Recorded on the maintainer's instruction by the AI agent session."
+    },
+    "8a9d7d302fb2ad63bec57ade1aad13850f7ecaacad37a4e4d1b241ca19ae4e19": {
+      "theorem": "QtaimProofs.dirac_current_conserved",
+      "state": "approved",
+      "by": "maintainer (Eric Brown)",
+      "date": "2026-12-12",
+      "toolchain": "leanprover/lean4:v4.36.0",
+      "mathlib": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+      "note": "Maintainer in chat, 2026-12-12: \"approve lean. i have checked them with Gemini Carbon 4\"."
+    },
+    "9a888b3115f2d18382fca02b937d863b16b58aca19f17f11131d7f96d5e29ca0": {
+      "theorem": "QtaimProofs.Gordon.gordon_pointwise",
+      "state": "approved",
+      "by": "maintainer (Eric Brown)",
+      "date": "2026-12-12",
+      "toolchain": "leanprover/lean4:v4.36.0",
+      "mathlib": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+      "note": "Maintainer in chat, 2026-12-12: \"approve lean. i have checked them with Gemini Carbon 4\"."
+    },
+    "298f7c9a86de784d8027c4ad7d5b9a2b566057eb1c43abc2332a5d438d0b5e98": {
+      "theorem": "QtaimProofs.Core.local_ehrenfest",
+      "state": "approved",
+      "by": "maintainer (Eric Brown)",
+      "date": "2026-12-12",
+      "toolchain": "leanprover/lean4:v4.36.0",
+      "mathlib": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+      "note": "Maintainer in chat, 2026-12-12: \"approve lean. i have checked them with Gemini Carbon 4\"."
+    },
+    "1b815bba1d22372c91c41a4ad60bd6b9964ce72c14a353d9fc5299b4f07931ac": {
+      "theorem": "QtaimProofs.Core.local_virial",
+      "state": "approved",
+      "by": "maintainer (Eric Brown)",
+      "date": "2026-12-12",
+      "toolchain": "leanprover/lean4:v4.36.0",
+      "mathlib": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+      "note": "Maintainer in chat, 2026-12-12: \"approve lean. i have checked them with Gemini Carbon 4\"."
+    },
+    "280768fadffdabd4203ad3a6a47e508e78bf34a1879cc3f7a21d66d123169e40": {
+      "theorem": "QtaimProofs.Core.box_ehrenfest",
+      "state": "approved",
+      "by": "maintainer (Eric Brown)",
+      "date": "2026-12-12",
+      "toolchain": "leanprover/lean4:v4.36.0",
+      "mathlib": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+      "note": "Maintainer in chat, 2026-12-12: \"approve lean. i have checked them with Gemini Carbon 4\"."
+    },
+    "641d7f1c56aae47d66ec55f5b3771f6c4592997fd40156e6d5f4fc431ea1fb16": {
+      "theorem": "QtaimProofs.Cusps.point_box_virial",
+      "state": "approved",
+      "by": "maintainer (Eric Brown)",
+      "date": "2026-12-12",
+      "toolchain": "leanprover/lean4:v4.36.0",
+      "mathlib": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+      "note": "Maintainer in chat, 2026-12-12: \"approve lean. i have checked them with Gemini Carbon 4\"."
+    },
+    "4edb1d0d250b3cf23ccbba28a9a2640b12fdbe1e1355b556f2388d10120182fe": {
+      "theorem": "QtaimProofs.Maxwell.force_balance_box",
+      "state": "approved",
+      "by": "maintainer (Eric Brown)",
+      "date": "2026-12-12",
+      "toolchain": "leanprover/lean4:v4.36.0",
+      "mathlib": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+      "note": "Maintainer in chat, 2026-12-12: \"approve lean. i have checked them with Gemini Carbon 4\"."
+    },
+    "2dbcd3ffb0ca876c7e2242de8551a0bb02565634483fc49a652cfa3b3a0a2a5b": {
+      "theorem": "QtaimProofs.Maxwell.poynting_box",
+      "state": "approved",
+      "by": "maintainer (Eric Brown)",
+      "date": "2026-12-12",
+      "toolchain": "leanprover/lean4:v4.36.0",
+      "mathlib": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+      "note": "Maintainer in chat, 2026-12-12: \"approve lean. i have checked them with Gemini Carbon 4\"."
+    },
+    "b5337f127e1c45d84e8a9d52ccafc30df2e59153dc31bf1b88e77bdd4ff9022e": {
+      "theorem": "QtaimProofs.Bridge.zero_flux_limit_moving",
+      "state": "approved",
+      "by": "maintainer (Eric Brown)",
+      "date": "2026-12-12",
+      "toolchain": "leanprover/lean4:v4.36.0",
+      "mathlib": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+      "note": "Maintainer in chat, 2026-12-12: \"approve lean. i have checked them with Gemini Carbon 4\"."
+    },
+    "c0dedf125e8e0a65ed408930aa3a378277fb42327b6807c7772e71c1f5d56808": {
+      "theorem": "QtaimProofs.Bridge.decayingState_locally_uniform",
+      "state": "approved",
+      "by": "maintainer (Eric Brown)",
+      "date": "2026-12-12",
+      "toolchain": "leanprover/lean4:v4.36.0",
+      "mathlib": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+      "note": "Maintainer in chat, 2026-12-12: \"approve lean. i have checked them with Gemini Carbon 4\"."
+    },
+    "7cef01ed046b6eaa917706e81e0610b7be2faa0be3243cb3d606b70dee037e40": {
+      "theorem": "QtaimProofs.FirstPrinciples.positivity_forces_gradient_representative_nd",
+      "state": "approved",
+      "by": "maintainer (Eric Brown)",
+      "date": "2026-12-12",
+      "toolchain": "leanprover/lean4:v4.36.0",
+      "mathlib": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+      "note": "Maintainer in chat, 2026-12-12: \"approve lean. i have checked them with Gemini Carbon 4\"."
+    },
+    "e0e96bad40cfda88e349816cd7defc69529b0640ef0b4ba569dbf1065c495187": {
+      "theorem": "QtaimProofs.FirstPrinciples.positivity_forces_gradient_representative",
+      "state": "approved",
+      "by": "maintainer (Eric Brown)",
+      "date": "2026-12-12",
+      "toolchain": "leanprover/lean4:v4.36.0",
+      "mathlib": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+      "note": "Maintainer in chat, 2026-12-12: \"approve lean. i have checked them with Gemini Carbon 4\"."
+    },
+    "fbd2218efbf8651963437aeeb892a9254303f0990efa66d0881e45923fcd7a9c": {
+      "theorem": "QtaimProofs.FirstPrinciples.family_values",
+      "state": "approved",
+      "by": "maintainer (Eric Brown)",
+      "date": "2026-12-12",
+      "toolchain": "leanprover/lean4:v4.36.0",
+      "mathlib": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+      "note": "Maintainer in chat, 2026-12-12: \"approve lean. i have checked them with Gemini Carbon 4\"."
+    },
+    "0cd6300bcdb13ef4f0e2de3244184bf6f68a6d05375aa5f120f2a5ca64922f2d": {
+      "theorem": "QtaimProofs.FirstPrinciples.testState_lap",
+      "state": "approved",
+      "by": "maintainer (Eric Brown)",
+      "date": "2026-12-12",
+      "toolchain": "leanprover/lean4:v4.36.0",
+      "mathlib": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+      "note": "Maintainer in chat, 2026-12-12: \"approve lean. i have checked them with Gemini Carbon 4\"."
+    },
+    "e520d492fab2fdfa3e2d17c3e9865451e4b277a6be4d51d2400b8e97bd3397f2": {
+      "theorem": "QtaimProofs.FirstPrinciples.scaling_channel",
+      "state": "approved",
+      "by": "maintainer (Eric Brown)",
+      "date": "2026-12-12",
+      "toolchain": "leanprover/lean4:v4.36.0",
+      "mathlib": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+      "note": "Maintainer in chat, 2026-12-12: \"approve lean. i have checked them with Gemini Carbon 4\"."
+    },
+    "ef9bf94925b833fcbf7a76a30f32a30b99477aadaac59c3e05412bb631902849": {
+      "theorem": "QtaimProofs.FirstPrinciples.phase_channel",
+      "state": "approved",
+      "by": "maintainer (Eric Brown)",
+      "date": "2026-12-12",
+      "toolchain": "leanprover/lean4:v4.36.0",
+      "mathlib": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+      "note": "Maintainer in chat, 2026-12-12: \"approve lean. i have checked them with Gemini Carbon 4\"."
+    },
+    "7659392c7b2d0776a9cafe6e1415857e6549a5f682005098ccc104f252e2cc1e": {
+      "theorem": "QtaimProofs.FirstPrinciples.hasDerivAt_normSq",
+      "state": "approved",
+      "by": "maintainer (Eric Brown)",
+      "date": "2026-12-12",
+      "toolchain": "leanprover/lean4:v4.36.0",
+      "mathlib": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+      "note": "Maintainer in chat, 2026-12-12: \"approve lean. i have checked them with Gemini Carbon 4\"."
+    },
+    "df6002001f1b935fc30622bd3db4b5027a9316f2938d9bc623badce8a9d6518d": {
+      "theorem": "QtaimProofs.FirstPrinciples.scaling_flux_vanishes_iff",
+      "state": "approved",
+      "by": "maintainer (Eric Brown)",
+      "date": "2026-12-12",
+      "toolchain": "leanprover/lean4:v4.36.0",
+      "mathlib": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+      "note": "Maintainer in chat, 2026-12-12: \"approve lean. i have checked them with Gemini Carbon 4\"."
+    },
+    "9602a6505fe9720ee1946633791a4d47af4db74390324cf87df9026757b38cda": {
+      "theorem": "QtaimProofs.FirstPrinciples.nodal_example",
+      "state": "approved",
+      "by": "maintainer (Eric Brown)",
+      "date": "2026-12-12",
+      "toolchain": "leanprover/lean4:v4.36.0",
+      "mathlib": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+      "note": "Maintainer in chat, 2026-12-12: \"approve lean. i have checked them with Gemini Carbon 4\"."
+    },
+    "b5675d8b6ebc5bfcab58a6e48278566d785648e7fc3999fb4330fbcd94c9b34e": {
+      "theorem": "QtaimProofs.SurfaceLaw.covariant_at_zero",
+      "state": "approved",
+      "by": "maintainer (Eric Brown)",
+      "date": "2026-12-12",
+      "toolchain": "leanprover/lean4:v4.36.0",
+      "mathlib": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+      "note": "Maintainer in chat, 2026-12-12: \"approve lean. i have checked them with Gemini Carbon 4\"."
+    },
+    "3ef25dcf8ef0a9c127a8d31a6e76346913926bdc7c29909372b63f84391415fa": {
+      "theorem": "QtaimProofs.SurfaceLaw.flux_iff_of_parallel",
+      "state": "approved",
+      "by": "maintainer (Eric Brown)",
+      "date": "2026-12-12",
+      "toolchain": "leanprover/lean4:v4.36.0",
+      "mathlib": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+      "note": "Maintainer in chat, 2026-12-12: \"approve lean. i have checked them with Gemini Carbon 4\"."
+    },
+    "b0b7cf1f1b52183a530fd08c2c8ece804ad684f2d9ac8b1d48506cc4c2d522c1": {
+      "theorem": "QtaimProofs.SelectorUniqueness.zeroFlux_iff_J0",
+      "state": "approved",
+      "by": "maintainer (Eric Brown)",
+      "date": "2026-12-12",
+      "toolchain": "leanprover/lean4:v4.36.0",
+      "mathlib": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+      "note": "Maintainer in chat, 2026-12-12: \"approve lean. i have checked them with Gemini Carbon 4\"."
+    },
+    "1e5dd56b3397772b07189d67e5f7da923ccb341e99badcff3a2ee3b12169d226": {
+      "theorem": "QtaimProofs.SelectorUniqueness.isotropic_vector_eq_zero",
+      "state": "approved",
+      "by": "maintainer (Eric Brown)",
+      "date": "2026-12-12",
+      "toolchain": "leanprover/lean4:v4.36.0",
+      "mathlib": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+      "note": "Maintainer in chat, 2026-12-12: \"approve lean. i have checked them with Gemini Carbon 4\"."
+    },
+    "af8c9134f2e5093e0f5a71fec4a2c5f6c73251429171b5e0b2ae310e3615729b": {
+      "theorem": "QtaimProofs.SurfaceLaw.CovariantCondition.exists_factor_angle",
+      "state": "approved",
+      "by": "maintainer (Eric Brown)",
+      "date": "2026-12-12",
+      "toolchain": "leanprover/lean4:v4.36.0",
+      "mathlib": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+      "note": "Maintainer in chat, 2026-12-12: \"approve lean. i have checked them with Gemini Carbon 4\"."
+    },
+    "35ad019d64f9ffd21083450dee8b888c1bf562205445b4a2319370b1022fa5e7": {
+      "theorem": "QtaimProofs.SurfaceLaw.exists_two_regions_of_angle",
+      "state": "approved",
+      "by": "maintainer (Eric Brown)",
+      "date": "2026-12-12",
+      "toolchain": "leanprover/lean4:v4.36.0",
+      "mathlib": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+      "note": "Maintainer in chat, 2026-12-12: \"approve lean. i have checked them with Gemini Carbon 4\"."
+    },
+    "0f7f9f4e6abd1fefcfc536ead728a8445bdc656ec4e4291745825db466179651": {
+      "theorem": "QtaimProofs.SurfaceLaw.volume_basin_eq_zero",
+      "state": "approved",
+      "by": "maintainer (Eric Brown)",
+      "date": "2026-12-12",
+      "toolchain": "leanprover/lean4:v4.36.0",
+      "mathlib": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+      "note": "Maintainer in chat, 2026-12-12: \"approve lean. i have checked them with Gemini Carbon 4\"."
+    },
+    "9ae5dfe2a712e4d58688106b8a4b1d29ac64b10947e4220ed73f528b2c39ee22": {
+      "theorem": "QtaimProofs.SurfaceLaw.not_partition_of_stationary_current",
+      "state": "approved",
+      "by": "maintainer (Eric Brown)",
+      "date": "2026-12-12",
+      "toolchain": "leanprover/lean4:v4.36.0",
+      "mathlib": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+      "note": "Maintainer in chat, 2026-12-12: \"approve lean. i have checked them with Gemini Carbon 4\"."
+    },
+    "5e13411fcd18bc19b6d2307f64c610b6c39a28eedd8abf3aebc0abc0c90078ad": {
+      "theorem": "QtaimProofs.BasinInt.Invariant.fderiv_boundary_eq_zero",
+      "state": "approved",
+      "by": "maintainer (Eric Brown)",
+      "date": "2026-12-12",
+      "toolchain": "leanprover/lean4:v4.36.0",
+      "mathlib": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+      "note": "Maintainer in chat, 2026-12-12: \"approve lean. i have checked them with Gemini Carbon 4\"."
+    },
+    "e310b598ecf28b1c5c50d2ff2c93d1f729d19e5b35f98835ce0bc8a1f4ef3236": {
+      "theorem": "QtaimProofs.BasinInt.basin_boundary_gradient_flux_zero",
+      "state": "approved",
+      "by": "maintainer (Eric Brown)",
+      "date": "2026-12-12",
+      "toolchain": "leanprover/lean4:v4.36.0",
+      "mathlib": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+      "note": "Maintainer in chat, 2026-12-12: \"approve lean. i have checked them with Gemini Carbon 4\"."
+    },
+    "0efe2ad3d1c32e6097050c8edabdfacf7de4b3775121d18e5f9312635672f54b": {
+      "theorem": "QtaimProofs.BasinInt.j0_basin_boundary_flux_zero",
+      "state": "approved",
+      "by": "maintainer (Eric Brown)",
+      "date": "2026-12-12",
+      "toolchain": "leanprover/lean4:v4.36.0",
+      "mathlib": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+      "note": "Maintainer in chat, 2026-12-12: \"approve lean. i have checked them with Gemini Carbon 4\"."
+    },
+    "036482c4d8c9f50ca87c10e692b9ca40194244fbef45a5ed1c9c70ca73359ae8": {
+      "theorem": "QtaimProofs.Cusps.atom_partition",
+      "state": "approved",
+      "by": "maintainer (Eric Brown)",
+      "date": "2026-12-12",
+      "toolchain": "leanprover/lean4:v4.36.0",
+      "mathlib": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+      "note": "Maintainer in chat, 2026-12-12: \"approve lean. i have checked them with Gemini Carbon 4\"."
+    },
+    "ad5bef1e54e66d45114c93f8a47750a539a0075001c962f7e5f74f1df4750a1d": {
+      "theorem": "QtaimProofs.OpenAtom.regional_action",
+      "state": "approved",
+      "by": "maintainer (Eric Brown)",
+      "date": "2026-12-12",
+      "toolchain": "leanprover/lean4:v4.36.0",
+      "mathlib": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+      "note": "Maintainer in chat, 2026-12-12: \"approve lean. i have checked them with Gemini Carbon 4\"."
+    },
+    "c3a95720577108f4c43538e367c3052c57ac508ce6fac315d15de41661bd4bdc": {
+      "theorem": "QtaimProofs.OpenAtom.regional_action_zero_of_zero_flux",
+      "state": "approved",
+      "by": "maintainer (Eric Brown)",
+      "date": "2026-12-12",
+      "toolchain": "leanprover/lean4:v4.36.0",
+      "mathlib": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+      "note": "Maintainer in chat, 2026-12-12: \"approve lean. i have checked them with Gemini Carbon 4\"."
+    },
+    "278168a8839fdfac72b726a45a31e4954aae2eb8b11427d97d1d783ddce68653": {
+      "theorem": "QtaimProofs.FirstPrinciples.yamabe_virial_agree",
+      "state": "approved",
+      "by": "maintainer (Eric Brown)",
+      "date": "2026-12-12",
+      "toolchain": "leanprover/lean4:v4.36.0",
+      "mathlib": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+      "note": "Maintainer in chat, 2026-12-12: \"approve lean. i have checked them with Gemini Carbon 4\"."
+    },
+    "a0ecbcbacb6be773bcfb4b89a3476b3e6a9c673de8eb99595e7f3944ae33bc16": {
+      "theorem": "QtaimProofs.SelectorUniqueness.critical_point_attractor_iff",
+      "state": "approved",
+      "by": "maintainer (Eric Brown)",
+      "date": "2026-12-12",
+      "toolchain": "leanprover/lean4:v4.36.0",
+      "mathlib": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+      "note": "Maintainer in chat, 2026-12-12: \"approve lean. i have checked them with Gemini Carbon 4\"."
+    },
+    "335c8119dc7267b1e83fc10d79270c051b03e7fd7d7d278b1503a705aa2277e1": {
+      "theorem": "QtaimProofs.SelectorUniqueness.critical_point_cage_iff",
+      "state": "approved",
+      "by": "maintainer (Eric Brown)",
+      "date": "2026-12-12",
+      "toolchain": "leanprover/lean4:v4.36.0",
+      "mathlib": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+      "note": "Maintainer in chat, 2026-12-12: \"approve lean. i have checked them with Gemini Carbon 4\"."
+    },
+    "ad1fc77cc498bee5df5335e58fa28d99cbd002991d44147c51095944dce09e28": {
+      "theorem": "QtaimProofs.Topo.alternating_count_of_inward",
+      "state": "approved",
+      "by": "maintainer (Eric Brown)",
+      "date": "2026-12-12",
+      "toolchain": "leanprover/lean4:v4.36.0",
+      "mathlib": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+      "note": "Maintainer in chat, 2026-12-12: \"approve lean. i have checked them with Gemini Carbon 4\"."
+    },
+    "7ad43f09fd629acfaad585e81668f1377efba18578b526cf31e8408bccbfcd9e": {
+      "theorem": "QtaimProofs.Topo.sum_sign_det_of_inward",
+      "state": "approved",
+      "by": "maintainer (Eric Brown)",
+      "date": "2026-12-12",
+      "toolchain": "leanprover/lean4:v4.36.0",
+      "mathlib": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+      "note": "Maintainer in chat, 2026-12-12: \"approve lean. i have checked them with Gemini Carbon 4\"."
+    },
+    "ee7d93821597e4296c7550589d200389861cd864a8ce1da92b18b7e7c5d5ec23": {
+      "theorem": "QtaimProofs.Topo.sum_sign_det_of_periodic",
+      "state": "approved",
+      "by": "maintainer (Eric Brown)",
+      "date": "2026-12-12",
+      "toolchain": "leanprover/lean4:v4.36.0",
+      "mathlib": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+      "note": "Maintainer in chat, 2026-12-12: \"approve lean. i have checked them with Gemini Carbon 4\"."
+    },
+    "b179cc97c6df8f6bda8bc912e8980eee0bc867d8a0c96e760816550e22b8bed1": {
+      "theorem": "QtaimProofs.Topo.sign_det_eq_neg_one_pow",
+      "state": "approved",
+      "by": "maintainer (Eric Brown)",
+      "date": "2026-12-12",
+      "toolchain": "leanprover/lean4:v4.36.0",
+      "mathlib": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+      "note": "Maintainer in chat, 2026-12-12: \"approve lean. i have checked them with Gemini Carbon 4\"."
+    },
+    "6f64afc3b482529354631c9c1ece098f68c9ecf72d5b50ff9f7846dd1968a53c": {
+      "theorem": "QtaimProofs.SelectorUniqueness.dirac_amplitude_boundary_term_vanishes",
+      "state": "approved",
+      "by": "maintainer (Eric Brown)",
+      "date": "2026-12-12",
+      "toolchain": "leanprover/lean4:v4.36.0",
+      "mathlib": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+      "note": "Maintainer in chat, 2026-12-12: \"approve lean. i have checked them with Gemini Carbon 4\"."
+    },
+    "70c6b106e4038a30bd6371203e525bea92a0fac8c2c06331e82c062ac2affbb1": {
+      "theorem": "QtaimProofs.SpacetimeSignature.inertiaPair4_card",
+      "state": "approved",
+      "by": "maintainer (Eric Brown)",
+      "date": "2026-12-12",
+      "toolchain": "leanprover/lean4:v4.36.0",
+      "mathlib": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+      "note": "Maintainer in chat, 2026-12-12: \"approve lean. i have checked them with Gemini Carbon 4\"."
+    },
+    "44e923617f71ee9d17e92538fc41e367b03d27d8a21c7160936760c21918f52e": {
+      "theorem": "QtaimProofs.SpacetimeSignature.properPair4_card",
+      "state": "approved",
+      "by": "maintainer (Eric Brown)",
+      "date": "2026-12-12",
+      "toolchain": "leanprover/lean4:v4.36.0",
+      "mathlib": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+      "note": "Maintainer in chat, 2026-12-12: \"approve lean. i have checked them with Gemini Carbon 4\"."
+    },
+    "8014bf268e491d4e87c78317534e9ab8f1caf0e371473e09574141202e73ca3a": {
+      "theorem": "QtaimProofs.SpacetimeSignature.matrixInertia_rankSignature",
+      "state": "approved",
+      "by": "maintainer (Eric Brown)",
+      "date": "2026-12-12",
+      "toolchain": "leanprover/lean4:v4.36.0",
+      "mathlib": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+      "note": "Maintainer in chat, 2026-12-12: \"approve lean. i have checked them with Gemini Carbon 4\"."
+    },
+    "4ccda4e608facf4c600f2d8a0b94c5e7ef41b0d3be4e61a8ebf96a591d58149c": {
+      "theorem": "QtaimProofs.FirstPrinciplesGaps.dirac_first_order_amplitude_cancels",
+      "state": "approved",
+      "by": "maintainer (Eric Brown)",
+      "date": "2026-12-12",
+      "toolchain": "leanprover/lean4:v4.36.0",
+      "mathlib": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+      "note": "Maintainer in chat, 2026-12-12: \"approve lean. i have checked them with Gemini Carbon 4\"."
+    },
+    "6c35b6d8a8502f8d1ca932b7416f44b5b790fff089896ad14447a19562c479ef": {
+      "theorem": "QtaimProofs.FirstPrinciplesGaps.closed_population_of_zero_flux",
+      "state": "approved",
+      "by": "maintainer (Eric Brown)",
+      "date": "2026-12-12",
+      "toolchain": "leanprover/lean4:v4.36.0",
+      "mathlib": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+      "note": "Maintainer in chat, 2026-12-12: \"approve lean. i have checked them with Gemini Carbon 4\"."
+    },
+    "e8906ec55bb40789cfc680da579697206a15aa1d0d8da3d54c2ca1e20e6fc070": {
+      "theorem": "QtaimProofs.FirstPrinciplesGaps.density_coincides_when_current_vanishes",
+      "state": "approved",
+      "by": "maintainer (Eric Brown)",
+      "date": "2026-12-12",
+      "toolchain": "leanprover/lean4:v4.36.0",
+      "mathlib": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+      "note": "Maintainer in chat, 2026-12-12: \"approve lean. i have checked them with Gemini Carbon 4\"."
+    },
+    "292e07c44f38e0f6b742f5c8d487a903d8f544c31980055cf9297ba38629bfd5": {
+      "theorem": "QtaimProofs.FirstPrinciplesGaps.mag_current_flux_eq_cap_diff",
+      "state": "approved",
+      "by": "maintainer (Eric Brown)",
+      "date": "2026-12-12",
+      "toolchain": "leanprover/lean4:v4.36.0",
+      "mathlib": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+      "note": "Maintainer in chat, 2026-12-12: \"approve lean. i have checked them with Gemini Carbon 4\"."
+    },
+    "b5e3a53177c1e4fbf286d67197875688e988c12d2d5b3bc594f4f0509ec9ad06": {
+      "theorem": "QtaimProofs.FirstPrinciplesGaps.maxwell_lagrangian_nonzero_of_nonnull",
+      "state": "approved",
+      "by": "maintainer (Eric Brown)",
+      "date": "2026-12-12",
+      "toolchain": "leanprover/lean4:v4.36.0",
+      "mathlib": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+      "note": "Maintainer in chat, 2026-12-12: \"approve lean. i have checked them with Gemini Carbon 4\"."
+    },
+    "5d80751a0a180e534020114888bfeb621946572449c6472b52bfc7be7ddfe1e9": {
+      "theorem": "QtaimProofs.FirstPrinciplesGaps.maxwell_stress_invariant_pos",
+      "state": "approved",
+      "by": "maintainer (Eric Brown)",
+      "date": "2026-12-12",
+      "toolchain": "leanprover/lean4:v4.36.0",
+      "mathlib": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+      "note": "Maintainer in chat, 2026-12-12: \"approve lean. i have checked them with Gemini Carbon 4\"."
+    },
+    "0b50956d900d6c08604fe08f34a5720e2655af0d252615ebf9f1d225dccf7f2f": {
+      "theorem": "QtaimProofs.FirstPrinciplesGaps.monotone_rescaling_same_zero_flux",
+      "state": "approved",
+      "by": "maintainer (Eric Brown)",
+      "date": "2026-12-12",
+      "toolchain": "leanprover/lean4:v4.36.0",
+      "mathlib": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+      "note": "Maintainer in chat, 2026-12-12: \"approve lean. i have checked them with Gemini Carbon 4\"."
+    },
+    "57ab99835345b51523815e0263a51e5b3f995afd79953dc09fb006838ca6e21f": {
+      "theorem": "QtaimProofs.FirstPrinciplesGaps.divergence_shift_vanishes_on_zero_flux",
+      "state": "approved",
+      "by": "maintainer (Eric Brown)",
+      "date": "2026-12-12",
+      "toolchain": "leanprover/lean4:v4.36.0",
+      "mathlib": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+      "note": "Maintainer in chat, 2026-12-12: \"approve lean. i have checked them with Gemini Carbon 4\"."
+    },
+    "018a753293de8f418f816e06621229651d30dcf7147b2af6bb9fe068afb00cd2": {
+      "theorem": "QtaimProofs.FirstPrinciplesGaps.on_shell_variation_reduces_to_boundary",
+      "state": "approved",
+      "by": "maintainer (Eric Brown)",
+      "date": "2026-12-12",
+      "toolchain": "leanprover/lean4:v4.36.0",
+      "mathlib": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+      "note": "Maintainer in chat, 2026-12-12: \"approve lean. i have checked them with Gemini Carbon 4\"."
+    },
+    "5b3b788c7be25d46290676bae65faabdf6b199f3b3a0e2766262ff850df73aec": {
+      "theorem": "QtaimProofs.FirstPrinciplesGaps.closed_region_invariant_under_flow",
+      "state": "approved",
+      "by": "maintainer (Eric Brown)",
+      "date": "2026-12-12",
+      "toolchain": "leanprover/lean4:v4.36.0",
+      "mathlib": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+      "note": "Maintainer in chat, 2026-12-12: \"approve lean. i have checked them with Gemini Carbon 4\"."
+    },
+    "b9df3f25fc9fd6e4c08d21e960c834eefd9a1c1449c01502fc89a4019c30cfe1": {
+      "theorem": "QtaimProofs.FirstPrinciplesGaps.slice_density_nonneg",
+      "state": "approved",
+      "by": "maintainer (Eric Brown)",
+      "date": "2026-12-12",
+      "toolchain": "leanprover/lean4:v4.36.0",
+      "mathlib": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+      "note": "Maintainer in chat, 2026-12-12: \"approve lean. i have checked them with Gemini Carbon 4\"."
+    },
+    "f8979e2bbb336445528d11510256945fdfa586a520318c5e29994ddfc7917288": {
+      "theorem": "QtaimProofs.FirstPrinciplesGaps.worldtube_slice_condition_reduces",
+      "state": "approved",
+      "by": "maintainer (Eric Brown)",
+      "date": "2026-12-12",
+      "toolchain": "leanprover/lean4:v4.36.0",
+      "mathlib": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+      "note": "Maintainer in chat, 2026-12-12: \"approve lean. i have checked them with Gemini Carbon 4\"."
+    },
+    "fa8e0cb6e91ed14f39c5f102c5a023c199fbb89b6aa6b8534cee72bcb005742c": {
+      "theorem": "QtaimProofs.FirstPrinciplesGaps.conditional_density_uniqueness",
+      "state": "approved",
+      "by": "maintainer (Eric Brown)",
+      "date": "2026-12-12",
+      "toolchain": "leanprover/lean4:v4.36.0",
+      "mathlib": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+      "note": "Maintainer in chat, 2026-12-12: conditional theorem + 4th postulate for FP-25, marked Yellow."
+    },
+    "cff29b73ba0ef229cad326d594a9ca059982516229c96efefae9bc432dd96c73": {
+      "theorem": "QtaimProofs.nonabelian_gauge_cancels",
+      "state": "approved",
+      "by": "maintainer (Eric Brown)",
+      "date": "2026-12-12",
+      "toolchain": "leanprover/lean4:v4.36.0",
+      "mathlib": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+      "note": "Maintainer in chat, 2026-12-12: Standard Model / non-Abelian K3 Lean theorems."
+    },
+    "b02bab2cb5b68cf68881c431c7851a5cc580ad62cd269fc29935b6ae4fdd3f6e": {
+      "theorem": "QtaimProofs.nonabelian_scaling_channel",
+      "state": "approved",
+      "by": "maintainer (Eric Brown)",
+      "date": "2026-12-12",
+      "toolchain": "leanprover/lean4:v4.36.0",
+      "mathlib": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+      "note": "Maintainer in chat, 2026-12-12: Standard Model / non-Abelian K3 Lean theorems."
+    },
+    "f42f588f453e3743cff77dd11de5329633571c9a85ccc71cbc02e46067ceb5d2": {
+      "theorem": "QtaimProofs.nonabelian_gauge_preserves_density",
+      "state": "approved",
+      "by": "maintainer (Eric Brown)",
+      "date": "2026-12-12",
+      "toolchain": "leanprover/lean4:v4.36.0",
+      "mathlib": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+      "note": "Maintainer in chat, 2026-12-12: Standard Model / non-Abelian K3 Lean theorems."
+    },
+    "18493380430b1f9f7967b577ac07bbd4c25a48a7e499721fdcf8179ac396b8b9": {
+      "theorem": "QtaimProofs.nonabelian_gauge_channel",
+      "state": "approved",
+      "by": "maintainer (Eric Brown)",
+      "date": "2026-12-12",
+      "toolchain": "leanprover/lean4:v4.36.0",
+      "mathlib": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+      "note": "Maintainer in chat, 2026-12-12: Standard Model / non-Abelian K3 Lean theorems."
+    },
+    "cf45214df4994d6b9c3d267fa3154d061df64aea203a5d4421591b0b719dee1b": {
+      "theorem": "QtaimProofs.pauli_pv_amplitude_cancels",
+      "state": "approved",
+      "by": "maintainer (Eric Brown)",
+      "date": "2026-12-12",
+      "toolchain": "leanprover/lean4:v4.36.0",
+      "mathlib": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+      "note": "Maintainer in chat, 2026-12-12: \"approve theorems here and also any in item 3 imports\"."
+    },
+    "57faa3b6d3a6961e508629c28a823cfdebac26e7d541898b46857c9ce4c78d65": {
+      "theorem": "QtaimProofs.chiral_proper_density_vanishes",
+      "state": "approved",
+      "by": "maintainer (Eric Brown)",
+      "date": "2026-12-12",
+      "toolchain": "leanprover/lean4:v4.36.0",
+      "mathlib": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+      "note": "Maintainer in chat, 2026-12-12: \"approve theorems here and also any in item 3 imports\"."
+    },
+    "5ec220a713718f37a3db54a7ac99905a14d25b72150db845ec81aadd79282a2c": {
+      "theorem": "QtaimProofs.ActionBasin.dirac_every_region_closed",
+      "state": "approved",
+      "by": "maintainer (Eric Brown)",
+      "date": "2026-12-27",
+      "toolchain": "leanprover/lean4:v4.36.0",
+      "mathlib": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+      "note": "Maintainer in chat, 2026-12-27: \"yes approve all five\". This is result 1 of the five shown."
+    },
+    "56a0ff07aa921666767f612fe18d05d1e3ba43ac95f729a87db10047c738f8f6": {
+      "theorem": "QtaimProofs.ActionSelection.dirac_claim_false",
+      "state": "approved",
+      "by": "maintainer (Eric Brown)",
+      "date": "2026-12-27",
+      "toolchain": "leanprover/lean4:v4.36.0",
+      "mathlib": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+      "note": "Maintainer in chat, 2026-12-27: \"yes approve all five\". This is result 2 of the five shown."
+    },
+    "66fbd38e0ee9dcf5563da296de62353056d068deb6e3d221892a2ece93896529": {
+      "theorem": "QtaimProofs.ActionSelection.dirac_all_variations_force_zero",
+      "state": "approved",
+      "by": "maintainer (Eric Brown)",
+      "date": "2026-12-27",
+      "toolchain": "leanprover/lean4:v4.36.0",
+      "mathlib": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+      "note": "Maintainer in chat, 2026-12-27: \"yes approve all five\". This is result 3 of the five shown."
+    },
+    "1a0ac26d50455689866a6070e99e0e82b42b6bf251e49f2f292c191f1ec52f3b": {
+      "theorem": "QtaimProofs.ActionSelection.schrodinger_representatives_disagree",
+      "state": "approved",
+      "by": "maintainer (Eric Brown)",
+      "date": "2026-12-27",
+      "toolchain": "leanprover/lean4:v4.36.0",
+      "mathlib": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+      "note": "Maintainer in chat, 2026-12-27: \"yes approve all five\". This is result 4 of the five shown."
+    },
+    "9255d524c6d19bef593cc2af4ab84910a6f40256b5e181b293a5e6478fa9cf17": {
+      "theorem": "QtaimProofs.ActionBasin.gradient_closed_basin",
+      "state": "approved",
+      "by": "maintainer (Eric Brown)",
+      "date": "2026-12-27",
+      "toolchain": "leanprover/lean4:v4.36.0",
+      "mathlib": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+      "note": "Maintainer in chat, 2026-12-27: \"yes approve all five\". This is result 5 of the five shown."
+    },
+    "7781dbce06cf7d6f2b8aeb21c7bc7b3716248c3821c562fc139b8bc7942f63fe": {
+      "theorem": "QtaimProofs.ActionBasin.gradient_closed_group",
+      "state": "approved",
+      "by": "maintainer (Eric Brown)",
+      "date": "2026-12-27",
+      "toolchain": "leanprover/lean4:v4.36.0",
+      "mathlib": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+      "note": "Maintainer in chat, 2026-12-27: \"yes approve all five\". This is result 5 of the five shown."
+    },
+    "aa0a0d4ffd1059616ead6f0208af6f0e9104b4e1e915ed1fc231e6038ae94b33": {
+      "theorem": "QtaimProofs.SliceUniqueness.density_is_J0",
+      "state": "approved",
+      "by": "maintainer (Eric Brown)",
+      "date": "2026-12-27",
+      "toolchain": "leanprover/lean4:v4.36.0",
+      "mathlib": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+      "note": "Maintainer in chat, 2026-12-27: \"yes approve all six\". This is result 1 of the six shown."
+    },
+    "77d5e051752cbfec62b607174b96bf398c2dc66d95d570e9cf76dbdc9d9f7f81": {
+      "theorem": "QtaimProofs.SliceUniqueness.scalar_density_not_closed",
+      "state": "approved",
+      "by": "maintainer (Eric Brown)",
+      "date": "2026-12-27",
+      "toolchain": "leanprover/lean4:v4.36.0",
+      "mathlib": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+      "note": "Maintainer in chat, 2026-12-27: \"yes approve all six\". This is result 2 of the six shown."
+    },
+    "b30199e08f660eebe96d5ca429279d46e6927873841e76b1bfec1e48fccdb8a4": {
+      "theorem": "QtaimProofs.GammaMCAtoms.gamma_partition",
+      "state": "approved",
+      "by": "maintainer (Eric Brown)",
+      "date": "2026-12-27",
+      "toolchain": "leanprover/lean4:v4.36.0",
+      "mathlib": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+      "note": "Maintainer in chat, 2026-12-27: \"yes approve all six\". This is result 3 of the six shown."
+    },
+    "a531cc49d08f2a40e2e2a323d0476516c9b07d8d27413ada053bcaaf89abd9c9": {
+      "theorem": "QtaimProofs.GammaMCAtoms.gamma_basin_closed",
+      "state": "approved",
+      "by": "maintainer (Eric Brown)",
+      "date": "2026-12-27",
+      "toolchain": "leanprover/lean4:v4.36.0",
+      "mathlib": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+      "note": "Maintainer in chat, 2026-12-27: \"yes approve all six\". This is result 4 of the six shown."
+    },
+    "8f988e0aa1ef59d9e1573dfec699f6f01b09bf7cffb749b8da53d49d70a75216": {
+      "theorem": "QtaimProofs.GammaMCAtoms.gamma_basin_kinetic",
+      "state": "approved",
+      "by": "maintainer (Eric Brown)",
+      "date": "2026-12-27",
+      "toolchain": "leanprover/lean4:v4.36.0",
+      "mathlib": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+      "note": "Maintainer in chat, 2026-12-27: \"yes approve all six\". This is result 5 of the six shown."
+    },
+    "a1ccf088c572fdb69be4a60052baf36d9d075ecb173d65a8d3e225a8e2572083": {
+      "theorem": "QtaimProofs.GammaMCAtoms.gamma_basin_virial",
+      "state": "approved",
+      "by": "maintainer (Eric Brown)",
+      "date": "2026-12-27",
+      "toolchain": "leanprover/lean4:v4.36.0",
+      "mathlib": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+      "note": "Maintainer in chat, 2026-12-27: \"yes approve all six\". This is result 6 of the six shown."
+    },
+    "38849cc895cb4dc8e9525aa132a22e853ad35592396aa439c2b39778dc966d8d": {
+      "theorem": "QtaimProofs.GammaMCRelAtoms.gamma_rel_basin_kinetic",
+      "state": "approved",
+      "by": "maintainer (Eric Brown)",
+      "date": "2026-12-27",
+      "toolchain": "leanprover/lean4:v4.36.0",
+      "mathlib": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+      "note": "Maintainer in chat, 2026-12-27: \"yes approve all three and make Gamma_MC^rel yellow for lab_pinned\". This is result 1 of the three shown."
+    },
+    "4fde8c0ce6db646ed7017eb630fa48a9d074f60a3bbb15c14011166999ae0b94": {
+      "theorem": "QtaimProofs.GammaMCRelAtoms.gamma_rel_basin_virial",
+      "state": "approved",
+      "by": "maintainer (Eric Brown)",
+      "date": "2026-12-27",
+      "toolchain": "leanprover/lean4:v4.36.0",
+      "mathlib": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+      "note": "Maintainer in chat, 2026-12-27: \"yes approve all three and make Gamma_MC^rel yellow for lab_pinned\". This is result 2 of the three shown."
+    },
+    "45b7ddaf799dffbddb2e06bd33160eb469c3c1a1087a9f81d7fb562d33c6baa1": {
+      "theorem": "QtaimProofs.GammaMCRelAtoms.dirac_local_virial",
+      "state": "approved",
+      "by": "maintainer (Eric Brown)",
+      "date": "2026-12-27",
+      "toolchain": "leanprover/lean4:v4.36.0",
+      "mathlib": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+      "note": "Maintainer in chat, 2026-12-27: \"yes approve all three and make Gamma_MC^rel yellow for lab_pinned\". This is result 3 of the three shown."
+    },
+    "ca2f0382ef06cdaced0f8889bb98468331346480ee58d95b3979a9b9fef03cad": {
+      "theorem": "QtaimProofs.ClosedRegions.gradient_closed_iff_ae_invariant",
+      "state": "approved",
+      "by": "maintainer (Eric Brown)",
+      "date": "2026-12-27",
+      "toolchain": "leanprover/lean4:v4.36.0",
+      "mathlib": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+      "note": "Maintainer in chat, 2026-12-27: \"yes approve all three and correct K3\". This is result 1 of the three shown."
+    },
+    "339b5a4a45f28a53f1848482c9052518ac93db17098fd81b80f9d83b4138d181": {
+      "theorem": "QtaimProofs.ClosedRegions.gradient_closed_ae_eq_iUnion_basin",
+      "state": "approved",
+      "by": "maintainer (Eric Brown)",
+      "date": "2026-12-27",
+      "toolchain": "leanprover/lean4:v4.36.0",
+      "mathlib": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+      "note": "Maintainer in chat, 2026-12-27: \"yes approve all three and correct K3\". This is result 2 of the three shown."
+    },
+    "e1175e5d5bf138f6d4ba81981342a0fdfa66a097ea68a9c34c1fee81f859b0e5": {
+      "theorem": "QtaimProofs.ClosedRegions.gradient_closed_not_union_of_basins",
+      "state": "approved",
+      "by": "maintainer (Eric Brown)",
+      "date": "2026-12-27",
+      "toolchain": "leanprover/lean4:v4.36.0",
+      "mathlib": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+      "note": "Maintainer in chat, 2026-12-27: \"yes approve all three and correct K3\". This is result 3 of the three shown."
+    }
+  }
+}

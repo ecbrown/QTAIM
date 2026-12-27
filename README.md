@@ -1,6 +1,6 @@
 # AIM — Open Research Archive & Theoretical Essays (`L_chem`)
 
-> **Production Software Notice:** This public repository hosts only the static theoretical research website (`docs/`).  
+> **Production Software Notice:** This public repository hosts the static theoretical research website (`docs/`) and the Lean proofs that its pages cite (`lean/`; start with `lean/README.md` and `lean/HEADLINES.md`).  
 > Users and developers seeking the active, production ISO C17 computing platform, command-line tool (`aim`), WebAssembly playground, and quantum-chemistry host integrations should go to:
 >
 > - **Production Repository:** [https://github.com/ecbrown/aim](https://github.com/ecbrown/aim)
