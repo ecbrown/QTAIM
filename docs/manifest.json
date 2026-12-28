@@ -833,6 +833,19 @@
    "problems": []
   },
   {
+   "slug": "essay-atom-without-nucleus",
+   "section": "essays",
+   "origin": "qtaim",
+   "title": "Can an Atom Have No Nucleus?",
+   "source": "site/articles/essay-atom-without-nucleus.html",
+   "files": {},
+   "review": {
+    "status": "passed",
+    "record": "reviews/essay-atom-without-nucleus.md"
+   },
+   "problems": []
+  },
+  {
    "slug": "essay-critical-points-particles",
    "section": "essays",
    "origin": "qtaim",
